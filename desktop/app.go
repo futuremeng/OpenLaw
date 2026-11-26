@@ -665,7 +665,7 @@ func (a *App) GovcnLists() []map[string]string {
 
 // GovcnTaskOptions govcn 详情导入任务参数（与 openlaw-govcn CLI flag 同语义）。
 type GovcnTaskOptions struct {
-	Source   string `json:"source"` // xzfgk | gzk
+	Source   string `json:"source"` // xzfgk | gzk | xzfgm
 	ListPath string `json:"list_path"`
 	DelaySec int    `json:"delay_sec"`
 	Limit    int    `json:"limit"`
@@ -675,8 +675,11 @@ type GovcnTaskOptions struct {
 
 // StartGovcnTask 提交 gov.cn 清单抓取导入任务（ingest.RunGovcnBatch——与 CLI 同路径）。
 func (a *App) StartGovcnTask(o GovcnTaskOptions) (TaskInfo, error) {
-	if o.Source != "xzfgk" && o.Source != "gzk" {
-		return TaskInfo{}, errors.New("抓取通道只能选：国家行政法规库 / 国家规章库")
+	if o.Source != "xzfgk" && o.Source != "gzk" && o.Source != "xzfgm" {
+		return TaskInfo{}, errors.New("抓取通道只能选：国家行政法规库 / 国家规章库 / 司法部行政法规库")
+	}
+	if o.Source == "xzfgm" && o.Local {
+		return TaskInfo{}, errors.New("地方政府子域放行不适用于司法部行政法规库通道（主机锁死 xzfg.moj.gov.cn）")
 	}
 	if o.ListPath == "" {
 		return TaskInfo{}, errors.New("请先提供官方目录清单文件（由浏览器脚本人工导出；程序不代为检索）")
@@ -687,7 +690,7 @@ func (a *App) StartGovcnTask(o GovcnTaskOptions) (TaskInfo, error) {
 	if o.DelaySec < 2 {
 		o.DelaySec = 2 // 礼貌限速纪律，与 CLI 同样钳制
 	}
-	entries, badURLs, err := ingest.LoadGovcnList(o.ListPath, o.Local)
+	entries, badURLs, err := ingest.LoadGovcnList(o.ListPath, o.Source, o.Local)
 	if err != nil {
 		return TaskInfo{}, err
 	}
@@ -695,8 +698,11 @@ func (a *App) StartGovcnTask(o GovcnTaskOptions) (TaskInfo, error) {
 		entries = entries[:o.Limit]
 	}
 	subdir := "govcn"
-	if o.Source == "gzk" {
+	switch o.Source {
+	case "gzk":
 		subdir = "govgz"
+	case "xzfgm":
+		subdir = "xzfg"
 	}
 	params := fmt.Sprintf("source=%s list=%s limit=%d dry_run=%v local=%v delay=%ds",
 		o.Source, filepath.Base(o.ListPath), o.Limit, o.DryRun, o.Local, o.DelaySec)

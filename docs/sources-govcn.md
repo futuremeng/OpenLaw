@@ -1,4 +1,4 @@
-# gov.cn 官方法规库（行政法规库 xzfgk + 国家规章库 gjgzk）来源核实（2026-10-25/26）
+# gov.cn 官方法规库（行政法规库 xzfgk + 国家规章库 gjgzk + 司法部行政法规库 xzfgm）来源核实（2026-10-25/26，xzfgm 2026-11-26）
 
 `https://www.gov.cn/zhengce/xzfgk/`（国家行政法规库，国务院办公厅主办）。收录现行行政法规
 （实测 389 条：国令 373 / 国发 4 / 国函 2 / 国办发 7 / 国办函 3）。
@@ -100,6 +100,34 @@ provenance + 原始 HTML）。
      无「第X条」结构（决定/函类）→ 全文即一节显式打标
 ```
 
+## 司法部国家行政法规库 xzfgm（xzfg.moj.gov.cn，2026-11-26 开通设计，同日实查受阻）
+
+方案一（僵尸引用审计缺法补抓）选定的现行有效行政法规受控注册源：gov.cn 体系
+官方入口（司法部运维，域名属 .gov.cn 族）。
+
+- 合规画像：robots.txt 为空 = 无规则 = 允许；清单同样人工浏览导出（现行有效
+  索引逐页浏览，程序不代为检索）；详情页形态固定
+  `https://xzfg.moj.gov.cn/front/law/detail?LawID=<数字>`，doc_id=`xzfg_<LawID>`，
+  留证 incoming/xzfg/；主机锁死 XzfgHost，不随 LocalGov 扩展 .gov.cn 族。
+- 版本纪律：每条 LawID 是「一个版本」的详情页；现行版经历史沿革块
+  （incident-record data-time 最大者）逐法核实，绝不用首次命中的旧版 LawID。
+- **2026-11-26 实查：抓取被 TLS 吊销检查硬拦（fail-closed，未绕过）**。
+  `*.moj.gov.cn`（issuer CN=CFCA TLS OV OCA，序列 201501301BAE…63）被当日更新
+  （Last Update 2026-11-26 10:00 UTC，含 1226 条吊销项）的 CFCA CRL
+  （crl.cfca.com.cn/tlsovoca/RSA/allCRL.crl）列为已吊销，Go 标准库与系统信任
+  评估一致拒绝。吊销规模指向 CA 侧批量事件而非单机配置问题；无论成因，
+  对法源注册通道而言吊销未澄清前绝不开例外（信任与签名纪律）。
+  www.gov.cn 主站证书（另一 CA）不受影响，xzfgk/gzk 通道正常。
+- 复核是否恢复（任一工具，成功即可重跑试采）：
+
+  ```sh
+  curl -sSI https://xzfg.moj.gov.cn/robots.txt | head -1
+  ```
+
+  恢复后：`go run ./cmd/openlaw-govcn -data data -source xzfgm -list <清单> -dry-run` →
+  正式导入（清单已备 data/incoming/xzfg/list-xzfgm-20261126.json，14 部现行版 LawID
+  已逐法核实）。
+
 ## 用法
 
 ```bash
@@ -113,6 +141,9 @@ go run ./cmd/openlaw-govcn -data data -list data/incoming/govcn/list.json -limit
 # 在国家规章库页浏览导出 govgz-list.json（含分类页签 cat 与发布机关 puborg），然后：
 go run ./cmd/openlaw-govcn -data data -list data/incoming/govgz/list.json -source gzk -dry-run
 go run ./cmd/openlaw-govcn -data data -list data/incoming/govgz/list.json -source gzk -limit 100
+
+# 司法部行政法规库（现行版缺法补抓；站点证书吊销事件澄清前会被 fail-closed 拒绝）
+go run ./cmd/openlaw-govcn -data data -source xzfgm -list data/incoming/xzfg/list.json -dry-run
 
 # 复核（与全部语料同一闸口）
 openlaw-confirm sample -data data -out queue.csv -n 200
@@ -128,11 +159,11 @@ openlaw-confirm apply  -data data -in queue.csv
 
 | 字段 | 取值 |
 |---|---|
-| `doc_id` | `govcn_<content_id>`（详情页 URL `content_<id>.htm[l]` 稳定标识；content_id 站点全局唯一，两库共用前缀天然去重） |
-| `law_id` | `govcn_<sha256(标题)[:12]>` |
+| `doc_id` | `govcn_<content_id>`（详情页 URL `content_<id>.htm[l]` 稳定标识；content_id 站点全局唯一，两库共用前缀天然去重）；xzfgm：`xzfg_<LawID>` |
+| `law_id` | `govcn_<sha256(标题)[:12]>`；xzfgm：`xzfg_<sha256(标题)[:12]>` |
 | `effect_level` | xzfgk：`行政法规`（本库性质保证）；gzk：`部门规章`/`地方政府规章`（清单分类页签直取；缺分类按发布机关保守归类——含「人民政府」→ 地方，否则部门；两者皆缺 `skip_no_meta` 转人工，不猜） |
 | `issuer` | xzfgk：`中华人民共和国国务院`；gzk：清单发布机关（DOM 提取） |
-| `source_type` | `gov.cn 国家行政法规库（官方详情页抓取）` / `gov.cn 国家规章库（官方详情页抓取）` |
+| `source_type` | `gov.cn 国家行政法规库（官方详情页抓取）` / `gov.cn 国家规章库（官方详情页抓取）` / xzfgm：`司法部国家行政法规库 xzfg.moj.gov.cn（gov.cn 体系官方注册源，现行有效版详情页抓取）` |
 | `effective_date_inferred` | 落款/pubtime 推断一律 true，人工 confirm 前非已证事实 |
 
 注：规章库详情页 URL 由站点 Athena 返回（可能挂 `/zhengce/zhengceku/` 或 `/gongbao/…`

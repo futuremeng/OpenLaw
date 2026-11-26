@@ -177,7 +177,7 @@ func TestLoadGovcnList(t *testing.T) {
 	if err := os.WriteFile(p, []byte(bad), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	entries, skipped, err := LoadGovcnList(p, false)
+	entries, skipped, err := LoadGovcnList(p, "", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -190,7 +190,7 @@ func TestLoadGovcnList(t *testing.T) {
 	if err := os.WriteFile(p, []byte(good), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	entries, skipped, err = LoadGovcnList(p, false)
+	entries, skipped, err = LoadGovcnList(p, "", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -216,7 +216,7 @@ func TestLoadGovcnListHTTPNormalize(t *testing.T) {
 	if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	entries, skipped, err := LoadGovcnList(p, false)
+	entries, skipped, err := LoadGovcnList(p, "", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -270,7 +270,7 @@ func TestLoadGovcnListLocal(t *testing.T) {
 	if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	entries, skipped, err := LoadGovcnList(p, true)
+	entries, skipped, err := LoadGovcnList(p, "", true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -280,7 +280,7 @@ func TestLoadGovcnListLocal(t *testing.T) {
 	if skipped[0].URL != "https://evil.example/zhengce/a/content_2.htm" {
 		t.Errorf("噪声应如实交回: %+v", skipped)
 	}
-	entries, skipped, err = LoadGovcnList(p, false)
+	entries, skipped, err = LoadGovcnList(p, "", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -498,5 +498,175 @@ func TestGovcnRobotsReject(t *testing.T) {
 	var n int
 	if err := db.QueryRow(`SELECT COUNT(*) FROM import_log WHERE result='failed' AND reason LIKE '%robots%'`).Scan(&n); err != nil || n < 1 {
 		t.Errorf("robots 拒绝必须写 import_log（不得静默）: %d %v", n, err)
+	}
+}
+
+// xzfgDetailFixture 司法部国家行政法规库详情页仿真（text-title 法规名 +
+// law-historical 与 fold-con 平级并列的历史沿革区 + text-bottom 内正文；
+// <title> 固定为站名——与真机留证一致）。
+const xzfgDetailFixture = `<html><head><title>国家行政法规库</title></head><body>
+<div class="nav">国家行政法规库</div>
+<div class="text-bottom">
+<div class="text-title">测试褒扬条例</div>
+<div class="law-historical"><div class="historical-left"><img src="/i.png" alt=""><span>历史沿革</span></div><div class="toggle-right"><span>收起</span><em></em></div></div>
+<div class="fold-con"><div class="fold-con-inner">
+<div class="month-title-box"><span class="month-title ">2011-07-26</span><span class="month-title on">2019-08-01</span></div>
+<div class="incident-record-box"><div class="incident-record-inner">
+<div class="incident-record" data-time="2011-07-26"><a class="" target="_blank" href="https://xzfg.moj.gov.cn/front/law/detail?LawID=1148">测试褒扬条例</a></div>
+<div class="incident-record" data-time="2019-08-01"><a class="on" target="_blank" href="https://xzfg.moj.gov.cn/front/law/detail?LawID=328">测试褒扬条例</a></div>
+</div></div>
+</div></div>
+<p style="font-family:楷体_GB2312">(2011年7月26日中华人民共和国国务院令第601号公布 根据2019年8月1日《国务院关于修改〈测试褒扬条例〉的决定》修订)</p>
+<h2>第一章　总　则</h2>
+<p>第一条　为了规范测试褒扬工作，弘扬测试精神，制定本条例。</p>
+<p>第二条　测试褒扬工作坚持党和政府的领导，遵循公开、公平、公正的原则。</p>
+<h2>第二章　附　则</h2>
+<p>第三条　本条例自2026年1月1日起施行。</p>
+</div>
+<div class="footer">页脚噪声</div>
+</body></html>`
+
+func TestParseXzfgDetail(t *testing.T) {
+	title, md, err := ParseXzfgDetail(xzfgDetailFixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if title != "测试褒扬条例" {
+		t.Errorf("名称应取 text-title: %q", title)
+	}
+	for _, want := range []string{"第一条", "第三条", "2026年1月1日起施行"} {
+		if !strings.Contains(md, want) {
+			t.Errorf("正文缺少 %q", want)
+		}
+	}
+	for _, leak := range []string{"历史沿革", "2011-07-26", "LawID=1148", "收起"} {
+		if strings.Contains(md, leak) {
+			t.Errorf("历史沿革块泄漏进正文: %q", leak)
+		}
+	}
+}
+
+func TestParseXzfgDetailNoContainer(t *testing.T) {
+	if _, _, err := ParseXzfgDetail("<html><head><title>国家行政法规库</title></head><body>门户页</body></html>"); err == nil {
+		t.Fatal("缺 text-bottom 容器必须报错（绝不静默入库）")
+	}
+}
+
+func TestXzfgDocID(t *testing.T) {
+	id, err := XzfgDocID("https://xzfg.moj.gov.cn/front/law/detail?LawID=1733")
+	if err != nil || id != "xzfg_1733" {
+		t.Fatalf("doc_id 派生错误: %q %v", id, err)
+	}
+	for _, bad := range []string{
+		"https://www.gov.cn/front/law/detail?LawID=1733",   // 主机不符
+		"https://xzfg.moj.gov.cn/front/law/detail?LawID=x", // LawID 非数字
+		"https://xzfg.moj.gov.cn/front/law/detail",         // 缺查询串
+		"https://xzfg.moj.gov.cn/law/other?LawID=1733",     // 路径不符
+	} {
+		if _, err := XzfgDocID(bad); err == nil {
+			t.Errorf("非法形态必须拒绝: %s", bad)
+		}
+	}
+}
+
+func TestLoadGovcnListXzfgm(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "list.json")
+	body := `[
+{"title":"甲条例","url":"https://xzfg.moj.gov.cn/front/law/detail?LawID=1733"},
+{"title":"乙条例","url":"http://xzfg.moj.gov.cn/front/law/detail?LawID=1780"},
+{"title":"乙条例","url":"https://xzfg.moj.gov.cn/front/law/detail?LawID=1780"},
+{"title":"丙噪声","url":"https://www.gov.cn/zhengce/xzfgk/2026/content_1.htm"},
+{"title":"丁噪声","url":"https://xzfg.moj.gov.cn/front/law/other?LawID=1"}
+]`
+	if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	entries, skipped, err := LoadGovcnList(p, KindXzfgm, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 2 || len(skipped) != 2 {
+		t.Fatalf("xzfgm 形态外条目应如实交回: entries=%d skipped=%d", len(entries), len(skipped))
+	}
+	for _, e := range entries {
+		if !strings.HasPrefix(e.URL, "https://"+XzfgHost+"/") {
+			t.Errorf("http 主形态应归一化为 https: %s", e.URL)
+		}
+	}
+}
+
+func TestGovcnHostAllowedXzfgm(t *testing.T) {
+	for _, c := range []struct {
+		host string
+		want bool
+	}{
+		{XzfgHost, true},
+		{"www.gov.cn", false},
+		{"sfj.beijing.gov.cn", false}, // .gov.cn 族不得随 LocalGov 放行（域锁 xzfgm）
+	} {
+		g := Govcn{Kind: KindXzfgm, LocalGov: true}
+		if got := g.hostAllowed(c.host); got != c.want {
+			t.Errorf("hostAllowed(%s)=%v want %v", c.host, got, c.want)
+		}
+	}
+}
+
+// TestXzfgFetchAndImport 司法部通道端到端：doc_id=xzfg_<LawID>、留证 incoming/xzfg/、
+// 行政法规/国务院/pending、robots 空文件 = 无规则允许、幂等续跑。
+func TestXzfgFetchAndImport(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/robots.txt", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain") // 真机 robots.txt 为空 = 无规则
+	})
+	mux.HandleFunc("/front/law/detail", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("LawID") != "123" {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write([]byte(xzfgDetailFixture))
+	})
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	dir := t.TempDir()
+	db, err := store.Open(filepath.Join(dir, "db.sqlite"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	g := &Govcn{DataDir: dir, DB: db, MinInterval: time.Millisecond, TestHost: "127.0.0.1", Kind: KindXzfgm}
+	im := &Importer{DataDir: dir, DB: db}
+
+	it := g.FetchAndImport(context.Background(), im, GovcnEntry{
+		Title: "测试褒扬条例", PubTime: "2024.09.27",
+		URL: srv.URL + "/front/law/detail?LawID=123",
+	})
+	if it.Status != "ok_inferred" || it.DocID != "xzfg_123" {
+		t.Fatalf("导入状态异常: %+v", it)
+	}
+	var confirm, level, srcType string
+	if err := db.QueryRow(`SELECT confirm_status FROM document WHERE doc_id='xzfg_123'`).Scan(&confirm); err != nil || confirm != "pending" {
+		t.Errorf("document 应为 pending 人工闸口: %q %v", confirm, err)
+	}
+	if err := db.QueryRow(`SELECT effect_level FROM law WHERE name='测试褒扬条例'`).Scan(&level); err != nil || level != "行政法规" {
+		t.Errorf("law.effect_level 应为行政法规: %q %v", level, err)
+	}
+	if err := db.QueryRow(`SELECT source_type FROM document WHERE doc_id='xzfg_123'`).Scan(&srcType); err != nil || !strings.Contains(srcType, "司法部") {
+		t.Errorf("source_type 应如实标注司法部注册源: %q %v", srcType, err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "incoming", "xzfg", "xzfg_123.html")); err != nil {
+		t.Error("原始 HTML 未留证 incoming/xzfg/")
+	}
+	var n int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM import_log WHERE result='success' AND reason LIKE '%[govcn doc_id=xzfg_123]%'`).Scan(&n); err != nil || n < 1 {
+		t.Errorf("import_log 缺少 xzfgm 成功记录: %d %v", n, err)
+	}
+	if it2 := g.FetchAndImport(context.Background(), im, GovcnEntry{URL: srv.URL + "/front/law/detail?LawID=123"}); it2.Status != "skip_dup_db" {
+		t.Errorf("重跑应 skip_dup_db: %s", it2.Status)
+	}
+	// 非详情页形态如实 failed（不猜）
+	if it3 := g.FetchAndImport(context.Background(), im, GovcnEntry{URL: srv.URL + "/front/law/other?LawID=123"}); it3.Status != "failed" {
+		t.Errorf("非详情页形态必须 failed: %+v", it3)
 	}
 }

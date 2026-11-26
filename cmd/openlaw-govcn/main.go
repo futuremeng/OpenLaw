@@ -1,6 +1,10 @@
 // openlaw-govcn：gov.cn 官方库导入 CLI（docs/sources-govcn.md）。
 // -source xzfgk（默认）= 国家行政法规库 www.gov.cn/zhengce/xzfgk/；
-// -source gzk        = 国家规章库 www.gov.cn/zhengce/xxgk/gjgzk/（部门规章+地方政府规章）。
+// -source gzk        = 国家规章库 www.gov.cn/zhengce/xxgk/gjgzk/（部门规章+地方政府规章）；
+// -source xzfgm      = 司法部国家行政法规库 xzfg.moj.gov.cn（gov.cn 体系官方注册源，
+//
+//	清单为人工浏览现行有效索引导出的 LawID 详情页链接）。
+//
 // 默认离线：本命令不运行则绝不联网。两段式合规（详见 ingest/govcn.go 头注释）：
 //   - 清单人工导出（浏览器脚本 tools/govcn-xzfgk-export.user.js / tools/govgz-export.user.js；
 //     sousuo 检索域 robots 禁止自动化，Athena 接口带鉴权——绝不逆向）；
@@ -26,7 +30,7 @@ import (
 func main() {
 	var (
 		dataDir = flag.String("data", "data", "数据目录")
-		source  = flag.String("source", "xzfgk", "官方库：xzfgk=国家行政法规库；gzk=国家规章库")
+		source  = flag.String("source", "xzfgk", "官方库：xzfgk=国家行政法规库；gzk=国家规章库；xzfgm=司法部国家行政法规库")
 		listP   = flag.String("list", "", "人工导出的清单 list.json（必填）")
 		report  = flag.String("report", "", "CSV 报告输出路径（默认 data/incoming/govcn/report_<ts>.csv）")
 		delay   = flag.Duration("delay", 2*time.Second, "详情页抓取间隔（礼貌限速，勿低于 2s）")
@@ -39,17 +43,23 @@ func main() {
 	if *listP == "" {
 		fatal(fmt.Errorf("-list 必填（浏览器人工导出的 list.json；程序不代为检索）"))
 	}
-	if *source != "xzfgk" && *source != "gzk" {
-		fatal(fmt.Errorf("-source 只能为 xzfgk（行政法规库）或 gzk（国家规章库）"))
+	if *source != "xzfgk" && *source != "gzk" && *source != "xzfgm" {
+		fatal(fmt.Errorf("-source 只能为 xzfgk（行政法规库）、gzk（国家规章库）或 xzfgm（司法部行政法规库）"))
+	}
+	if *source == "xzfgm" && *local {
+		fatal(fmt.Errorf("-local（.gov.cn 子域放行）不适用于 xzfgm 通道：该通道主机锁死 xzfg.moj.gov.cn"))
 	}
 	subdir := "govcn"
-	if *source == "gzk" {
+	switch *source {
+	case "gzk":
 		subdir = "govgz"
+	case "xzfgm":
+		subdir = "xzfg"
 	}
 	if *delay < 2*time.Second {
 		fatal(fmt.Errorf("-delay 不得低于 2s（礼貌限速纪律）"))
 	}
-	entries, badURLs, err := ingest.LoadGovcnList(*listP, *local)
+	entries, badURLs, err := ingest.LoadGovcnList(*listP, *source, *local)
 	if err != nil {
 		fatal(err)
 	}

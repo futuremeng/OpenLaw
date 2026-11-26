@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+- feat(ingest): govcn 通道新增司法部国家行政法规库 Kind `xzfgm`（xzfg.moj.gov.cn，
+  gov.cn 体系官方注册源）：主机锁死 XzfgHost、详情页形态
+  `/front/law/detail?LawID=<数字>`、doc_id `xzfg_<LawID>`、留证 incoming/xzfg/、
+  专属解析器（text-title 取名、text-bottom 取正文并剪除历史沿革块）；
+  CLI `-source xzfgm` 与桌面端同路径（docs/sources-govcn.md）。同日实查：站点证书
+  被 CFCA 当日 CRL（含 1226 条吊销项）列为已吊销，通道按 fail-closed 纪律拒绝
+  抓取并如实报告，未开任何例外；现行版 14 部补抓清单与 LawID 已逐法核实备妥，
+  吊销事件澄清后可直接重跑。
+
 - feat(validate): 僵尸引用审计 P1（docs/design-stale-ref-audit.md）——新增库层
   runner `validate.RunRefCheck` 与薄壳 CLI `cmd/openlaw-refcheck`：在判定日 T 扫描现行
   有效条文中的《X》第N条式跨法引用，按目标法规/条文在 T 的时效分桶（已废止/已改号/

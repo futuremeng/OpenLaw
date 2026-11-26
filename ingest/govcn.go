@@ -11,6 +11,11 @@ package ingest
 //     浏览时导出（tools/govcn-xzfgk-export.user.js / tools/govgz-export.user.js，
 //     只整理用户已浏览页面的 DOM，不代为调用检索接口），程序只消费人工导出的 list.json；
 //   - bmfw.www.gov.cn（司法部政策文件库平台）境外 DNS 不可达，不使用；
+//   - xzfgm（Kind=xzfgm）：司法部「国家行政法规库」xzfg.moj.gov.cn——gov.cn 体系官方
+//     注册入口（域名即 .gov.cn，主机关死锁 XzfgHost，不随 LocalGov 扩展 .gov.cn 族）。
+//     robots.txt 为空 = 无规则 = 允许；详情页形态固定 /front/law/detail?LawID=<数字>，
+//     清单同样人工浏览导出（61 页现行有效索引逐页浏览），程序不代为检索；
+//     每条 LawID 是「一个版本」的详情页，现行有效版本经历史沿革 data-time 最大者核实。
 //   - 法规/规章原文属《著作权法》第 5 条官方文件（公有领域），但不镜像站点汇编：只取文本，
 //     自有汇编事实由 manifest 记录，来源 URL 全链路留证。
 // 硬性纪律（与全部抓取通道一致）：默认离线（仅 openlaw-govcn 显式触发）、robots 强制、
@@ -39,23 +44,33 @@ import (
 // GovcnHost 法规库详情页所在主机（硬编码白名单；测试注入见 TestHost）。
 const GovcnHost = "www.gov.cn"
 
+// XzfgHost 司法部国家行政法规库详情页主机（Kind=xzfgm 专属，硬编码锁死；
+// 注意该域名同样以 .gov.cn 结尾，故 xzfgm 模式绝不套用 LocalGov 的族后缀放行）。
+const XzfgHost = "xzfg.moj.gov.cn"
+
+// KindXzfgm 通道 Kind：司法部国家行政法规库（现行有效行政法规详情页）。
+const KindXzfgm = "xzfgm"
+
 // Govcn 国家行政法规库 / 国家规章库客户端（Kind 区分）。
 type Govcn struct {
 	DataDir     string
 	DB          *store.DB
 	MinInterval time.Duration // 礼貌限速（默认 2s/页）
 	DryRun      bool          // 只抓取与解析（含留证），不入库——人工预览用
-	Kind        string        // "" = xzfgk 行政法规库；"gzk" = 国家规章库
+	Kind        string        // "" = xzfgk 行政法规库；"gzk" = 国家规章库；"xzfgm" = 司法部国家行政法规库
 	TestHost    string        // 仅测试注入（httptest 回环）；生产留空 = GovcnHost
 	LocalGov    bool          // 地方政府子域通道：清单直链指向 *.gov.cn 地方政府网站时放行（每站 robots 强制、留证 incoming/govlocal/、doc_id=govlocal_<url_hash>）
 	robots      *RobotsCache
 	lastGet     time.Time
 }
 
-// subdir 留证子目录（两库分离，互不污染）。
+// subdir 留证子目录（各库分离，互不污染）。
 func (g *Govcn) subdir() string {
-	if g.Kind == "gzk" {
+	switch g.Kind {
+	case "gzk":
 		return "govgz"
+	case KindXzfgm:
+		return "xzfg"
 	}
 	return "govcn"
 }
@@ -97,13 +112,32 @@ func GovcnDocID(rawURL string) (string, error) {
 	return "govcn_" + m[1], nil
 }
 
+// xzfgDetailPath 司法部行政法规库详情页路径形态（LawID 在查询串，每条对应一个版本）。
+const xzfgDetailPath = "/front/law/detail"
+
+// xzfgDetailURLRe 司法部详情页完整 URL 形态（清单层校验，主机锁死 XzfgHost）。
+var xzfgDetailURLRe = regexp.MustCompile(`^https://xzfg\.moj\.gov\.cn/front/law/detail\?LawID=(\d+)$`)
+
+// xzfgLawIDRe LawID 本体（抓取层复查）。
+var xzfgLawIDRe = regexp.MustCompile(`^\d{1,9}$`)
+
+// XzfgDocID 司法部详情页 URL → doc_id（xzfg_<LawID>；库内 LawID 全局唯一）。
+func XzfgDocID(rawURL string) (string, error) {
+	m := xzfgDetailURLRe.FindStringSubmatch(rawURL)
+	if m == nil {
+		return "", fmt.Errorf("URL 不是司法部行政法规库详情页（须 https://%s/front/law/detail?LawID=<数字>）: %s", XzfgHost, rawURL)
+	}
+	return "xzfg_" + m[1], nil
+}
+
 // LoadGovcnList 读取人工导出的 list.json（数组），校验 URL 形态并按 URL 去重。
 // 返回 (可抓取条目, 不符合本通道详情页形态的条目, error)——不合规条目不整单
 // 拒绝而是如实交回（导入报告记 skip_bad_url 转人工；清单层不擅自丢弃）。
 // allowLocal=true 时地方政府规章直链（*.gov.cn 子域 + .htm/.html/.shtml）计入
 // 可抓取（LocalGov 子域通道，每站 robots 强制）；false 时如实交回。
+// kind=xzfgm 时按司法部详情页形态校验（主机锁 XzfgHost，allowLocal 不适用）。
 // 清单是人工浏览的产物——本函数绝不联网「补全」清单（sousuo 域 robots 禁止自动化）。
-func LoadGovcnList(path string, allowLocal bool) ([]GovcnEntry, []GovcnEntry, error) {
+func LoadGovcnList(path string, kind string, allowLocal bool) ([]GovcnEntry, []GovcnEntry, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return nil, nil, fmt.Errorf("读取清单失败: %w", err)
@@ -120,7 +154,7 @@ func LoadGovcnList(path string, allowLocal bool) ([]GovcnEntry, []GovcnEntry, er
 		// 大量 http:// 形态（主站 301 → https，抓取层主机锁 + 重定向拒绝兜底）。
 		// 只归一主站 GovcnHost；地方政府直链原样（由通道主机策略处置）。
 		// 归一在去重前——同一详情 http/https 两形态并成一条。
-		if strings.HasPrefix(e.URL, "http://"+GovcnHost+"/") {
+		if strings.HasPrefix(e.URL, "http://"+GovcnHost+"/") || strings.HasPrefix(e.URL, "http://"+XzfgHost+"/") {
 			e.URL = "https://" + strings.TrimPrefix(e.URL, "http://")
 		}
 		if e.URL == "" {
@@ -130,6 +164,14 @@ func LoadGovcnList(path string, allowLocal bool) ([]GovcnEntry, []GovcnEntry, er
 			continue
 		}
 		seen[e.URL] = true
+		if kind == KindXzfgm {
+			if _, err := XzfgDocID(e.URL); err == nil {
+				out = append(out, e)
+			} else {
+				skipped = append(skipped, e)
+			}
+			continue
+		}
 		if _, err := GovcnDocID(e.URL); err == nil {
 			out = append(out, e)
 			continue
@@ -146,10 +188,13 @@ func LoadGovcnList(path string, allowLocal bool) ([]GovcnEntry, []GovcnEntry, er
 	return out, skipped, nil
 }
 
-// host 生产锁死 GovcnHost；仅 TestHost 非空（测试）时替换。
+// host 生产按 Kind 锁死对应主机；仅 TestHost 非空（测试）时替换。
 func (g *Govcn) host() string {
 	if g.TestHost != "" {
 		return g.TestHost
+	}
+	if g.Kind == KindXzfgm {
+		return XzfgHost
 	}
 	return GovcnHost
 }
@@ -160,6 +205,10 @@ func (g *Govcn) host() string {
 func (g *Govcn) hostAllowed(hostname string) bool {
 	if g.TestHost != "" {
 		return hostname == g.TestHost
+	}
+	if g.Kind == KindXzfgm {
+		// xzfg.moj.gov.cn 亦以 .gov.cn 结尾——xzfgm 模式不随 LocalGov 放行该族，锁死单主机。
+		return hostname == XzfgHost
 	}
 	if hostname == GovcnHost {
 		return true
@@ -321,19 +370,20 @@ var divTagRe = regexp.MustCompile(`(?i)<div\b[^>]*>|</div\s*>`)
 // govcnTitleRe 页面标题。
 var govcnTitleRe = regexp.MustCompile(`(?is)<title>(.*?)</title>`)
 
-// extractGovcnContent 提取正文容器 HTML 片段（div 深度配对扫描；未找到返回空串）。
-func extractGovcnContent(h string) string {
-	m := trsContentRe.FindStringIndex(h)
+// divSpan 定位 openRe 命中的第一个 div：返回 (内部起点, 闭合终点, 是否命中)。
+// 未闭合（畸形页）时终点取到结尾，由调用方再验内容。
+func divSpan(s string, openRe *regexp.Regexp) (int, int, bool) {
+	m := openRe.FindStringIndex(s)
 	if m == nil {
-		return ""
+		return 0, 0, false
 	}
 	depth, pos, end := 1, m[1], -1
-	for pos < len(h) {
-		t := divTagRe.FindStringIndex(h[pos:])
+	for pos < len(s) {
+		t := divTagRe.FindStringIndex(s[pos:])
 		if t == nil {
 			break
 		}
-		if strings.HasPrefix(strings.ToLower(h[pos+t[0]:pos+t[0]+2]), "</") {
+		if strings.HasPrefix(strings.ToLower(s[pos+t[0]:pos+t[0]+2]), "</") {
 			depth--
 		} else {
 			depth++
@@ -345,9 +395,18 @@ func extractGovcnContent(h string) string {
 		}
 	}
 	if end < 0 {
-		end = len(h) // 容器未闭合（畸形页）：取到结尾，由 ParseGovcnDetail 再验内容
+		end = len(s)
 	}
-	return h[m[1]:end]
+	return m[1], end, true
+}
+
+// extractGovcnContent 提取正文容器 HTML 片段（div 深度配对扫描；未找到返回空串）。
+func extractGovcnContent(h string) string {
+	start, end, ok := divSpan(h, trsContentRe)
+	if !ok {
+		return ""
+	}
+	return h[start:end]
 }
 
 // govcnBlockRe 块级标签边界 → 换行。
@@ -451,6 +510,48 @@ func ParseGovcnDetail(h string) (title, md string, err error) {
 	return title, md, nil
 }
 
+// xzfgTitleRe 司法部详情页法规名在 text-title 块——页面 <title> 固定为站名
+// 「国家行政法规库」，绝不可复用 ParseGovcnDetail 的 <title> 取名路径。
+var xzfgTitleRe = regexp.MustCompile(`(?is)<div\b[^>]*class="[^"]*text-title[^"]*"[^>]*>(.*?)</div>`)
+
+// xzfgBottomRe 司法部详情页正文容器（内嵌历史沿革块，取正文前必须剪除）。
+var xzfgBottomRe = regexp.MustCompile(`(?i)<div\b[^>]*class="[^"]*text-bottom[^"]*"[^>]*>`)
+
+// xzfgHistRe 历史沿革标题块；xzfgFoldRe 其折叠容器（month-title 日期 +
+// incident-record 版本链接）——两者在 text-bottom 内平级并列，版本链接与
+// 日期不得混入正文（会污染日期推断与条目全文），取正文前必须双双剪除。
+var xzfgHistRe = regexp.MustCompile(`(?i)<div\b[^>]*class="[^"]*law-historical[^"]*"[^>]*>`)
+var xzfgFoldRe = regexp.MustCompile(`(?i)<div\b[^>]*class="[^"]*fold-con[^"]*"[^>]*>`)
+
+// ParseXzfgDetail 解析司法部国家行政法规库详情页 → (法规名, 正文 Markdown)。
+// 名称取 text-title；正文取 text-bottom 并剪除 law-historical 整块；
+// 正文过短/缺名即报错（绝不静默入库）。
+func ParseXzfgDetail(h string) (title, md string, err error) {
+	if m := xzfgTitleRe.FindStringSubmatch(h); m != nil {
+		title = strings.TrimSpace(govcnUnescape(govcnTagRe.ReplaceAllString(m[1], "")))
+	}
+	bottomStart, bottomEnd, ok := divSpan(h, xzfgBottomRe)
+	if !ok {
+		return "", "", fmt.Errorf("详情页缺少 text-bottom 正文容器——页面形态不符，转人工核查")
+	}
+	bottom := h[bottomStart:bottomEnd]
+	for _, cutRe := range []*regexp.Regexp{xzfgHistRe, xzfgFoldRe} {
+		if hi := cutRe.FindStringIndex(bottom); hi != nil {
+			if _, cutEnd, ok := divSpan(bottom[hi[0]:], cutRe); ok {
+				bottom = bottom[:hi[0]] + bottom[hi[0]+cutEnd:]
+			}
+		}
+	}
+	md = govcnToMarkdown(bottom)
+	if len([]rune(md)) < 50 {
+		return "", "", fmt.Errorf("正文缺失或过短（%d 字）——页面形态不符，转人工核查", len([]rune(md)))
+	}
+	if title == "" {
+		return "", "", fmt.Errorf("无法从 text-title 提取法规名称")
+	}
+	return title, md, nil
+}
+
 // govcnDotDateRe 清单 pubtime（2026.10.26）→ ISO。
 var govcnDotDateRe = regexp.MustCompile(`^(\d{4})\.(\d{1,2})\.(\d{1,2})$`)
 
@@ -488,7 +589,19 @@ func (g *Govcn) FetchAndImport(ctx context.Context, im *Importer, e GovcnEntry) 
 		return it
 	}
 	var docID string
-	if m := govcnContentIDRe.FindStringSubmatch(u.Path); m != nil && u.Hostname() == g.host() {
+	if g.Kind == KindXzfgm {
+		// 司法部通道：主机锁 XzfgHost（TestHost 可注入）+ 固定路径 + LawID 数字；
+		// 不进入主站/govlocal 形态分支（xzfg 域同名后缀风险已由 hostAllowed 隔离）。
+		lid := ""
+		if u.Hostname() == g.host() && u.Path == xzfgDetailPath {
+			lid = u.Query().Get("LawID")
+		}
+		if !xzfgLawIDRe.MatchString(lid) {
+			it.Status, it.Reason = "failed", fmt.Sprintf("URL 主机须为 %s 且路径为 %s?LawID=<数字>: %s", g.host(), xzfgDetailPath, e.URL)
+			return it
+		}
+		docID = "xzfg_" + lid
+	} else if m := govcnContentIDRe.FindStringSubmatch(u.Path); m != nil && u.Hostname() == g.host() {
 		docID = "govcn_" + m[1]
 	} else if u.Hostname() != GovcnHost && g.hostAllowed(u.Hostname()) && govlocalPathRe.MatchString(u.Path) {
 		docID = govlocalDocID(e.URL)
@@ -518,7 +631,7 @@ func (g *Govcn) FetchAndImport(ctx context.Context, im *Importer, e GovcnEntry) 
 		it.Status, it.Reason = "failed", err.Error()
 		return it
 	}
-	title, md, err := ParseGovcnDetail(string(b))
+	title, md, err := g.parseDetail(string(b))
 	if err != nil {
 		it.Status, it.Reason = "failed", err.Error()
 		return it
@@ -561,7 +674,11 @@ func (g *Govcn) FetchAndImport(ctx context.Context, im *Importer, e GovcnEntry) 
 	}
 
 	sum := sha256.Sum256([]byte(title))
-	lawID := fmt.Sprintf("govcn_%x", sum[:6])
+	lawIDPrefix := "govcn_"
+	if g.Kind == KindXzfgm {
+		lawIDPrefix = "xzfg_"
+	}
+	lawID := fmt.Sprintf("%s%x", lawIDPrefix, sum[:6])
 
 	issuer, effectLevel, sourceType := "中华人民共和国国务院", "行政法规", "gov.cn 国家行政法规库（官方详情页抓取）"
 	if g.Kind == "gzk" {
@@ -574,6 +691,10 @@ func (g *Govcn) FetchAndImport(ctx context.Context, im *Importer, e GovcnEntry) 
 		if strings.HasPrefix(docID, "govlocal_") {
 			sourceType = "gov.cn 地方政府官网（规章库清单直链详情页抓取）"
 		}
+	}
+	if g.Kind == KindXzfgm {
+		effectLevel, issuer = "行政法规", "中华人民共和国国务院"
+		sourceType = "司法部国家行政法规库 xzfg.moj.gov.cn（gov.cn 体系官方注册源，现行有效版详情页抓取）"
 	}
 
 	res, err := im.Import(Request{
@@ -588,7 +709,7 @@ func (g *Govcn) FetchAndImport(ctx context.Context, im *Importer, e GovcnEntry) 
 		AutoExpirePrior:       true,
 		WholeTextMode:         true,                                    // 国发/国函类无「第X条」结构 → 全文即一节显式打标
 		WholeTextForce:        govcnDecisionTitleRe.MatchString(title), // 修改/废止决定：第X条是引文，防误拆
-		Notes:                 buildGovcnNotes(e, fromCache),
+		Notes:                 buildGovcnNotes(g.Kind, e, fromCache),
 	})
 	if err != nil {
 		it.Status, it.Reason = "failed", err.Error()
@@ -606,9 +727,21 @@ func (g *Govcn) FetchAndImport(ctx context.Context, im *Importer, e GovcnEntry) 
 	return it
 }
 
+// parseDetail 按通道选解析器：gov.cn 主站 TRS 惯例 vs 司法部 text-bottom 形态。
+func (g *Govcn) parseDetail(h string) (string, string, error) {
+	if g.Kind == KindXzfgm {
+		return ParseXzfgDetail(h)
+	}
+	return ParseGovcnDetail(h)
+}
+
 // buildGovcnNotes 导入备注（人工复核线索：文号/日期来源/续跑复用）。
-func buildGovcnNotes(e GovcnEntry, fromCache bool) string {
-	parts := []string{"gov.cn 官方库：日期取自正文落款或站点发布日（inferred 标记见溯源），待人工确认"}
+func buildGovcnNotes(kind string, e GovcnEntry, fromCache bool) string {
+	head := "gov.cn 官方库：日期取自正文落款或站点发布日（inferred 标记见溯源），待人工确认"
+	if kind == KindXzfgm {
+		head = "司法部国家行政法规库现行有效文本：日期取自正文落款或站点公布日（inferred 标记见溯源），LawID 为库内版本编号，待人工确认"
+	}
+	parts := []string{head}
 	if e.PCode != "" {
 		parts = append(parts, "文号 "+e.PCode)
 	}

@@ -45,7 +45,7 @@ func RunGovcnBatch(ctx context.Context, g *Govcn, im *Importer, entries, badURLs
 	for _, e := range badURLs {
 		res.Counts["skip_bad_url"]++
 		res.Total++
-		if err := w.Write([]string{e.URL, "", "skip_bad_url", "", "不符合本通道详情页形态（主机锁 " + GovcnHost + "），转人工"}); err != nil {
+		if err := w.Write([]string{e.URL, "", "skip_bad_url", "", "不符合本通道详情页形态（主机锁 " + g.host() + "），转人工"}); err != nil {
 			return res, err
 		}
 	}
