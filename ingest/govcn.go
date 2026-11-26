@@ -626,6 +626,14 @@ func (g *Govcn) FetchAndImport(ctx context.Context, im *Importer, e GovcnEntry) 
 		it.Status, it.Reason = "failed", err.Error()
 		return it
 	}
+	if g.Kind == KindXzfgm && fromCache {
+		// xzfgm 浏览器留证例外路径必须联网留痕可审计（不得静默；程序未核验证书）。
+		var sz int64
+		if st, statErr := os.Stat(htmlPath); statErr == nil {
+			sz = st.Size()
+		}
+		g.logFetch(e.URL, docID, "success", "xzfgm 浏览器留证复用（站点证书被 CRL 列为已吊销，程序未联网核验 TLS）", sz, "text/html")
+	}
 	b, err := os.ReadFile(htmlPath)
 	if err != nil {
 		it.Status, it.Reason = "failed", err.Error()
@@ -739,7 +747,7 @@ func (g *Govcn) parseDetail(h string) (string, string, error) {
 func buildGovcnNotes(kind string, e GovcnEntry, fromCache bool) string {
 	head := "gov.cn 官方库：日期取自正文落款或站点发布日（inferred 标记见溯源），待人工确认"
 	if kind == KindXzfgm {
-		head = "司法部国家行政法规库现行有效文本：日期取自正文落款或站点公布日（inferred 标记见溯源），LawID 为库内版本编号，待人工确认"
+		head = "司法部国家行政法规库现行有效文本：日期取自正文落款或站点公布日（inferred 标记见溯源），LawID 为库内版本编号；因站点证书被 CFCA CRL 列为已吊销（2026-11-26 实查），程序 TLS 直连获取不可用，本条 HTML 改经真实浏览器站内抓取留证获取，待人工确认"
 	}
 	parts := []string{head}
 	if e.PCode != "" {

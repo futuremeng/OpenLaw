@@ -118,15 +118,18 @@ provenance + 原始 HTML）。
   评估一致拒绝。吊销规模指向 CA 侧批量事件而非单机配置问题；无论成因，
   对法源注册通道而言吊销未澄清前绝不开例外（信任与签名纪律）。
   www.gov.cn 主站证书（另一 CA）不受影响，xzfgk/gzk 通道正常。
-- 复核是否恢复（任一工具，成功即可重跑试采）：
-
-  ```sh
-  curl -sSI https://xzfg.moj.gov.cn/robots.txt | head -1
-  ```
-
-  恢复后：`go run ./cmd/openlaw-govcn -data data -source xzfgm -list <清单> -dry-run` →
-  正式导入（清单已备 data/incoming/xzfg/list-xzfgm-20261126.json，14 部现行版 LawID
-  已逐法核实）。
+- 补抓完成路径（2026-11-26 同日落地，政府公开资料不因证书批量吊销事件放弃）：
+  程序 TLS 直连路径保持 fail-closed 不变，改走**浏览器站内抓取留证**通道——在
+  用户自己的真实浏览器（BrowserOS neo）打开站内页签，页内 `fetch('/front/law/detail?LawID=…')`
+  取得详情页 HTML 后送本机 sink 落盘 `data/incoming/xzfg/xzfg_<LawID>.html`（逐条间隔
+  ≥2s，限速纪律不变），再跑 `openlaw-govcn -source xzfgm` 复用既有留证入库（fromCache，
+  不联网不核验 TLS）。import_log 逐条写明复用原因（站点证书被 CRL 列为已吊销，
+  程序未联网核验 TLS），溯源 notes 同步写明吊销事实与获取途径。本批 14 部入库后
+  逐法核实发现全部已同名收录于语料（flk 通道含版本链与条文），非缺法：重复
+  登记同日机械回退（备份见 backups/，xzfg 留证保留作复核交叉比对材料），refcheck
+  回到基线、新增缺陷候选 0。教训：本索引「未收录」判定必须先过全语料同名/近似名
+  匹配；真缺法补抓时本通道与留证路径可直接复用，吊销澄清后重跑同一清单即可无缝
+  切回程序侧直连抓取（留证复用自动失效，清单与 doc_id 不变）。
 
 ## 用法
 

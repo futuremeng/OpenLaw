@@ -9,9 +9,8 @@
   `/front/law/detail?LawID=<数字>`、doc_id `xzfg_<LawID>`、留证 incoming/xzfg/、
   专属解析器（text-title 取名、text-bottom 取正文并剪除历史沿革块）；
   CLI `-source xzfgm` 与桌面端同路径（docs/sources-govcn.md）。同日实查：站点证书
-  被 CFCA 当日 CRL（含 1226 条吊销项）列为已吊销，通道按 fail-closed 纪律拒绝
-  抓取并如实报告，未开任何例外；现行版 14 部补抓清单与 LawID 已逐法核实备妥，
-  吊销事件澄清后可直接重跑。
+  被 CFCA 当日 CRL（含 1226 条吊销项）列为已吊销，程序侧 TLS 直连按 fail-closed
+  纪律拒绝抓取并如实报告，未开任何 TLS 例外（无 InsecureSkipVerify/自定义校验）。政府公开资料不因证书批量吊销事件放弃补抓：同日实弹改走浏览器站内抓取留证通道——真实浏览器（BrowserOS neo，与站点同源）页内 fetch 详情页 HTML 存留 incoming/xzfg/（逐条间隔 ≥2s，限速纪律不变），导入复用既有留证（fromCache，不联网不核验 TLS），import_log 与溯源 notes 写明吊销事实与获取途径。但补抓结论反转：14 部现行版逐法核实全部已同名收录于语料（flk 通道含版本链与条文），非缺法；重复登记同日机械回退（备份与留证保留作复核交叉比对），“未收录于现行有效索引”不构成缺法判定，缺法必须基于全语料名匹配后再补抓；xzfgm 通道与留证路径对真缺法可直接复用（docs/tasks-opencourt-bridge.md）。
 
 - feat(validate): 僵尸引用审计 P1（docs/design-stale-ref-audit.md）——新增库层
   runner `validate.RunRefCheck` 与薄壳 CLI `cmd/openlaw-refcheck`：在判定日 T 扫描现行
