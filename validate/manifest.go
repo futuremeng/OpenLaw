@@ -97,8 +97,10 @@ func loadPrivateKey(path string) (ed25519.PrivateKey, error) {
 	return ed25519.NewKeyFromSeed(seed), nil
 }
 
-// BuildManifest 扫描数据目录下全部原始文档层（pdf/、docx/、txt/，存在才扫），
+// BuildManifest 扫描数据目录下全部原始文档层（pdf/、docx/、txt/、html/，存在才扫），
 // 重算 SHA-256 生成 manifest.json，使用私钥签名写入 manifest.sig，公钥写入 manifest/pubkey.hex。
+// html 层是部分语料（网页保存件）的唯一留证文件，不纳入则其引用方的缺陷候选
+// 会被 CheckDocument 整批降级为「证据不足」（实测真实语料 206 条），故与 pdf/docx 同权。
 // license/attribution 为空时用 DefaultLicense/DefaultAttribution（随签名覆盖）。
 func BuildManifest(dataDir, keyPath, license, attribution string) error {
 	if license == "" {
@@ -108,7 +110,7 @@ func BuildManifest(dataDir, keyPath, license, attribution string) error {
 		attribution = DefaultAttribution
 	}
 	entries := []FileEntry{}
-	for _, sub := range []string{"pdf", "docx", "txt"} {
+	for _, sub := range []string{"pdf", "docx", "txt", "html"} {
 		dir := filepath.Join(dataDir, sub)
 		if _, err := os.Stat(dir); err != nil {
 			continue

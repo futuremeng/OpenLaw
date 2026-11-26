@@ -35,6 +35,11 @@
   BuildManifest 直接拒为「私钥文件格式错误」；pack 侧加载点早已 TrimSpace，
   validate 是唯一例外。loadPrivateKey 现先 TrimSpace 再 hex 解码，非法密钥仍拒。
   新增 manifest_key_test.go：带换行密钥的 BuildManifest 验签通过、垃圾密钥拒绝。
+- feat(validate): manifest 纳入 html 留证层——BuildManifest 扫描面由 pdf/docx/txt
+  扩为含 html/。html 保存件是部分语料的唯一留证文件，此前真实语料 206 条缺陷
+  候选因引用方 html 断链被整批降级为「证据不足」；纳入后 CheckDocument 对其给出
+  真实链路判定，篡改防护与 pdf/docx 同权（OL-1007）。真实语料复跑：降级
+  206→0，缺陷候选 108→314。测试：html 层纳入前后断链如实、篡改命中哈希断言。
 
 ## v0.2.2（2026-11-23）
 
