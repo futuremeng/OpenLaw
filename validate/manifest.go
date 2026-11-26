@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/futuremeng/OpenLaw/hashutil"
@@ -87,7 +88,9 @@ func loadPrivateKey(path string) (ed25519.PrivateKey, error) {
 	if err != nil {
 		return nil, ErrKeyMissing
 	}
-	seed, err := hex.DecodeString(string(b))
+	// pack keygen 落盘的私钥带行尾换行（pack 侧加载点均 TrimSpace），此处必须
+	// 同样容忍：deploy.md 规定 manifest 与 pack 共用同一把独立存储私钥。
+	seed, err := hex.DecodeString(strings.TrimSpace(string(b)))
 	if err != nil || len(seed) != ed25519.SeedSize {
 		return nil, fmt.Errorf("私钥文件格式错误: %s", path)
 	}

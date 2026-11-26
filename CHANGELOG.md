@@ -30,6 +30,11 @@
   以报告为基准解相对链接，不可解析时如实显示条目编号）。release-process.md §3
   插入「引用审计闸口」步，Makefile 增 `refcheck-gate`。新增 validate/cmd 同包
   离线端到端测试；前端未动。
+- fix(validate): manifest 私钥容忍 pack keygen 的落盘换行——真实语料实测：发版用
+  `openlaw-pack keygen` 生成、deploy.md 约定共用的 ol-2026a 钥匙被 validate
+  BuildManifest 直接拒为「私钥文件格式错误」；pack 侧加载点早已 TrimSpace，
+  validate 是唯一例外。loadPrivateKey 现先 TrimSpace 再 hex 解码，非法密钥仍拒。
+  新增 manifest_key_test.go：带换行密钥的 BuildManifest 验签通过、垃圾密钥拒绝。
 
 ## v0.2.2（2026-11-23）
 
