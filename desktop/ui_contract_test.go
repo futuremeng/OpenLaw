@@ -343,10 +343,10 @@ func TestListRowsKeyboardOperable(t *testing.T) {
 			t.Errorf("%s 的条目行用了非交互元素（键盘不可达）：%s", src.name, m)
 		}
 	}
-	// 七个列表各产出一处按钮条目，一处都不能少（少一处即该列表键盘不可达）。
+	// 八个列表各产出一处按钮条目，一处都不能少（少一处即该列表键盘不可达）。
 	n := strings.Count(js, `<button type="button" class="item`) + strings.Count(js, `<button type="button" class="lawcard`)
-	if n != 7 {
-		t.Errorf("条目模板产出的按钮为 %d 处，应为 7 处（浏览/首页命中/条款/条文检索/例外/地区/部门法）", n)
+	if n != 8 {
+		t.Errorf("条目模板产出的按钮为 %d 处，应为 8 处（浏览/首页命中/条款/条文检索/例外/地区/部门法/引用审计）", n)
 	}
 	if !strings.Contains(html, `id="detail" class="hidden" tabindex="-1"`) {
 		t.Error(`详情列必须 tabindex="-1"：键盘激活条目后焦点要能进右列，否则详情既读不到也滚不动`)

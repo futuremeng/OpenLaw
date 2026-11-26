@@ -21,6 +21,12 @@ make test    # 含四类必测：解析、日期边界、断链、哈希失败 +
 
 发布说明必须写明：新增法规数量、失效法规数量、待人工确认数量、已知冲突数量。
 
+pack 发布前另过引用审计闸口（设计见 docs/design-stale-ref-audit.md §7/§10）：
+`openlaw-refcheck -data data -T <发布日> -diff data/reports/findings-prev.jsonl
+-out data/reports/findings-new.jsonl -html data/reports/findings.html`；
+退出码 0 = 通过，3 = 存在新增缺陷候选（禁止发布，逐条在桌面「引用审计」面板
+人工落判或修复引用后复跑），2 = 参数/库打不开；只读复跑不写库。
+
 ## 3. 离线更新包（16.2，后续版本实现完整包体）
 
 ```text
@@ -49,12 +55,19 @@ regions / since / until / doc_count`（随签名保护；缺字段 = 旧整包�
               openlaw-pack build -kind base -regions 44  -pack-id base-44-<YYYYMMDD> …（各省同理）
               openlaw-pack build -kind delta -since … -until … -pack-id delta-<起-止> …
 2. 归档       openlaw-pack archive -pack dist/base-cn
-3. 签名目录   openlaw-pack index -index dist/index -key <私钥> \
+3. 引用审计闸口  openlaw-refcheck -data data -T <发布日> \
+                -diff data/reports/findings-prev.jsonl \
+                -out data/reports/findings-new.jsonl \
+                -html data/reports/findings.html
+              # 退出码 0=通过；3=新增缺陷候选，禁止发布，落判/修复后复跑；
+              # 报告页每条问题带指向留证原文与官方 PDF 的链接；
+              # 发布后把 findings-new 归档为下次发布的 prev 基准
+4. 签名目录   openlaw-pack index -index dist/index -key <私钥> \
                 -url-base https://github.com/futuremeng/OpenLaw/releases/download/packs-<YYYYMMDD> \
                 dist/*.zip          # 产出 index.json + index.sig（与包同一密钥签名）
-4. 发布       把 index.json、index.sig 与各 zip 作为该 Release 的资产上传；
+5. 发布       把 index.json、index.sig 与各 zip 作为该 Release 的资产上传；
               发版流水线同时把公钥内置进 pack/official.go（officialPubkeys）。
-5. 自检       openlaw-pack index-verify -index dist/index
+6. 自检       openlaw-pack index-verify -index dist/index
 ```
 
 二进制与 CLI 发布（v0.2.0 起）由 `.github/workflows/release.yml` 自动执行：

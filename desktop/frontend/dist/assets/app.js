@@ -145,13 +145,13 @@ function toast(msg) {
 let ws = localStorage.getItem("ol-ws") === "maint" ? "maint" : "main";
 const MAIN_NAV = ["nav-group-main", "nav-home", "nav-browse", "nav-search", "nav-verify"];
 const MAINTAIN_NAV = ["nav-group-maintain", "nav-exit-maintain", "nav-overview",
-  "nav-review", "nav-region", "nav-subject", "nav-collect", "nav-pack"];
+  "nav-review", "nav-region", "nav-subject", "nav-citation", "nav-collect", "nav-pack"];
 // 顶栏面包屑：当前位置 + 当前生效的筛选摘要。用户随时能看到「自己在哪、看的是不是筛过的」。
 // 维护工作区内面包屑根改报「维护法规库」——位置如实反映工作区。
 const PANEL_TITLE = {
   home: "关键词检索", browse: "按条件筛选", search: "条文检索", verify: "核验引用", setup: "初始化法规库",
   overview: "库总览", review: "智能审核", region: "地域标引", subject: "部门法标引", collect: "获取最新法规",
-  pack: "离线更新包",
+  citation: "引用审计", pack: "离线更新包",
 };
 function setCrumb(p) {
   const root = $("#crumb-root");
@@ -176,6 +176,7 @@ function showPanel(p) {
   if (p === "review") loadReview();
   if (p === "region") { loadRegionStats(); loadRegionQueue(); rgBulkLock(); } // 回到面板，旧预览范围作废
   if (p === "subject") { loadSubjectStats(); loadSubjectQueue(); sjBulkLock(); } // 同上：部门法标引
+  if (p === "citation") { loadCitStats(); citBulkLock(); } // 同上：引用审计，旧预览范围作废
   if (p === "collect") { loadSources(); loadTasks(); loadTasksTick(); }
   if (p === "pack") loadPackPanel();
 }
@@ -194,7 +195,7 @@ function applyWorkspace() {
   // 只读查询版：不给写路径的入口（复核/标引/采集面板在维护组内，整组收起；
   // 取数与库总览仍可达——只读用户同样要能装包与查看本机数据状态）。
   if (edition === "reader") {
-    ["nav-review", "nav-region", "nav-subject", "nav-collect"].forEach((id) => { const el = $("#" + id); if (el) el.hidden = true; });
+    ["nav-review", "nav-region", "nav-subject", "nav-citation", "nav-collect"].forEach((id) => { const el = $("#" + id); if (el) el.hidden = true; });
   }
 }
 // 发行版档位（-edition reader|full）：reader 隐藏维护入口，full 全量。
@@ -1698,6 +1699,179 @@ $("#rg-b-preview").addEventListener("click", rgBulkPreview);
 $("#rg-b-apply").addEventListener("click", rgBulkApply);
 ["rg-b-prov", "rg-b-verdict"].forEach((id) =>
   $("#" + id).addEventListener("change", () => rgBulkLock("条件已改动，请重新查看范围后再执行。")));
+
+/* ---------- 维护 · 引用审计（机器候选 → 人工落判；扫描不写库） ---------- */
+// 问题类型与结论的中文口径；kind 码只作数据键，不得流入可见文案。
+const CT_KIND_TEXT = {
+  cited_law_repealed: "引用了已废止的法规",
+  cited_article_moved: "所指条文已改号或并入",
+  cited_article_missing: "所指条文号不存在",
+  ambiguous: "法名有歧义 · 须人工消歧",
+  unresolved: "被引法规未入库 · 数据覆盖不全",
+  cited_status_unknown: "效力状态未知",
+  cited_not_yet: "尚未生效",
+};
+const CT_VERDICT_TEXT = { defect: "已确认缺陷", intended: "预期内", false_positive: "误报" };
+function citBadge(f) {
+  const v = f.triage && f.triage.verdict;
+  if (v === "defect") return '<span class="badge no">已确认缺陷</span>';
+  if (v) return '<span class="badge ok">' + escapeHTML(CT_VERDICT_TEXT[v] || "已落判") + "</span>";
+  return '<span class="badge pend">待分诊</span>';
+}
+let citFlags = [];
+let citSelected = "";
+let citBulkN = -1; // 最近一次干跑计数；执行时带回核对
+
+async function loadCitStats() {
+  try {
+    const st = await app().RefAuditStats();
+    if (!st.total) {
+      $("#ct-stats").textContent = "本机审计表还没有落判记录：候选需扫描后逐条落判，或经命令行落库。";
+      setNavCount("#cnt-citation", 0, false);
+      return;
+    }
+    $("#ct-stats").innerHTML = `<span>落判记录 <b>${num(st.total)}</b></span>` +
+      `<span>待分诊 <b>${num(st.pending)}</b></span>` +
+      `<span>已确认缺陷 <b>${num(st.defect)}</b></span>` +
+      `<span>预期内 <b>${num(st.intended)}</b></span>` +
+      `<span>误报 <b>${num(st.false_positive)}</b></span>`;
+    setNavCount("#cnt-citation", st.pending, false);
+  } catch (e) { $("#ct-stats").textContent = "审计统计读取失败：" + (e.message || e); }
+}
+
+async function citScan() {
+  const btn = $("#ct-run");
+  btn.disabled = true; $("#ct-info").textContent = "扫描中…";
+  try {
+    citFlags = (await app().RefAuditRun($("#ct-t").value.trim())) || [];
+    citSelected = "";
+    const tool = citFlags.length ? citFlags[0].tool : null;
+    $("#ct-info").textContent = tool
+      ? `候选 ${num(citFlags.length)} 条 · 判定日 ${escapeHTML(tool.T)}（依据：${escapeHTML(tool.T_source)}） · 数据批次标识 ${tool.corpus_release ? escapeHTML(tool.corpus_release) : "缺失（这批数据未标注发布批次）"}`
+      : `扫描完成：候选 ${num(citFlags.length)} 条`;
+    citBulkLock();
+    loadCitStats(); loadCitList();
+  } catch (e) {
+    $("#ct-info").textContent = "";
+    $("#ct-list").innerHTML = '<p class="bad">' + escapeHTML(e.message || e) + "</p>";
+  } finally { btn.disabled = false; }
+}
+
+function citMatch(f, state) {
+  const v = f.triage && f.triage.verdict;
+  if (state === "pending") return !v;
+  if (!state) return true;
+  return v === state;
+}
+
+function loadCitList() {
+  const rows = citFlags.filter((f) => citMatch(f, $("#ct-state").value));
+  $("#ct-list").innerHTML = rows.map((f) => {
+    const ci = f.citing || {}, cd = f.cited || {};
+    return `
+      <button type="button" class="item ${f.flag_id === citSelected ? "sel" : ""}" data-flag="${escapeHTML(f.flag_id)}">
+        <span class="t">${escapeHTML(ci.law_name || "")} ${escapeHTML(ci.article_no || "")} → ${escapeHTML(cd.written_name || "")}${escapeHTML(cd.written_article_no || "")} ${citBadge(f)}</span>
+        <span class="m">${escapeHTML(CT_KIND_TEXT[f.kind] || "类型未知")}${f.defect_candidate ? " · 计入缺陷候选" : " · 不计入缺陷候选"}</span>
+      </button>`;
+  }).join("") || (citFlags.length
+    ? '<p class="muted">没有符合筛选的候选。</p>'
+    : '<p class="muted">尚未扫描：点「运行审计扫描」产出候选。扫描只读，不改动法规库。</p>');
+  document.querySelectorAll("#ct-list .item").forEach((el) => el.addEventListener("click", () => showCitPreview(el.dataset.flag)));
+}
+
+async function showCitPreview(flagID) {
+  citSelected = flagID;
+  document.querySelectorAll("#ct-list .item").forEach((x) => x.classList.toggle("sel", x.dataset.flag === flagID));
+  const f = citFlags.find((x) => x.flag_id === flagID) || {};
+  const ci = f.citing || {}, cd = f.cited || {};
+  let log = [];
+  try { log = (await app().RefAuditLog(flagID)) || []; }
+  catch (e) { log = ["审计流水读取失败：" + (e.message || e)]; }
+  const p = [];
+  p.push(`<h3>${escapeHTML((ci.law_name || "") + " " + (ci.article_no || ""))}</h3>`);
+  p.push(`<p class="muted">引用方条目编号 ${escapeHTML(ci.article_id || "缺失/未知")}${ci.doc_id ? " · 出处条目 " + escapeHTML(ci.doc_id) : ""}</p>`);
+  if (ci.quote_span && ci.quote_span.text) p.push(`<p><b>引文：</b>「${escapeHTML(ci.quote_span.text)}」</p>`);
+  p.push(`<p><b>被引：</b>${escapeHTML(cd.written_name || "缺失/未知")}${cd.written_article_no ? " " + escapeHTML(cd.written_article_no) : ""}${cd.law_id ? " · 条目编号 " + escapeHTML(cd.law_id) : ""} · 判定日状态：${escapeHTML(cd.law_status_at_T || "未知")}</p>`);
+  p.push(`<p><b>问题类型：</b>${escapeHTML(CT_KIND_TEXT[f.kind] || "类型未知")}${f.defect_candidate ? "（计入缺陷候选）" : "（不计入缺陷候选）"}</p>`);
+  if (f.hint === "intended_candidate") p.push('<p class="muted">引文含过渡期表述，可能属预期内——机器只提示，结论由人工给出。</p>');
+  if (cd.candidates && cd.candidates.length) {
+    p.push("<p><b>并列候选（须人工消歧，系统不自动采信）：</b></p><ul class=\"log\">" + cd.candidates.map((c) =>
+      `<li>${escapeHTML(c.name || "")}（条目编号 ${escapeHTML(c.law_id || "?")}）</li>`).join("") + "</ul>");
+  }
+  if (cd.current_article && !cd.current_article.exists) p.push('<p class="muted">现行版本里没有这个条号。</p>');
+  if (cd.last_version_having_it) {
+    const v = cd.last_version_having_it;
+    p.push(`<p class="muted">最后含该条的版本：${escapeHTML(v.version_no || v.version_id)}（${escapeHTML(v.effective)} 起${v.expire ? "，" + escapeHTML(v.expire) + "止" : ""}；出处条目 ${escapeHTML(v.doc_id || "?")}）</p>`);
+  }
+  if (f.blame) {
+    const cb = f.blame.changed_by;
+    p.push(`<p class="muted">版本边界由谁写成：${cb ? escapeHTML(cb.name || cb.law_id) + "（" + escapeHTML(cb.relation) + "，关联" + (cb.confirm_status === "confirmed" ? "已复核确认" : "待复核") + "）" : "无已确认关联"}${f.blame.note ? " · " + escapeHTML(f.blame.note) : ""}</p>`);
+  }
+  const chain = f.chain && f.chain.status;
+  if (chain === "ok") p.push('<p class="muted">溯源核验：通过。每条证据都带条目编号与内容指纹，可回官方文件复验。</p>');
+  else if (chain === "broken") p.push('<p class="muted">证据不足：引用方留证断链，不进缺陷计数。请先在「库总览」跑数据自检补齐后重扫。</p>');
+  else p.push('<p class="muted">本次未执行溯源核验，证据以证书为准，缺陷数偏乐观。</p>');
+  const tr = f.triage || {};
+  if (tr.verdict) p.push(`<p><b>分诊记录：</b>${escapeHTML(CT_VERDICT_TEXT[tr.verdict] || "已落判")}（复核人 ${escapeHTML(tr.reviewer || "未署名")}，<span${utcTitle(tr.at)}>${escapeHTML(fmtWhen(tr.at))}</span>）：${escapeHTML(tr.reason || "未记录依据")}</p>`);
+  else p.push('<p class="muted">分诊记录：暂无。机器候选未经人工落判前一律待复核，不算缺陷。</p>');
+  p.push('<h4>审计流水</h4><ul class="log">' + (log.map((x) => "<li>" + escapeHTML(x) + "</li>").join("") || '<li class="muted">暂无</li>') + "</ul>");
+  $("#ct-preview").innerHTML = p.join("");
+}
+
+async function citJudge(verdict) {
+  if (!citSelected) return toast("请先在左侧点选候选");
+  const reviewer = "本机用户", reason = $("#ct-reason").value.trim();
+  if (!reason) return toast("落判须填写结论依据（复核人自动记为本机用户）");
+  try {
+    const sum = await app().JudgeRef([citSelected], verdict, reviewer, reason);
+    toast(`已落判：确认缺陷 ${num(sum.defect)} · 预期内 ${num(sum.intended)} · 误报 ${num(sum.false_positive)} · 清除落判 ${num(sum.reset)}`);
+    loadCitStats(); loadCitList(); showCitPreview(citSelected);
+  } catch (e) { toast("落判失败：" + (e.message || e)); }
+}
+$("#ct-run").addEventListener("click", citScan);
+$("#ct-state").addEventListener("change", loadCitList);
+$("#ct-defect").addEventListener("click", () => citJudge("defect"));
+$("#ct-intended").addEventListener("click", () => citJudge("intended"));
+$("#ct-false").addEventListener("click", () => citJudge("false_positive"));
+$("#ct-reset").addEventListener("click", () => citJudge("reset"));
+
+// 批量锁定与地域/部门法面板同纪律：预览解锁、条件一改即作废、执行带回 expected。
+function citBulkLock(note) {
+  citBulkN = -1;
+  const b = $("#ct-b-apply");
+  if (b) b.disabled = true;
+  if (note) $("#ct-b-info").textContent = note;
+}
+async function citBulkPreview() {
+  citBulkLock("");
+  try {
+    const n = await app().RefBulkPreview($("#ct-b-kind").value);
+    citBulkN = n;
+    const btn = $("#ct-b-apply");
+    if (btn) btn.disabled = !(n > 0); // 0 条可处理时执行没有意义，保持锁定并如实说明
+    $("#ct-b-info").textContent = n > 0
+      ? `会影响 ${num(n)} 条已入库的待分诊候选。核对无误后再点「执行批量落判」。`
+      : "按所选条件没有已入库的待分诊候选，无需执行。未入库的候选请扫描后逐条落判。";
+  } catch (e) { $("#ct-b-info").textContent = "读取失败：" + (e.message || e); }
+}
+async function citBulkApply() {
+  if (citBulkN < 0) return toast("请先点「先看看会影响多少条」，确认范围后再执行");
+  const reviewer = "本机用户", reason = $("#ct-reason").value.trim();
+  if (!reason) return toast("批量落判须填写结论依据（复核人自动记为本机用户）");
+  try {
+    const sum = await app().RefBulkApply($("#ct-b-kind").value, $("#ct-b-verdict").value, reviewer, reason, citBulkN);
+    toast(`批量完成：确认缺陷 ${num(sum.defect)} · 预期内 ${num(sum.intended)} · 误报 ${num(sum.false_positive)}`);
+    citBulkLock("已执行；若要再处理一批，请重新查看范围。");
+    loadCitStats(); loadCitList();
+  } catch (e) {
+    citBulkLock("已中止：条目有变动或条件不符，请重新查看范围。");
+    toast("批量失败：" + (e.message || e));
+  }
+}
+$("#ct-b-preview").addEventListener("click", citBulkPreview);
+$("#ct-b-apply").addEventListener("click", citBulkApply);
+["ct-b-kind", "ct-b-verdict"].forEach((id) =>
+  $("#" + id).addEventListener("change", () => citBulkLock("条件已改动，请重新查看范围后再执行。")));
 
 /* ---------- 维护 · 部门法标引（机器建议 → 人工落判；文档形态全自动只读） ---------- */
 const SJ_CONF_TEXT = {

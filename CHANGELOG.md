@@ -2,6 +2,35 @@
 
 本项目遵循 Semantic Versioning：主版本=数据模型或 SDK 接口不兼容变更（必须附迁移脚本，迁移前自动备份）；次版本=新增能力；修订版本=修复。详见 docs/release-process.md。
 
+## Unreleased
+
+- feat(validate): 僵尸引用审计 P1（docs/design-stale-ref-audit.md）——新增库层
+  runner `validate.RunRefCheck` 与薄壳 CLI `cmd/openlaw-refcheck`：在判定日 T 扫描现行
+  有效条文中的《X》第N条式跨法引用，按目标法规/条文在 T 的时效分桶（已废止/已改号/
+  缺号/歧义/未入库/状态未知/尚未生效），产出 findings.jsonl 证书与可选 HTML 报告；
+  证书带条目编号与 SHA-256 可回官方留证文件反查，--diff 报相对上一版的增量。
+  默认只读试采不写库（与数据自检同路径的 validate_log 除外，只读连接下如实声明未写入）；
+  T 绝不取本机时间（-T > 语料标注 > 语料内最晚版本生效日，依据随报告输出）；
+  unresolved/ambiguous/断链一律不进缺陷计数，缺陷候选全部 pending 交人工落判（P2）。
+  门禁：gofmt/build/vet/`go test ./... -count=1` 全绿；validate 包新增判据锁测试
+  TestRefCheck*；空库冒烟：无 -T 拒答、非法 -T 拒答、零库如实报零。
+- feat(desktop): 僵尸引用审计 P2——schema v12 新增审计表 ref_flag + 审计流水
+  ref_flag_log（加法式新表、免迁移）；新增 `validate.RefApply/RefJudge/RefReviewBulk`
+  等库层入口：重跑不推翻人工落判、撤销只删机器写入行且审计保留、落判强制
+  署名+依据、批量先干跑且范围变化即中止。CLI 增 -apply/-undo（仅此开可写连接）；
+  桌面维护区新增「引用审计」面板：扫描只读产候选，逐条/批量人工落判，侧栏
+  待分诊计数，reader 版不给入口。门禁：条目模板按钮 7→8 处，绑定契约
+  测试覆盖 6 个新入口；桌面与 validate 包均带同包测试。
+- feat(validate): 僵尸引用审计 P3——发布闸口接入 pack 发版流水线
+  （docs/design-stale-ref-audit.md §7/§10）：库层 `validate.RefGate` 只数 `-diff`
+  新增里的缺陷候选；CLI 退出码固定 0=通过 / 2=错误 / 3=红灯（新增缺陷候选
+  禁止发布，unresolved/ambiguous 与断链降级的新增如实列出但不阻断），基准
+  缺失按首次审计全量判定并如实声明；HTML 报告新增问题明细节，每条可点回
+  引用方/现行版本/末含所引条文版本/归因决定留证文件（按 document.file_path
+  以报告为基准解相对链接，不可解析时如实显示条目编号）。release-process.md §3
+  插入「引用审计闸口」步，Makefile 增 `refcheck-gate`。新增 validate/cmd 同包
+  离线端到端测试；前端未动。
+
 ## v0.2.2（2026-11-23）
 
 - fix(desktop): panic 不再静默——窗口主链路的 panic 先把报告（UTC 时间、程序

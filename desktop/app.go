@@ -53,6 +53,11 @@ type App struct {
 	// 远程数据包目录缓存（packs.go）：仅由用户显式刷新，安装任务据此校验所选包。
 	packsMu      sync.Mutex
 	packsCatalog *pack.Catalog
+
+	// 引用审计证书缓存（refaudit.go）：最近一次扫描的机器 flag，供逐条落判取证据；
+	// 只影响落判入口能否取到证书，不影响审计与库层写纪律。
+	refMu   sync.Mutex
+	refLast []validate.RefFlag
 }
 
 func NewApp(dataDir string) *App {

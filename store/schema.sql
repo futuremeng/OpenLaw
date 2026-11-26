@@ -416,3 +416,48 @@ INSERT OR IGNORE INTO dict_doc_form(code,name,jurisdiction) VALUES
   ('EU-REC','建议','EU'),('EU-OPN','意见','EU'),('EU-TRT','条约','EU'),
   ('US-ACT','法律（Act）','US'),('US-PL','公法（Public Law）','US'),
   ('US-EO','行政命令','US'),('US-CFR','规章（CFR）','US'),('US-TRT','条约','US');
+
+-- ============ v12 僵尸引用审计落库（docs/design-stale-ref-audit.md §6.4） ============
+
+-- ref_flag flag 证书落库（引用审计 P2）。机器重跑只 upsert 机器列
+-- （kind/hint/defect/存在性），人工落判四列由 WHERE reviewer IS NULL 护栏保护，
+-- 与 region_* 写入守卫同纪律——重跑不得推翻人工结论。verdict 空 = 待复核，
+-- 界面必须显示「待复核」而非留白。cited_law_id 空 = 被引法规未入库（unresolved）
+-- 或未消歧（ambiguous）；citing_article_id 是证书锚点，正常写入链路不删条文行。
+-- 刻意不加 CHECK（同 v4/v7 策略）：取值合法性放应用层与门禁测试。
+CREATE TABLE IF NOT EXISTS ref_flag (
+  flag_id     TEXT PRIMARY KEY,          -- sha1(条目编号|被引法规|书写标记|kind) 前 12 位，机器生成
+  kind        TEXT NOT NULL,
+  hint        TEXT,                      -- intended_candidate：复核面线索，只提示不改判
+  defect      INTEGER NOT NULL DEFAULT 0,-- 机器缺陷候选（0/1）；最终缺陷数由人工落判给出
+  citing_article_id TEXT NOT NULL REFERENCES article(article_id),
+  cited_law_id      TEXT REFERENCES law(law_id),
+  written_name       TEXT,               -- 文中书写的被引法名（分诊展示用）
+  written_article_no TEXT,               -- 书写条号；空 = 法级引用
+  corpus_release TEXT NOT NULL,          -- 本 flag 所属语料发布标识；空 = 未标注（界面显示缺失）
+  verdict     TEXT,                      -- defect|intended|false_positive|NULL(=pending)
+  reviewer    TEXT,                      -- 人工落判署名；空 = 仅机器建议
+  reason      TEXT,                      -- 结论依据
+  reviewed_at TEXT
+);
+
+-- ref_flag_log flag 审计（与 region_log 同构；flag_id 刻意不带外键——撤销机器批次
+-- 要删 flag 行，审计历史不得被连带删除）。机器写入 actor 固定 openlaw-refcheck
+-- 且 reviewer 留空；人工落判必须署名 + 依据（机器不裁决，AGENTS.md）。
+CREATE TABLE IF NOT EXISTS ref_flag_log (
+  log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  flag_id TEXT NOT NULL,
+  kind    TEXT,
+  action  TEXT NOT NULL CHECK (action IN ('suggest','verdict','reset','undo')),
+  from_verdict TEXT,
+  to_verdict   TEXT,
+  source  TEXT NOT NULL,               -- auto|manual
+  actor   TEXT NOT NULL,               -- 机器固定 openlaw-refcheck；人工必须署名
+  reason  TEXT,
+  batch_id TEXT,                       -- 机器写入/撤销的批次号（-undo 依此回滚）
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_ref_flag_citing ON ref_flag(citing_article_id);
+CREATE INDEX IF NOT EXISTS idx_ref_flag_verdict ON ref_flag(verdict);
+CREATE INDEX IF NOT EXISTS idx_ref_flag_log_batch ON ref_flag_log(batch_id); -- 按批次撤销

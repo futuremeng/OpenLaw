@@ -760,6 +760,55 @@ OpenCourt 通过 `import github.com/futuremeng/OpenLaw/sdk` 进程内调用（�
 **对消费方的影响**：SDK 接口无变化；v10 是加法式新表，只读入口读 v9 语料不受影响
 （`UsageAvailable` 为 false 时界面必须显示「本机尚未记录」而不是 0）。
 
+## 阶段进展 · 僵尸引用审计 P1/P2（2026-11-25）
+
+把 global-law 式「用数据发现可验证问题」的思路落到中文法规语料（设计唯一依据
+见 docs/design-stale-ref-audit.md）：
+
+- 新增库层 runner `validate.RunRefCheck`（validate/refcheck.go）与薄壳 CLI
+  `cmd/openlaw-refcheck`：在判定日 T 扫现行有效条文中的《X》第N条式跨法引用，
+  按目标在 T 的时效分桶（已废止/已改号/缺号/歧义/未入库/状态未知/尚未生效），
+  产出 findings.jsonl 证书（带条目编号与 SHA-256，可回官方留证文件反查）；
+  `-diff` 报相对上一版增量，新增即红灯。
+- T 绝不取本机时间：-T > meta corpus_release_date > 语料内最晚版本生效日，
+  依据随报告输出；law_status 视图不可参数化，时效一律 Go 侧按 T 判。
+- 默认只读试采不写库；缺陷候选全部 pending，真实缺陷由人工落判；
+  unresolved/ambiguous/断链不进缺陷计数。
+
+P2（落库 + 桌面分诊，design §6.4）：
+
+- schema v12 新增 `ref_flag`（候选行 + 落判槽）与 `ref_flag_log`（审计流水）；
+  加法式新表、免迁移；flag_id 有意不带外键——撤销批次不得连带删审计历史。
+- 新增 `validate/refstore.go`：`RefApply` upsert 重跑不推翻人工结论、带批次号可
+  撤销（只删机器写入行）；`RefJudge`/`RefReviewBulk` 库层强制署名+依据，批量先
+  干跑计数、执行时数不符即中止；`RefLog` 审计文案白话如实。
+- CLI `openlaw-refcheck` 增 `-apply`（落库并给可撤销批次号）与 `-undo <批次号>`
+  （不带 -apply 仅干跑计数）；仅此两模式打开可写连接，其余维持只读试采语义。
+- 桌面「引用审计」面板（维护工作区）：扫描只读不写库，候选逐条人工落判
+  （确认缺陷/预期内/误报/清除），复核人自动记本机用户+依据必填；批量按问题
+  类型先干跑解锁、条件一改即作废；侧栏待分诊计数；reader 版不给入口。
+- 门禁：条目模板按钮 7→8 处；`desktop/refaudit_test.go` + `validate/refstore_test.go`
+  锁住重跑不推翻人工结论、撤销不删已落判行、旧预览数不得再授权。
+
+P3（发布闸口，design §7/§10）：
+
+- 库层 `validate.RefGate`：只数 `-diff` 新增里的缺陷候选（Defect=true）；
+  unresolved/ambiguous 新增与断链降级如实列出但不阻断——它们是覆盖与消歧问题。
+- CLI 退出码固定为 0=通过 / 2=参数与 IO 错误 / 3=红灯（新增缺陷候选）；
+  基准缺失按首次审计全量判定并如实声明；只读语义不变（红灯不写库）。
+- HTML 报告新增「问题明细」表：每条带中文类型、引用方条文与引文、被引写法
+  （T 日状态）、溯源链、落判状态，并指向引用方/现行版本/末含所引条文版本/归因
+  决定留证文件；留证路径按 document.file_path 以报告为基准解相对链接，
+  路径不可解析时如实显示条目编号不编链接。
+- 发布接线：release-process.md §3 发版流水线插入「引用审计闸口」步（签名前，
+  退出码非 0 禁止发布，findings-new 归档为下次基准）；Makefile 新增 `refcheck-gate`。
+- 测试：validate 侧 RefGate 只数缺陷、真实布景端到端红灯、明细链接；cmd 侧
+  真实语料布景端到端退出码（缺陷新增=3、重跑=0、unresolved=0、首次基准缺失仍
+  判定、错误=2）。前端与绑定本轮未动。
+
+**对消费方的影响**：SDK 接口无变化；schema v12 为加法式新表（免迁移，旧库自动
+补齐）；新命令与面板不参与发布包。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。

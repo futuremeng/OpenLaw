@@ -46,7 +46,11 @@ import (
 // （文档形态，全自动机器判定）；新表 dict_subject/dict_doc_form/subject_log、派生视图
 // law_status（时效五态，纯派生不缓存）与索引。加法式：不加 CHECK、不重建表。
 // 只读消费方读 v10 语料时新列/视图缺失，标引与时效层按「未标注/未知」如实处理。
-const SchemaVersion = "11"
+// v12（2026-11）：僵尸引用审计落库（docs/design-stale-ref-audit.md §6.4）——新表
+// ref_flag（flag 证书与人工落判）/ ref_flag_log（批次审计，可 -undo）+ 三索引。
+// 加法式：仅新表经 schemaSQL IF NOT EXISTS 自动补齐，无需结构迁移。只读消费方读
+// v11 语料时该表不存在，引用审计层按「本机尚未记录」如实处理，不得渲染成 0。
+const SchemaVersion = "12"
 
 // OL-8 版本协商（docs/tasks-opencourt-bridge.md）：
 //   - SchemaMax：本 SDK 可支持的最高 schema（高于它一律 fail-closed：不迁移、

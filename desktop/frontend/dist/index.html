@@ -27,6 +27,7 @@
       <button class="nav" id="nav-review" data-panel="review" data-icon="shield" hidden>智能审核<span class="cnt warn" id="cnt-review"></span></button>
       <button class="nav" id="nav-region" data-panel="region" data-icon="pin" hidden>地域标引<span class="cnt" id="cnt-region"></span></button>
       <button class="nav" id="nav-subject" data-panel="subject" data-icon="rows" hidden>部门法标引<span class="cnt" id="cnt-subject"></span></button>
+      <button class="nav" id="nav-citation" data-panel="citation" data-icon="shield" hidden>引用审计<span class="cnt" id="cnt-citation"></span></button>
       <button class="nav" id="nav-collect" data-panel="collect" data-icon="download" hidden>获取最新法规<span class="dot" id="dot-collect" hidden></span></button>
       <button class="nav" id="nav-pack" data-panel="pack" data-icon="box" hidden>离线更新包</button>
     </nav>
@@ -445,6 +446,66 @@
           </div>
           <span id="sj-b-info" class="muted"></span>
           <p class="muted small">一次最多处理 500 条；预览与执行之间条目有变动即中止，请重新预览。复核人自动记为本机用户。</p>
+        </div>
+      </details>
+    </section>
+
+
+    <!-- 维护 · 引用审计（扫描只产候选证书不写库；缺陷由人工署名落判，进审计流水） -->
+    <section id="panel-citation" class="panel hidden">
+      <header class="page-head">
+        <h1>引用审计</h1>
+        <p class="lead">扫描现行有效条文里指向已废止、已改号条文的引用：机器只出候选证书、不裁决；候选经人工落判才算缺陷（复核人自动记为本机用户）。</p>
+      </header>
+      <div id="ct-stats" class="qstats"></div>
+      <div class="toolbar">
+        <button id="ct-run">运行审计扫描</button>
+        <input id="ct-t" placeholder="判定日 YYYY-MM-DD（留空取法规库数据标注）" size="14"/>
+        <select id="ct-state">
+          <option value="">全部候选</option>
+          <option value="pending">待分诊</option>
+          <option value="defect">已确认缺陷</option>
+          <option value="intended">预期内</option>
+          <option value="false_positive">误报</option>
+        </select>
+        <span id="ct-info"></span>
+      </div>
+      <div class="split">
+        <div id="ct-list" class="list"></div>
+        <div id="ct-preview" class="preview"><p class="muted">运行扫描后点选左侧候选，查看引文原文、被引条文在判定日的状态与分诊记录。候选不等于缺陷：未经人工落判前一律待复核。</p></div>
+      </div>
+      <h2 class="step"><span class="n">1</span>对这一条给出结论</h2>
+      <div class="toolbar">
+        <label>结论依据 <input id="ct-reason" placeholder="必填（一句话即可，进审计流水）"/></label>
+        <button id="ct-defect" class="warn">确认缺陷</button>
+        <button id="ct-intended" class="ok">预期内</button>
+        <button id="ct-false">误报</button>
+        <button id="ct-reset">清除落判</button>
+      </div>
+      <details class="disclose">
+        <summary data-icon="chevron">批量落判（按问题类型 · 须先看范围再执行）</summary>
+        <div class="form">
+          <label>问题类型 <select id="ct-b-kind">
+            <option value="">全部待分诊</option>
+            <option value="cited_law_repealed">引用了已废止的法规</option>
+            <option value="cited_article_moved">所指条文已改号或并入</option>
+            <option value="cited_article_missing">所指条文号不存在</option>
+            <option value="ambiguous">法名有歧义 · 须人工消歧</option>
+            <option value="unresolved">被引法规未入库 · 数据覆盖不全</option>
+            <option value="cited_status_unknown">效力状态未知</option>
+            <option value="cited_not_yet">尚未生效</option>
+          </select></label>
+          <label>结论 <select id="ct-b-verdict">
+            <option value="defect">确认缺陷</option>
+            <option value="intended">预期内</option>
+            <option value="false_positive">误报</option>
+          </select></label>
+          <div class="rowbtns">
+            <button id="ct-b-preview">先看看会影响多少条</button>
+            <button id="ct-b-apply" class="ok" disabled>执行批量落判</button>
+          </div>
+          <span id="ct-b-info" class="muted"></span>
+          <p class="muted small">批量只作用于已写入审计表的候选（经命令行落库或逐条落判写入的）；尚未入库的候选请先扫描后逐条落判。一次最多处理 500 条；预览与执行之间条目有变动即中止。清除落判不适用于批量。复核人自动记为本机用户。</p>
         </div>
       </details>
     </section>

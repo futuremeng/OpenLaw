@@ -76,13 +76,15 @@ OpenLaw/
     openlaw-govcn/    # CLI：gov.cn 官方法规库导入（行政法规库 + 国家规章库；人工清单 + 详情页合规抓取 + TRS 正文解析，默认离线）
     openlaw-govlist/  # CLI：国家规章库清单浏览采集（经本机 BrowserOS neo 人在环代理浏览官方列表页；默认离线、回环硬校验、限速护栏）
     openlaw-check/    # 每日哈希重算 + 签名校验 + 断链清单
+    openlaw-refcheck/ # CLI：僵尸引用审计（现行条文指向已废止/已改号条文的证书式发现；
+                      #   默认只读试采，-diff 报增量；-apply 落审计表，-undo 按批次撤销机器行）
   desktop/      # 桌面客户端「开源法律法规数据库」（Wails v2；三栏：左列导航+筛选栏、
                 #   中列面板列表、右列共享原文详情带一键纠正工具条；主工作区：关键词检索/
                 #   按条件筛选/条文检索+修订沿革/核验引用（粘贴一段引用即核验，六态逐态给下一步）；
                 #   独立维护工作区（左列底部
                 #   「维护法规库」入口，公众/专业模式切换已撤除）：库总览/
                 #   智能审核（双智能体自审，人工只纠正例外）/地域标引/部门法标引（机器建议 → 人工落判，
-                #   文档形态全自动只读）/获取最新法规（原「数据采集与更新」）/
+                #   文档形态全自动只读）/引用审计（扫描只读产候选，缺陷由人工落判）/获取最新法规（原「数据采集与更新」）/
                 #   离线更新包（导入控件唯一落点）；空库启动默认进入「初始化法规库」引导
                 #   （官方数据包目录按地域/日期勾选安装，GitHub Releases 通道；离线包导入与
                 #   逐条获取为兜底）；
@@ -110,6 +112,9 @@ OpenLaw/
                 #   `-edition reader` 只读查询版收起复核/标引/采集入口（隐藏入口不是权限边界）；
                 #   「地域标引」面板把机器建议落判为
                 #   人工结论（确认/改选地区/驳回/清除，一律署名+结论依据，批量先干跑计数）；
+                #   「引用审计」面板扫描现行条文里指向已废止/已改号条文的引用（扫描只读不写库），
+                #   候选经人工落判才算缺陷（确认缺陷/预期内/误报/清除，同样署名+依据、
+                #   批量先干跑），每条带引文、版本链与溯源核验可回官方文件复验；
                 #   地点定位为离线就近判定 + 手动选择 +
                 #   试判定，真实定位需打包 .app（见 packaging/），法规按库中区划码过滤与显示
                 #   （未标注的按名称推定并如实标注「（名称推定）」，条目行把缺失字段合并成
@@ -218,4 +223,4 @@ case sdk.StatusBrokenChain: // 无法溯源，禁止输出判错结论
 - 第三方依赖清单：[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)
 - 免责声明：[DISCLAIMER.md](DISCLAIMER.md) · 贡献指南：[CONTRIBUTING.md](CONTRIBUTING.md) · 协作者与 AI 代理约束：[AGENTS.md](AGENTS.md)
 - 面向使用者的说明（能做什么、不能做什么、数据从哪来、出问题怎么办）：[docs/user-guide.md](docs/user-guide.md)
-- 架构：[docs/architecture.md](docs/architecture.md) · 数据字典：[docs/data-dictionary.md](docs/data-dictionary.md) · 接口：[docs/api.md](docs/api.md) · 界面语言与渐进披露：[docs/design-ui-language.md](docs/design-ui-language.md) · 发布：[docs/release-process.md](docs/release-process.md) · OpenCourt 对接桥待办：[docs/tasks-opencourt-bridge.md](docs/tasks-opencourt-bridge.md) · 地域标引写入设计（已批准 · 第 1–4 步已实施）：[docs/design-region-write.md](docs/design-region-write.md)
+- 架构：[docs/architecture.md](docs/architecture.md) · 数据字典：[docs/data-dictionary.md](docs/data-dictionary.md) · 接口：[docs/api.md](docs/api.md) · 界面语言与渐进披露：[docs/design-ui-language.md](docs/design-ui-language.md) · 发布：[docs/release-process.md](docs/release-process.md) · OpenCourt 对接桥待办：[docs/tasks-opencourt-bridge.md](docs/tasks-opencourt-bridge.md) · 地域标引写入设计（已批准 · 第 1–4 步已实施）：[docs/design-region-write.md](docs/design-region-write.md) · 引用审计与发布闸口设计（已批准 · P1–P3 已实施）：[docs/design-stale-ref-audit.md](docs/design-stale-ref-audit.md)
