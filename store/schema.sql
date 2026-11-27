@@ -225,9 +225,11 @@ CREATE TABLE IF NOT EXISTS pack_log (
 );
 
 -- law_alias 法名规范化表（OL-4，docs/tasks-opencourt-bridge.md）：全称 ↔ 简称/别名。
--- 纪律：别名来源必须**语料内可溯源**——source 只允许 corpus-short_name（law.short_name 列）
+-- 纪律：别名来源必须**可溯源**——语料内溯源只允许 corpus-short_name（law.short_name 列）
 -- 与 corpus-text（该法规文本中的「以下简称」条款，附出处条文 source_article_id）；
--- 禁止由模型生成别名。多行同 alias = 多候选，解析层必须并列交人工，不得自动采信。
+-- 人工复核溯源为 manual-review（人工确认的「引用名 → 法规」映射，署名与结论依据逐条
+-- 记入 alias_log，与 corpus-text/corpus-short_name 并列）；禁止由模型生成别名。
+-- 多行同 alias = 多候选，解析层必须并列交人工，不得自动采信。
 -- 加法式：不加 CHECK（取值合法性放应用层与门禁测试）、仅新表经 schemaSQL IF NOT EXISTS
 -- 自动补齐，无需结构迁移。只读消费方读 v8 及更早语料时本表不存在 → 解析层按「无别名」
 -- 如实处理并给出构建指引（诚实展示纪律：查不到就说查不到，不猜）。
@@ -461,3 +463,22 @@ CREATE TABLE IF NOT EXISTS ref_flag_log (
 CREATE INDEX IF NOT EXISTS idx_ref_flag_citing ON ref_flag(citing_article_id);
 CREATE INDEX IF NOT EXISTS idx_ref_flag_verdict ON ref_flag(verdict);
 CREATE INDEX IF NOT EXISTS idx_ref_flag_log_batch ON ref_flag_log(batch_id); -- 按批次撤销
+
+-- ============ v13 法名别名人工登记审计（docs/tasks-opencourt-bridge.md，OL-4） ============
+-- alias_log 人工登记审计（与 ref_flag_log 同构；law_id 刻意不带外键——法规条目被清理
+-- 不得连带删审计历史）。人工登记必须署名 actor + 结论依据 reason（机器不裁决，
+-- AGENTS.md）；机器构建路径（corpus-short_name/corpus-text）不走本表，幂等重建无需逐次留痕。
+-- 当前只记 action='add'；撤销路径（remove）尚未实现，谁在何时登记了什么已在表中可追溯。
+CREATE TABLE IF NOT EXISTS alias_log (
+  log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  alias  TEXT NOT NULL,             -- 规范化别名（与 law_alias.alias 同口径）
+  law_id TEXT NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('add','remove')),
+  source TEXT NOT NULL,             -- manual-review（人工复核登记）
+  actor  TEXT NOT NULL,             -- 人工登记署名；未署名不得写入（应用层强制）
+  reason TEXT,                      -- 结论依据（worksheet 行预填，人工可改）
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_alias_log_alias ON alias_log(alias); -- 按别名查登记史
+CREATE INDEX IF NOT EXISTS idx_alias_log_law  ON alias_log(law_id); -- 按法规查登记史

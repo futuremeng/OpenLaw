@@ -4,6 +4,18 @@
 
 ## Unreleased
 
+- feat(alias): 引用名人工登记入口 `openlaw-alias -register`（schema v13，新表 alias_log）
+  （2026-11-27）——缺法管线收口「引用名≠语料名」映射的人工写入路径：worksheet CSV
+  （引用名/法规编号/结论依据）逐行登记进 law_alias（source=manual-review，与语料内
+  可溯源来源并列）。人工复核纪律在库层强制：-apply 必须 -reviewer 署名，逐条写
+  alias_log（谁、何时、依据什么登记了什么；law_id 不带外键，审计不得被连带删除）；
+  默认干跑只出「将会」计数。拒绝规则：编号不存在/与语料名称冲突或冗余/并列改判；
+  语料同名多法允许并列登记（解析仍并列交人工不静默丢候选）；同一映射幂等跳过。
+  撤销路径（action='remove'）未实现，登记史已在表可追溯。同步产出人工确认
+  worksheet alias-register-candidates-20261127.csv（12 行：书名号变体 10、带年份
+  宪法通称 1、电力设撞笔误 1）与四条人工清单 missinglaw-queue-{flk,govlocal,gzk,
+  xzfg}-20261127.csv（共 13 行）。本批登记实弹数 0——人工确认尚未发生；真实数据
+  目录已随 store.Open 升 v13（迁移前自动备份 openlaw-v12-20261127T045929Z.db）。
 - feat(audit): 「法规形式」缺法候选 28 部逐名定性与 xzfg 现行索引全量核对
   （2026-11-27）——形态初筛的法规形式 33 部除已收录/已进其它桶 5 部后剩 28 部
   进补抓台账 missinglaw-formal-20261127.csv，通道路由：已收录 1、行政法规-xzfg核对 10、

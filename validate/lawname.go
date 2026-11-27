@@ -27,6 +27,9 @@ const (
 	AliasSourceShortName = "corpus-short_name"
 	AliasSourceText      = "corpus-text"
 	AliasSourceNameRule  = "name-prefix(R1)"
+	// AliasSourceManual 人工复核登记：引用名与语料名称不同、经人工确认的映射；
+	// 署名与结论依据逐条记入 alias_log（v13），机器构建路径不产生该来源。
+	AliasSourceManual = "manual-review"
 )
 
 // StatePrefixRule R1：国名省略式简称的确定性规则（仅用于反查全称，不写入别名表）。

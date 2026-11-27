@@ -50,7 +50,10 @@ import (
 // ref_flag（flag 证书与人工落判）/ ref_flag_log（批次审计，可 -undo）+ 三索引。
 // 加法式：仅新表经 schemaSQL IF NOT EXISTS 自动补齐，无需结构迁移。只读消费方读
 // v11 语料时该表不存在，引用审计层按「本机尚未记录」如实处理，不得渲染成 0。
-const SchemaVersion = "12"
+// v13（2026-11）：新表 alias_log（法名别名人工登记审计，署名 + 结论依据逐条留痕）+ 两索引。
+// 加法式：仅新表经 schemaSQL IF NOT EXISTS 自动补齐，无需结构迁移。只读消费方读 v12 语料时
+// 该表不存在，登记审计按「本机无登记记录」如实处理；law_alias 本体不受影响，解析照旧。
+const SchemaVersion = "13"
 
 // OL-8 版本协商（docs/tasks-opencourt-bridge.md）：
 //   - SchemaMax：本 SDK 可支持的最高 schema（高于它一律 fail-closed：不迁移、
