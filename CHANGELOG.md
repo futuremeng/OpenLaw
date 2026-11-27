@@ -4,6 +4,18 @@
 
 ## Unreleased
 
+- feat(ingest): openlaw-ingest 暴露 `-whole-text` 全文即一节开关；11 个补抓目标逐名定性
+  （2026-11-27）——缺法管线「还是由 agent 抓」批次：对 verify 台账判「转人工」的 11 个
+  引用名逐名三通道复核（在库 name LIKE 无 LIMIT 全查 + 本地盘文件名变体 + xzfg 现行
+  索引 join），逐名定性台账 missinglaw-11targets-qualify-20261127.csv。结果：**0 部需补抓
+  入库**——已收录 6（含仅省略制定机关前缀 1、批准决议形式收录 1、变体名 1、
+  旧版名收录待人工核版本 2、同名同版试抓重复回退 1）；已废止承接已收录 1（保守国家秘密法实施办法→实施条例
+  第四十五条明文废止）；真缺 4 均为部门规章/地方政府规则，无自动通道（xzfg 库不覆盖），
+  转 gzk/govlocal 人工清单。xzfg 索引命中的「义务植树实施办法」经浏览器同源留证试抓（LawID 53，全文即一节
+  模式）后，逐名在库核对发现语料已收录同名同版（flk_6f758f15bee5，flk 批量下载存量），
+  整行回退（import_log rolled_back，留证保留 incoming），教训固化为在库查询不得带
+  LIMIT 截断。CLI 薄壳新增 -whole-text 绑定库层既有 WholeTextMode（同包透传测试）；
+  manifest 以独立私钥重签，验证通过。
 - feat(alias): 引用名人工登记入口 `openlaw-alias -register`（schema v13，新表 alias_log）
   （2026-11-27）——缺法管线收口「引用名≠语料名」映射的人工写入路径：worksheet CSV
   （引用名/法规编号/结论依据）逐行登记进 law_alias（source=manual-review，与语料内

@@ -14,26 +14,33 @@ import (
 	"github.com/futuremeng/OpenLaw/store"
 )
 
+// ingestFlags 把 CLI 参数直接绑定到 ingest.Request 字段（薄壳：字段语义唯一出处在
+// 库层，CLI 不做二次加工；-whole-text 暴露库层已有的全文即一节模式）。
+func ingestFlags(fs *flag.FlagSet) (*string, *ingest.Request) {
+	req := &ingest.Request{SourceType: "本地导入", ConfirmStatus: "pending"}
+	dataDir := fs.String("data", "data", "数据目录")
+	fs.StringVar(&req.DocID, "doc-id", "", "文档唯一标识（必填）")
+	fs.StringVar(&req.LawID, "law-id", "", "法规标识（必填）")
+	fs.StringVar(&req.LawName, "law-name", "", "法规名称（必填）")
+	fs.StringVar(&req.ShortName, "short-name", "", "法规简称")
+	fs.StringVar(&req.Issuer, "issuer", "", "制定机关")
+	fs.StringVar(&req.EffectLevel, "level", "", "效力等级：法律/行政法规/地方性法规/司法解释等")
+	fs.StringVar(&req.VersionNo, "version", "", "版本号，如 2023修正（必填）")
+	fs.StringVar(&req.EffectiveDate, "effective", "", "生效日期 YYYY-MM-DD 或 YYYY年M月D日（必填）")
+	fs.StringVar(&req.ExpireDate, "expire", "", "失效日期（留空表示未失效，左闭右开）")
+	fs.StringVar(&req.SourceURL, "source-url", "", "来源 URL（本地导入可留空）")
+	fs.StringVar(&req.SourceType, "source-type", req.SourceType, "来源类型")
+	fs.BoolVar(&req.IsGongbao, "gongbao", false, "是否公报文本")
+	fs.StringVar(&req.PublishDate, "publish", "", "公布日期")
+	fs.StringVar(&req.ConfirmStatus, "confirm", req.ConfirmStatus, "确认状态：confirmed/pending")
+	fs.StringVar(&req.PDFPath, "pdf", "", "PDF 路径（必填）")
+	fs.StringVar(&req.MDPath, "md", "", "Markdown 正文路径（留空则自动提取 PDF 文本层；扫描件须先 OCR）")
+	fs.BoolVar(&req.WholeTextMode, "whole-text", false, "全文即一节：无「第X条」结构的文档（办法/决定/名单类）以单条 article 承载全文")
+	return dataDir, req
+}
+
 func main() {
-	var (
-		dataDir = flag.String("data", "data", "数据目录")
-		docID   = flag.String("doc-id", "", "文档唯一标识（必填）")
-		lawID   = flag.String("law-id", "", "法规标识（必填）")
-		lawName = flag.String("law-name", "", "法规名称（必填）")
-		short   = flag.String("short-name", "", "法规简称")
-		issuer  = flag.String("issuer", "", "制定机关")
-		level   = flag.String("level", "", "效力等级：法律/行政法规/地方性法规/司法解释等")
-		ver     = flag.String("version", "", "版本号，如 2023修正（必填）")
-		eff     = flag.String("effective", "", "生效日期 YYYY-MM-DD 或 YYYY年M月D日（必填）")
-		exp     = flag.String("expire", "", "失效日期（留空表示未失效，左闭右开）")
-		url     = flag.String("source-url", "", "来源 URL（本地导入可留空）")
-		srcType = flag.String("source-type", "本地导入", "来源类型")
-		gongbao = flag.Bool("gongbao", false, "是否公报文本")
-		pub     = flag.String("publish", "", "公布日期")
-		confirm = flag.String("confirm", "pending", "确认状态：confirmed/pending")
-		pdf     = flag.String("pdf", "", "PDF 路径（必填）")
-		md      = flag.String("md", "", "Markdown 正文路径（留空则自动提取 PDF 文本层；扫描件须先 OCR）")
-	)
+	dataDir, req := ingestFlags(flag.CommandLine)
 	flag.Parse()
 
 	if err := os.MkdirAll(filepath.Join(*dataDir, "db"), 0o755); err != nil {
@@ -46,14 +53,7 @@ func main() {
 	defer db.Close()
 
 	im := &ingest.Importer{DataDir: *dataDir, DB: db}
-	res, err := im.Import(ingest.Request{
-		DocID: *docID, LawID: *lawID, LawName: *lawName, ShortName: *short,
-		Issuer: *issuer, EffectLevel: *level, VersionNo: *ver,
-		EffectiveDate: *eff, ExpireDate: *exp,
-		SourceURL: *url, SourceType: *srcType, IsGongbao: *gongbao,
-		PublishDate: *pub, ConfirmStatus: *confirm,
-		PDFPath: *pdf, MDPath: *md,
-	})
+	res, err := im.Import(*req)
 	if err != nil {
 		fatal(err)
 	}
