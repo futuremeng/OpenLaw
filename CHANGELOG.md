@@ -10,7 +10,9 @@
   govcn_bddea54eaec3）；后者引用名《国际船舶和港口设施保安规则》系正文所引 ISPS
   国际规则译名，非我国规章，且 2019 年第15号部令修正后名称未变（现行文本在库
   govcn_31f20f7712d7）。零补抓、零入库；定性台账/队列/verify 台账相应行更正；
-  别名登记与否待用户批准，本批未代批。
+  旧名别名已经用户批准登记（2026-11-27，-register -apply 署名 futuremeng，
+  manual-review 12→13，登记前备份 openlaw-pre-20261127T154407Z-prealias.db；
+  国际船舶保安规则引用名系 ISPS 译名，维持不登记）。
 - feat(ingest): openlaw-ingest 暴露 `-whole-text` 全文即一节开关；11 个补抓目标逐名定性
   （2026-11-27）——缺法管线「还是由 agent 抓」批次：对 verify 台账判「转人工」的 11 个
   引用名逐名三通道复核（在库 name LIKE 无 LIMIT 全查 + 本地盘文件名变体 + xzfg 现行
