@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+- docs(sources): sources-tw 本地首查（2026-11-28，用户显式触发）——`law.moj.gov.tw` 与同段
+  www 站 TCP 443 本地观察点不可达（IPv4 丢包超时、IPv6 拒连；对照探活排除本机成因），
+  旧站域 `law.moeawis.gov.tw` 已不解析；按 bmfw 先例**本通道阻塞留证、不使用**，
+  robots/URL 形态/TLS 链/页面层级/版权立场均因连接层被阻无法核实（未知≠否定）。
+  浏览器通道（BrowserOS neo）同样不可达；重跑清单见 docs/sources-tw.md §7。
+
 - docs(terminology): 跨法域话术口径拍板（2026-11-28，AGENTS.md 登记）——不预设立场，
   各法域各自表述、原文照录；UI 与文档禁用「域内/域外」类以某一法域为中心的相对
   表述（唯一豁免：各法域原文内部的相对表述随原文保留）；法域码为中性技术标识，
