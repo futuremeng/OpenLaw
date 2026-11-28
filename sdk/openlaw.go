@@ -386,6 +386,154 @@ func (o *OpenLaw) FindRelation(lawID string) Result {
 	return res
 }
 
+// GroupMembers 沿革组成员（10 章）：同一 group_code 的所有法规版本，按发布时间从新到旧，
+// 携带 version_stage（草案/正式/修订）与 confirm_status。空 group_code 返回空列表并提示
+// 「未归并」——不渲染占位，不猜。
+func (o *OpenLaw) GroupMembers(groupCode string) Result {
+	if strings.TrimSpace(groupCode) == "" {
+		res := ok(map[string]any{"group_code": "", "laws": []map[string]any{}}, nil)
+		res.Warnings = append(res.Warnings,
+			"该法规未加入任何沿革组（group_code 为空），界面应如实显示「未归并」")
+		return res
+	}
+	rows, err := o.db.Query(`SELECT l.law_id, l.name, COALESCE(l.short_name,''), l.group_code, v.version_no, v.version_stage,
+		v.effective_date, COALESCE(v.expire_date,''), d.confirm_status, v.doc_id
+		FROM law l JOIN law_version v ON v.law_id = l.law_id
+		JOIN document d ON d.doc_id = v.doc_id
+		WHERE l.group_code = ?
+		ORDER BY v.effective_date DESC, v.version_no DESC`, groupCode)
+	if err != nil {
+		return fail(StatusNotFound, "", fmt.Sprintf("查询失败: %v", err))
+	}
+	defer rows.Close()
+	var members []map[string]any
+	for rows.Next() {
+		var lid, name, short, gc, vno, stage, eff, exp, cs, doc string
+		if err := rows.Scan(&lid, &name, &short, &gc, &vno, &stage, &eff, &exp, &cs, &doc); err != nil {
+			return fail(StatusNotFound, "", fmt.Sprintf("读取失败: %v", err))
+		}
+		members = append(members, map[string]any{
+			"law_id": lid, "name": name, "short_name": short, "group_code": gc,
+			"version_no": vno, "version_stage": stage, "effective_date": eff, "expire_date": exp,
+			"confirm_status": cs, "doc_id": doc,
+		})
+	}
+	if err := rows.Err(); err != nil {
+		return fail(StatusNotFound, "", fmt.Sprintf("读取失败: %v", err))
+	}
+	res := ok(map[string]any{"group_code": groupCode, "laws": members}, nil)
+	if len(members) == 0 {
+		res.Warnings = append(res.Warnings, "该沿革组下无版本记录")
+	}
+	return res
+}
+
+// LawVersionsWithStage 某法规的全部版本，带版本阶段与确认状态，供详情页沿革时间线。
+func (o *OpenLaw) LawVersionsWithStage(lawID string) Result {
+	rows, err := o.db.Query(`SELECT v.version_id, v.version_no, v.version_stage, v.effective_date,
+		COALESCE(v.expire_date,''), d.confirm_status, v.doc_id
+		FROM law_version v JOIN document d ON d.doc_id = v.doc_id
+		WHERE v.law_id = ? ORDER BY v.effective_date DESC, v.version_no DESC`, lawID)
+	if err != nil {
+		return fail(StatusNotFound, "", fmt.Sprintf("查询失败: %v", err))
+	}
+	defer rows.Close()
+	var vers []map[string]any
+	for rows.Next() {
+		var vid, vno, stage, eff, exp, cs, doc string
+		if err := rows.Scan(&vid, &vno, &stage, &eff, &exp, &cs, &doc); err != nil {
+			return fail(StatusNotFound, "", fmt.Sprintf("读取失败: %v", err))
+		}
+		vers = append(vers, map[string]any{
+			"version_id": vid, "version_no": vno, "version_stage": stage, "effective_date": eff,
+			"expire_date": exp, "confirm_status": cs, "doc_id": doc,
+		})
+	}
+	if err := rows.Err(); err != nil {
+		return fail(StatusNotFound, "", fmt.Sprintf("读取失败: %v", err))
+	}
+	return ok(map[string]any{"law_id": lawID, "versions": vers}, nil)
+}
+
+// RevisionPointCandidates 两版之间的修订点候选（default pending，未经人工确认）。
+// 机器只出候选，不自动发布；界面必须显示「待复核」而非当作权威。
+func (o *OpenLaw) RevisionPointCandidates(srcVersionID, dstVersionID string) Result {
+	rows, err := o.db.Query(`SELECT point_id, law_id, COALESCE(article_no,''), change_type, COALESCE(diff_summary,''),
+		confirm_status, COALESCE(reviewer,''), COALESCE(reason,''), created_at
+		FROM law_revision_point WHERE src_version_id = ? AND dst_version_id = ?
+		ORDER BY point_id`, srcVersionID, dstVersionID)
+	if err != nil {
+		return fail(StatusNotFound, "", fmt.Sprintf("查询失败: %v", err))
+	}
+	defer rows.Close()
+	var pts []map[string]any
+	pending := 0
+	for rows.Next() {
+		var lid, ano, ctype, summary, cs, rev, reason, at string
+		var pid int64
+		if err := rows.Scan(&pid, &lid, &ano, &ctype, &summary, &cs, &rev, &reason, &at); err != nil {
+			return fail(StatusNotFound, "", fmt.Sprintf("读取失败: %v", err))
+		}
+		if cs != "confirmed" {
+			pending++
+		}
+		pts = append(pts, map[string]any{
+			"point_id": pid, "law_id": lid, "article_no": ano, "change_type": ctype,
+			"diff_summary": summary, "confirm_status": cs, "reviewer": rev, "reason": reason, "created_at": at,
+		})
+	}
+	if err := rows.Err(); err != nil {
+		return fail(StatusNotFound, "", fmt.Sprintf("读取失败: %v", err))
+	}
+	res := ok(map[string]any{"src_version_id": srcVersionID, "dst_version_id": dstVersionID, "points": pts}, nil)
+	if pending > 0 {
+		res.Warnings = append(res.Warnings,
+			fmt.Sprintf("%d 处修订点待人工确认：机器生成的 diff 仅供参考，人工落判后方可发布", pending))
+	}
+	return res
+}
+
+// ConfirmRevisionPoint 人工确认单条修订点（库层强制署名 + 依据，全程写 revision_log——
+// 修订点不是文档，不进 review_log 的外键表）。action：confirm/reject/reset；source：agent|human（必填）。
+func (o *OpenLaw) ConfirmRevisionPoint(pointID int64, action, reviewer, reason, source string) error {
+	revToStatus := map[string]string{"confirm": "confirmed", "reject": "rejected", "reset": "pending"}
+	if source != "agent" && source != "human" {
+		return fmt.Errorf("source 须为 agent 或 human（落判来源必须可区分）")
+	}
+	if reviewer == "" || reason == "" {
+		return fmt.Errorf("落判必须署名（reviewer）并写明依据（reason）")
+	}
+	to, ok := revToStatus[action]
+	if !ok {
+		return fmt.Errorf("action 须为 confirm/reject/reset")
+	}
+	tx, err := o.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var from string
+	err = tx.QueryRow(`SELECT confirm_status FROM law_revision_point WHERE point_id=?`, pointID).Scan(&from)
+	if err == sql.ErrNoRows {
+		return fmt.Errorf("point_id 不存在")
+	} else if err != nil {
+		return err
+	}
+	if from == to {
+		return nil // 幂等：已是目标状态，不产生空转审计
+	}
+	if _, err := tx.Exec(`UPDATE law_revision_point SET confirm_status=?,
+		reviewer=?, reason=? WHERE point_id=?`, to, reviewer, reason, pointID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`INSERT INTO revision_log(point_id, action, from_status, to_status, source, reviewer, reason, created_at)
+		VALUES(?,?,?,?,?,?,?,?)`, pointID, action, from, to, source, reviewer, reason,
+		time.Now().UTC().Format(time.RFC3339)); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
 // DetectBreak 断链检测（5.3、13.4）：返回断链环节与原因。
 func (o *OpenLaw) DetectBreak(articleID string) Result {
 	issues := validate.CheckArticle(o.db, o.dataDir, articleID)

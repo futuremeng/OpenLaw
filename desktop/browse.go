@@ -463,6 +463,7 @@ type LawMeta struct {
 	SubjectState  string `json:"subject_state"` // reviewed / suggest / unmarked（与标引面板同一口径）
 	DocFormName   string `json:"doc_form_name"` // 空 = 形态未判定
 	SourceURL     string `json:"source_url"`    // 代表版本的留证来源；空 = 来源链接缺失
+	GroupCode     string `json:"group_code"`    // v14 沿革组归并键；空 = 未归并
 }
 
 // LawMeta 单条法规的信息卡数据（只读，与列表同一代表版本口径）。
@@ -478,14 +479,14 @@ func (a *App) LawMeta(lawID string) (*LawMeta, error) {
 	err := a.db.QueryRow(`SELECT l.name, COALESCE(l.issuer,''), COALESCE(l.effect_level,''),
 		COALESCE(d.publish_date,''), COALESCE(v.effective_date,''),
 		COALESCE(l.subject_code,''), COALESCE(l.subject_reviewer,''), COALESCE(l.doc_form,''),
-		COALESCE(d.source_url,''), COALESCE(`+tlCol+`,'')
+		COALESCE(d.source_url,''), COALESCE(`+tlCol+`,''), COALESCE(l.group_code,'')
 		FROM law l
 		LEFT JOIN law_version v ON v.law_id=l.law_id
 			AND NOT EXISTS (SELECT 1 FROM law_version v2 WHERE v2.law_id=l.law_id AND v2.effective_date > v.effective_date)
 		LEFT JOIN document d ON d.doc_id=v.doc_id
 		WHERE l.law_id=?`, lawID).
 		Scan(&m.Name, &m.Issuer, &m.Level, &m.Publish, &m.Effective,
-			&m.SubjectName, &m.SubjectState, &m.DocFormName, &m.SourceURL, &m.Timeliness)
+			&m.SubjectName, &m.SubjectState, &m.DocFormName, &m.SourceURL, &m.Timeliness, &m.GroupCode)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("法规 %s 不存在", lawID)
 	}

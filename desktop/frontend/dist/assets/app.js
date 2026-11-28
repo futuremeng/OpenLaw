@@ -944,21 +944,75 @@ function rowMeta(r) {
   }
   return parts.join(" · ");
 }
-// openLaw 右列详情：法规信息卡（§6 字段序）+ 修订沿革 + 条款列表（点条款看留证原文，可返回条款列表）。
+// openLaw 右列详情：法规信息卡（§6 字段序）+ 修订沿革 + 沿革组（同组版本）+ 条款列表（点条款看留证原文，可返回条款列表）。
 async function openLaw(lawID, name) {
   document.querySelectorAll("#law-list .item").forEach((x) => x.classList.toggle("sel", x.dataset.law === lawID));
-  const [vs, arts, meta] = await Promise.all([app().LawVersions(lawID), app().BrowseArticles(lawID), app().LawMeta(lawID)]);
-  const tl = vs.map((x) => `<div class="tl-row"><b>${escapeHTML(x.version_no)}</b> ${escapeHTML(x.effective)} 起施行${x.expire ? "，" + escapeHTML(x.expire) + " 失效" : "，现行有效"} ${statusBadge(x.status)}</div>`).join("");
+  const [vs, arts, meta, vds] = await Promise.all([app().LawVersions(lawID), app().BrowseArticles(lawID), app().LawMeta(lawID), app().LawVersionDetail(lawID)]);
+  const tl = vds.map((x, i) => `<div class="tl-row"><b>${escapeHTML(x.version_no)}</b> ${escapeHTML(x.effective_date)} 起施行${x.expire_date ? "，" + escapeHTML(x.expire_date) + " 失效" : "，现行有效"} ${statusBadge(x.confirm_status)} <button type="button" class="rev-btn" data-src="${escapeHTML(i > 0 ? vds[i - 1].version_id : "")}" data-dst="${escapeHTML(x.version_id)}" title="查两版修订点">看修订点</button></div>`).join("");
   const list = arts.map((x) => `<button type="button" class="item art" data-doc="${escapeHTML(x.doc_id)}" data-no="${escapeHTML(x.article_no)}"><span class="t">${escapeHTML(x.article_no)}</span><span class="m">${escapeHTML(x.snippet)}…</span></button>`).join("");
   const box = showDetail(name || "法规详情");
   box.innerHTML = `<h3>${escapeHTML(name)}</h3>${lawMetaCard(meta || {})}
     <h4>修订沿革</h4><div class="tl">${tl || '<p class="muted">暂无版本记录。</p>'}</div>
+    <h4>沿革组（同组版本）</h4><div id="group-box" class="group-box"></div>
     <h4>条款（${arts.length} 条）</h4>${list || '<p class="muted">该法规暂未收录分条文本（可在「查法规」中全文检索）。</p>'}`;
   document.querySelectorAll("#detail-body .art").forEach((el) =>
     el.addEventListener("click", () => openPreview(el.dataset.doc, el.dataset.no, () => openLaw(lawID, name))));
   // 信息卡「到部门法标引处理 →」必须可点（给出的每条出路都要能照做）。
   const sj = box.querySelector('[data-jump="subject"]');
   if (sj) sj.addEventListener("click", () => showPanel("subject"));
+  // 沿革组
+  renderGroup(meta && meta.group_code ? meta.group_code : "");
+  // 修订点按钮委托
+  box.querySelectorAll(".rev-btn").forEach((el) => el.addEventListener("click", () => {
+    const src = el.dataset.src, dst = el.dataset.dst;
+    if (!src) { toast("该版本无前一版本可比"); return; }
+    const target = box.querySelector("#rev-points-" + dst);
+    if (target && target.style.display !== "none") { target.style.display = "none"; return; }
+    renderRevisionPoints(src, dst, "rev-points-" + dst, el);
+  }));
+}
+
+async function renderGroup(groupCode) {
+  const box = $("#group-box");
+  if (!groupCode) { box.innerHTML = '<p class="muted">未归入任何沿革组（group_code 为空）。</p>'; return; }
+  box.innerHTML = '<p class="muted">加载中…</p>';
+  try {
+    const members = await app().GroupMembers(groupCode);
+    if (!members || members.length === 0) { box.innerHTML = '<p class="muted">该沿革组暂无版本记录。</p>'; return; }
+    box.innerHTML = '<table class="kv"><thead><tr><th>法规名</th><th>版本号</th><th>版本阶段</th><th>生效日期</th><th>确认状态</th><th>操作</th></tr></thead><tbody>' +
+      members.map((m) => `<tr><td>${escapeHTML(m.name)}</td><td>${escapeHTML(m.version_no)}</td><td>${stageBadge(m.version_stage)}</td><td>${escapeHTML(m.effective_date)}</td><td>${statusBadge(m.confirm_status)}</td><td><button type="button" class="grp-jump" onclick="openLaw('${escapeHTML(m.law_id)}','${escapeHTML(m.name)}')">跳该法规</button></td></tr>`).join("") +
+      '</tbody></table>';
+  } catch (e) { box.innerHTML = '<p class="err">沿革组加载失败：' + escapeHTML(e.message || e) + '</p>'; }
+}
+
+function stageBadge(s) {
+  const map = { 草案: ["pend", "草案"], 正式: ["ok", "正式"], 修订: ["pend", "修订版"] };
+  const b = map[s] || ["na", "阶段未标注"];
+  return `<span class="badge ${b[0]}">${b[1]}</span>`;
+}
+
+async function renderRevisionPoints(src, dst, containerId, btn) {
+  const cont = document.getElementById(containerId) || (() => { const c = document.createElement("div"); c.id = containerId; btn.closest(".tl-row").appendChild(c); return c; })();
+  cont.style.display = cont.style.display === "none" ? "block" : "block";
+  cont.innerHTML = '<p class="muted">加载修订点中…</p>';
+  try {
+    const pts = await app().RevisionPoints(src, dst);
+    if (!pts || pts.length === 0) { cont.innerHTML = '<p class="muted">未记录该两版的修订点（可在人工复核面板补充）。</p>'; return; }
+    cont.innerHTML = '<table class="kv"><thead><tr><th>条号</th><th>变更类型</th><th>修订点（候选）</th><th>状态</th><th>操作</th></tr></thead><tbody>' +
+      pts.map((p) => `<tr><td>${escapeHTML(p.article_no || "法级")}</td><td>${escapeHTML(p.change_type)}</td><td>${escapeHTML(p.diff_summary)}</td><td>${statusBadge(p.confirm_status)}</td><td>${p.confirm_status === "confirmed" ? "已复核" : '<button type="button" class="rev-confirm" data-pid="' + escapeHTML(p.point_id) + '">确认</button>'}</td></tr>`).join("") +
+      '</tbody></table>';
+    cont.querySelectorAll(".rev-confirm").forEach((el) => el.addEventListener("click", () => {
+      const pid = Number(el.dataset.pid);
+      const reviewer = prompt("复核人（必填）");
+      if (!reviewer) return;
+      const reason = prompt("结论依据（必填）");
+      if (!reason) return;
+      app().ConfirmRevisionPoint(pid, "confirm", reviewer, reason).then(() => {
+        toast("修订点已确认：point " + pid);
+        renderRevisionPoints(src, dst, containerId, btn);
+      }).catch((e) => toast("确认失败：" + (e.message || e)));
+    }));
+  } catch (e) { cont.innerHTML = '<p class="err">修订点加载失败：' + escapeHTML(e.message || e) + '</p>'; }
 }
 
 // 时效状态徽章——五态枚举集中一处（lawtext statusClassMap 的教训：别在多处映射）。

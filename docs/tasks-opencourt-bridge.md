@@ -989,6 +989,25 @@ P3（发布闸口，design §7/§10）：
   命中，系检查办法，勿混淆）。台账 missinglaw-11targets-qualify / queue-flk /
   formal-verify 相应行已按上述结论更正。
 
+## 阶段进展 · 沿革组归并与修订点（schema v14，2026-11-28）
+
+- 动因：对标外部药品法规库「征求意见稿→正式稿→修订版」归并与修订点标注。底座纪律
+  不变——机器只出候选，人工拍板；沿革关系是「关联法规」展示，不参与时效派生
+  （law_status 视图口径不变）。
+- 数据模型（v14，加法式，store/schema.sql + upgradeToV14）：law.group_code（归并键，
+  空=未归并）、law_version.version_stage（草案/正式/修订，存量默认「正式」）、
+  law_revision_point（版本间差异候选，default pending）、revision_log（人工落判审计，
+  与 ref_flag_log/alias_log 同构；review_log.doc_id 有文档外键，修订点不进）。
+- SDK：GroupMembers / LawVersionsWithStage / RevisionPointCandidates /
+  ConfirmRevisionPoint（署名+依据+agent|human 来源必填，写 revision_log）。
+- 桌面：法规详情「沿革组（同组版本）」面板（从新到旧、阶段徽章、跳该法规）与
+  「看修订点」入口；未确认候选一律「待复核」徽章。绑定契约由 binding_test 门禁。
+- CLI：openlaw-group-merge 默认 dry-run 出归并候选 CSV（按法规名+机关聚类）；
+  -apply 拒绝执行——归并确认必须经人工落判，CLI 不是写路径。
+- 未做（如实声明）：草案→正式稿的**自动**归并判据（聚类只是候选，group_code 写入仍需
+  人工确认，入口在沿革组候选报告）；条文级 diff 生成器尚未实现（law_revision_point
+  由人工或后续工具填充）；版本对比 UI 只读展示已记录修订点。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。

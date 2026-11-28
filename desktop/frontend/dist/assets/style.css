@@ -497,6 +497,15 @@ tbody tr:hover { background: var(--surface-2); }
 #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: var(--r-s); font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s; max-width: 80vw; }
 #toast.show { opacity: .97; }
 
+/* ---------- 沿革组与修订点 ---------- */
+.group-box { margin: 10px 0; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--panel); }
+.group-box table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.group-box th, .group-box td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+.group-box th { background: var(--bg); font-weight: 600; user-select: none; }
+.rev-btn, .rev-confirm, .grp-jump { font-size: 12px; padding: 2px 8px; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.rev-btn:hover, .rev-confirm:hover, .grp-jump:hover { border-color: var(--acc); }
+.rev-confirm { color: var(--acc); }
+
 /* ---------- 响应式分档（2026-11 评审修复：消除窄窗口下各列互相挤没的溢出带） ----------
    按「每列最小可用宽」分档，不按设备断点猜：
    - 详情列 440（≥1440）→ 380（1151–1439）→ ≤1150 起浮层——详情是临时阅读面，

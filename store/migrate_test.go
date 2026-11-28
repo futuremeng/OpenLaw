@@ -485,3 +485,85 @@ func TestMigrateV7ToV8(t *testing.T) {
 		t.Errorf("schema_version 应为 %s，实际 %q", SchemaVersion, got)
 	}
 }
+
+// TestMigrateV13ToV14 v13 库（law 无 group_code、law_version 无 version_stage、
+// 无 law_revision_point 表）自动升级：加法式加列、存量版本默认「正式」、
+// revision 表可建且默认 pending、重复打开幂等。构造方式：先以当前版本建库，
+// 再把三项 v14 特征删掉并回写 schema_version=13，模拟真实 v13 语料。
+func TestMigrateV13ToV14(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "openlaw.db")
+	db, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`
+		DELETE FROM law_revision_point;
+		DROP TABLE law_revision_point;
+		ALTER TABLE law_version DROP COLUMN version_stage;
+		ALTER TABLE law DROP COLUMN group_code;
+		UPDATE meta SET value='13' WHERE key='schema_version';
+	`); err != nil {
+		db.Close()
+		t.Fatalf("构造 v13 形态失败: %v", err)
+	}
+	if ok, _ := hasColumn(db.DB, "law", "group_code"); ok {
+		db.Close()
+		t.Fatal("构造失败：group_code 未删除")
+	}
+	if _, err := db.Exec(`INSERT INTO law(law_id,name,effect_level) VALUES('law_a','测试条例','行政法规')`); err != nil {
+		db.Close()
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO document(doc_id,file_name,file_path,file_size,sha256,hash_computed_at)
+		VALUES('doc_a1','a1.md','md/a1.md',1,'aa','2026-01-01T00:00:00Z')`); err != nil {
+		db.Close()
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO law_version(version_id,law_id,version_no,effective_date,doc_id)
+		VALUES('v1','law_a','1996原文','1996-01-01','doc_a1')`); err != nil {
+		db.Close()
+		t.Fatal(err)
+	}
+	db.Close()
+
+	db, err = Open(path)
+	if err != nil {
+		t.Fatalf("v13→v14 迁移失败: %v", err)
+	}
+	defer db.Close()
+
+	if ok, _ := hasColumn(db.DB, "law", "group_code"); !ok {
+		t.Fatal("group_code 列未出现")
+	}
+	if ok, _ := hasColumn(db.DB, "law_version", "version_stage"); !ok {
+		t.Fatal("version_stage 列未出现")
+	}
+	// 存量版本必须如实「正式」，不得编造草案/修订
+	var stage string
+	if err := db.QueryRow(`SELECT version_stage FROM law_version WHERE version_id='v1'`).Scan(&stage); err != nil {
+		t.Fatal(err)
+	}
+	if stage != "正式" {
+		t.Errorf("存量版本默认必须为正式，实际 %q", stage)
+	}
+	if _, err := db.Exec(`INSERT INTO law_revision_point(law_id,src_version_id,dst_version_id,change_type,diff_summary,created_at)
+		VALUES('law_a','v1','v1','修改','草案与正式稿在适用范围上的差异','2026-01-01T00:00:00Z')`); err != nil {
+		t.Fatalf("law_revision_point 迁移后应可写入: %v", err)
+	}
+	if err := db.QueryRow(`SELECT confirm_status FROM law_revision_point LIMIT 1`).Scan(&stage); err != nil {
+		t.Fatal(err)
+	}
+	if stage != "pending" {
+		t.Errorf("revision_point 默认必须 pending（机器不裁决），实际 %q", stage)
+	}
+	if got := getVersion(t, path); got != SchemaVersion {
+		t.Errorf("schema_version 应为 %s，实际 %q", SchemaVersion, got)
+	}
+	db.Close()
+	db2, err := Open(path)
+	if err != nil {
+		t.Fatalf("重复打开应幂等: %v", err)
+	}
+	db2.Close()
+}

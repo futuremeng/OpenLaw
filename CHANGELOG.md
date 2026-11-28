@@ -4,6 +4,21 @@
 
 ## Unreleased
 
+- feat(group): 沿革组归并与修订点记录（schema v14）（2026-11-28）——对标「征求意见稿→
+  正式稿→修订版」归并的底座：law +group_code（沿革组归并键，空=未归并如实显示）、
+  law_version +version_stage（草案|正式|修订，存量默认「正式」不编造）、新表
+  law_revision_point（版本间条文级差异候选，default pending——机器不裁决）与
+  revision_log（人工落判审计，署名+依据；修订点不是文档，不进 review_log 外键表）。
+  加法式迁移（store.Open v13→v14 自动备份；只读消费方读 v13 按「未归并/阶段未标注/无
+  修订点记录」如实处理）。SDK 新增 GroupMembers / LawVersionsWithStage /
+  RevisionPointCandidates / ConfirmRevisionPoint（强制署名+依据+落判来源可区分）；
+  桌面端法规详情新增「沿革组（同组版本）」面板与「看修订点」入口（pending 一律
+  「待复核」徽章，不渲染权威摘要）；openlaw-group-merge CLI 默认试采（dry-run 报告），
+  -apply 拒绝执行——归并确认必须走人工落判路径，CLI 不自动写库。真实链路验证：
+  TestMigrateV13ToV14 用旧形态库重开验证旧数据到新 schema 不丢、默认值如实；
+  sdk/desktop 测试全部离线临时目录语料。
+
+
 - docs(reports): 缺法管线「旧版名在库」两条目现行版本核实收口（2026-11-27）——
   海关港澳公路办法与国际船舶保安规则均确认**库内即现行文本、无缺口**：前者引用名
   带「和驾驶员」系海关总署令第240号（2018）第十二项明文修改前的旧名（现行名在库

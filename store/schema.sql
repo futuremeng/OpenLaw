@@ -66,7 +66,8 @@ CREATE TABLE IF NOT EXISTS document (
   confirm_status TEXT NOT NULL DEFAULT 'pending'
     CHECK (confirm_status IN ('confirmed','pending','rejected')),
   lang TEXT NOT NULL DEFAULT 'zho',  -- 文本语言（ISO 639-3；欧盟 24 语同等作准，v2）
-  confirm_source TEXT                 -- v5：agent|human；空=历史/未复核
+  confirm_source TEXT,               -- v5：agent|human；空=历史/未复核
+  group_code TEXT                    -- v14：沿革组归并键；同一组内的草案/正式版/修订版共享；空=未归并（不编假数据）
 );
 
 -- law_version 版本表（时效左闭右开 [effective_date, expire_date)，未失效留 NULL，不用 9999 占位）
@@ -80,6 +81,7 @@ CREATE TABLE IF NOT EXISTS law_version (
   is_gongbao INTEGER NOT NULL DEFAULT 0,
   application_date TEXT,             -- 欧盟「适用日」（≠生效日，v2；中国法留空）
   lang TEXT NOT NULL DEFAULT 'zho',  -- 版本正文语言（v2）
+  version_stage TEXT NOT NULL DEFAULT '正式' CHECK (version_stage IN ('草案','正式','修订')),  -- v14：该版本在沿革组中的阶段；历史数据默认「正式」，缺口如实显示「版本阶段未标注」
   UNIQUE (law_id, version_no),
   CHECK (expire_date IS NULL OR expire_date > effective_date)
 );
@@ -482,3 +484,49 @@ CREATE TABLE IF NOT EXISTS alias_log (
 
 CREATE INDEX IF NOT EXISTS idx_alias_log_alias ON alias_log(alias); -- 按别名查登记史
 CREATE INDEX IF NOT EXISTS idx_alias_log_law  ON alias_log(law_id); -- 按法规查登记史
+
+-- ============ v14 沿革组归并与修订点记录（对标“征求意见稿→正式版→修订版”归并） ============
+-- law.group_code（加法式 ALTER ADD COLUMN，同 v4/v11 策略）：沿革组归并键，同一组内的
+-- 草案/正式版/修订版共享；空=未归并，界面如实显示「未归并」，不编假数据。
+-- law_version.version_stage（加法式 ALTER ADD COLUMN）：该版本在沿革组中的阶段，草案/正式/修订；
+-- 历史数据默认「正式」，缺口如实显示「版本阶段未标注」。
+-- law_revision_point：版本间条文级差异候选（机器 diff 生成，default pending，人工确认后
+-- confirmed，须写 review_log——机器不裁决，AGENTS.md 人工复核纪律）。law_id 刻意不带外键，
+-- 法规条目被清理不得连带删修订点历史。diff_summary 记人类可读的变化摘要；article_no
+-- 为空 = 法级差异。
+CREATE TABLE IF NOT EXISTS law_revision_point (
+  point_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+  law_id      TEXT NOT NULL,
+  src_version_id TEXT NOT NULL REFERENCES law_version(version_id),
+  dst_version_id TEXT NOT NULL REFERENCES law_version(version_id),
+  article_no  TEXT,                       -- 空 = 法级差异
+  change_type TEXT NOT NULL CHECK (change_type IN ('增设','修改','废止','解释')),
+  diff_summary TEXT,                      -- 机器生成的候选摘要，人工确认后方可发布
+  confirm_status TEXT NOT NULL DEFAULT 'pending' CHECK (confirm_status IN ('confirmed','pending','rejected')),
+  reviewer    TEXT,                       -- 人工确认署名；pending 时留空
+  reason      TEXT,                       -- 结论依据
+  created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_revision_point_law ON law_revision_point(law_id);
+CREATE INDEX IF NOT EXISTS idx_revision_point_version ON law_revision_point(dst_version_id);
+CREATE INDEX IF NOT EXISTS idx_revision_point_status ON law_revision_point(confirm_status);
+
+-- revision_log 修订点人工落判审计（与 ref_flag_log/alias_log 同构；point_id 刻意不带
+-- 外键——修订点条目被清理不得连带删审计历史）。人工落判必须署名 reviewer + 结论依据
+-- reason（机器不裁决，AGENTS.md）；review_log.doc_id 有外键，修订点不是文档，另立此表。
+CREATE TABLE IF NOT EXISTS revision_log (
+  log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  point_id INTEGER NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('confirm','reject','reset')),
+  from_status TEXT NOT NULL,
+  to_status TEXT NOT NULL,
+  source TEXT NOT NULL,               -- agent|human
+  reviewer TEXT NOT NULL,             -- 人工落判署名；未署名不得写入（应用层强制）
+  reason TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_revision_log_point ON revision_log(point_id);
+
+-- 只读消费方读 v13 语料时 group_code/version_stage/law_revision_point/revision_log 缺失，沿革层按
+-- 「未归并/版本阶段未标注/无修订点记录」如实处理，不得渲染成 0 或假占位；需要写归并
+-- 则必须升到 v14（结构迁移前自动备份，见 store/db.go migrate / store/backup.go）。

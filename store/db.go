@@ -53,7 +53,13 @@ import (
 // v13（2026-11）：新表 alias_log（法名别名人工登记审计，署名 + 结论依据逐条留痕）+ 两索引。
 // 加法式：仅新表经 schemaSQL IF NOT EXISTS 自动补齐，无需结构迁移。只读消费方读 v12 语料时
 // 该表不存在，登记审计按「本机无登记记录」如实处理；law_alias 本体不受影响，解析照旧。
-const SchemaVersion = "13"
+// v14（2026-11）：沿革组归并与修订点记录（对标“征求意见稿→正式版→修订版”归并）——
+// law +group_code（ALTER ADD COLUMN，加法式）；law_version +version_stage（ALTER ADD COLUMN，
+// CHECK enum，默认「正式」）；新表 law_revision_point（版本间条文级差异候选，default pending，
+// 人工确认写 review_log）+ 三索引。加法式：不加 CHECK、不重建表。
+// 只读消费方读 v13 语料时新列/表缺失，沿革层按「未归并/版本阶段未标注/无修订点记录」
+// 如实处理，不得渲染成 0 或假占位；需要写归并则必须升到 v14（结构迁移前自动备份）。
+const SchemaVersion = "14"
 
 // OL-8 版本协商（docs/tasks-opencourt-bridge.md）：
 //   - SchemaMax：本 SDK 可支持的最高 schema（高于它一律 fail-closed：不迁移、
@@ -234,6 +240,12 @@ func migrate(db *sql.DB, from, backup string) error {
 	}
 	if _, err := db.Exec(schemaSQL); err != nil {
 		return fmt.Errorf("数据库迁移失败: %w", err)
+	}
+	// schemaSQL 在新库会建含 group_code/version_stage/law_revision_point 的 v14 结构；
+	// 旧库结构迁移后，再以 upgradeToV14 补齐列与表（防御：db.Exec 可能只执行脚本首部，
+	// 且只读消费方读 v13 语料时新列缺失由上层如实处理，不在此强制）。
+	if err := upgradeToV14(db); err != nil {
+		return fmt.Errorf("数据库迁移失败（v13→v14 补齐）: %w", err)
 	}
 	if _, err := db.Exec(`INSERT INTO meta(key, value) VALUES('schema_version', ?)
 		ON CONFLICT(key) DO UPDATE SET value = excluded.value`, SchemaVersion); err != nil {
@@ -512,6 +524,64 @@ func upgradeToV11(db *sql.DB) error {
 	} {
 		if _, err := db.Exec(`ALTER TABLE law ADD COLUMN ` + col); err != nil {
 			return fmt.Errorf("加列 %s 失败: %w", col, err)
+		}
+	}
+	return nil
+}
+
+// upgradeToV14 沿革组归并与修订点记录：law 加法式 group_code；law_version 加法式 version_stage；
+// 新表 law_revision_point/revision_log + 四索引由本函数显式建（CREATE TABLE IF NOT EXISTS，
+// 不依赖 schemaSQL 是否完整执行）。判定依据：law 是否已有 group_code 列（全新库由 schemaSQL 直接建 v14 结构）。
+func upgradeToV14(db *sql.DB) error {
+	lawOK, err := hasColumn(db, "law", "law_id")
+	if err != nil {
+		return err
+	}
+	if lawOK {
+		if hasGC, _ := hasColumn(db, "law", "group_code"); !hasGC {
+			if _, err := db.Exec(`ALTER TABLE law ADD COLUMN group_code TEXT`); err != nil {
+				return fmt.Errorf("加列 group_code 失败: %w", err)
+			}
+		}
+		if hasVS, _ := hasColumn(db, "law_version", "version_stage"); !hasVS {
+			if _, err := db.Exec(`ALTER TABLE law_version ADD COLUMN version_stage TEXT NOT NULL DEFAULT '正式'`); err != nil {
+				return fmt.Errorf("加列 version_stage 失败: %w", err)
+			}
+		}
+	}
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS law_revision_point (
+  point_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+  law_id      TEXT NOT NULL,
+  src_version_id TEXT NOT NULL REFERENCES law_version(version_id),
+  dst_version_id TEXT NOT NULL REFERENCES law_version(version_id),
+  article_no  TEXT,
+  change_type TEXT NOT NULL CHECK (change_type IN ('增设','修改','废止','解释')),
+  diff_summary TEXT,
+  confirm_status TEXT NOT NULL DEFAULT 'pending' CHECK (confirm_status IN ('confirmed','pending','rejected')),
+  reviewer    TEXT,
+  reason      TEXT,
+  created_at  TEXT NOT NULL
+)`,
+		`CREATE INDEX IF NOT EXISTS idx_revision_point_law ON law_revision_point(law_id)`,
+		`CREATE INDEX IF NOT EXISTS idx_revision_point_version ON law_revision_point(dst_version_id)`,
+		`CREATE INDEX IF NOT EXISTS idx_revision_point_status ON law_revision_point(confirm_status)`,
+		`CREATE TABLE IF NOT EXISTS revision_log (
+  log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  point_id INTEGER NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('confirm','reject','reset')),
+  from_status TEXT NOT NULL,
+  to_status TEXT NOT NULL,
+  source TEXT NOT NULL,
+  reviewer TEXT NOT NULL,
+  reason TEXT,
+  created_at TEXT NOT NULL
+)`,
+		`CREATE INDEX IF NOT EXISTS idx_revision_log_point ON revision_log(point_id)`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("建 revision 表/索引失败: %w", err)
 		}
 	}
 	return nil
