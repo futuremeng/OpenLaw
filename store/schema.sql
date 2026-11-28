@@ -10,13 +10,14 @@ CREATE TABLE IF NOT EXISTS meta (
 
 -- law 法规主表（v2：新增 eli/celex 欧盟标识列；effect_level 扩展欧盟类别；
 -- v4：新增地域标引 5 列，见 docs/design-region-write.md §3；
--- v7：新增法域列 + effect_level 扩展美国类别，见 docs/design-multi-jurisdiction.md）
+-- v7：新增法域列 + effect_level 扩展美国类别，见 docs/design-multi-jurisdiction.md；
+-- v15：effect_level 扩展 TW 法域五级，见 docs/sources-tw.md §5）
 CREATE TABLE IF NOT EXISTS law (
   law_id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   short_name TEXT,
   issuer TEXT,
-  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约')),
+  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規')), -- v15 扩展 TW 五级
   is_local INTEGER NOT NULL DEFAULT 0,
   remark TEXT,
   eli TEXT,      -- 欧盟 European Legislation Identifier（docs/sources-eu.md）
@@ -530,3 +531,12 @@ CREATE INDEX IF NOT EXISTS idx_revision_log_point ON revision_log(point_id);
 -- 只读消费方读 v13 语料时 group_code/version_stage/law_revision_point/revision_log 缺失，沿革层按
 -- 「未归并/版本阶段未标注/无修订点记录」如实处理，不得渲染成 0 或假占位；需要写归并
 -- 则必须升到 v14（结构迁移前自动备份，见 store/db.go migrate / store/backup.go）。
+
+-- ============ v15 TW 法域层级（docs/sources-tw.md §5、docs/design-multi-jurisdiction.md §2） ============
+-- law.effect_level CHECK 扩展 TW 五级（改 CHECK 须十二步重建表，v2/v3/v7 先例；迁移前自动备份）。
+-- 枚举技术标识带 TW 前缀：来源站层级原文「憲法/法律/法規命令/行政規則/地方法規」中「憲法」「法律」
+-- 与 CN 既有取值撞值，撞值即串法域，故用带前缀的技术标识（技术标识不受法言法语限制，AGENTS.md）；
+-- UI 展示按来源原文（§2 各法域各自表述，原文照录不改写）。法域由枚举推导
+-- （ingest.DeriveJurisdiction → TW），不靠层级名文本匹配；TW 条目不进地域列（design-multi-jurisdiction.md
+-- §3 同美/欧口径），TW 层级入 nationalEffectLevels 护栏：名称前缀规则对其永不生效。
+-- 只读消费方读 v14 语料不受影响（SchemaMin 不变）；要写 TW 条目必须升到 v15。

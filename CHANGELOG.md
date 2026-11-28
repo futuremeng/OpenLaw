@@ -4,6 +4,20 @@
 
 ## Unreleased
 
+- feat(ingest): TW 法域通道骨架（schema v15，2026-11-28）——`store/schema.sql` law CHECK
+  追加 `TW憲法/TW法律/TW法規命令/TW行政規則/TW地方法規`（层级名取来源站原文，带前缀
+  仅为防撞值技术标识；UI 按来源原文显示，AGENTS.md 跨法域话术口径）；`SchemaVersion=15`，
+  加法式迁移 upgradeToV15（重建 DDL 含 v14 全部列为超集，迁移前自动备份；真实链路测试
+  TestMigrateV14ToV15 验 v14 库 Open 升级不丢数据）；`DeriveJurisdiction` 五枚举→TW，
+  nationalEffectLevels 护栏同步（本法域条目不进地域列，区划表零写入关系）；
+  `ingest/twmoj.go` 照 xzfgm/us 先例：sitemap 清单发现 + 详情页留证
+  （`incoming/tw_sitemap.xml`、`incoming/tw/<doc_id>.html`），主机锁死 law.moj.gov.tw、
+  robots fail-closed、限速 ≥2s 硬钳、每次访问写 import_log、中断 partial 如实保留；
+  pcode 校验 `^[A-Za-z]\d{7}$`，doc_id=`tw_<pcode小写>`；`cmd/openlaw-tw` 薄壳
+  （-sitemap / -fetch[-manifest,-limit] / -ingest 未开通如实拒绝，同库层 runner 纪律）；
+  本机直连不可达，通道可用性绑定用户代理出口。**范围如实交代**：解析入库、界面
+  展示与更新包白名单（sources-tw.md §6）未开通；本批条目 pending、需人工落判。
+
 - docs(sources): sources-tw 二次实查，TW 通道由阻塞转可开（2026-11-28，用户显式
   触发并提供全局代理出口）——`law.moj.gov.tw` 经代理隧道可达：站名自署
   「全國法規資料庫」（运营机关自署「政府機關—行政院—法務部」，法域显示名依此回填）；

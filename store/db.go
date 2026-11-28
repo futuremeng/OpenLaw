@@ -59,7 +59,12 @@ import (
 // 人工确认写 review_log）+ 三索引。加法式：不加 CHECK、不重建表。
 // 只读消费方读 v13 语料时新列/表缺失，沿革层按「未归并/版本阶段未标注/无修订点记录」
 // 如实处理，不得渲染成 0 或假占位；需要写归并则必须升到 v14（结构迁移前自动备份）。
-const SchemaVersion = "14"
+// v15（2026-11）：TW 法域层级（docs/sources-tw.md §5）——law.effect_level CHECK 扩展
+// TW憲法/TW法律/TW法規命令/TW行政規則/TW地方法规五级。改 CHECK 须十二步重建表（v2/v3/v7
+// 先例，迁移前自动备份）；枚举用带 TW 前缀的技术标识避撞 CN 取值，UI 按来源原文展示。
+// 加法式：法域列、地域列、层级取值合法性均在应用层（DeriveJurisdiction 与门禁测试）。
+// 只读消费方读 v14 语料不受影响（SchemaMin 不变）；要写 TW 条目必须升到 v15。
+const SchemaVersion = "15"
 
 // OL-8 版本协商（docs/tasks-opencourt-bridge.md）：
 //   - SchemaMax：本 SDK 可支持的最高 schema（高于它一律 fail-closed：不迁移、
@@ -238,6 +243,11 @@ func migrate(db *sql.DB, from, backup string) error {
 	if err := upgradeToV11(db); err != nil {
 		return fmt.Errorf("数据库迁移失败（v10→v11）: %w", err)
 	}
+	// v15 十二步重建必须在 schemaSQL 之前：此时 law_status 视图已在链首预清理，
+	// DROP TABLE law 不会被视图引用卡住；若放在 schemaSQL 之后，视图已重建，DROP 必失败。
+	if err := upgradeToV15(db); err != nil {
+		return fmt.Errorf("数据库迁移失败（v14→v15）: %w", err)
+	}
 	if _, err := db.Exec(schemaSQL); err != nil {
 		return fmt.Errorf("数据库迁移失败: %w", err)
 	}
@@ -274,6 +284,24 @@ func hasColumn(db *sql.DB, table, column string) (bool, error) {
 	}
 	defer rows.Close()
 	return rows.Next(), rows.Err()
+}
+
+// tableColumns 按定义顺序返回表现有列名（表不存在返回空切片）。
+func tableColumns(db *sql.DB, table string) ([]string, error) {
+	rows, err := db.Query(fmt.Sprintf(`SELECT name FROM pragma_table_info('%s') ORDER BY cid`, table))
+	if err != nil {
+		return nil, nil // 表不存在等 → 无列
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return nil, err
+		}
+		out = append(out, name)
+	}
+	return out, rows.Err()
 }
 
 // upgradeToV2 将 v1 库原地升级到 v2（全新库跳过：无 law 表时由 schemaSQL 直接建 v2 结构）。
@@ -585,6 +613,85 @@ func upgradeToV14(db *sql.DB) error {
 		}
 	}
 	return nil
+}
+
+// upgradeToV15 TW 法域层级（docs/sources-tw.md §5）：law 重建以扩展 effect_level CHECK
+// （SQLite 改 CHECK 须重建表，同 v2/v3/v7 十二步法；结构迁移前已自动备份，见 backup.go）。
+// 判定依据：law 表定义文本是否已含 'TW憲法' 枚举（全新库由 schemaSQL 直接建 v15 结构）。
+// 拷贝列取现有列交集（动态 PRAGMA table_info）：链中途 law 可能尚无 group_code
+// （v13 及以前由后续 upgradeToV14 加法式补齐），不得写死列表丢数据；
+// 重建 DDL 含 group_code（超集），使已有该列的库数据保留且 upgradeToV14 跳过 ALTER。
+// 存量数据无需回填：本版本只扩枚举，既有行取值不变。
+func upgradeToV15(db *sql.DB) error {
+	var tblSQL string
+	err := db.QueryRow(`SELECT sql FROM sqlite_master WHERE type='table' AND name='law'`).Scan(&tblSQL)
+	if err == sql.ErrNoRows {
+		return nil // 全新库（或空库），schemaSQL 直接建 v15 结构
+	} else if err != nil {
+		return err
+	}
+	if strings.Contains(tblSQL, "'TW憲法'") {
+		return nil // 已是 v15
+	}
+	cols, err := tableColumns(db, "law")
+	if err != nil {
+		return err
+	}
+	if len(cols) == 0 {
+		return nil // 无 law 表异常形态，交由 schemaSQL 直建
+	}
+	quoted := make([]string, len(cols))
+	for i, c := range cols {
+		quoted[i] = `"` + c + `"`
+	}
+	colList := strings.Join(quoted, ",")
+	if _, err := db.Exec(`PRAGMA foreign_keys=OFF`); err != nil {
+		return err
+	}
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	stmts := []string{
+		`CREATE TABLE law_v15 (
+  law_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  short_name TEXT,
+  issuer TEXT,
+  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規')),
+  is_local INTEGER NOT NULL DEFAULT 0,
+  remark TEXT,
+  eli TEXT,
+  celex TEXT,
+  jurisdiction TEXT,
+  region_code TEXT,
+  region_source TEXT,
+  region_rule TEXT,
+  region_reviewer TEXT,
+  region_reviewed_at TEXT,
+  subject_code TEXT,
+  subject_source TEXT,
+  subject_rule TEXT,
+  subject_reviewer TEXT,
+  subject_reviewed_at TEXT,
+  doc_form TEXT,
+  group_code TEXT
+)`,
+		`INSERT INTO law_v15 (` + colList + `) SELECT ` + colList + ` FROM law`,
+		`DROP TABLE law`,
+		`ALTER TABLE law_v15 RENAME TO law`,
+	}
+	for _, s := range stmts {
+		if _, err := tx.Exec(s); err != nil {
+			return fmt.Errorf("%v（语句: %.60s…）", err, s)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	_, err = db.Exec(`PRAGMA foreign_keys=ON`)
+	return err
 }
 
 // CheckVersionOverlap 版本时效区间重叠检查（开发文档 13.3）。

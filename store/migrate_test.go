@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -566,4 +567,123 @@ func TestMigrateV13ToV14(t *testing.T) {
 		t.Fatalf("重复打开应幂等: %v", err)
 	}
 	db2.Close()
+}
+
+// v14LawDDL v14 形态的 law 表（列与 v15 完全一致，仅 effect_level CHECK 无 TW 五级）——
+// 用于把当前库降级成真实 v14 语料形态，验证 upgradeToV15 十二步重建的「旧数据→新版本」链路。
+const v14LawDDL = `CREATE TABLE law_old (
+  law_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  short_name TEXT,
+  issuer TEXT,
+  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约')),
+  is_local INTEGER NOT NULL DEFAULT 0,
+  remark TEXT,
+  eli TEXT,
+  celex TEXT,
+  jurisdiction TEXT,
+  region_code TEXT,
+  region_source TEXT,
+  region_rule TEXT,
+  region_reviewer TEXT,
+  region_reviewed_at TEXT,
+  subject_code TEXT,
+  subject_source TEXT,
+  subject_rule TEXT,
+  subject_reviewer TEXT,
+  subject_reviewed_at TEXT,
+  doc_form TEXT,
+  group_code TEXT
+)`
+
+// TestMigrateV14ToV15 v14 库自动升级：十二步重建保数据、旧 CHECK 换 TW 枚举、
+// group_code 不丢、迁移报告如实、重复打开幂等。构造方式（v13 测试先例的「Open 后降级法」）：
+// 先以当前版本建库并写入存量，再 DROP law_status 视图、以旧 CHECK 重建 law 并回写 schema_version=14。
+func TestMigrateV14ToV15(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "openlaw.db")
+	db, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`
+		INSERT INTO law(law_id,name,issuer,effect_level,jurisdiction,group_code)
+			VALUES('law_cn','测试条例','某机关','行政法规','CN','g1');
+		INSERT INTO document(doc_id,file_name,file_path,file_size,sha256,hash_computed_at)
+			VALUES('doc_a1','a1.md','md/a1.md',1,'aa','2026-01-01T00:00:00Z');
+		INSERT INTO law_version(version_id,law_id,version_no,effective_date,doc_id)
+			VALUES('v1','law_cn','1996原文','1996-01-01','doc_a1');
+	`); err != nil {
+		db.Close()
+		t.Fatalf("构造存量失败: %v", err)
+	}
+	// 降级为 v14 形态。law_status 视图引用 law：重建前先删（migrate 链首同款处理）。
+	if _, err := db.Exec(`DROP VIEW law_status; PRAGMA foreign_keys=OFF;` + v14LawDDL + `;
+		INSERT INTO law_old SELECT law_id,name,short_name,issuer,effect_level,is_local,remark,eli,celex,
+			jurisdiction,region_code,region_source,region_rule,region_reviewer,region_reviewed_at,
+			subject_code,subject_source,subject_rule,subject_reviewer,subject_reviewed_at,doc_form,group_code
+			FROM law;
+		DROP TABLE law;
+		ALTER TABLE law_old RENAME TO law;
+		PRAGMA foreign_keys=ON;
+		UPDATE meta SET value='14' WHERE key='schema_version';
+	`); err != nil {
+		db.Close()
+		t.Fatalf("构造 v14 形态失败: %v", err)
+	}
+	// 旧 CHECK 必须拒绝 TW 枚举（证明降级构造真实有效）。
+	if _, err := db.Exec(`INSERT INTO law(law_id,name,effect_level) VALUES('law_tw_bad','中華民國憲法','TW憲法')`); err == nil {
+		db.Close()
+		t.Fatal("v14 形态不应接受 TW 枚举——构造失效")
+	}
+	db.Close()
+
+	db2, err := Open(path)
+	if err != nil {
+		t.Fatalf("v14→v15 迁移失败: %v", err)
+	}
+	defer db2.Close()
+	if got := getVersion(t, path); got != SchemaVersion {
+		t.Fatalf("schema_version 应为 %s，实际 %s", SchemaVersion, got)
+	}
+	// 存量数据与列必须原样保留（十二步重建不得丢 group_code）。
+	var gc, jl string
+	if err := db2.QueryRow(`SELECT group_code, jurisdiction FROM law WHERE law_id='law_cn'`).Scan(&gc, &jl); err != nil {
+		t.Fatal(err)
+	}
+	if gc != "g1" || jl != "CN" {
+		t.Errorf("存量列迁移后失真: group_code=%q jurisdiction=%q", gc, jl)
+	}
+	if _, err := db2.Exec(`INSERT INTO law(law_id,name,issuer,effect_level) VALUES('law_tw','中華民國憲法','總統府','TW憲法')`); err != nil {
+		t.Fatalf("迁移后 TW 枚举必须可写: %v", err)
+	}
+	// 各法域原文层级名不得撞进 CN 取值；TW 技术标识枚举外的写法必须仍被拒绝。
+	if _, err := db2.Exec(`INSERT INTO law(law_id,name,effect_level) VALUES('law_tw_bad2','x','地方自治法規')`); err == nil {
+		t.Error("暂案名不在枚举内，迁移后仍应被拒绝")
+	}
+	if _, err := db2.Exec(`INSERT INTO law(law_id,name,effect_level) VALUES('law_tw_bad3','x','TW地方自治法規')`); err == nil {
+		t.Error("枚举外 TW 写法必须被拒绝")
+	}
+	// 迁移报告如实（真实发生过 v14→v15）。
+	var raw string
+	if err := db2.QueryRow(`SELECT value FROM meta WHERE key='migration_report'`).Scan(&raw); err != nil {
+		t.Fatalf("应留迁移报告: %v", err)
+	}
+	if !strings.Contains(raw, `"from":"14"`) {
+		t.Errorf("迁移报告应注明 From=14: %s", raw)
+	}
+	db2.Close()
+
+	db3, err := Open(path)
+	if err != nil {
+		t.Fatalf("重复打开应幂等: %v", err)
+	}
+	defer db3.Close()
+	var n int
+	if err := db3.QueryRow(`SELECT count(*) FROM law WHERE law_id IN ('law_cn','law_tw')`).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	if n != 2 {
+		t.Errorf("幂等打开不得动数据: %d", n)
+	}
 }

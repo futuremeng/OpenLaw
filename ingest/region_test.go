@@ -234,3 +234,31 @@ func TestRegionUndoKeepsHumanReview(t *testing.T) {
 		t.Errorf("人工落判结果被破坏: %q/%q", code, reviewer)
 	}
 }
+
+// TestDeriveJurisdictionTW v15：TW 五级技术标识推导 TW（docs/sources-tw.md §5），并进入
+// nationalEffectLevels 护栏——TW 条目名称开头的地名永不触发地域规则（§5：不进地域列）。
+// 暂案名「地方自治法規」不在枚举内：站点原文是「地方法規」，撞值与臆造都不接受。
+func TestDeriveJurisdictionTW(t *testing.T) {
+	for _, lvl := range []string{"TW憲法", "TW法律", "TW法規命令", "TW行政規則", "TW地方法規"} {
+		if got := DeriveJurisdiction(lvl); got != "TW" {
+			t.Errorf("DeriveJurisdiction(%q) = %q, want TW", lvl, got)
+		}
+		if !nationalEffectLevels[lvl] {
+			t.Errorf("%q 必须进 nationalEffectLevels 护栏", lvl)
+		}
+	}
+	if got := DeriveJurisdiction("地方自治法規"); got != "" {
+		t.Errorf("暂案名不得推导法域: %q", got)
+	}
+	if got := DeriveJurisdiction("TW地方自治法規"); got != "" {
+		t.Errorf("枚举外取值不得瞎猜: %q", got)
+	}
+	// 护栏实证：TW地方法規 + 名称以「台北市」开头 → national，永不按名称写地域。
+	c := &RegionCandidate{Name: "台北市測試自治條例", EffectLevel: "TW地方法規"}
+	if bucket := classify(c, "", ""); bucket != "national" {
+		t.Errorf("TW 层级必须走 national 护栏: bucket=%q note=%q", bucket, c.Note)
+	}
+	if c.Code != "" {
+		t.Errorf("TW 条目不得产生区划码建议: %q", c.Code)
+	}
+}

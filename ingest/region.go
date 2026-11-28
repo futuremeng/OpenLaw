@@ -44,6 +44,7 @@ const (
 
 // DeriveJurisdiction 法域判定（v7 多法域，docs/design-multi-jurisdiction.md）：
 // 由效力等级推出法域——欧盟三类 → EU；美国五类 → US；中国各级 → CN；
+// TW 五级（v15，docs/sources-tw.md §5）→ TW；
 // 「其他」或空 = 无法判定，返回空串（法域未标注：界面必须如实显示，禁止瞎猜）。
 func DeriveJurisdiction(effectLevel string) string {
 	switch effectLevel {
@@ -53,6 +54,9 @@ func DeriveJurisdiction(effectLevel string) string {
 		return "US"
 	case "宪法", "法律", "行政法规", "监察法规", "地方性法规", "部门规章", "地方政府规章", "司法解释":
 		return "CN"
+	// v15：带 TW 前缀的技术标识（避撞 CN「法律」「憲法」取值，docs/sources-tw.md §5）。
+	case "TW憲法", "TW法律", "TW法規命令", "TW行政規則", "TW地方法規":
+		return "TW"
 	default:
 		return ""
 	}
@@ -68,6 +72,9 @@ var nationalEffectLevels = map[string]bool{
 	"欧盟条例": true, "欧盟指令": true, "欧盟决定": true,
 	// v7 多法域：美国联邦各级同样不适用「名称开头行政区」规则（中国区划码与其无关）。
 	"美国宪法": true, "联邦法律": true, "联邦规章": true, "行政命令": true, "联邦条约": true,
+	// v15：TW 各级一律不进地域列（docs/sources-tw.md §5，与美/欧同口径：region 列只表达
+	// CN 内区划归属）。区划表 710000 与 TW 条目无任何写入关系，两列不得互相推导。
+	"TW憲法": true, "TW法律": true, "TW法規命令": true, "TW行政規則": true, "TW地方法規": true,
 }
 
 // RegionMarker 地域标引执行器（库层）。
