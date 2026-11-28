@@ -4,6 +4,14 @@
 
 ## Unreleased
 
+- docs(sources): sources-tw 规模完整性核对——16,859 与 11,818 差异根因查明：留证
+  sitemap 总 loc 16,859 = pcode 法规详情页 11,818（去重无重复、路径全为
+  LawAll.aspx、与 §7.2 站内系列分布实拉合计相同，法规主体清单**无遗漏**）+
+  `/News/NewsDetail.aspx` 新闻详情页 5,041（非 pcode 范围）；§7.2「一律
+  LawAll.aspx」与 §7.4「清单分批/时点快照」两处计数表述如实订正。范围缺口
+  如实登记：News 详情页抽样与條約協定单元 pcode 可得性待人工，兩岸協議按
+  §2 口径不收，地方自治法規/沿革见 §8、§7.3-3。
+
 - feat(tw): TW 法域解析入库开通（-ingest，2026-11-28，用户拍板入库）——
   `ingest/twimport.go`（解析器版本 `tw-moj-v1`）只解析 `incoming/tw/` 已留证详情页
   入库，全程离线不抓取：title 含「系統訊息」的错误页拒绝；民國纪年→ISO（原样
