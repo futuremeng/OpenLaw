@@ -118,6 +118,10 @@ func (im *Importer) Import(req Request) (*Result, error) {
 			im.logImport(req, "failed", fmt.Sprintf("读取正文失败: %v", err))
 			return nil, fmt.Errorf("读取正文失败: %w", err)
 		}
+	} else if req.MDContent != "" {
+		// 预置正文 md（无条文边界的结构化来源，如 TW「令」类全文）：按扩展名提文
+		// 会把留证 HTML 误送 PDF 提取，预置正文优先于文件提取。
+		mdBytes = []byte(req.MDContent)
 	} else {
 		text, xerr := extractByExt(req.PDFPath)
 		if xerr != nil {

@@ -1,6 +1,7 @@
 package ingest
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -209,6 +210,59 @@ func TestRunTWMojIngest(t *testing.T) {
 	}
 	if _, err := RunTWMojIngest(dir, db, TWMojIngestOptions{Pcode: "坏形态"}); err == nil {
 		t.Fatal("条目形态不符必须报错")
+	}
+}
+
+func TestParseTWMojDetailNoBody(t *testing.T) {
+	// 实采实证编制表类表格页：条文与正文行皆零 → 类型化 sentinel，供 runner
+	// 归 skip_no_body fail-closed，而非入库失败。
+	p := twTestPage("國家發展委員會編制表",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=A0010110">國家發展委員會編制表</a>`},
+			{"公布日期", "民國 113 年 09 月 16 日 "},
+			{"法規類別", "行政 ＞ 國家發展委員會 ＞ 組織目"},
+		},
+		nil)
+	if _, err := ParseTWMojDetail(p); !errors.Is(err, ErrTWNobody) {
+		t.Fatalf("零条文/零正文页必须报 ErrTWNobody: %v", err)
+	}
+}
+
+// TestRunTWMojIngestWholeTextAndNoBody 「令」类一页式文书走全文即一节
+// （article_no=全文，防引文「第X条」误切）；编制表类零正文页 skip_no_body
+// fail-closed 转人工，不计入库失败。
+func TestRunTWMojIngestWholeTextAndNoBody(t *testing.T) {
+	orderPage := twTestPage("全國戒嚴令",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=A0000015">全國戒嚴令</a>`},
+			{"公布日期", "民國 38 年 07 月 07 日 "},
+			{"法規類別", "憲法"},
+		},
+		[]string{twTestRow(" ", "", "查全國各省除新疆、西康、青海、臺灣四省及西藏外，均予實施戒嚴。此令。")})
+	tablePage := twTestPage("國家發展委員會編制表",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=A0010110">國家發展委員會編制表</a>`},
+			{"法規類別", "行政 ＞ 國家發展委員會 ＞ 組織目"},
+		},
+		nil)
+	dir, db := setupTWTest(t, map[string]string{"tw_a0000015": orderPage, "tw_a0010110": tablePage})
+
+	rep, err := RunTWMojIngest(dir, db, TWMojIngestOptions{Pcodes: []string{"A0000015", "A0010110"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Counts["ok_inferred"] != 1 || rep.Counts["skip_no_body"] != 1 || rep.Counts["failed"] != 0 {
+		t.Fatalf("计数: %+v", rep.Counts)
+	}
+	if no := queryString(t, db, `SELECT article_no FROM article WHERE doc_id IN
+		(SELECT doc_id FROM law_version WHERE law_id='tw_a0000015')`); no != "全文" {
+		t.Fatalf("令类须以全文即一节入库: %q", no)
+	}
+	if n := countRows(t, db, "article"); n != 1 {
+		t.Fatalf("编制表页不得入库任何内容: %d", n)
+	}
+	if r := queryString(t, db, `SELECT result || ' ' || coalesce(reason,'') FROM import_log WHERE doc_id='tw_a0000015' ORDER BY import_id DESC LIMIT 1`); !strings.Contains(r, "全文即一节") {
+		t.Fatalf("溯源成功原因须标注全文即一节: %q", r)
 	}
 }
 

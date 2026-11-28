@@ -17,6 +17,7 @@
 package ingest
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -30,6 +31,11 @@ import (
 
 // TWParserVersion TW 详情页解析器版本，随 article.parser_version 落库。
 const TWParserVersion = "tw-moj-v1"
+
+// ErrTWNobody 详情页无可解析条文/正文行（实采实证主体为编制表等表格页与非条文
+// 形态）：非入库失败，是 fail-closed 转人工——此类页面尚无自动解析入库规则，
+// 站点结构变更时也呈此态，须人工核对（sources-tw.md §7.4）。
+var ErrTWNobody = errors.New("详情页未解析到可辨识的条文/正文行")
 
 var (
 	twLawNameRe  = regexp.MustCompile(`(?is)<a\s+id="hlLawName"[^>]*>(.*?)</a>`)
@@ -162,7 +168,7 @@ func ParseTWMojDetail(html string) (*TWMojParsed, error) {
 		body = append(body, no+"\n"+text)
 	}
 	if len(p.Articles) == 0 && len(preamble) == 0 {
-		return nil, fmt.Errorf("详情页未解析到任何条文/正文行——结构可能已变更")
+		return nil, fmt.Errorf("%w——可能为编制表等表格或非条文形态；若站点结构已变更亦呈此态", ErrTWNobody)
 	}
 	var md strings.Builder
 	fmt.Fprintf(&md, "# %s\n\n", p.Name)
@@ -286,7 +292,11 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 		}
 		parsed, err := ParseTWMojDetail(string(raw))
 		if err != nil {
-			it.Status, it.Reason = "failed", err.Error()
+			if errors.Is(err, ErrTWNobody) {
+				it.Status, it.Reason = "skip_no_body", err.Error()+"，转人工"
+			} else {
+				it.Status, it.Reason = "failed", err.Error()
+			}
 			rep.add(it)
 			continue
 		}
@@ -328,6 +338,9 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 			SourceURL:     TWMojBase + twDetailPath + "?pcode=" + p,
 			SourceType:    "law.moj.gov.tw 全國法規資料庫（详情留证解析入库）",
 			ConfirmStatus: "pending", Lang: "zho",
+			// 条文为空而正文非空（实采实证为「令」类一页式文书）：无条件全文即一节
+			// （防引文中的「第X条」被误切），单条 article_no=全文，绝不伪装成条文。
+			WholeTextForce: len(parsed.Articles) == 0,
 			Notes: fmt.Sprintf("tw-moj 留证入库：pcode %s；法規類別原文「%s」；民國原样：%s；解析器 %s；"+
 				"公布/修正日期非明示施行日，生效日按推断标注",
 				p, parsed.Category, metaRaw(parsed.Meta), TWParserVersion),

@@ -13,12 +13,21 @@
   为空并 skip_no_meta 转人工；缺留证 skip_no_evidence 指引 -fetch；重复条目
   skip_dup_db 幂等；入库条目一律 pending 需人工落判。`cmd/openlaw-tw`
   `-ingest <pcode|URL|tw_xxx|all>`（+ `-dry-run` 只解析）与 `-manifest`，同库层
-  runner 纪律。实测（仓外临时数据目录留证）：清单 11,818 条中留证 21 条全部处置——
+  runner 纪律。实测两阶段（仓外临时数据目录留证，不入仓）：试点 21 条留证全部处置——
   入库 17（1×TW憲法 + 16×TW法律，法域/pending/生效日库内实查核对）、4 條
-  廢止法規单元 fail-closed 转人工；另 3 份无效 pcode 错误页样本在解析层拒绝。
-  抽样发现：无效 pcode 返回 HTTP 200 + title「系統訊息」；廢止法規单元带明示
-  「廃止日期」字段（废止标注形态就此实证）；pcode 首字母↔法類对应关系仍属抽样
-  观察留注。**范围如实交代**：界面展示与更新包白名单（sources-tw.md §6）仍未开通。
+  廢止法規单元 fail-closed 转人工，3 份无效 pcode 错误页样本在解析层拒绝；随后
+  用户拍板全量——`-fetch` 经代理出口对清单 11,818 条一次跑全（新留证 11,813、
+  复用 5、失败 0），`-ingest all` 离线终态计数 ok_inferred 5、skip_dup_db 5,460、
+  skip_no_body 684、skip_no_date 2,087、skip_no_meta 3,582（exit=0），库内
+  5,465 条（7×TW憲法 + 5,458×TW法律，一律 pending，库内实查核对）。全量新增
+  暴露两形态并已落码：零条文零正文页（以编制表类表格页为主）归新状态
+  skip_no_body fail-closed 转人工（`ErrTWNobody`，不算失败，表格解析留人工）；
+  无条文结构的「令」类一页式文书按全文即一节入库（article_no='全文'，
+  import_log reason 标注；`Importer` 提取层新增 MDContent 直取分支，防空 Articles
+  误走 PDF 提取）。抽样发现：无效 pcode 返回 HTTP 200 + title「系統訊息」；廢止法規
+  单元带明示「廃止日期」字段（废止标注形态就此实证）；pcode 首字母↔法類映射经
+  全量再证不可靠（A 系列混入编制表）。**范围如实交代**：界面展示与更新包白名单
+  （sources-tw.md §6）仍未开通。
 
 - feat(ingest): TW 法域通道骨架（schema v15，2026-11-28）——`store/schema.sql` law CHECK
   追加 `TW憲法/TW法律/TW法規命令/TW行政規則/TW地方法規`（层级名取来源站原文，带前缀
