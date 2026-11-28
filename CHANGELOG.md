@@ -4,6 +4,22 @@
 
 ## Unreleased
 
+- feat(tw): TW 法域解析入库开通（-ingest，2026-11-28，用户拍板入库）——
+  `ingest/twimport.go`（解析器版本 `tw-moj-v1`）只解析 `incoming/tw/` 已留证详情页
+  入库，全程离线不抓取：title 含「系統訊息」的错误页拒绝；民國纪年→ISO（原样
+  字串留 provenance）；生效日按修正日期＞公布日期推断并显式标注（机器不裁决）；
+  层级映射 fail-closed——只认已实证的「憲法」单元与「中央法規 ＞ 五院 ＞」两形态
+  （→TW憲法/TW法律，法域经 DeriveJurisdiction 推导），其余单元（含廢止法規）映射
+  为空并 skip_no_meta 转人工；缺留证 skip_no_evidence 指引 -fetch；重复条目
+  skip_dup_db 幂等；入库条目一律 pending 需人工落判。`cmd/openlaw-tw`
+  `-ingest <pcode|URL|tw_xxx|all>`（+ `-dry-run` 只解析）与 `-manifest`，同库层
+  runner 纪律。实测（仓外临时数据目录留证）：清单 11,818 条中留证 21 条全部处置——
+  入库 17（1×TW憲法 + 16×TW法律，法域/pending/生效日库内实查核对）、4 條
+  廢止法規单元 fail-closed 转人工；另 3 份无效 pcode 错误页样本在解析层拒绝。
+  抽样发现：无效 pcode 返回 HTTP 200 + title「系統訊息」；廢止法規单元带明示
+  「廃止日期」字段（废止标注形态就此实证）；pcode 首字母↔法類对应关系仍属抽样
+  观察留注。**范围如实交代**：界面展示与更新包白名单（sources-tw.md §6）仍未开通。
+
 - feat(ingest): TW 法域通道骨架（schema v15，2026-11-28）——`store/schema.sql` law CHECK
   追加 `TW憲法/TW法律/TW法規命令/TW行政規則/TW地方法規`（层级名取来源站原文，带前缀
   仅为防撞值技术标识；UI 按来源原文显示，AGENTS.md 跨法域话术口径）；`SchemaVersion=15`，

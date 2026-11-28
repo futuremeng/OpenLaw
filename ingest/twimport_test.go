@@ -1,0 +1,231 @@
+package ingest
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/futuremeng/OpenLaw/store"
+)
+
+// 本文件 fixture 镜像 2026-11-28 经用户代理出口实采详情页形态（div.row 条文行、
+// 元数据 th/td 表、民國纪年阿拉伯数字、跨条文引用链接）；样本 HTML 本身不入仓。
+
+// twTestPage 组装一页详情页形态：meta 行为 th/td 对，rows 为条文行。
+func twTestPage(title string, meta [][2]string, rows []string) string {
+	var m strings.Builder
+	for _, kv := range meta {
+		m.WriteString("<tr><th>" + kv[0] + "：</th><td>" + kv[1] + "</td></tr>")
+	}
+	return `<!DOCTYPE html><html lang="zh-Hant-TW"><head><title>` + title +
+		`-全國法規資料庫</title></head><body><table class="table">` + m.String() +
+		`</table>` + strings.Join(rows, "") + `</body></html>`
+}
+
+func twTestRow(no, link, text string) string {
+	noCell := no
+	if link != "" {
+		noCell = `<a href="` + link + `">` + no + `</a>`
+	}
+	return `<div class="row"><div class="col-no"> ` + noCell +
+		`</div><div class="col-data"><div class="law-article"><div class="line-0000">` +
+		text + `</div></div></div></div>`
+}
+
+func TestParseTWMojDetailLaw(t *testing.T) {
+	h := twTestPage("教育部組織法",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=H0000001">教育部組織法</a><span class="label-eng"><a href="#">Ministry</a></span>`},
+			{"修正日期", "民國 114 年 01 月 24 日 "},
+			{"法規類別", "行政 ＞ 教育部 ＞ 組織目"},
+		},
+		[]string{
+			twTestRow("第 1 條", "LawSingle.aspx?pcode=H0000001&flno=1", "行政院為辦理全國教育業務，特設教育部。"),
+			twTestRow("第 2 條", "LawSingle.aspx?pcode=H0000001&flno=2", `本部之職掌依<a href="LawClass/LawAll.aspx?pcode=D0000163">中央標準法</a>之規定。`),
+		})
+	p, err := ParseTWMojDetail(h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Name != "教育部組織法" || p.Category != "行政 ＞ 教育部 ＞ 組織目" || p.Level != "TW法律" {
+		t.Fatalf("名称/类别/层级: %q %q %q", p.Name, p.Category, p.Level)
+	}
+	if p.AmendDate != "2025-01-24" || p.PublishDate != "" || p.RepealDate != "" {
+		t.Fatalf("日期照录换算: amend=%q pub=%q rep=%q", p.AmendDate, p.PublishDate, p.RepealDate)
+	}
+	if len(p.Articles) != 2 || p.Articles[0].No != "第1條" {
+		t.Fatalf("条文: %+v", p.Articles)
+	}
+	if !strings.Contains(p.Articles[1].Content, "中央標準法") {
+		t.Fatalf("引用链接文字须保留: %q", p.Articles[1].Content)
+	}
+	if !strings.Contains(p.Markdown, "修正日期：民國 114 年 01 月 24 日") {
+		t.Fatalf("md 须带民國原样: %q", p.Markdown)
+	}
+}
+
+func TestParseTWMojDetailConstitutionPreamble(t *testing.T) {
+	h := twTestPage("中華民國憲法",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=A0000001">中華民國憲法</a>`},
+			{"公布日期", "民國 36 年 01 月 01 日 "},
+			{"法規類別", "憲法"},
+		},
+		[]string{
+			twTestRow("　", "", "中華民國國民大會受全體國民之付託，依據孫中山先生創立中華民國之遺教，制定憲法。"),
+			twTestRow("第 1 條", "LawSingle.aspx?pcode=A0000001&flno=1", "中華民國基於三民主義，為民權之國。"),
+		})
+	p, err := ParseTWMojDetail(h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Level != "TW憲法" || p.PublishDate != "1947-01-01" || p.AmendDate != "" {
+		t.Fatalf("宪法页: level=%q pub=%q amend=%q", p.Level, p.PublishDate, p.AmendDate)
+	}
+	if len(p.Articles) != 1 || !strings.Contains(p.Markdown, "受全體國民之付託") {
+		t.Fatalf("序言须并入正文且不进条文: %+v", p.Articles)
+	}
+}
+
+func TestParseTWMojDetailErrorAndRepealed(t *testing.T) {
+	if _, err := ParseTWMojDetail(twTestPage("系統訊息", nil, nil)); err == nil ||
+		!strings.Contains(err.Error(), "系統訊息") {
+		t.Fatalf("错误页必须拒绝: %v", err)
+	}
+	if _, err := ParseTWMojDetail(twTestPage("中華民國憲法", [][2]string{{"法規類別", "憲法"}}, nil)); err == nil {
+		t.Fatal("缺法規名稱必须拒绝（不得造名）")
+	}
+	h := twTestPage("行政院勞工委員會組織條例",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=N0000001">行政院勞工委員會組織條例</a>`},
+			{"廢止日期", "民國 107 年 10 月 31 日 "},
+			{"法規類別", "廢止法規 ＞ 勞動部"},
+		},
+		[]string{twTestRow("第 1 條", "x", "本條例之主管機關為勞動部。")})
+	p, err := ParseTWMojDetail(h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Level != "" || p.RepealDate != "2018-10-31" {
+		t.Fatalf("废止单元必须 fail-closed: level=%q rep=%q", p.Level, p.RepealDate)
+	}
+}
+
+func setupTWTest(t *testing.T, evidence map[string]string) (string, *store.DB) {
+	t.Helper()
+	dir := t.TempDir()
+	for _, sub := range []string{"pdf", "md", "db", "provenance", "incoming/tw"} {
+		if err := os.MkdirAll(filepath.Join(dir, sub), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	db, err := store.Open(filepath.Join(dir, "db", "openlaw.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	for docID, html := range evidence {
+		if err := os.WriteFile(filepath.Join(dir, "incoming", "tw", docID+".html"), []byte(html), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir, db
+}
+
+// TestRunTWMojIngest TW 入库真实链路（全程离线）：法域 TW 由层级真实推导、
+// 一律 pending、生效日 Inferred 标注；重复条目 skip_dup_db；缺留证不联网如实
+// 标注；废止单元 fail-closed 转人工不入库；dry-run 不写库。
+func TestRunTWMojIngest(t *testing.T) {
+	lawPage := twTestPage("教育部組織法",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=H0000001">教育部組織法</a>`},
+			{"修正日期", "民國 114 年 01 月 24 日 "},
+			{"法規類別", "行政 ＞ 教育部 ＞ 組織目"},
+		},
+		[]string{twTestRow("第 1 條", "x", "行政院為辦理全國教育業務，特設教育部。")})
+	repealedPage := twTestPage("行政院勞工委員會組織條例",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=N0000001">行政院勞工委員會組織條例</a>`},
+			{"廢止日期", "民國 107 年 10 月 31 日 "},
+			{"法規類別", "廢止法規 ＞ 勞動部"},
+		},
+		[]string{twTestRow("第 1 條", "x", "本條例之主管機關為勞動部。")})
+	dir, db := setupTWTest(t, map[string]string{"tw_h0000001": lawPage, "tw_n0000001": repealedPage})
+
+	rep, err := RunTWMojIngest(dir, db, TWMojIngestOptions{DryRun: true,
+		Pcodes: []string{"H0000001", "N0000001", "K0000001"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Counts["dry_run"] != 1 || rep.Counts["skip_no_meta"] != 1 || rep.Counts["skip_no_evidence"] != 1 {
+		t.Fatalf("dry-run 计数: %+v", rep.Counts)
+	}
+	if n := countRows(t, db, "law"); n != 0 {
+		t.Fatalf("dry-run 不得写库: %d", n)
+	}
+
+	rep, err = RunTWMojIngest(dir, db, TWMojIngestOptions{Pcodes: []string{"tw_h0000001"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Counts["ok_inferred"] != 1 {
+		t.Fatalf("正式入库计数: %+v", rep.Counts)
+	}
+	var jur, level, confirm, eff string
+	var inferred int
+	if err := db.QueryRow(`SELECT l.jurisdiction, l.effect_level, d.confirm_status, v.effective_date
+		FROM law l JOIN law_version v ON v.law_id=l.law_id JOIN document d ON d.doc_id=v.doc_id
+		WHERE l.law_id='tw_h0000001'`).Scan(&jur, &level, &confirm, &eff); err != nil {
+		t.Fatal(err)
+	}
+	if jur != "TW" || level != "TW法律" || confirm != "pending" || eff != "2025-01-24" {
+		t.Fatalf("库内事实: jur=%q level=%q confirm=%q eff=%q", jur, level, confirm, eff)
+	}
+	if err := db.QueryRow(`SELECT COUNT(*) FROM article WHERE doc_id IN
+		(SELECT doc_id FROM law_version WHERE law_id='tw_h0000001')
+		AND parser_version='tw-moj-v1'`).Scan(&inferred); err != nil {
+		t.Fatal(err)
+	}
+	if inferred != 1 {
+		t.Fatalf("条文应带解析器版本入库: %d", inferred)
+	}
+	provPath := filepath.Join(dir, "provenance", "tw_h0000001.json")
+	provRaw, err := os.ReadFile(provPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if prov := string(provRaw); !strings.Contains(prov, "民國 114 年 01 月 24 日") ||
+		!strings.Contains(prov, "生效日按推断标注") {
+		t.Fatalf("provenance 须留民國原样与推断标注: %q", prov)
+	}
+
+	rep, err = RunTWMojIngest(dir, db, TWMojIngestOptions{Pcodes: []string{"H0000001"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Counts["skip_dup_db"] != 1 || rep.Total != 1 {
+		t.Fatalf("幂等: %+v", rep.Counts)
+	}
+	if _, err := RunTWMojIngest(dir, db, TWMojIngestOptions{Pcode: "坏形态"}); err == nil {
+		t.Fatal("条目形态不符必须报错")
+	}
+}
+
+func countRows(t *testing.T, db *store.DB, table string) int {
+	t.Helper()
+	var n int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM ` + table).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+func queryString(t *testing.T, db *store.DB, q string) string {
+	t.Helper()
+	var s string
+	if err := db.QueryRow(q).Scan(&s); err != nil {
+		t.Fatal(err)
+	}
+	return s
+}

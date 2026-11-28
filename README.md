@@ -73,7 +73,7 @@ OpenLaw/
     openlaw-eu-text/  # CLI：欧盟全文导入（Cellar representation 层 FORMEX XML 结构化条文，默认 dry-run；-probe 配额探测；-batch 队列批量：断点续传+连续限流熔断+CSV 批次报告）
     openlaw-stats/    # CLI：欧盟通道限流报表（只读聚合 import_log：按日 429 率/成功率/字节 + CELEX 归因；绝不联网）
     openlaw-us/       # CLI：美国官方通道（govinfo 批量清单拉取与留证 + USLM 全文解析入库 -ingest；robots fail-closed、限速 ≥2s；新条目待复核）
-    openlaw-tw/       # CLI：全国法规数据库通道骨架（law.moj.gov.tw sitemap 清单 + 详情页留证；robots fail-closed、主机锁、限速 ≥2s；-ingest 未开通如实拒绝；绑定用户代理出口）
+    openlaw-tw/       # CLI：全国法规数据库通道（law.moj.gov.tw sitemap 清单 + 详情页留证 + -ingest 离线留证解析入库；fail-closed 转人工；robots fail-closed、主机锁、限速 ≥2s；绑定用户代理出口）
     openlaw-govcn/    # CLI：gov.cn 官方法规库导入（行政法规库 + 国家规章库；人工清单 + 详情页合规抓取 + TRS 正文解析，默认离线）
     openlaw-govlist/  # CLI：国家规章库清单浏览采集（经本机 BrowserOS neo 人在环代理浏览官方列表页；默认离线、回环硬校验、限速护栏）
     openlaw-check/    # 每日哈希重算 + 签名校验 + 断链清单
@@ -213,7 +213,7 @@ case sdk.StatusBrokenChain: // 无法溯源，禁止输出判错结论
 - **共享**：法律法规官方文本为公有领域作品，下载后共享/分发合法（前提：获取方式正当）。推荐以签名更新包（`openlaw-pack build/verify/import`）形式共享，接收方可独立验证哈希与签名，防篡改防版本混乱；共享自有 schema 的客观事实字段（法名/日期/效力状态）无碍，但勿整套镜像来源方的数据库编排结构（汇编权益）。
 - **欧盟（EUR-Lex/Cellar）**：EUR-Lex 网页有 WAF 挑战，只能人工浏览；但 Cellar（publications.europa.eu）是官方开放的程序化入口——SPARQL 元数据 + representation 层全文（expression→manifestation→item 四步链，GDPR 全文 XML 实测可下载，2026-10-25）均可自动化，须保守限速。EU 数据重使用须署名（© European Union）。详见 `docs/sources-eu.md`（元数据核实）与 `docs/sources-eu-text.md`（全文通道设计草案）。
 - **美国（govinfo/eCFR/OLRC）**：联邦政府作品不受版权保护（17 U.S.C. §105）。govinfo（GPO）批量数据目录对自动化开放（robots 未禁 `/bulkdata`、`/content/` 并显式公布 sitemap 入口，2026-10-31 核实）；eCFR 网页有 CAPTCHA 墙、官方指定走开发者 API（其 robots 又禁全文端点——规章现行全文因此改走 govinfo ECFR 批量包）；uscode.house.gov 批量页对自动抓取 403（未证实前不开采集）。当前清单通道为 `openlaw-us -collection ECFR` 拉清单留证；全文经 `openlaw-us -ingest` 从批量包解出的 USLM 文件解析入库（法域 US、一律待复核）。详见 `docs/sources-us.md`（源核实）与 `docs/design-multi-jurisdiction.md`（多法域设计）。
-- **全国法规数据库（law.moj.gov.tw）**：来源站自署「全國法規資料庫」（运营机关自署行政院法务部）；robots 对全站 `Disallow: /` 但显式 Allow 详情页与 sitemap，清单与详情页均可程序化（2026-11-28 经用户代理出口实查）；版权采「政府資料開放授權條款—第1版」。通道骨架 `openlaw-tw -sitemap/-fetch` 已落地（schema v15、清单/详情留证、限速 ≥2s、主机锁）；本机直连不可达，可用性绑定用户代理出口；解析入库与界面/更新包未开通。层级名取来源原文（憲法/法律/法規命令/行政規則/地方法規，UI 按原文显示）。详见 `docs/sources-tw.md`。
+- **全国法规数据库（law.moj.gov.tw）**：来源站自署「全國法規資料庫」（运营机关自署行政院法务部）；robots 对全站 `Disallow: /` 但显式 Allow 详情页与 sitemap，清单与详情页均可程序化（2026-11-28 经用户代理出口实查）；版权采「政府資料開放授權條款—第1版」。通道骨架 `openlaw-tw -sitemap/-fetch` 已落地（schema v15、清单/详情留证、限速 ≥2s、主机锁）；解析入库 `-ingest` 已开通：离线只解析留证详情页（层级映射 fail-closed 转人工，缺留证只指引 -fetch 不联网，条目一律 pending）；界面与更新包未开通。本机直连不可达，可用性绑定用户代理出口。层级名取来源原文（憲法/法律/法規命令/行政規則/地方法規，UI 按原文显示）。详见 `docs/sources-tw.md`。
 - **国家行政法规库（www.gov.cn/zhengce/xzfgk/）与国家规章库（www.gov.cn/zhengce/xxgk/gjgzk/）**：主站 robots 允许抓详情页（`/zhengce/` 不在 Disallow，站点并以 sitemap 欢迎机器索引），但检索/清单入口不得程序发现——sousuo.www.gov.cn robots `Disallow: /`，规章库 Athena 接口（sousuoht）另带 RSA 鉴权（**不得逆向**）。清单由用户浏览器浏览时经 `tools/govcn-xzfgk-export.user.js` / `tools/govgz-export.user.js` 导出（只整理已浏览页面），`openlaw-govcn -source xzfgk|gzk` 按清单合规抓取（限速 2s/页起、主机锁、import_log、HTML 留证、pending 人工闸口）。规章库条目按清单分类页签定 `部门规章`/`地方政府规章`（缺分类按发布机关保守归类，皆缺转人工）。法规/规章原文公有领域（著作权法第 5 条），不镜像站点汇编。详见 `docs/sources-govcn.md`。
 
 ## 项目边界（不做的事）

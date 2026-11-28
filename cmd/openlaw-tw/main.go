@@ -8,8 +8,9 @@
 //   - 详情留证模式（-fetch）：按 pcode 清单抓详情页留证 incoming/tw/；清单来源为
 //     留证清单文件或 -manifest 文件（每行 pcode 或详情页 URL）；留证已存在即复用
 //     （fromCache 续跑，不重复请求）；partial 报告如实保留已采条目；
-//   - 全文入库（-ingest）：本阶段未开通——解析入库是写路径高风险变更，另行实施
-//     并带真实链路测试，此处如实拒绝，不产出假成功。
+//   - 全文入库（-ingest <pcode|tw_xxx|all>）：只解析 incoming/tw/ 已留证详情页入库
+//     （法域 TW、一律 pending），全程离线绝不抓取；层级按来源页原文 fail-closed
+//     映射，映射不出/无日期/错误页逐条如实转人工或失败（ingest.RunTWMojIngest）。
 package main
 
 import (
@@ -19,6 +20,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -36,20 +38,17 @@ func main() {
 		timeout    = flag.Duration("timeout", 30*time.Second, "单次请求超时")
 		delay      = flag.Duration("delay", 2*time.Second, "请求间隔（礼貌限速，不得低于 2s）")
 		asJSON     = flag.Bool("json", false, "以 JSON 输出结果")
-		ingestMode = flag.String("ingest", "", "全文入库（本阶段未开通，任何取值都如实拒绝）")
+		ingestMode = flag.String("ingest", "", "全文入库：<pcode|详情页 URL|tw_xxx> 单条；all = 按清单批量（只解析留证，全程离线不抓取）")
+		dryRun     = flag.Bool("dry-run", false, "入库模式：只解析不入库")
 	)
 	flag.Parse()
 
-	if *ingestMode != "" {
-		fatal(fmt.Errorf("TW 全文解析入库未开通（docs/sources-tw.md §5：解析器与人工闸口另行实施）；" +
-			"本命令只做清单与详情页留证，不产出条目入库"))
-	}
-	if !*sitemap && !*fetch {
-		fmt.Println("openlaw-tw：全国法规数据库（law.moj.gov.tw）清单与详情留证通道（默认离线）。")
+	if !*sitemap && !*fetch && *ingestMode == "" {
+		fmt.Println("openlaw-tw：全国法规数据库（law.moj.gov.tw）清单、详情留证与解析入库通道（默认离线）。")
 		fmt.Println("  -sitemap          拉取清单 → incoming/tw_sitemap.xml 留证")
 		fmt.Println("  -fetch            按留证清单或 -manifest 抓详情页 → incoming/tw/ 留证")
-		fmt.Println("  -ingest <路径>    全文入库未开通（另行实施，见 docs/sources-tw.md）")
-		fmt.Println("提示：出口绑定用户显式配置的代理（HTTPS_PROXY）；未配置或出口不通时如实报错。")
+		fmt.Println("  -ingest <条目|all> 解析留证入库（离线；层级映射不出 fail-closed 转人工；-dry-run 只解析）")
+		fmt.Println("提示：留证联网绑定用户显式配置的代理（HTTPS_PROXY）；未配置或出口不通时如实报错。")
 		return
 	}
 
@@ -96,6 +95,55 @@ func main() {
 		return
 	}
 
+	if *ingestMode != "" {
+		if *sitemap || *fetch {
+			fatal(fmt.Errorf("-ingest 与 -sitemap/-fetch 不混用：入库是离线解析步骤，留证请单独跑 -sitemap/-fetch"))
+		}
+		opts := ingest.TWMojIngestOptions{DryRun: *dryRun, Limit: *limit}
+		if strings.EqualFold(*ingestMode, "all") {
+			if *manifest != "" {
+				pcodes, err := loadPcodes(*dataDir, *manifest)
+				if err != nil {
+					fatal(err)
+				}
+				opts.Pcodes = pcodes
+			}
+		} else {
+			opts.Pcode = *ingestMode
+		}
+		rep, err := ingest.RunTWMojIngest(*dataDir, db, opts)
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			printJSON(rep)
+		} else {
+			fmt.Printf("共 %d 条：%s\n", rep.Total, countLine(rep.Counts))
+			shown := 0
+			for _, it := range rep.Items {
+				if it.Status == "ok" || it.Status == "ok_inferred" {
+					continue
+				}
+				if shown == 20 {
+					fmt.Println("  …其余非 ok 条目见 JSON 报告")
+					break
+				}
+				fmt.Printf("  %s %s：%s\n", it.Status, it.DocID, it.Reason)
+				shown++
+			}
+			if rep.Counts["skip_no_meta"]+rep.Counts["skip_no_date"] > 0 {
+				fmt.Println("说明：映射不出层级/缺日期的条目未入库（fail-closed，转人工，见 docs/sources-tw.md §5）；入库条目一律待复核。")
+			}
+			if *dryRun {
+				fmt.Println("说明：dry-run 未写库。")
+			}
+		}
+		if rep.Counts["failed"] > 0 {
+			os.Exit(1)
+		}
+		return
+	}
+
 	pcodes, err := loadPcodes(*dataDir, *manifest)
 	if err != nil {
 		fatal(err)
@@ -120,7 +168,7 @@ func main() {
 			if rep.Partial {
 				fmt.Println("说明：partial——已采条目如实保留在 incoming/tw/，失败与未跑逐条列出，续跑用 -fetch 复用留证。")
 			} else {
-				fmt.Println("说明：详情留证完成；全文入库未开通（见 docs/sources-tw.md §5）。")
+				fmt.Println("说明：详情留证完成；入库用 -ingest all（默认离线只解析留证）。")
 			}
 		}
 	}
@@ -179,6 +227,23 @@ func printJSON(v any) {
 	if err := enc.Encode(v); err != nil {
 		fatal(err)
 	}
+}
+
+// countLine 入库报告计数行（按状态名字典序，确定性输出）。
+func countLine(counts map[string]int) string {
+	keys := make([]string, 0, len(counts))
+	for k := range counts {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	parts := make([]string, 0, len(keys))
+	for _, k := range keys {
+		parts = append(parts, fmt.Sprintf("%s %d", k, counts[k]))
+	}
+	if len(parts) == 0 {
+		return "空报告"
+	}
+	return strings.Join(parts, "，")
 }
 
 func fatal(err error) {
