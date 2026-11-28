@@ -13,7 +13,7 @@
 | `www.gov.cn` 主站（详情页 `/zhengce/…`、`/gongbao/…`） | `User-agent: *`；`/zhengce/` 不在 Disallow（仅禁 `/2016zhengce/` 等旧路径）；主动发布 4 个 sitemap | **允许抓取** |
 | `sousuo.www.gov.cn`（站内检索/清单 API） | `User-agent: *  Disallow: /` | **禁止自动化**——清单不得由程序发现 |
 | `sousuoht.www.gov.cn`（规章库 Athena 检索平台） | robots 为空，但接口 `/athena/forward/<hash>` 带 **RSA appKey 应用层鉴权** | **不得自动化**——逆向鉴权属绕过技术措施，绝不尝试 |
-| `bmfw.www.gov.cn`（司法部政策文件库平台） | — | 境外 DNS 不可达，不使用 |
+| `bmfw.www.gov.cn`（司法部政策文件库平台） | — | 本地 DNS 解析不可达，不使用 |
 
 版权定位：法规/规章原文属《著作权法》第 5 条官方文件（公有领域）；但**不镜像站点汇编**——
 只取文本本身，自有汇编事实由 corpus manifest 记录，来源 URL 全链路留证（import_log +
