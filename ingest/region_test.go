@@ -262,3 +262,28 @@ func TestDeriveJurisdictionTW(t *testing.T) {
 		t.Errorf("TW 条目不得产生区划码建议: %q", c.Code)
 	}
 }
+
+// TestDeriveJurisdictionHK v17：HK 三级技术标识推导 HK（docs/sources-hk.md §5），并进入
+// nationalEffectLevels 护栏——HK 条目名称开头的地名永不触发地域规则（§5：不进地域列）。
+// 枚举外取值（如臆造的「HK条例」）不得瞎猜法域。
+func TestDeriveJurisdictionHK(t *testing.T) {
+	for _, lvl := range []string{"HK主法例", "HK附屬法例", "HK文件"} {
+		if got := DeriveJurisdiction(lvl); got != "HK" {
+			t.Errorf("DeriveJurisdiction(%q) = %q, want HK", lvl, got)
+		}
+		if !nationalEffectLevels[lvl] {
+			t.Errorf("%q 必须进 nationalEffectLevels 护栏", lvl)
+		}
+	}
+	if got := DeriveJurisdiction("HK条例"); got != "" {
+		t.Errorf("枚举外取值不得瞎猜: %q", got)
+	}
+	// 护栏实证：HK主法例 + 名称以「台北市」开头同样走 national；HK 条目永不写地域。
+	c := &RegionCandidate{Name: "香港特別行政區測試條例", EffectLevel: "HK主法例"}
+	if bucket := classify(c, "", ""); bucket != "national" {
+		t.Errorf("HK 层级必须走 national 护栏: bucket=%q note=%q", bucket, c.Note)
+	}
+	if c.Code != "" {
+		t.Errorf("HK 条目不得产生区划码建议: %q", c.Code)
+	}
+}
