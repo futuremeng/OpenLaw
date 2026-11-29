@@ -1,4 +1,8 @@
 # OpenLaw
+<!-- repo-class:start -->
+> Repo class: B (public snapshot, read-only for outsiders). Measured 2026-11-29: public face is 30 commit(s) behind HEAD (last commit 2026-11-23) | internal face is 2 commit(s) behind HEAD (last commit 2026-11-29). Nothing published shows current behaviour until the next push; do not judge behaviour from any published HEAD.
+> Policy: jiulu-knowledge / Strategy / repo-split-convention.md | Public: https://github.com/futuremeng/OpenLaw | Internal: https://gitea.jiulu.ltd/iop/OpenLaw
+<!-- repo-class:end -->
 
 本地化的**可溯源法律知识底座**。向上层应用（出版审校、文本纠错、智能庭审模拟、案件推演、证据缺口分析等）提供版本解析、条文校验、要件比对与溯源能力，**不承担最终法律判断**。
 
