@@ -125,7 +125,7 @@ func TestGateRerunPasses(t *testing.T) {
 
 // TestGateCoverageNotBlocking unresolved（目标未入库）新增不得阻断发布。
 func TestGateCoverageNotBlocking(t *testing.T) {
-	dir := fixtureCorpus(t, "适用《域外法》第十一条。")
+	dir := fixtureCorpus(t, "适用《未入库法》第十一条。")
 	if rc := run([]string{"-data", dir, "-T", "2026-01-01",
 		"-diff", emptyPrev(t), "-out", filepath.Join(t.TempDir(), "n.jsonl")}); rc != 0 {
 		t.Fatalf("unresolved 新增不是缺陷候选，必须放行，实得 %d", rc)

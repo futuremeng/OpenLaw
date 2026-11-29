@@ -78,7 +78,7 @@ func setupRefFixture(t *testing.T) *refFixture {
 	f.article("a4", "lA_v1", "第四条", "适用《改号法》第二十二条。", "dA", "test")
 	f.article("a5", "lA_v1", "第五条", "适用《缺号法》第九十九条。", "dA", "test")
 	f.article("a6", "lA_v1", "第六条", "适用《同名法》第八条。", "dA", "test")
-	f.article("a7", "lA_v1", "第七条", "适用《域外法》第十一条。", "dA", "test")
+	f.article("a7", "lA_v1", "第七条", "适用《未入库法》第十一条。", "dA", "test")
 	f.article("a8", "lA_v1", "第八条", "过渡期内原按照《废止法》第七条执行。", "dA", "test")
 	f.article("a9", "lA_v1", "第九条", "适用《未生效法》第三条。", "dA", "test")
 	f.article("a10", "lA_v1", "第十条", "适用《无链法》第二条。", "dA", "test")
