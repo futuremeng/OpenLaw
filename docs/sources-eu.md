@@ -46,3 +46,30 @@
 
 待办：Cellar 表示层（HTML/PDF 全文）确切语法按官方文档实现（**2026-10-25 已打通并起草设计，见 `docs/sources-eu-text.md`**）；EUR-Lex 全文人工通道；op.europa.eu robots.txt 限流（429）时整次运行 fail-closed，属正确合规行为，稍后重试即可。
 
+## 六、bulk 通道侦查结论（2026-11-29 实网取证）
+
+针对「EU 全量入库是否存在可绕开逐部限速链的批量 dump 通道」的专项侦查，证据如下：
+
+1. **官方数据目录无 dump 分发**：data.europa.eu 目录中 CELLAR 数据集
+   （`sparql-cellar-of-the-publications-office`）经 API 直读（
+   `https://data.europa.eu/api/hub/search/datasets/sparql-cellar-of-the-publications-office`，GET 200），
+   其 distribution 仅 4 项：SPARQL endpoint、query wizard、Flint editor、RSS——
+   **无任何 dump/批量文件分发项**。
+2. **CELLAR 官方教程全文无批量下载章节**：Zenodo 记录 6542791 附件
+   `CELLAR_TUTORIAL_KGC_2022.pdf`（73 页，出版局官方教程）全文检索 dump/bulk/download
+   均为 0 次；其 Part 4「Access and Usage」给出的程序化入口仅 SPARQL 端点
+   （`https://publications.europa.eu/webapi/rdf/sparql`）。
+3. **猜测路径反证**：常见 dump 路径拼法（`/webapi/rdf/dump*`、`/resource/dump/latest/all.rdf.gz`）
+   实测全部 404。
+4. **EUR-Lex 旧 OJ 直取页**（`eur-lex.europa.eu/oj/direct-access.html`）已失效，内容迁往
+   op.europa.eu/law 体系，不构成机器批量入口。
+
+**结论（如实措辞）**：截至 2026-11-29 **未发现 CELLAR/EUR-Lex 的公开 bulk dump 入口**
+（以官方目录分发列表为证；不排除存在未公开的渠道）。批量获取的可行路径即既有路线：
+**SPARQL 全量枚举生成队列 + expression→manifestation→item 四步链逐部限速抓取**
+（RL-4 骨架已备，剩余为队列自动化与小样本测速，见 `docs/tasks-eu-rate-limit.md`）。
+
+取证纪律附注：publications.europa.eu / op.europa.eu 按客户端指纹分桶限流，连发即入
+小时级 429 冷却；本次侦查后期双桶均在冷却中，故上述第 1、2 条证据均为冷却前直读所得，
+第 3、4 条为冷却前实测。后续对这两域的请求纪律：每域每窗口 ≤2 次。
+
