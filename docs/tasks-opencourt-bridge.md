@@ -1026,6 +1026,24 @@ P3（发布闸口，design §7/§10）：
   §5、§7.5。
 - 对账、样本实证与缺席补法细则见 docs/sources-tw.md §7.5。
 
+## 阶段进展 · HK 法域全量入库（schema v17，2026-11-30）
+
+- 用户拍板：zh-Hant 先行、仅现行清单（历史版本史 p 后置）、I 类照录清单自署
+  「HK文件」；bulk 留证下载 sha256 全验（≈949 MB，data/incoming/hk 留证不入仓）。
+- 入库（离线解析留证 XML，幂等重跑）：3,173 章全部 ok_inferred、失败 0
+  （HK主法例 840 / HK附屬法例 2,271 / HK文件 62；InEffect 2,360 /
+  NoLongerInEffect 789 / NotYetInEffect 24 如实收录，已废止章标题自带
+  「（已廢除）」后缀照录）；一律 pending 走人工复核闸口，生效日取版本日期
+  推断标注（effective_date_inferred）。
+- 条文：92,205 条（零条目章「全文」303、附表作用域「附表X第N條」11,508）；
+  首轮 644 章失败根因与修定（作用域标号 + drain bug）、s0 结构 marker
+  不标号（伪第0條 25→真第0條 7）、空号兑底补注（空号 17、「未编号」21）
+  均如实入 docs/sources-hk.md §5–§7；FTS 重建后与 article 表同数、
+  integrity-check OK；批量删 article 必须先 DROP 触发器的雷坑同档 §7。
+- CLI 为薄壳（cmd/openlaw-hk，-ingest all/-bulk list 等），与桌面同库层 runner；
+  新测试 TestParseHKChapterXMLDupNos / TestParseHKChapterXMLS0Marker，
+  提交前全门禁绿（gofmt/build/vet/go test/node --check/双 desktop 构建）。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。

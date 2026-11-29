@@ -4,6 +4,28 @@
 
 ## Unreleased
 
+- feat(hk): HK 法域开通（schema v17，用户拍板 2026-11-30：zh-Hant 先行、仅现行
+  清单、I 类照录清单自署「HK文件」）——effect_level 新增 `HK主法例`（O 主法例）/
+  `HK附屬法例`（S 附属法例）/ `HK文件`（I）三级（照录来源三分法，不另行定性）；
+  新解析器 `hklm1-0.1`（ingest/hk.go）+ CLI `openlaw-hk`。来源为 data.gov.hk
+  CKAN × 香港电子立法 HKeL 联合 bulk 数据集（网页域 robots Disallow，不抓网页）。
+- 实收：现行清单 3,173 章全部入库 pending（ok_inferred 3,173、失败 0：HK主法例
+  840 / HK附屬法例 2,271 / HK文件 62；InEffect 2,360 / NoLongerInEffect 789 /
+  NotYetInEffect 24 如实收录含已废止与未生效）；条文 92,205 条（含零条目章
+  「全文」303 条、附表作用域编号「附表X第N條」11,508 条），FTS 重建后总数
+  1,596,033 与 article 表一致、integrity-check OK。
+- 解析器实查订正：首轮 644 章失败根因为附表内逐表重编号与正文相撞——修
+  作用域标号「附表X第N條」+附表内未编号节并入当前条目；另修 num/@value 读取
+  不 drain 子树导致父循环错位退出的潜伏 bug。正文 `name="s0"` 为电子稿结构
+  marker 不参与标号（此前产生伪「第0條」25 条：空节不再出条目、带内容决议按
+  皆缺原则落空号；印刷 num value="0" 的真第0條 7 章照录保留）；同号/空号相撞
+  由兑底补注「X（N）」「（未编号 N）」并记入入库 Notes（空号 17、「未编号」21）。
+- 运维雷坑入档：article_fts 的 article_id UNINDEXED，带触发器批量删 article
+  为每小时级；正确姿势 DROP 触发器→批删→重建 fts→重建触发器→integrity-check
+  （docs/sources-hk.md §7）。新增测试 `TestParseHKChapterXMLDupNos` /
+  `TestParseHKChapterXMLS0Marker`；细则见 docs/sources-hk.md §5–§7、
+  docs/design-multi-jurisdiction.md §2。
+
 - feat(tw): 已终止條約協定纳入（用户拍板，订正 sources-tw §7.5 原「438 条全部
   fail-closed 转人工」口径）——入库层新增 Y pcode guard：层级未映射而 pcode 属
   Y 系列且页自署「簽訂日期」（條約页特征字段，非 Y 留证均无此字段）时按站内
