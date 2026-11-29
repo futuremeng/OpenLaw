@@ -12,13 +12,14 @@ CREATE TABLE IF NOT EXISTS meta (
 -- v4：新增地域标引 5 列，见 docs/design-region-write.md §3；
 -- v7：新增法域列 + effect_level 扩展美国类别，见 docs/design-multi-jurisdiction.md；
 -- v15：effect_level 扩展 TW 法域五级，见 docs/sources-tw.md §5；
--- v16：effect_level 扩展 TW條約協定（Y 系列條約協定单元），见 docs/sources-tw.md §5）
+-- v16：effect_level 扩展 TW條約協定（Y 系列條約協定单元），见 docs/sources-tw.md §5；
+-- v17：effect_level 扩展 HK 法域三级（主法例/附屬法例/文件），见 docs/sources-hk.md §5）
 CREATE TABLE IF NOT EXISTS law (
   law_id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   short_name TEXT,
   issuer TEXT,
-  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規','TW條約協定')), -- v15 扩展 TW 五级、v16 扩展條約協定
+  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規','TW條約協定','HK主法例','HK附屬法例','HK文件')), -- v15 扩展 TW 五级、v16 扩展條約協定、v17 扩展 HK 三级
   is_local INTEGER NOT NULL DEFAULT 0,
   remark TEXT,
   eli TEXT,      -- 欧盟 European Legislation Identifier（docs/sources-eu.md）
@@ -550,3 +551,14 @@ CREATE INDEX IF NOT EXISTS idx_revision_log_point ON revision_log(point_id);
 -- 技术标识带 TW 前缀避撞 v7 既有「联邦条约」取值，UI 展示来源原文「條約協定」；法域由枚举推导
 -- （DeriveJurisdiction → TW），TW 条目不进地域列（与 v15 同口径）。
 -- 只读消费方读 v15 语料不受影响（SchemaMin 不变）；要写條約協定条目必须升到 v16。
+
+-- ============ v17 HK法域三级（docs/sources-hk.md §5、docs/design-multi-jurisdiction.md §2） ============
+-- law.effect_level CHECK 扩展 'HK主法例','HK附屬法例','HK文件'（改 CHECK 须十二步重建表，
+-- v2/v3/v7/v15/v16 先例；迁移前自动备份）。
+-- 依据：data.gov.hk DOJ/HKeL 现行清单（hkel_list_c_all_zh-Hant.json）实查——LegislationType
+-- 三取值 O（条例等主法例，840 章）/ S（附屬法例，2271 章）/ I（「文件」类，62 条，清单
+-- CapNoDisplay 自署「文件A1」式，含《中華人民共和國憲法》等跨法域文件）；各法域各自表述、
+-- 原文照录（§2），层级名带 HK 前缀是技术标识避撞既有取值，UI 展示按来源原文。
+-- 法域由枚举推导（DeriveJurisdiction → HK），HK 条目不进地域列，HK 三级入 nationalEffectLevels
+-- 护栏：名称前缀规则对其永不生效（同 TW/US/EU 口径）。
+-- 只读消费方读 v16 语料不受影响（SchemaMin 不变）；要写 HK 条目必须升到 v17。

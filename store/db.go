@@ -68,7 +68,14 @@ import (
 // 'TW條約協定'（Y 系列條約協定单元，样本 Y0000039/Y0070428 实查）。改 CHECK 仍须十二步重建；
 // 加法式同 v15：只扩枚举，既有行取值不变。只读消费方读 v15 语料不受影响（SchemaMin 不变）；
 // 要写條約協定条目必须升到 v16。
-const SchemaVersion = "16"
+// v17（2026-11）：HK 法域层级（docs/sources-hk.md §5）——law.effect_level CHECK 扩展
+// HK主法例/HK附屬法例/HK文件三级（data.gov.hk DOJ/HKeL 批量数据集清单原文：LegislationType
+// O=主法例、S=附属法例，I 类条目 CapNoDisplay 自署「文件A1」式）。枚举用带 HK 前缀的技术
+// 标识（同 v15 避撞策略；UI 按来源原文展示），法域由枚举推导（DeriveJurisdiction → HK），
+// HK 条目不进地域列（与美/欧/TW 同口径）。改 CHECK 仍须十二步重建；加法式同 v15/v16：
+// 只扩枚举，既有行取值不变。只读消费方读 v16 语料不受影响（SchemaMin 不变）；
+// 要写 HK 条目必须升到 v17。
+const SchemaVersion = "17"
 
 // OL-8 版本协商（docs/tasks-opencourt-bridge.md）：
 //   - SchemaMax：本 SDK 可支持的最高 schema（高于它一律 fail-closed：不迁移、
@@ -255,6 +262,10 @@ func migrate(db *sql.DB, from, backup string) error {
 	// v16 十二步重建与 v15 同理必须在 schemaSQL 之前（law_status 视图已预清理，DROP 不卡）。
 	if err := upgradeToV16(db); err != nil {
 		return fmt.Errorf("数据库迁移失败（v15→v16）: %w", err)
+	}
+	// v17 十二步重建同 v15/v16（law_status 视图已预清理，DROP 不卡）。
+	if err := upgradeToV17(db); err != nil {
+		return fmt.Errorf("数据库迁移失败（v16→v17）: %w", err)
 	}
 	if _, err := db.Exec(schemaSQL); err != nil {
 		return fmt.Errorf("数据库迁移失败: %w", err)
@@ -765,6 +776,82 @@ func upgradeToV16(db *sql.DB) error {
 		`INSERT INTO law_v16 (` + colList + `) SELECT ` + colList + ` FROM law`,
 		`DROP TABLE law`,
 		`ALTER TABLE law_v16 RENAME TO law`,
+	}
+	for _, s := range stmts {
+		if _, err := tx.Exec(s); err != nil {
+			return fmt.Errorf("%v（语句: %.60s…）", err, s)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	_, err = db.Exec(`PRAGMA foreign_keys=ON`)
+	return err
+}
+
+// upgradeToV17 HK法例层级（docs/sources-hk.md §5）：law 重建以扩展 effect_level CHECK
+// 枚举加 'HK主法例','HK附屬法例','HK文件'（十二步法同 v15/v16；迁移前自动备份）。判定依据：
+// law 表定义文本是否已含 'HK主法例' 枚举（全新库由 schemaSQL 直接建 v17 结构）。
+// 拷贝列取现有列交集（同 v15/v16 策略）。存量数据无需回填：本版本只扩枚举，既有行取值不变。
+func upgradeToV17(db *sql.DB) error {
+	var tblSQL string
+	err := db.QueryRow(`SELECT sql FROM sqlite_master WHERE type='table' AND name='law'`).Scan(&tblSQL)
+	if err == sql.ErrNoRows {
+		return nil // 全新库（或空库），schemaSQL 直接建 v17 结构
+	} else if err != nil {
+		return err
+	}
+	if strings.Contains(tblSQL, "'HK主法例'") {
+		return nil // 已是 v17
+	}
+	cols, err := tableColumns(db, "law")
+	if err != nil {
+		return err
+	}
+	if len(cols) == 0 {
+		return nil // 无 law 表异常形态，交由 schemaSQL 直建
+	}
+	quoted := make([]string, len(cols))
+	for i, c := range cols {
+		quoted[i] = `"` + c + `"`
+	}
+	colList := strings.Join(quoted, ",")
+	if _, err := db.Exec(`PRAGMA foreign_keys=OFF`); err != nil {
+		return err
+	}
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	stmts := []string{
+		`CREATE TABLE law_v17 (
+  law_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  short_name TEXT,
+  issuer TEXT,
+  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規','TW條約協定','HK主法例','HK附屬法例','HK文件')),
+  is_local INTEGER NOT NULL DEFAULT 0,
+  remark TEXT,
+  eli TEXT,
+  celex TEXT,
+  jurisdiction TEXT,
+  region_code TEXT,
+  region_source TEXT,
+  region_rule TEXT,
+  region_reviewer TEXT,
+  region_reviewed_at TEXT,
+  subject_code TEXT,
+  subject_source TEXT,
+  subject_rule TEXT,
+  subject_reviewer TEXT,
+  subject_reviewed_at TEXT,
+  doc_form TEXT,
+  group_code TEXT
+)`,
+		`INSERT INTO law_v17 (` + colList + `) SELECT ` + colList + ` FROM law`,
+		`DROP TABLE law`,
+		`ALTER TABLE law_v17 RENAME TO law`,
 	}
 	for _, s := range stmts {
 		if _, err := tx.Exec(s); err != nil {
