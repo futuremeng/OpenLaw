@@ -59,17 +59,18 @@ var (
 
 // TWMojParsed TW 详情页解析结果。字段全部照录来源页，缺失即空串——不得编造。
 type TWMojParsed struct {
-	Name        string            `json:"name"`         // 法規名稱（hlLawName 原文）
-	Category    string            `json:"category"`     // 法規類別原文
-	Meta        map[string]string `json:"meta"`         // 元数据表 label→原文值
-	PublishDate string            `json:"publish_date"` // 公布日期 ISO（民國纪年换算；缺失=空）
-	AmendDate   string            `json:"amend_date"`   // 修正日期 ISO
-	RepealDate  string            `json:"repeal_date"`  // 废止日期 ISO
-	EffectDate  string            `json:"effect_date"`  // 條約页生效日期 ISO（页面明示）
-	SignDate    string            `json:"sign_date"`    // 條約页簽訂日期 ISO
-	Level       string            `json:"level"`        // fail-closed 映射结果；空=转人工
-	Articles    []parse.Article   `json:"articles"`
-	Markdown    string            `json:"-"`
+	Name          string            `json:"name"`           // 法規名稱（hlLawName 原文）
+	Category      string            `json:"category"`       // 法規類別原文
+	Meta          map[string]string `json:"meta"`           // 元数据表 label→原文值
+	PublishDate   string            `json:"publish_date"`   // 公布日期 ISO（民國纪年换算；缺失=空）
+	AmendDate     string            `json:"amend_date"`     // 修正日期 ISO
+	RepealDate    string            `json:"repeal_date"`    // 废止日期 ISO
+	EffectDate    string            `json:"effect_date"`    // 條約页生效日期 ISO（页面明示）
+	SignDate      string            `json:"sign_date"`      // 條約页簽訂日期 ISO
+	TerminateDate string            `json:"terminate_date"` // 條約页終止日期 ISO（已终止條約；页面明示）
+	Level         string            `json:"level"`          // fail-closed 映射结果；空=转人工
+	Articles      []parse.Article   `json:"articles"`
+	Markdown      string            `json:"-"`
 }
 
 // twText 去标签 + 实体还原 + 空白压缩为单行文本。
@@ -139,6 +140,7 @@ func ParseTWMojDetail(html string) (*TWMojParsed, error) {
 	p.RepealDate = twMinguoISO(p.Meta["廢止日期"])
 	p.EffectDate = twMinguoISO(p.Meta["生效日期"])
 	p.SignDate = twMinguoISO(p.Meta["簽訂日期"])
+	p.TerminateDate = twMinguoISO(p.Meta["終止日期"])
 	p.Level, _ = TWResolveLevel(p.Category)
 	if p.Level == "" && p.Category == "" && p.Meta["簽約國"] != "" {
 		// Y 系列「條約協定」页形态（实查样本 Y0000039/Y0070428）：meta 无「法規類別」、
@@ -198,7 +200,7 @@ func ParseTWMojDetail(html string) (*TWMojParsed, error) {
 	}
 	var md strings.Builder
 	fmt.Fprintf(&md, "# %s\n\n", p.Name)
-	for _, label := range []string{"法規類別", "公布日期", "發布日期", "修正日期", "廢止日期", "施行日期", "簽訂日期", "生效日期", "簽約國"} {
+	for _, label := range []string{"法規類別", "公布日期", "發布日期", "修正日期", "廢止日期", "施行日期", "簽訂日期", "生效日期", "終止日期", "簽約國"} {
 		if v := p.Meta[label]; v != "" {
 			fmt.Fprintf(&md, "%s：%s\n", label, v)
 		}
@@ -367,6 +369,13 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 			continue
 		}
 		it.Articles = len(parsed.Articles)
+		// 已终止條約形态（2026-11-29 用户拍板纳入，订正 §7.5 原 fail-closed 口径）：
+		// 站内 Y 系列清单系单元导航树枚举所得，pcode 归属即官方口径；层级未映射
+		// 而页自署「簽訂日期」（條約页特征字段；11,818 件非 Y 留证实证 meta 均无）
+		// → TW條約協定。无簽訂日期的 Y 页仍按下方 fail-closed 转人工，不凭 Y 前缀臆断。
+		if parsed.Level == "" && strings.HasPrefix(p, "Y") && parsed.Meta["簽訂日期"] != "" {
+			parsed.Level = "TW條約協定"
+		}
 		if parsed.Level == "" {
 			it.Status = "skip_no_meta"
 			it.Reason = fmt.Sprintf("法規類別 %q 无法保守映射层级，转人工（sources-tw.md §5）", parsed.Category)
@@ -379,17 +388,38 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 		// 皆缺 → skip_no_date 转人工，绝不猜。公布日期独立照录（缺失=未知，不回填）。
 		var eff string
 		inferred := true
+		expire := ""
 		if parsed.Level == "TW條約協定" {
 			if eff = parsed.EffectDate; eff != "" {
 				inferred = false
 			} else {
 				eff = parsed.SignDate
 			}
+			// 終止日期是条约自身时效终期（不同于法规废止标注）：明示且可解析则
+			// 照录 expire_date；有字段而不可解析 → fail-closed，不猜失效日。
+			if parsed.Meta["終止日期"] != "" {
+				if parsed.TerminateDate == "" {
+					it.Status = "skip_no_meta"
+					it.Reason = fmt.Sprintf("終止日期 %q 不可保守解析日期，转人工", parsed.Meta["終止日期"])
+					rep.add(it)
+					continue
+				}
+				expire = parsed.TerminateDate
+			}
 		} else if eff = parsed.AmendDate; eff == "" {
 			eff = parsed.PublishDate
 		}
 		if eff == "" {
 			it.Status, it.Reason = "skip_no_date", "详情页元数据无可解析日期，转人工"
+			rep.add(it)
+			continue
+		}
+		// 时效左闭右开区间要求 expire 严格晚于生效日：同日终止或终止早于生效
+		// （实证 5 页：签订=终止同日 3 页、终止早于签订 2 页）属页面日期矛盾/零
+		// 区间形态，机器不裁决——不得臆造次日失效日，fail-closed 转人工核对。
+		if parsed.Level == "TW條約協定" && expire != "" && expire <= eff {
+			it.Status = "skip_no_meta"
+			it.Reason = fmt.Sprintf("页面「終止日期」%s 比生效日 %s 为同日或更早，时效区间矛盾，转人工核对", parsed.Meta["終止日期"], eff)
 			rep.add(it)
 			continue
 		}
@@ -411,11 +441,15 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 			} else {
 				dateNote = "生效日取页面明示「生效日期」，非推断"
 			}
+			if expire != "" {
+				dateNote += "；失效日取页面明示「終止日期」（條約终止）"
+			}
 		}
 		if _, err := im.Import(Request{
 			DocID: docID, LawID: docID, LawName: parsed.Name,
 			EffectLevel: parsed.Level,
 			VersionNo:   eff, EffectiveDate: eff, EffectiveDateInferred: inferred,
+			ExpireDate:    expire,
 			PublishDate:   parsed.PublishDate,
 			SourceURL:     TWMojBase + twDetailPath + "?pcode=" + p,
 			SourceType:    "law.moj.gov.tw 全國法規資料庫（详情留证解析入库）",
@@ -446,7 +480,7 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 // metaRaw 民国原样日期摘录（Notes 用，按标签顺序）。
 func metaRaw(meta map[string]string) string {
 	var parts []string
-	for _, label := range []string{"公布日期", "發布日期", "修正日期", "廢止日期", "簽訂日期", "生效日期"} {
+	for _, label := range []string{"公布日期", "發布日期", "修正日期", "廢止日期", "簽訂日期", "生效日期", "終止日期"} {
 		if v := meta[label]; v != "" {
 			parts = append(parts, label+"「"+v+"」")
 		}

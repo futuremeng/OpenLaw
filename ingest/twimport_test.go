@@ -382,6 +382,140 @@ func TestRunTWMojIngestTreaty(t *testing.T) {
 	}
 }
 
+func TestParseTWMojDetailTerminatedTreaty(t *testing.T) {
+	// 已终止條約页形态（438 条 skip_no_meta 实证主体）：无「法規類別」「簽約國」，
+	// 自署「簽訂日期/終止日期」。解析层只照录日期并输出原文，层级 fail-closed
+	// 交由入库层按 Y pcode 归属拍板（站内 Y 系列=條約協定单元，§7.5）。
+	h := twTestTreatyPage(`<a id="hlLawName" href="LawClass/LawAll.aspx?pcode=Y0010012">中西友好通商條約</a>`,
+		"中西友好通商條約",
+		[][2]string{{"簽訂日期", "民國 17 年 12 月 27 日"}, {"終止日期", "民國 42 年 09 月 21 日"}},
+		"本約各條\n一  兩國人民往來通商，听其自便。")
+	p, err := ParseTWMojDetail(h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.SignDate != "1928-12-27" || p.TerminateDate != "1953-09-21" {
+		t.Fatalf("终止條約日期换算: sign=%q terminate=%q", p.SignDate, p.TerminateDate)
+	}
+	if p.Level != "" || p.Category != "" {
+		t.Fatalf("解析层不得凭簽訂日期臆断层级: level=%q cat=%q", p.Level, p.Category)
+	}
+	if !strings.Contains(p.Markdown, "終止日期：民國 42 年 09 月 21 日") {
+		t.Fatalf("md 应照录終止日期原文: %q", p.Markdown)
+	}
+}
+
+// TestRunTWMojIngestTerminatedTreaty 已终止條約協定纳入真实链路（用户拍板
+// 2026-11-29，订正 §7.5 原 fail-closed 口径）：Y pcode + 页有簽訂日期而层级
+// 未映射 → TW條約協定；生效日明示优先，缺失退簽訂日（推断）；終止日期 →
+// law_version.expire_date；終止日不可解析仍 fail-closed；X pcode 不得走此分支。
+func TestRunTWMojIngestTerminatedTreaty(t *testing.T) {
+	nameMeta := `<a id="hlLawName" href="LawClass/LawAll.aspx?pcode=%s">%s</a>`
+	terminated := twTestTreatyPage(fmt.Sprintf(nameMeta, "Y0010012", "中西友好通商條約"),
+		"中西友好通商條約",
+		[][2]string{{"簽訂日期", "民國 17 年 12 月 27 日"}, {"終止日期", "民國 42 年 09 月 21 日"}},
+		"本約各條\n一  兩國人民往來通商。")
+	regionCat := twTestTreatyPage(fmt.Sprintf(nameMeta, "Y0060031", "中華民國與阿根廷共和國文化專約"),
+		"中華民國與阿根廷共和國文化專約",
+		[][2]string{{"法規類別", "拉丁美洲及加勒比海地區 ＞ 阿根廷"}, {"簽訂日期", "民國 55 年 03 月 19 日"}, {"生效日期", "民國 56 年 10 月 10 日"}},
+		"第一条\n兩締約國同意文化合作。")
+	badEnd := twTestTreatyPage(fmt.Sprintf(nameMeta, "Y0099999", "某未定期條約"),
+		"某未定期條約",
+		[][2]string{{"簽訂日期", "民國 60 年 01 月 01 日"}, {"終止日期", "未定"}},
+		"本文……")
+	lawSignOnly := twTestTreatyPage(fmt.Sprintf(nameMeta, "H0000099", "某非条约页"),
+		"某非条约页",
+		[][2]string{{"簽訂日期", "民國 60 年 01 月 01 日"}},
+		"第一条……")
+	dir, db := setupTWTest(t, map[string]string{
+		"tw_y0010012": terminated, "tw_y0060031": regionCat,
+		"tw_y0099999": badEnd, "tw_h0000099": lawSignOnly})
+
+	rep, err := RunTWMojIngest(dir, db, TWMojIngestOptions{Pcodes: []string{"Y0010012", "Y0060031", "Y0099999", "H0000099"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Counts["ok_inferred"] != 1 || rep.Counts["ok"] != 1 || rep.Counts["skip_no_meta"] != 2 || rep.Counts["failed"] != 0 {
+		t.Fatalf("计数: %+v", rep.Counts)
+	}
+	var eff, exp string
+	if err := db.QueryRow(`SELECT v.effective_date, COALESCE(v.expire_date,'') FROM law_version v WHERE v.law_id='tw_y0010012'`).Scan(&eff, &exp); err != nil {
+		t.Fatal(err)
+	}
+	if eff != "1928-12-27" || exp != "1953-09-21" {
+		t.Fatalf("终止條約时效: eff=%q expire=%q", eff, exp)
+	}
+	if level := queryString(t, db, `SELECT effect_level FROM law WHERE law_id='tw_y0010012'`); level != "TW條約協定" {
+		t.Fatalf("层级: %q", level)
+	}
+	if confirm := queryString(t, db, `SELECT confirm_status FROM document WHERE doc_id='tw_y0010012'`); confirm != "pending" {
+		t.Fatalf("入库应 pending: %q", confirm)
+	}
+	if eff := queryString(t, db, `SELECT v.effective_date FROM law_version v WHERE v.law_id='tw_y0060031'`); eff != "1967-10-10" {
+		t.Fatalf("明示生效日应优先且不推断: %q", eff)
+	}
+	if exp := queryString(t, db, `SELECT COALESCE(v.expire_date,'') FROM law_version v WHERE v.law_id='tw_y0060031'`); exp != "" {
+		t.Fatalf("无終止日期页 expire 须为 NULL: %q", exp)
+	}
+	for docID, want := range map[string]string{
+		"tw_y0010012": "生效日按簽訂日期推断标注",
+		"tw_y0060031": "生效日取页面明示「生效日期」",
+	} {
+		raw, err := os.ReadFile(filepath.Join(dir, "provenance", docID+".json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(raw), want) {
+			t.Fatalf("%s 溯源应注明 %q: %s", docID, want, raw)
+		}
+	}
+	if !strings.Contains(string(mustReadProv(t, dir, "tw_y0010012")), "終止日期") {
+		t.Fatal("溯源 Notes 应含終止日期原文")
+	}
+}
+
+// TestRunTWMojIngestTerminatedTreatyContradiction 实证 5 页时效矛盾形态
+// （签订=终止同日 3 页、终止早于签订 2 页）：左闭右开区间要求 expire 严格晚于
+// 生效日，矛盾属页面自相矛盾，机器不裁决——不得臆造次日失效日或置空 expire
+// （已终止而 expire NULL 会假装仍生效），fail-closed 转人工核对。
+func TestRunTWMojIngestTerminatedTreatyContradiction(t *testing.T) {
+	nameMeta := `<a id="hlLawName" href="LawClass/LawAll.aspx?pcode=%s">%s</a>`
+	sameDay := twTestTreatyPage(fmt.Sprintf(nameMeta, "Y0090125", "某同日终止條約"),
+		"某同日终止條約",
+		[][2]string{{"簽訂日期", "民國 90 年 01 月 01 日"}, {"終止日期", "民國 90 年 01 月 01 日"}},
+		"第一条……")
+	backDate := twTestTreatyPage(fmt.Sprintf(nameMeta, "Y0120009", "某终止早于签订條約"),
+		"某终止早于签订條約",
+		[][2]string{{"簽訂日期", "民國 88 年 06 月 08 日"}, {"終止日期", "民國 88 年 05 月 29 日"}},
+		"第一条……")
+	dir, db := setupTWTest(t, map[string]string{"tw_y0090125": sameDay, "tw_y0120009": backDate})
+
+	rep, err := RunTWMojIngest(dir, db, TWMojIngestOptions{Pcodes: []string{"Y0090125", "Y0120009"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Counts["skip_no_meta"] != 2 || rep.Counts["failed"] != 0 {
+		t.Fatalf("矛盾条目应全部 fail-closed 转人工: %+v", rep.Counts)
+	}
+	for _, it := range rep.Items {
+		if it.Status != "skip_no_meta" || !strings.Contains(it.Reason, "时效区间矛盾") {
+			t.Fatalf("%s 应 fail-closed 并注明时效区间矛盾: %+v", it.Pcode, it)
+		}
+	}
+	if n := countRows(t, db, "law"); n != 0 {
+		t.Fatalf("矛盾条目不得入库: law=%d", n)
+	}
+}
+
+func mustReadProv(t *testing.T, dir, docID string) []byte {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(dir, "provenance", docID+".json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return raw
+}
+
 func countRows(t *testing.T, db *store.DB, table string) int {
 	t.Helper()
 	var n int

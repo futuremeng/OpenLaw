@@ -4,6 +4,18 @@
 
 ## Unreleased
 
+- feat(tw): 已终止條約協定纳入（用户拍板，订正 sources-tw §7.5 原「438 条全部
+  fail-closed 转人工」口径）——入库层新增 Y pcode guard：层级未映射而 pcode 属
+  Y 系列且页自署「簽訂日期」（條約页特征字段，非 Y 留证均无此字段）时按站内
+  单元导航树归属映射 `TW條約協定`；「終止日期」照录民国换算写入
+  `law_version.expire_date`，有字段而不可解析仍 fail-closed；时效左闭右开区间
+  要求 expire 严格晚于生效日，实证 5 页同日终止/终止早于签订属页面自相矛盾，
+  不臆造失效日也不置空 expire，skip_no_meta 转人工并逐条留指引。干跑先行后
+  补录 433 条（ok 1 + ok_inferred 432）入 pending，幂等重跑 failed 0；库内
+  `tw_y` 实查 3,378 条、TW 合计 8,843 条。新增测试
+  `TestRunTWMojIngestTerminatedTreaty(Contradiction)`；详见 docs/sources-tw.md
+  §5、§7.5。
+
 - docs(sources): sources-tw §7.5 條約協定单元纳入实查收口——枚举对账：检索页
   188 分组自署合计 3,416 行，去重 pcode 3,383（33 行系站内重复挂行非遗漏）；
   留证 3,383 件齐全（新留证 2,684、复用 697、失败 2 件 rename 报错经核验
