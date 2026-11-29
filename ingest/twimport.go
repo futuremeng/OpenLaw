@@ -30,7 +30,10 @@ import (
 )
 
 // TWParserVersion TW 详情页解析器版本，随 article.parser_version 落库。
-const TWParserVersion = "tw-moj-v1"
+// v2：新增 Y 系列「條約協定」页形态解析（law-content law-agree 容器整块正文、
+// 簽訂/生效日期 meta 与 fail-closed 层级映射，docs/sources-tw.md §5）；
+// 既有法律/憲法形态的解析行为不变。
+const TWParserVersion = "tw-moj-v2"
 
 // ErrTWNobody 详情页无可解析条文/正文行（实采实证主体为编制表等表格页与非条文
 // 形态）：非入库失败，是 fail-closed 转人工——此类页面尚无自动解析入库规则，
@@ -38,18 +41,20 @@ const TWParserVersion = "tw-moj-v1"
 var ErrTWNobody = errors.New("详情页未解析到可辨识的条文/正文行")
 
 var (
-	twLawNameRe  = regexp.MustCompile(`(?is)<a\s+id="hlLawName"[^>]*>(.*?)</a>`)
-	twMetaPairRe = regexp.MustCompile(`(?is)<th>\s*([^<]*?)\s*：</th>\s*<td[^>]*>(.*?)</td>`)
-	twRowRe      = regexp.MustCompile(`(?is)<div class="row">`)
-	twColNoRe    = regexp.MustCompile(`(?is)<div class="col-no">(.*?)</div>`)
-	twColDataRe  = regexp.MustCompile(`(?is)<div class="col-data">`)
-	twLineRe     = regexp.MustCompile(`(?is)<div class="line-[^"]*">(.*?)</div>`)
-	twNoRe       = regexp.MustCompile(`^第\s*(\S{1,8}?)\s*條$`)
-	twMinguoRe   = regexp.MustCompile(`民國\s*(\d{2,3})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日`)
-	twYuanPathRe = regexp.MustCompile(`^(?:中央法規\s*＞\s*)?(?:行政|立法|司法|考試|監察)\s*＞`)
-	twTagTrimRe  = regexp.MustCompile(`(?s)<[^>]+>`)
-	twSpaceRe    = regexp.MustCompile(`[\p{Z}\s]+`)
-	twDocIDRe    = regexp.MustCompile(`^tw_([A-Za-z]\d{7})$`)
+	twLawNameRe   = regexp.MustCompile(`(?is)<a\s+id="hlLawName"[^>]*>(.*?)</a>`)
+	twMetaPairRe  = regexp.MustCompile(`(?is)<th>\s*([^<]*?)\s*：</th>\s*<td[^>]*>(.*?)</td>`)
+	twRowRe       = regexp.MustCompile(`(?is)<div class="row">`)
+	twColNoRe     = regexp.MustCompile(`(?is)<div class="col-no">(.*?)</div>`)
+	twColDataRe   = regexp.MustCompile(`(?is)<div class="col-data">`)
+	twLineRe      = regexp.MustCompile(`(?is)<div class="line-[^"]*">(.*?)</div>`)
+	twNoRe        = regexp.MustCompile(`^第\s*(\S{1,8}?)\s*條$`)
+	twMinguoRe    = regexp.MustCompile(`民國\s*(\d{2,3})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日`)
+	twYuanPathRe  = regexp.MustCompile(`^(?:中央法規\s*＞\s*)?(?:行政|立法|司法|考試|監察)\s*＞`)
+	twTagTrimRe   = regexp.MustCompile(`(?s)<[^>]+>`)
+	twSpaceRe     = regexp.MustCompile(`[\p{Z}\s]+`)
+	twDocIDRe     = regexp.MustCompile(`^tw_([A-Za-z]\d{7})$`)
+	twAgreeOpenRe = regexp.MustCompile(`(?is)<div[^>]*class="[^"]*\blaw-agree\b[^"]*"[^>]*>`)
+	twPreBlockRe  = regexp.MustCompile(`(?is)<div[^>]*class="[^"]*\btext-pre\b[^"]*"[^>]*>`)
 )
 
 // TWMojParsed TW 详情页解析结果。字段全部照录来源页，缺失即空串——不得编造。
@@ -60,6 +65,8 @@ type TWMojParsed struct {
 	PublishDate string            `json:"publish_date"` // 公布日期 ISO（民國纪年换算；缺失=空）
 	AmendDate   string            `json:"amend_date"`   // 修正日期 ISO
 	RepealDate  string            `json:"repeal_date"`  // 废止日期 ISO
+	EffectDate  string            `json:"effect_date"`  // 條約页生效日期 ISO（页面明示）
+	SignDate    string            `json:"sign_date"`    // 條約页簽訂日期 ISO
 	Level       string            `json:"level"`        // fail-closed 映射结果；空=转人工
 	Articles    []parse.Article   `json:"articles"`
 	Markdown    string            `json:"-"`
@@ -90,6 +97,8 @@ func twMinguoISO(s string) string {
 
 // TWResolveLevel 来源页「法規類別」原文 → TW 层级枚举（fail-closed）。
 // 映射不出返回 ok=false——废止单元、法规命令等未证实形态一律转人工，绝不猜。
+// 例外形态「條約協定」（Y 系列）不靠法規類別：页无该字段而 meta 有「簽約國」，
+// 在 ParseTWMojDetail 内 fail-closed 判定（样本 Y0000039/Y0070428，sources-tw.md §5）。
 func TWResolveLevel(category string) (string, bool) {
 	c := strings.TrimSpace(category)
 	switch {
@@ -128,7 +137,14 @@ func ParseTWMojDetail(html string) (*TWMojParsed, error) {
 	p.PublishDate = twMinguoISO(p.Meta["公布日期"])
 	p.AmendDate = twMinguoISO(p.Meta["修正日期"])
 	p.RepealDate = twMinguoISO(p.Meta["廢止日期"])
+	p.EffectDate = twMinguoISO(p.Meta["生效日期"])
+	p.SignDate = twMinguoISO(p.Meta["簽訂日期"])
 	p.Level, _ = TWResolveLevel(p.Category)
+	if p.Level == "" && p.Category == "" && p.Meta["簽約國"] != "" {
+		// Y 系列「條約協定」页形态（实查样本 Y0000039/Y0070428）：meta 无「法規類別」、
+		// 有「簽約國」→ TW條約協定。仅在类别缺失时命中；若页面另有法規類別仍按上方映射。
+		p.Level = "TW條約協定"
+	}
 
 	var preamble, body []string
 	rest := html
@@ -168,11 +184,21 @@ func ParseTWMojDetail(html string) (*TWMojParsed, error) {
 		body = append(body, no+"\n"+text)
 	}
 	if len(p.Articles) == 0 && len(preamble) == 0 {
+		// 條約協定页正文容器 law-content law-agree（Y 系列实查）：正文为整块 text-pre
+		// 预排版文本（沿革+序言+全文），无 line- 行结构；按页内顺序整块进正文。
+		// 容器缺失或块为空仍 ErrTWNobody 转人工，不猜。
+		if seg, ok := twAgreeSegment(html); ok {
+			for _, b := range twPreBlocks(seg) {
+				preamble = append(preamble, b)
+			}
+		}
+	}
+	if len(p.Articles) == 0 && len(preamble) == 0 {
 		return nil, fmt.Errorf("%w——可能为编制表等表格或非条文形态；若站点结构已变更亦呈此态", ErrTWNobody)
 	}
 	var md strings.Builder
 	fmt.Fprintf(&md, "# %s\n\n", p.Name)
-	for _, label := range []string{"法規類別", "公布日期", "發布日期", "修正日期", "廢止日期", "施行日期"} {
+	for _, label := range []string{"法規類別", "公布日期", "發布日期", "修正日期", "廢止日期", "施行日期", "簽訂日期", "生效日期", "簽約國"} {
 		if v := p.Meta[label]; v != "" {
 			fmt.Fprintf(&md, "%s：%s\n", label, v)
 		}
@@ -186,6 +212,46 @@ func ParseTWMojDetail(html string) (*TWMojParsed, error) {
 	}
 	p.Markdown = md.String()
 	return p, nil
+}
+
+// twAgreeSegment 條約正文容器 law-content law-agree 整段（不存在返回 false）。
+func twAgreeSegment(html string) (string, bool) {
+	s, e, ok := divSpan(html, twAgreeOpenRe)
+	if !ok {
+		return "", false
+	}
+	return html[s:e], true
+}
+
+// twPreBlocks 容器内按文档顺序抽取各 text-pre 块文本。
+func twPreBlocks(seg string) []string {
+	var out []string
+	rest := seg
+	for {
+		s, e, ok := divSpan(rest, twPreBlockRe)
+		if !ok {
+			break
+		}
+		if t := twPreText(rest[s:e]); t != "" {
+			out = append(out, t)
+		}
+		rest = rest[e:]
+	}
+	return out
+}
+
+// twPreText 去标签+实体还原+逐行 trim 去空行；保留块内换行——text-pre 排版以
+// 换行为段落分隔，不得像 twText 那样压成单行。
+func twPreText(h string) string {
+	s := govcnUnescape(twTagTrimRe.ReplaceAllString(h, ""))
+	s = strings.ReplaceAll(s, "\u00a0", " ")
+	var lines []string
+	for _, ln := range strings.Split(strings.ReplaceAll(s, "\r\n", "\n"), "\n") {
+		if ln = strings.TrimSpace(ln); ln != "" {
+			lines = append(lines, ln)
+		}
+	}
+	return strings.Join(lines, "\n")
 }
 
 // TWMojIngestOptions 批量入库参数（与 openlaw-tw -ingest flag 同语义）。
@@ -309,13 +375,21 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 		}
 		it.Level = parsed.Level
 		// 生效日：修正日期 > 公布日期（均为公布/修正日而非明示施行日，Inferred 如实）；
+		// 條約協定页取明示「生效日期」（不推断），缺失才退簽訂日期（推断标注）；
 		// 皆缺 → skip_no_date 转人工，绝不猜。公布日期独立照录（缺失=未知，不回填）。
-		eff, inferred := parsed.AmendDate, true
-		if eff == "" {
+		var eff string
+		inferred := true
+		if parsed.Level == "TW條約協定" {
+			if eff = parsed.EffectDate; eff != "" {
+				inferred = false
+			} else {
+				eff = parsed.SignDate
+			}
+		} else if eff = parsed.AmendDate; eff == "" {
 			eff = parsed.PublishDate
 		}
 		if eff == "" {
-			it.Status, it.Reason = "skip_no_date", "详情页元数据无公布/修正日期，转人工"
+			it.Status, it.Reason = "skip_no_date", "详情页元数据无可解析日期，转人工"
 			rep.add(it)
 			continue
 		}
@@ -330,6 +404,14 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 			rep.add(it)
 			continue
 		}
+		dateNote := "公布/修正日期非明示施行日，生效日按推断标注"
+		if parsed.Level == "TW條約協定" {
+			if inferred {
+				dateNote = "页面无生效日期，生效日按簽訂日期推断标注"
+			} else {
+				dateNote = "生效日取页面明示「生效日期」，非推断"
+			}
+		}
 		if _, err := im.Import(Request{
 			DocID: docID, LawID: docID, LawName: parsed.Name,
 			EffectLevel: parsed.Level,
@@ -338,12 +420,11 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 			SourceURL:     TWMojBase + twDetailPath + "?pcode=" + p,
 			SourceType:    "law.moj.gov.tw 全國法規資料庫（详情留证解析入库）",
 			ConfirmStatus: "pending", Lang: "zho",
-			// 条文为空而正文非空（实采实证为「令」类一页式文书）：无条件全文即一节
+			// 条文为空而正文非空（实采实证为「令」类一页式文书与條約協定页）：无条件全文即一节
 			// （防引文中的「第X条」被误切），单条 article_no=全文，绝不伪装成条文。
 			WholeTextForce: len(parsed.Articles) == 0,
-			Notes: fmt.Sprintf("tw-moj 留证入库：pcode %s；法規類別原文「%s」；民國原样：%s；解析器 %s；"+
-				"公布/修正日期非明示施行日，生效日按推断标注",
-				p, parsed.Category, metaRaw(parsed.Meta), TWParserVersion),
+			Notes: fmt.Sprintf("tw-moj 留证入库：pcode %s；法規類別原文「%s」；民國原样：%s；解析器 %s；%s",
+				p, parsed.Category, metaRaw(parsed.Meta), TWParserVersion, dateNote),
 			PDFPath:       htmlPath,
 			MDContent:     parsed.Markdown,
 			Articles:      parsed.Articles,
@@ -365,7 +446,7 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 // metaRaw 民国原样日期摘录（Notes 用，按标签顺序）。
 func metaRaw(meta map[string]string) string {
 	var parts []string
-	for _, label := range []string{"公布日期", "發布日期", "修正日期", "廢止日期"} {
+	for _, label := range []string{"公布日期", "發布日期", "修正日期", "廢止日期", "簽訂日期", "生效日期"} {
 		if v := meta[label]; v != "" {
 			parts = append(parts, label+"「"+v+"」")
 		}

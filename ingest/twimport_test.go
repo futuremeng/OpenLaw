@@ -2,6 +2,7 @@ package ingest
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -185,7 +186,7 @@ func TestRunTWMojIngest(t *testing.T) {
 	}
 	if err := db.QueryRow(`SELECT COUNT(*) FROM article WHERE doc_id IN
 		(SELECT doc_id FROM law_version WHERE law_id='tw_h0000001')
-		AND parser_version='tw-moj-v1'`).Scan(&inferred); err != nil {
+		AND parser_version='tw-moj-v2'`).Scan(&inferred); err != nil {
 		t.Fatal(err)
 	}
 	if inferred != 1 {
@@ -263,6 +264,121 @@ func TestRunTWMojIngestWholeTextAndNoBody(t *testing.T) {
 	}
 	if r := queryString(t, db, `SELECT result || ' ' || coalesce(reason,'') FROM import_log WHERE doc_id='tw_a0000015' ORDER BY import_id DESC LIMIT 1`); !strings.Contains(r, "全文即一节") {
 		t.Fatalf("溯源成功原因须标注全文即一节: %q", r)
+	}
+}
+
+// twTestTreatyPage 镜像 2026-11-29 实采 Y 系列「條約協定」详情页形态（样本 Y0000039）：
+// meta 无「法規類別」、有簽訂/生效日期与「簽約國」；正文容器 law-content law-agree 内
+// 沿革行用 col-td text-pre、全文行用 col-data text-pre 整块预排版文本，无 line- 行结构。
+func twTestTreatyPage(nameURL, title string, meta [][2]string, pre string) string {
+	var m strings.Builder
+	m.WriteString("<tr><th>法規名稱：</th><td>" + nameURL + "</td></tr>")
+	for _, kv := range meta {
+		m.WriteString("<tr><th>" + kv[0] + "：</th><td>" + kv[1] + "</td></tr>")
+	}
+	return `<!DOCTYPE html><html lang="zh-Hant-TW"><head><title>` + title +
+		`-全國法規資料庫</title></head><body><table class="table">` + m.String() +
+		`</table><div class="law-content law-agree"><div class="row"><div class="col-xs-2 col-th">沿革：</div><div class="col-xs-10 col-td text-pre">1.一九六六年十二月十六日聯合國大會決議通過；` +
+		"\n中華民國九十八年三月三十一日經立法院第 7 屆第 3 會期第 6 次會議審議通過</div></div><hr/><div class=\"row\"><div class=\"col-no\">&nbsp;</div><div class=\"col-data text-pre\">" + pre +
+		`</div></div></div></body></html>`
+}
+
+func TestParseTWMojDetailTreaty(t *testing.T) {
+	h := twTestTreatyPage(`<a id="hlLawName" href="LawClass/LawAll.aspx?pcode=Y0000039">公民與政治權利國際公約</a>`,
+		"公民與政治權利國際公約",
+		[][2]string{
+			{"簽訂日期", "民國 55 年 12 月 16 日"},
+			{"生效日期", "民國 98 年 12 月 10 日"},
+			{"簽約國", "國際組織 ＞ 聯合國"},
+		},
+		"前  文\n本公約締約國，\n鑒於依據聯合國憲章揭示之原則，人類一家，\n爰議定條款如下：\n\n第一條\n一  所有民族均享有自決權。")
+	p, err := ParseTWMojDetail(h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Level != "TW條約協定" || p.Category != "" {
+		t.Fatalf("條約页层级/类别: %q %q", p.Level, p.Category)
+	}
+	if p.EffectDate != "2009-12-10" || p.SignDate != "1966-12-16" || p.PublishDate != "" {
+		t.Fatalf("條約日期换算: eff=%q sign=%q pub=%q", p.EffectDate, p.SignDate, p.PublishDate)
+	}
+	if len(p.Articles) != 0 {
+		t.Fatalf("條約整块预排版文本不得拆条文（防引用误切）: %+v", p.Articles)
+	}
+	for _, want := range []string{"前  文", "爰議定條款如下", "第一條", "簽約國：國際組織 ＞ 聯合國", "1.一九六六年十二月十六日聯合國大會決議通過", "生效日期：民國 98 年 12 月 10 日"} {
+		if !strings.Contains(p.Markdown, want) {
+			t.Fatalf("md 应含 %q，实际: %q", want, p.Markdown)
+		}
+	}
+}
+
+func TestParseTWMojDetailTreatyNoContainer(t *testing.T) {
+	// meta 像條約但无 law-agree 正文容器：层级可映射而正文零块 → 仍 ErrTWNobody
+	// fail-closed 转人工，不得凭 meta 造正文。
+	h := twTestPage("某條約",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawClass/LawAll.aspx?pcode=Y0000111">某條約</a>`},
+			{"生效日期", "民國 90 年 01 月 01 日"},
+			{"簽約國", "日本"},
+		},
+		nil)
+	if _, err := ParseTWMojDetail(h); !errors.Is(err, ErrTWNobody) {
+		t.Fatalf("无正文容器必须报 ErrTWNobody: %v", err)
+	}
+}
+
+// TestRunTWMojIngestTreaty 條約協定入库真实链路：明示生效日不推断（ok）、仅簽訂日
+// 时推断（ok_inferred）、皆缺 skip_no_date；全文即一节、pending、法域 TW。
+func TestRunTWMojIngestTreaty(t *testing.T) {
+	nameMeta := `<a id="hlLawName" href="LawClass/LawAll.aspx?pcode=%s">%s</a>`
+	full := twTestTreatyPage(fmt.Sprintf(nameMeta, "Y0000039", "公民與政治權利國際公約"),
+		"公民與政治權利國際公約",
+		[][2]string{{"簽訂日期", "民國 55 年 12 月 16 日"}, {"生效日期", "民國 98 年 12 月 10 日"}, {"簽約國", "國際組織 ＞ 聯合國"}},
+		"前  文\n本公約締約國，\n爰議定條款如下：\n第一條\n一  所有民族均享有自決權。")
+	signOnly := twTestTreatyPage(fmt.Sprintf(nameMeta, "Y0070428", "AGREEMENT ON NUCLEAR DECOMMISSIONING"),
+		"AGREEMENT ON NUCLEAR DECOMMISSIONING",
+		[][2]string{{"簽訂日期", "民國 93 年 11 月 17 日"}, {"簽約國", "國際組織 ＞ 經濟合作暨發展組織"}},
+		"AGREEMENT FOR THE EXCHANGE ...\nArticle 1\nThe Parties shall ...")
+	noDate := twTestTreatyPage(fmt.Sprintf(nameMeta, "Y0000111", "某條約"),
+		"某條約",
+		[][2]string{{"簽約國", "日本"}},
+		"本文……")
+	dir, db := setupTWTest(t, map[string]string{"tw_y0000039": full, "tw_y0070428": signOnly, "tw_y0000111": noDate})
+
+	rep, err := RunTWMojIngest(dir, db, TWMojIngestOptions{Pcodes: []string{"Y0000039", "Y0070428", "Y0000111"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Counts["ok"] != 1 || rep.Counts["ok_inferred"] != 1 || rep.Counts["skip_no_date"] != 1 || rep.Counts["failed"] != 0 {
+		t.Fatalf("计数: %+v", rep.Counts)
+	}
+	var jur, level, confirm, eff string
+	if err := db.QueryRow(`SELECT l.jurisdiction, l.effect_level, d.confirm_status, v.effective_date
+		FROM law l JOIN law_version v ON v.law_id=l.law_id JOIN document d ON d.doc_id=v.doc_id
+		WHERE l.law_id='tw_y0000039'`).Scan(&jur, &level, &confirm, &eff); err != nil {
+		t.Fatal(err)
+	}
+	if jur != "TW" || level != "TW條約協定" || confirm != "pending" || eff != "2009-12-10" {
+		t.Fatalf("库内事实: jur=%q level=%q confirm=%q eff=%q", jur, level, confirm, eff)
+	}
+	if no := queryString(t, db, `SELECT article_no FROM article WHERE doc_id IN
+		(SELECT doc_id FROM law_version WHERE law_id='tw_y0000039')`); no != "全文" {
+		t.Fatalf("條約须以全文即一节入库: %q", no)
+	}
+	if eff := queryString(t, db, `SELECT v.effective_date FROM law_version v WHERE v.law_id='tw_y0070428'`); eff != "2004-11-17" {
+		t.Fatalf("仅簽訂日应取簽訂日: %q", eff)
+	}
+	for docID, want := range map[string]string{
+		"tw_y0000039": "生效日取页面明示「生效日期」",
+		"tw_y0070428": "生效日按簽訂日期推断标注",
+	} {
+		raw, err := os.ReadFile(filepath.Join(dir, "provenance", docID+".json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(raw), want) {
+			t.Fatalf("%s 溯源应注明 %q: %s", docID, want, raw)
+		}
 	}
 }
 

@@ -4,6 +4,16 @@
 
 ## Unreleased
 
+- feat(tw): 條約協定单元纳入——schema v16 层级集新增 `TW條約協定`（加法式迁移，
+  12 步重建保留既有数据与复核留痕，`TestMigrateV15ToV16` 真实旧库迁移验证）；
+  tw-moj-v2 解析器新增條約協定形态：法規類別缺失且簽約國在场时按 fail-closed
+  映射为 `TW條約協定`（不猜其他层级），簽約國/條約性質照录入来源元数据；
+  正文走 `law-content law-agree` 容器内 `text-pre` 块原样整块抽取（不拆条，
+  避免条約编号被误判为条文号），容器缺失 fail-closed 转人工；日期取生效日期
+  （明示）→签订日期（推断标注）→两者皆无可解析日期 fail-closed；真实样本
+  Y0000039（簽約國「聖文特（辛特）」「貝里斯」）与 Y0070428 验证。条目一律
+  pending 待复核。详见 docs/sources-tw.md §5。
+
 - docs(sources): sources-tw 條約協定单元实查收口——真实浏览器人工浏览翻页
   （单元页在 robots Disallow 区，不得程序化抓取）：入口为检索页
   LawSearchAgree.aspx，导航按国际组织/地区分 188 个分组（分组自署计数合计

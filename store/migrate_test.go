@@ -687,3 +687,105 @@ func TestMigrateV14ToV15(t *testing.T) {
 		t.Errorf("幂等打开不得动数据: %d", n)
 	}
 }
+
+// v15LawDDL v15 形态的 law 表（列与 v16 完全一致，仅 effect_level CHECK 无 'TW條約協定'）——
+// 用于把当前库降级成真实 v15 语料形态，验证 upgradeToV16 十二步重建链路。
+const v15LawDDL = `CREATE TABLE law_old (
+  law_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  short_name TEXT,
+  issuer TEXT,
+  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規')),
+  is_local INTEGER NOT NULL DEFAULT 0,
+  remark TEXT,
+  eli TEXT,
+  celex TEXT,
+  jurisdiction TEXT,
+  region_code TEXT,
+  region_source TEXT,
+  region_rule TEXT,
+  region_reviewer TEXT,
+  region_reviewed_at TEXT,
+  subject_code TEXT,
+  subject_source TEXT,
+  subject_rule TEXT,
+  subject_reviewer TEXT,
+  subject_reviewed_at TEXT,
+  doc_form TEXT,
+  group_code TEXT
+)`
+
+// TestMigrateV15ToV16 v15 库自动升级：十二步重建保数据、旧 CHECK 换含條約協定枚举、
+// 迁移报告如实（v14→v15 测试先例同款降级构造）。
+func TestMigrateV15ToV16(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "openlaw.db")
+	db, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`
+		INSERT INTO law(law_id,name,issuer,effect_level,jurisdiction,group_code)
+			VALUES('law_tw15','中華民國憲法','總統府','TW憲法','TW','g1');
+		INSERT INTO document(doc_id,file_name,file_path,file_size,sha256,hash_computed_at)
+			VALUES('doc_a1','a1.md','md/a1.md',1,'aa','2026-01-01T00:00:00Z');
+		INSERT INTO law_version(version_id,law_id,version_no,effective_date,doc_id)
+			VALUES('v1','law_tw15','原文','1947-01-01','doc_a1');
+	`); err != nil {
+		db.Close()
+		t.Fatalf("构造存量失败: %v", err)
+	}
+	if _, err := db.Exec(`DROP VIEW law_status; PRAGMA foreign_keys=OFF;` + v15LawDDL + `;
+		INSERT INTO law_old SELECT law_id,name,short_name,issuer,effect_level,is_local,remark,eli,celex,
+			jurisdiction,region_code,region_source,region_rule,region_reviewer,region_reviewed_at,
+			subject_code,subject_source,subject_rule,subject_reviewer,subject_reviewed_at,doc_form,group_code
+			FROM law;
+		DROP TABLE law;
+		ALTER TABLE law_old RENAME TO law;
+		PRAGMA foreign_keys=ON;
+		UPDATE meta SET value='15' WHERE key='schema_version';
+	`); err != nil {
+		db.Close()
+		t.Fatalf("构造 v15 形态失败: %v", err)
+	}
+	// 旧 CHECK 必须拒绝條約協定枚举而仍接受 TW憲法（证明降级构造真实有效）。
+	if _, err := db.Exec(`INSERT INTO law(law_id,name,effect_level) VALUES('law_tw_bad','測試條約','TW條約協定')`); err == nil {
+		db.Close()
+		t.Fatal("v15 形态不应接受 TW條約協定——构造失效")
+	}
+	if _, err := db.Exec(`INSERT INTO law(law_id,name,effect_level) VALUES('law_tw_ok','中華民國憲法增修條文','TW憲法')`); err != nil {
+		db.Close()
+		t.Fatalf("v15 形态应仍接受 TW憲法: %v", err)
+	}
+	db.Close()
+
+	db2, err := Open(path)
+	if err != nil {
+		t.Fatalf("v15→v16 迁移失败: %v", err)
+	}
+	defer db2.Close()
+	if got := getVersion(t, path); got != SchemaVersion {
+		t.Fatalf("schema_version 应为 %s，实际 %s", SchemaVersion, got)
+	}
+	if _, err := db2.Exec(`INSERT INTO law(law_id,name,issuer,effect_level,jurisdiction) VALUES('law_y1','公民與政治權利國際公約','國際組織','TW條約協定','TW')`); err != nil {
+		t.Fatalf("迁移后 TW條約協定 枚举必须可写: %v", err)
+	}
+	// 枚举外写法仍被拒；存量数据与列原样保留。
+	if _, err := db2.Exec(`INSERT INTO law(law_id,name,effect_level) VALUES('law_tw_bad2','x','條約協定')`); err == nil {
+		t.Error("不带 TW 前缀的裸名不得撞进枚举")
+	}
+	var gc, jl string
+	if err := db2.QueryRow(`SELECT group_code, jurisdiction FROM law WHERE law_id='law_tw15'`).Scan(&gc, &jl); err != nil {
+		t.Fatal(err)
+	}
+	if gc != "g1" || jl != "TW" {
+		t.Errorf("存量列迁移后失真: group_code=%q jurisdiction=%q", gc, jl)
+	}
+	var raw string
+	if err := db2.QueryRow(`SELECT value FROM meta WHERE key='migration_report'`).Scan(&raw); err != nil {
+		t.Fatalf("应留迁移报告: %v", err)
+	}
+	if !strings.Contains(raw, `"from":"15"`) {
+		t.Errorf("迁移报告应注明 From=15: %s", raw)
+	}
+}
