@@ -1017,8 +1017,13 @@ P3（发布闸口，design §7/§10）：
   续跑 3,383/3,383 命中缓存、partial=false）。
 - 入库（离线只解析留证，幂等）：库内新增 2,945 条（终轮 JSON：ok 1,251、
   ok_inferred 11、skip_dup_db 1,683；生效日推断标注按溯源实数 75；
-  skip_no_meta 438 fail-closed 转人工）；全部 level=`TW條約協定`、
-  pending、生效日期非空，库内实查核对。TW 总计 8,410 条。
+  skip_no_meta 438 按当时口径 fail-closed 转人工）；全部 level=`TW條約協定`、
+  pending、生效日期非空，库内实查核对。
+- 订正（2026-11-29 用户拍板）：上述 438 条 fail-closed 口径已订正——已终止
+  條約協定走 Y pcode guard + 「終止日期」→expire 分支补录 433 条（ok 1 +
+  ok_inferred 432，干跑先行），余 5 条页面时效自相矛盾仍转人工；库内
+  `tw_y` 共 **3,378** 条，TW 总计 **8,843** 条。细则见 docs/sources-tw.md
+  §5、§7.5。
 - 对账、样本实证与缺席补法细则见 docs/sources-tw.md §7.5。
 
 ## 明确不在本清单内（不扩散）
