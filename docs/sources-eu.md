@@ -67,7 +67,8 @@
 **结论（如实措辞）**：截至 2026-11-29 **未发现 CELLAR/EUR-Lex 的公开 bulk dump 入口**
 （以官方目录分发列表为证；不排除存在未公开的渠道）。批量获取的可行路径即既有路线：
 **SPARQL 全量枚举生成队列 + expression→manifestation→item 四步链逐部限速抓取**
-（RL-4 骨架已备，剩余为队列自动化与小样本测速，见 `docs/tasks-eu-rate-limit.md`）。
+（队列枚举自动化已于 2026-11-29 落地：`openlaw-eu-text -enumerate`；剩余为小样本测速，
+见 `docs/tasks-eu-rate-limit.md`）。
 
 取证纪律附注：publications.europa.eu / op.europa.eu 按客户端指纹分桶限流，连发即入
 小时级 429 冷却；本次侦查后期双桶均在冷却中，故上述第 1、2 条证据均为冷却前直读所得，

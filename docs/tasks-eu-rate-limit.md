@@ -47,8 +47,10 @@
 ### RL-4 M2 批量抓取配额规划（P2，依赖 RL-2/RL-3）——✅ 代码骨架已实现（2026-11-02）
 - **实现**：`ingest.RunEUBatch`（队列驱动 + 断点续传 + 熔断 + CSV 批次报告）+
   `openlaw-eu-text -batch <队列.json> [-circuit N] [-report 路径] [-dry-run]`。
-  队列文件为 JSON 数组 `[{"celex":"32016R0679","lang":"eng"}]`（人工/脚本生成；
-  SPARQL 全量枚举生成队列未自动化——如实标注，勿假装已具备）；每处理一部立即
+  队列文件为 JSON 数组 `[{"celex":"32016R0679","lang":"eng"}]`（脚本生成已自动化：
+  `openlaw-eu-text -enumerate <队列文件>`，SPARQL keyset 分页 + COUNT 对账，
+  默认仅现行有效，`-enumerate-all` 含已失效/已废止；已存在路径拒绝覆盖）；
+  每处理一部立即
   原子回写队列（done/failed/pending），重跑只处理 pending，done 不再发请求；
   failed 保留待人工处置，不静默重跑；连续 ≥circuit 部（默认 5）退避后仍 429 →
   整批熔断中止，剩余如实留 pending（退出码 3）；语言纪律：队列默认 eng 单语。
@@ -58,6 +60,9 @@
   （celex/lang/状态/条数/sha256/错误）。
 - **仍待实网**（M2 主体执行期，非代码缺口）：小样本测速估算安全小时速率、
   按速率切天分批窗口。RL-3 已合入，批量启动的纪律前提已满足。
+- **队列枚举自动化已落地（2026-11-29）**：`ingest.RunEUEnumerate` +
+  `openlaw-eu-text -enumerate`（只发 SPARQL SELECT，不抓正文不入库；fail-closed
+  不产出半成品队列；无效 CELEX/重复/对账缺口全部如实外报；离线 httptest 四场景）。
 - **bulk 通道侦查补注（2026-11-29）**：已专项侦查是否存在公开 bulk dump 可绕开逐部限速链，
   **未发现公开入口**（证据见 `docs/sources-eu.md` §六：官方目录分发列表无 dump 项、
   CELLAR 官方教程全文无批量下载章节）。故队列枚举+四步链逐部限速仍是唯一已知批量路径，

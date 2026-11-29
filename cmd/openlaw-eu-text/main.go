@@ -22,25 +22,28 @@ import (
 
 func main() {
 	var (
-		dataDir = flag.String("data", "data", "数据目录")
-		celex   = flag.String("celex", "", "CELEX 编号（必填，如 32016R0679）")
-		lang    = flag.String("lang", "eng", "正文语言（ISO 639-3，如 eng/deu/fra）")
-		format  = flag.String("format", "fmx4", "全文格式：fmx4（FORMEX XML，首选）| xhtml（CONVEX 回退）")
-		version = flag.String("version-no", "OJ原文", "版本号（law_version.version_no）")
-		name    = flag.String("name", "", "法规名称（留空用库内既有名称；库内为回退名时用 Cellar 官方全称）")
-		dryRun  = flag.Bool("dry-run", false, "只获取与解析，不入库")
-		batch   = flag.String("batch", "", "批量模式：队列文件（JSON 数组，断点续传；RL-4）")
-		report  = flag.String("report", "", "批量模式：批次报告 CSV 路径（留空=队列同目录）")
-		circuit = flag.Int("circuit", 5, "批量模式：连续限流熔断部数")
-		probe   = flag.Bool("probe", false, "配额探测（RL-2）：只测 robots+expression 两层窗口状态，不抓取不入库")
-		timeout = flag.Duration("timeout", 60*time.Second, "单次请求超时")
-		delay   = flag.Duration("delay", 2*time.Second, "Cellar 请求间隔（礼貌限速）")
-		asJSON  = flag.Bool("json", false, "以 JSON 输出结果")
+		dataDir      = flag.String("data", "data", "数据目录")
+		celex        = flag.String("celex", "", "CELEX 编号（必填，如 32016R0679）")
+		lang         = flag.String("lang", "eng", "正文语言（ISO 639-3，如 eng/deu/fra）")
+		format       = flag.String("format", "fmx4", "全文格式：fmx4（FORMEX XML，首选）| xhtml（CONVEX 回退）")
+		version      = flag.String("version-no", "OJ原文", "版本号（law_version.version_no）")
+		name         = flag.String("name", "", "法规名称（留空用库内既有名称；库内为回退名时用 Cellar 官方全称）")
+		dryRun       = flag.Bool("dry-run", false, "只获取与解析，不入库")
+		batch        = flag.String("batch", "", "批量模式：队列文件（JSON 数组，断点续传；RL-4）")
+		report       = flag.String("report", "", "批量模式：批次报告 CSV 路径（留空=队列同目录）")
+		circuit      = flag.Int("circuit", 5, "批量模式：连续限流熔断部数")
+		probe        = flag.Bool("probe", false, "配额探测（RL-2）：只测 robots+expression 两层窗口状态，不抓取不入库")
+		enumerate    = flag.String("enumerate", "", "枚举模式（RL-4 队列自动化）：SPARQL 分页枚举生成队列文件，不抓取不入库；已存在则拒绝覆盖")
+		enumerateAll = flag.Bool("enumerate-all", false, "枚举模式：含已失效/已废止条目（默认仅现行有效）")
+		enumPage     = flag.Int("enumerate-page", 5000, "枚举模式：每页 CELEX 数")
+		timeout      = flag.Duration("timeout", 60*time.Second, "单次请求超时")
+		delay        = flag.Duration("delay", 2*time.Second, "Cellar 请求间隔（礼貌限速）")
+		asJSON       = flag.Bool("json", false, "以 JSON 输出结果")
 	)
 	flag.Parse()
 
-	if *celex == "" && *batch == "" {
-		fatal(fmt.Errorf("-celex 必填（CELEX 编号，如 32016R0679）；批量模式用 -batch <队列文件>"))
+	if *celex == "" && *batch == "" && *enumerate == "" {
+		fatal(fmt.Errorf("-celex 必填（CELEX 编号，如 32016R0679）；批量模式用 -batch <队列文件>；枚举模式用 -enumerate <队列输出文件>"))
 	}
 	if err := os.MkdirAll(filepath.Join(*dataDir, "db"), 0o755); err != nil {
 		fatal(err)
@@ -76,6 +79,36 @@ func main() {
 				os.Exit(3)
 			}
 			os.Exit(2)
+		}
+		return
+	}
+
+	// 枚举模式（RL-4 队列自动化）：只发 SPARQL SELECT（分页+对账），不抓正文不入库；
+	// fail-closed：任一页失败即整次失败，不产出半成品队列（断点续传真相源）。
+	if *enumerate != "" {
+		ectx, ecancel := context.WithTimeout(context.Background(), 30*time.Minute)
+		defer ecancel()
+		res, err := ingest.RunEUEnumerate(ectx, *dataDir, db, c, ingest.EUEnumerateOptions{
+			QueuePath: *enumerate, InForceOnly: !*enumerateAll, PageSize: *enumPage,
+		}, func(pages, collected int) {
+			fmt.Printf("  第 %d 页，已累计 %d 条\n", pages, collected)
+		})
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			b, _ := json.MarshalIndent(res, "", "  ")
+			fmt.Println(string(b))
+			return
+		}
+		fmt.Printf("声明总数  %d（COUNT 对账）\n", res.Declared)
+		fmt.Printf("有效条目  %d → %s（pending/eng，openlaw-eu-text -batch 直接可消）\n", res.Collected, res.QueuePath)
+		fmt.Printf("分页      %d 页（keyset，无 OFFSET）\n", res.Pages)
+		if res.InvalidSkipped > 0 {
+			fmt.Printf("无效跳过  %d（样本 %v——如实列出，不静默丢弃）\n", res.InvalidSkipped, res.InvalidSample)
+		}
+		if res.DupesMerged > 0 {
+			fmt.Printf("重复合并  %d\n", res.DupesMerged)
 		}
 		return
 	}
