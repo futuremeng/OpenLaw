@@ -1063,6 +1063,21 @@ P3（发布闸口，design §7/§10）：
   Extract 属性非摘录信号，均入 docs/sources-jp.md §7；十法夹具 +
   TestJPUnwrapLawData/TestJPLawTypeLevels 离线可跑，提交前全门禁绿。
 
+## 阶段进展 · US 法域 ECFR 现行版全量留证（2026-12-01）
+
+- govinfo 通道从清单骨架升级为两级留证链路：集合清单 → title 清单
+  （`FetchTitleSitemap`）→ 现行 XML 包（`FetchPackage`，Range 断点续传，
+  `.part` 保进度写完改名正证）；runner `ingest.RunUSBulkEvidence`，
+  CLI `openlaw-us -collection ECFR -bulk`（同一代码路径，默认离线）。
+- 实数：49 个 title 现行全量 XML 全部留证 `incoming/us/ECFR/`（共
+  824,248,197 字节），逐包 sha256 + import_log 留痕；磁盘 49 个正证与
+  49 条 success 痕逐一对账，零 part 残留；title-40（154MB）经 5 轮断点
+  续传完成。坑账（HTTP/2 长流成流截断、单请求超时长尾）入
+  docs/sources-us.md §1；集合名订正 COMPS 收录、SCD（最高法院裁判文书，
+  归 LocalCases）剔除，钉住测试 TestUSGovinfoGuards。
+- 未入库：US 库内仍 0 法——ECFR 包解析入库属写路径，law 粒度（part/section）
+  、效力等级映射、生效日期来源待拍板后实施（带真实链路测试）。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。

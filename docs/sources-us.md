@@ -20,6 +20,21 @@
   - Public and Private Laws（xml uslm beta）、Federal Register、Public Papers 等
   注意：**USCODE 集合不在批量仓库清单内**（站内可浏览、sitemap 有，但无 bulk 包）；
   联邦法律现行文本以 Statute Compilations（beta）承载，格式稳定性待观察。
+- 2026-11-30 集合名实查订正：官方 slug 以 bulkdata 落地页为准——
+  Statute Compilations = **COMPS**（sitemapindex 实得 **1,097** 条编纂清单；
+  早期骨架误记为 SCD，已订正）；**SCD = Supreme Court Decisions 1937–1975
+  （FLITE）**，属裁判文书，按 AGENTS 纪律归 LocalCases，本通道集合名单已
+  剔除；ECFR 每 title 一个**现行全量 XML**（非 zip、无每日快照入 sitemap，
+  实得 49 个 title）；STATUTE sitemapindex 实得 138 条；PLAW 实得 10 届国会；
+  robots 当日实况复查对 `*` 无 /bulkdata、/content 的 Disallow。
+- 2026-12-01 ECFR 全量留证实跑收口：49 个 title 现行 XML 全部落
+  `incoming/us/ECFR/`（共 824,248,197 字节 / 磁盘 804MB，逐包 sha256 +
+  import_log 留痕，49 条 success 痕与磁盘文件逐一对账）。
+  坑账两条：① 大包在长链接上会被中间链路成流截断（HTTP/2 stream
+  INTERNAL_ERROR，title-40/154MB 级反复发生），包下载已改为 Range 断点续传
+  （`.part` 保进度、写完改名正证，带同包测试 TestUSGovinfoPackageResume）；
+  title-40 实跑 5 轮续传完成。② 单请求超时需要长尾（默认 30s 对 MB 级包
+  必然成片失败；实跑用 30m 预算，每轮仅补缺口）。
 - 每个集合目录含 Resources（XML schema、XSLT、用户指南）——解析器实现前必须先
   按 schema 校验样例，不得凭猜解析。
 
@@ -46,13 +61,18 @@
 
 ## 5. 通道决策（骨架所依）
 
-1. 联邦规章 → govinfo CFR/ECFR 批量包（robots 开放）。
-2. 联邦法律 → govinfo Statute Compilations（beta，格式观察期）；USCODE 批量
-   旁路若出现再切换。
+1. 联邦规章 → govinfo ECFR 批量包（robots 开放；每 title 一个现行 XML，
+   只收现行版——快照非法定版本，沿革另行处理）。用户拍板 2026-11-30。
+2. 联邦法律 → govinfo COMPS = Statute Compilations（beta，格式观察期，
+   集合名订正见 §1）；USCODE 批量旁路若出现再切换。
 3. 行政命令 → govinfo FR/PPP 批量（后续）。
-4. 第一步做**清单拉取与留证**（sitemapindex → 包清单）：
-   `openlaw-us -collection ECFR`；全文解析入库已开通（写路径从严，带真实链路
-   测试）：`openlaw-us -ingest <批量包解出的 USLM XML> -doc-id … -effective …`，
+4. 留证链路已实装两级（`openlaw-us -collection ECFR` 清单模式；
+   `-bulk` 留证模式：集合清单 → 逐 title 拉 title 清单 → 逐包下载现行 XML，
+   落 `incoming/us/<COL>/`；留证存在即复用（不请求不写痕），单点失败不停摆、
+   中断 = partial 如实，重跑自动补缺口）。大包实测经代理链路速度不稳定，
+   单请求超时需要长尾（实跑教训：默认 30s 对 MB 级包必然成片失败，
+   40MB 级包实测需 ≥10 分钟预算）。全文解析入库已开通（写路径从严，
+   带真实链路测试）：`openlaw-us -ingest <批量包解出的 USLM XML> -doc-id … -effective …`，
    新条目一律待复核（见 design-multi-jurisdiction.md §6）。
 5. 限速 ≥2s/请求、robots 前置 fail-closed、原始响应落 `incoming/` 留证、
    每次访问进 import_log——与中国/欧盟通道同一纪律。
