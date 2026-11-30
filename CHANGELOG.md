@@ -4,6 +4,17 @@
 
 ## Unreleased
 
+- feat(us): US 法域 ECFR 现行版全量留证——govinfo 通道从清单骨架升级为
+  两级留证链路（`FetchTitleSitemap` title 清单 + `FetchPackage` 现行包，
+  Range 断点续传 `.part` 保进度、写完改名正证；runner
+  `ingest.RunUSBulkEvidence`；CLI `openlaw-us -collection ECFR -bulk`）；
+  实数 49 个 title 现行 XML 全部落证 `incoming/us/ECFR/`（共 824,248,197
+  字节，逐包 sha256 + import_log 留痕，零 part 残留；title-40 154MB 经
+  5 轮续传完成）。集合名订正钉住：Statute Compilations = COMPS 收录，
+  SCD = 最高法院裁判文书归 LocalCases 剔除；新增测试
+  `TestUSGovinfoBulkEvidence`/`TestUSGovinfoPackageResume`/
+  `TestUSGovinfoBulkColGuard`（httptest 离线）。US 库内仍 0 法：解析入库
+  属写路径待拍板（细则见 docs/sources-us.md §1/§5）。
 - feat(jp): JP 法域开通（schema v18，用户拍板 2026-11-30：废止侧都收、多版本
   都收、effect_level 按来源自行归类）——effect_level 新增 `JP憲法`/
   `JP法律`/`JP政令`/`JP勅令`/`JP府省令`/`JP規則` 六级（CSV 法令種別 × API

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -34,12 +35,19 @@ const usMinIntervalFloor = 2 * time.Second
 // usBulkMaxBytes 清单响应大小上限（sitemap 索引为小文件，从严）。
 const usBulkMaxBytes = 8 << 20
 
-// USBulkCollections govinfo 批量仓库收录的集合名（2026-10-31 页面实况，
-// docs/sources-us.md §1；USCODE 无批量包，联邦法律走 STATUTE/Statute Compilations）。
+// usPackageMaxBytes 现行 XML 包大小上限。ECFR 每 title 一个现行全量 XML，
+// 体量在数 MB 至数十 MB 量级（清单上限不够用，单列一档；docs/sources-us.md §1）。
+const usPackageMaxBytes = 256 << 20
+
+// USBulkCollections govinfo 批量仓库收录且属本通道职责的集合名（页面 +
+// bulkdata sitemap 双实查，订正 2026-11-30，docs/sources-us.md §1）。
+// 订正两处：Statute Compilations 的官方集合名是 COMPS（早期骨架误记为 SCD）；
+// SCD 实为 Supreme Court Decisions 1937–1975（裁判文书，按 AGENTS 纪律归
+// LocalCases，本通道不收）。USCODE 无批量包，联邦法律现行文本走 COMPS（beta）。
 var USBulkCollections = map[string]bool{
 	"BILLSTATUS": true, "BILLSUM": true, "BILLS": true, "CBD": true,
-	"CFR": true, "ECFR": true, "FR": true, "GOVMAN": true, "HMAN": true,
-	"PAI": true, "PPP": true, "PLAW": true, "SCD": true, "STATUTE": true,
+	"CFR": true, "COMPS": true, "ECFR": true, "FR": true, "GOVMAN": true,
+	"HMAN": true, "PAI": true, "PPP": true, "PLAW": true, "STATUTE": true,
 }
 
 // USGovinfo govinfo 批量清单客户端（骨架）。
@@ -174,6 +182,408 @@ func (u *USGovinfo) FetchSitemapIndex(ctx context.Context, collection string) (*
 	u.logFetch(endpoint, "success", fmt.Sprintf("清单 %d 项", len(locs)), resp.StatusCode, hex.EncodeToString(sum[:]), len(body))
 	return &USSitemapIndex{Collection: col, URL: endpoint, Locs: locs,
 		RawPath: filepath.Join("incoming", rawName), SHA256: hex.EncodeToString(sum[:]), FetchedAt: now}, nil
+}
+
+// usBulkCol 从 govinfo 批量数据 URL 提取集合名（bulkdata 后一段）。
+// 兼作入口护栏：留证命名照来源路径层级，清单被篡改指向批量路径之外的 URL 直接拒绝。
+func usBulkCol(endpoint string) (string, error) {
+	uu, err := url.Parse(endpoint)
+	if err != nil {
+		return "", fmt.Errorf("清单条目地址无法解析: %w", err)
+	}
+	parts := strings.Split(uu.Path, "/")
+	for i, p := range parts {
+		if strings.EqualFold(p, "bulkdata") && i+1 < len(parts) && parts[i+1] != "" {
+			return strings.ToUpper(parts[i+1]), nil
+		}
+	}
+	return "", fmt.Errorf("地址不在 govinfo 批量数据路径下，拒绝: %s", endpoint)
+}
+
+// prepareGet 请求前护栏：限速 → robots 前置（fail-closed）→ 组装请求（UA 如实）。
+// 失败一律已留 failed 痕并返回错误。
+func (u *USGovinfo) prepareGet(ctx context.Context, endpoint string) (*http.Client, *http.Request, error) {
+	pol := u.Policy
+	if pol.Timeout == 0 {
+		pol.Timeout = 30 * time.Second
+	}
+	if u.robots == nil {
+		u.robots = NewRobotsCache(pol)
+	}
+	// 礼貌限速：两次请求之间不小于 MinInterval（context 取消贯穿等待点）。
+	if d := u.interval() - time.Since(u.lastFetch); d > 0 {
+		select {
+		case <-ctx.Done():
+			return nil, nil, ctx.Err()
+		case <-time.After(d):
+		}
+	}
+	u.lastFetch = time.Now()
+	if ok, why := u.robots.Allowed(ctx, endpoint); !ok {
+		u.logFetch(endpoint, "failed", "robots 策略拒绝: "+why, 0, "", 0)
+		return nil, nil, fmt.Errorf("robots 策略拒绝: %s", why)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	if pol.UserAgent == "" {
+		pol.UserAgent = defaultUserAgent()
+	}
+	req.Header.Set("User-Agent", pol.UserAgent)
+	return &http.Client{Timeout: pol.Timeout, Transport: transportOf(pol)}, req, nil
+}
+
+// getGuarded 带护栏的一次 GET（小文件：清单类）：prepareGet → GET → 大小上限 →
+// 200 才收。任何一步失败都留 failed 痕并返回错误，与 FetchSitemapIndex 同纪律。
+func (u *USGovinfo) getGuarded(ctx context.Context, endpoint string, maxBytes int64) ([]byte, int, error) {
+	client, req, err := u.prepareGet(ctx, endpoint)
+	resp, err := client.Do(req)
+	if err != nil {
+		u.logFetch(endpoint, "failed", fmt.Sprintf("请求失败: %v", err), 0, "", 0)
+		return nil, 0, fmt.Errorf("请求失败: %w", err)
+	}
+	defer resp.Body.Close()
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBytes+1))
+	if err != nil {
+		u.logFetch(endpoint, "failed", fmt.Sprintf("读取失败: %v", err), resp.StatusCode, "", 0)
+		return nil, resp.StatusCode, fmt.Errorf("读取失败: %w", err)
+	}
+	if int64(len(body)) > maxBytes {
+		u.logFetch(endpoint, "failed", "响应超过大小上限", resp.StatusCode, "", len(body))
+		return nil, resp.StatusCode, fmt.Errorf("响应超过 %d 字节上限", maxBytes)
+	}
+	if resp.StatusCode != http.StatusOK {
+		u.logFetch(endpoint, "failed", fmt.Sprintf("HTTP %d", resp.StatusCode), resp.StatusCode, "", len(body))
+		return nil, resp.StatusCode, fmt.Errorf("HTTP %d", resp.StatusCode)
+	}
+	return body, resp.StatusCode, nil
+}
+
+// USTitleSitemap title 级清单一次拉取的结果（留证复用与实拉同构，FromCache 如实区分）。
+type USTitleSitemap struct {
+	URL       string   `json:"url"`
+	Locs      []string `json:"locs"`
+	RawPath   string   `json:"raw_path"`
+	SHA256    string   `json:"sha256"`
+	FetchedAt string   `json:"fetched_at"`
+	FromCache bool     `json:"from_cache"`
+}
+
+// FetchTitleSitemap 拉取一条 title 级 sitemap（集合清单的 <loc>）：留证存在即复用
+// （不请求、不写日志，同 JP 枚举复用纪律）；否则 getGuarded → 落
+// incoming/us_<COL>_<title>_sitemap.xml → 解析 <loc>。0 loc 一律 fail-closed。
+func (u *USGovinfo) FetchTitleSitemap(ctx context.Context, sitemapURL string) (*USTitleSitemap, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	col, err := usBulkCol(sitemapURL)
+	if err != nil {
+		return nil, err
+	}
+	uu, _ := url.Parse(sitemapURL)
+	parts := strings.Split(strings.Trim(uu.Path, "/"), "/")
+	// 留证名照来源路径：…/bulkdata/<COL>/<title>/sitemap.xml → us_<COL>_<title>_sitemap.xml。
+	name := strings.ReplaceAll(strings.TrimSuffix(filepath.Base(uu.Path), ".xml"), "/", "_")
+	for i, p := range parts {
+		if strings.EqualFold(p, "bulkdata") && i+2 < len(parts) {
+			name = parts[i+2]
+			break
+		}
+	}
+	rawName := fmt.Sprintf("us_%s_%s_sitemap.xml", col, name)
+	rawPath := filepath.Join(u.DataDir, "incoming", rawName)
+	if body, err := os.ReadFile(rawPath); err == nil {
+		locs := []string{}
+		for _, m := range locPattern.FindAllStringSubmatch(string(body), -1) {
+			locs = append(locs, m[1])
+		}
+		if len(locs) == 0 {
+			return nil, fmt.Errorf("留证清单为空（%s），请删除后重拉", rawName)
+		}
+		sum := sha256.Sum256(body)
+		return &USTitleSitemap{URL: sitemapURL, Locs: locs,
+			RawPath: filepath.Join("incoming", rawName),
+			SHA256:  hex.EncodeToString(sum[:]), FromCache: true}, nil
+	}
+	body, _, err := u.getGuarded(ctx, sitemapURL, usBulkMaxBytes)
+	if err != nil {
+		return nil, err
+	}
+	locs := []string{}
+	for _, m := range locPattern.FindAllStringSubmatch(string(body), -1) {
+		locs = append(locs, m[1])
+	}
+	if len(locs) == 0 {
+		sum := sha256.Sum256(body)
+		u.logFetch(sitemapURL, "failed", "清单为空（格式可能已变更）", 200, hex.EncodeToString(sum[:]), len(body))
+		return nil, fmt.Errorf("清单为空（govinfo title sitemap 格式可能已变更，见 docs/sources-us.md）")
+	}
+	sum := sha256.Sum256(body)
+	if err := os.MkdirAll(filepath.Join(u.DataDir, "incoming"), 0o755); err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(rawPath, body, 0o644); err != nil {
+		u.logFetch(sitemapURL, "failed", "留证写入失败: "+err.Error(), 200, hex.EncodeToString(sum[:]), len(body))
+		return nil, fmt.Errorf("留证写入失败: %w", err)
+	}
+	now := time.Now().UTC().Format(time.RFC3339)
+	u.logFetch(sitemapURL, "success", fmt.Sprintf("title 清单 %d 项", len(locs)), 200, hex.EncodeToString(sum[:]), len(body))
+	return &USTitleSitemap{URL: sitemapURL, Locs: locs,
+		RawPath: filepath.Join("incoming", rawName), SHA256: hex.EncodeToString(sum[:]), FetchedAt: now}, nil
+}
+
+// USPkg 一个现行 XML 包的留证结果。
+type USPkg struct {
+	URL       string `json:"url"`
+	RawPath   string `json:"raw_path"` // 相对数据目录（incoming/us/<COL>/ 子目录，照 JP 风格）
+	SHA256    string `json:"sha256"`
+	Bytes     int    `json:"bytes"`
+	FetchedAt string `json:"fetched_at"`
+	FromCache bool   `json:"from_cache"`
+}
+
+// FetchPackage 下载一个批量包（title 清单的 <loc>）：留证存在即复用；否则流式
+// 落盘 + Range 断点续传（大包在长链接上会被中间链路成流截断，实跑实证：
+// 154MB 级 title-40 反复 stream INTERNAL_ERROR）：已写字节落 <文件>.part 不丢，
+// 重试从断点续拉；写完才改名正证并留 success 痕，中断如实 failed。文件名取
+// 来源 URL 末段，不改写。
+func (u *USGovinfo) FetchPackage(ctx context.Context, pkgURL string) (*USPkg, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	col, err := usBulkCol(pkgURL)
+	if err != nil {
+		return nil, err
+	}
+	uu, err := url.Parse(pkgURL)
+	if err != nil {
+		return nil, fmt.Errorf("包地址无法解析: %w", err)
+	}
+	base := filepath.Base(uu.Path)
+	if base == "" || base == "/" || base == "." || base == ".." {
+		return nil, fmt.Errorf("包地址末段不是文件名，拒绝: %s", pkgURL)
+	}
+	rel := filepath.Join("incoming", "us", col, base)
+	abs := filepath.Join(u.DataDir, rel)
+	if st, err := os.Stat(abs); err == nil && st.Size() > 0 {
+		f, err := os.Open(abs)
+		if err != nil {
+			return nil, err
+		}
+		h := sha256.New()
+		if _, err := io.Copy(h, f); err != nil {
+			f.Close()
+			return nil, err
+		}
+		f.Close()
+		return &USPkg{URL: pkgURL, RawPath: rel, SHA256: hex.EncodeToString(h.Sum(nil)),
+			Bytes: int(st.Size()), FromCache: true}, nil
+	}
+	if err := os.MkdirAll(filepath.Dir(abs), 0o755); err != nil {
+		return nil, err
+	}
+	part := abs + ".part"
+	const pkgMaxAttempts = 6
+	var lastErr error
+	for attempt := 1; attempt <= pkgMaxAttempts; attempt++ {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		have := int64(0)
+		if st, err := os.Stat(part); err == nil {
+			have = st.Size()
+		}
+		resume, err := u.downloadAttempt(ctx, pkgURL, part, have)
+		if err != nil {
+			lastErr = err
+			if ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
+			continue // 断点续传：已落盘字节保留，下一轮从 have 续拉
+		}
+		st, err := os.Stat(part)
+		if err != nil {
+			return nil, err
+		}
+		if st.Size() == 0 {
+			_ = os.Remove(part)
+			u.logFetch(pkgURL, "failed", "包为空", 200, "", 0)
+			return nil, fmt.Errorf("包为空（%s），不入库不留假证", base)
+		}
+		f, err := os.Open(part)
+		if err != nil {
+			return nil, err
+		}
+		h := sha256.New()
+		if _, err := io.Copy(h, f); err != nil {
+			f.Close()
+			return nil, err
+		}
+		f.Close()
+		sum := h.Sum(nil)
+		if err := os.Rename(part, abs); err != nil {
+			u.logFetch(pkgURL, "failed", "留证改名失败: "+err.Error(), 200, hex.EncodeToString(sum[:]), int(st.Size()))
+			return nil, fmt.Errorf("留证改名失败: %w", err)
+		}
+		now := time.Now().UTC().Format(time.RFC3339)
+		reason := fmt.Sprintf("现行包留证 %d 字节", st.Size())
+		if resume > 0 {
+			reason += fmt.Sprintf("（第 %d 轮，断点续传 %d 字节）", attempt, resume)
+		}
+		u.logFetch(pkgURL, "success", reason, 200, hex.EncodeToString(sum[:]), int(st.Size()))
+		return &USPkg{URL: pkgURL, RawPath: rel, SHA256: hex.EncodeToString(sum[:]),
+			Bytes: int(st.Size()), FetchedAt: now}, nil
+	}
+	return nil, fmt.Errorf("包下载经 %d 轮仍未完成（已落字节保留于 part 文件，可重跑续传）: %w", pkgMaxAttempts, lastErr)
+}
+
+// downloadAttempt 一轮下载尝试：have>0 时带 Range 请求续传。返回 resume（本轮
+// 开始前已落盘字节）与 err；err 非空时 part 已写字节原样保留。完成判据：
+// 流读到 EOF。服务端忽略 Range 回 200 则从头重写（如实保留进度归零）；
+// 416 = 已字节数覆盖全文，视为完成。
+func (u *USGovinfo) downloadAttempt(ctx context.Context, pkgURL, part string, have int64) (resume int64, err error) {
+	client, req, err := u.prepareGet(ctx, pkgURL)
+	if err != nil {
+		return have, err
+	}
+	if have > 0 {
+		req.Header.Set("Range", fmt.Sprintf("bytes=%d-", have))
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		u.logFetch(pkgURL, "failed", fmt.Sprintf("请求失败（断点 %d）: %v", have, err), 0, "", int(have))
+		return have, fmt.Errorf("请求失败: %w", err)
+	}
+	defer resp.Body.Close()
+	mode := os.O_CREATE | os.O_WRONLY | os.O_APPEND
+	if resp.StatusCode == http.StatusRequestedRangeNotSatisfiable && have > 0 {
+		return have, nil // 已落字节覆盖全文，视为完成
+	}
+	if resp.StatusCode == http.StatusOK {
+		// 服务端不支持/未命中 Range：从头重写，旧进度不污染新流。
+		mode = os.O_CREATE | os.O_WRONLY | os.O_TRUNC
+		have = 0
+	} else if resp.StatusCode != http.StatusPartialContent {
+		u.logFetch(pkgURL, "failed", fmt.Sprintf("HTTP %d", resp.StatusCode), resp.StatusCode, "", int(have))
+		return have, fmt.Errorf("HTTP %d", resp.StatusCode)
+	}
+	f, err := os.OpenFile(part, mode, 0o644)
+	if err != nil {
+		return have, err
+	}
+	// 大小护栏：累计落盘超上限即熔断删 part（拿错文件的断点不得毒化后续续传）。
+	cp, cpErr := io.Copy(f, io.LimitReader(resp.Body, usPackageMaxBytes-have+1))
+	closeErr := f.Close()
+	if cpErr != nil || closeErr != nil {
+		st, _ := os.Stat(part)
+		got := int64(0)
+		if st != nil {
+			got = st.Size()
+		}
+		if cp+have > usPackageMaxBytes {
+			_ = os.Remove(part)
+			u.logFetch(pkgURL, "failed", "包超过大小上限，断点已废弃", resp.StatusCode, "", int(got))
+			return 0, fmt.Errorf("包超过 %d 字节上限，断点已废弃", usPackageMaxBytes)
+		}
+		reason := fmt.Sprintf("读取失败（已落 %d 字节可续）: %v", got, cpErr)
+		if closeErr != nil {
+			reason = fmt.Sprintf("落盘失败（已落 %d 字节）: %v", got, closeErr)
+		}
+		u.logFetch(pkgURL, "failed", reason, resp.StatusCode, "", int(got))
+		return have, fmt.Errorf("读取失败: %w", cpErr)
+	}
+	st, err := os.Stat(part)
+	if err != nil {
+		return have, err
+	}
+	if st.Size() > usPackageMaxBytes {
+		_ = os.Remove(part)
+		u.logFetch(pkgURL, "failed", "包超过大小上限，断点已废弃", resp.StatusCode, "", int(st.Size()))
+		return 0, fmt.Errorf("包超过 %d 字节上限，断点已废弃", usPackageMaxBytes)
+	}
+	return have, nil
+}
+
+// USFail 批量留证中的单点失败（单点失败不停摆，报告如实列明）。
+type USFail struct {
+	URL    string `json:"url"`
+	Reason string `json:"reason"`
+}
+
+// USBulkEvidence 一个集合的 title 清单 + 现行包全量留证报告。中断/失败 = partial
+// 如实保留已留证部分，绝不产出「看起来完整」的计数。
+type USBulkEvidence struct {
+	Collection     string   `json:"collection"`
+	TitleSitemaps  int      `json:"title_sitemaps"`
+	TitleFromCache int      `json:"title_sitemaps_from_cache"`
+	PkgDownloaded  int      `json:"pkg_downloaded"`
+	PkgFromCache   int      `json:"pkg_from_cache"`
+	Bytes          int64    `json:"bytes"`
+	Cancelled      int      `json:"cancelled"`
+	Partial        bool     `json:"partial"`
+	Failed         []USFail `json:"failed"`
+}
+
+// RunUSBulkEvidence 对一个集合做全量「清单 → 现行包」留证：集合清单优先复用
+// 留证（incoming/us_<COL>_sitemapindex.xml，离线可跑）；逐 title 拉 title 清单，
+// 逐包 loc 下载现行 XML。单点失败记录后继续；context 取消 = partial 如实。
+func RunUSBulkEvidence(ctx context.Context, u *USGovinfo, collection string) (*USBulkEvidence, error) {
+	col := strings.ToUpper(strings.TrimSpace(collection))
+	rep := &USBulkEvidence{Collection: col}
+	locs := []string{}
+	rawName := "us_" + col + "_sitemapindex.xml"
+	if body, err := os.ReadFile(filepath.Join(u.DataDir, "incoming", rawName)); err == nil {
+		for _, m := range locPattern.FindAllStringSubmatch(string(body), -1) {
+			locs = append(locs, m[1])
+		}
+	} else {
+		idx, err := u.FetchSitemapIndex(ctx, col)
+		if err != nil {
+			return rep, err
+		}
+		locs = idx.Locs
+	}
+	if len(locs) == 0 {
+		return rep, fmt.Errorf("集合清单为空或缺失（%s）——先跑清单模式留证", rawName)
+	}
+	for _, tURL := range locs {
+		ts, err := u.FetchTitleSitemap(ctx, tURL)
+		if err != nil {
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				rep.Cancelled = len(locs) - rep.TitleSitemaps
+				rep.Partial = true
+				return rep, fmt.Errorf("留证中断（partial，已留 %d 个 title 清单）: %w", rep.TitleSitemaps, ctxErr)
+			}
+			rep.Failed = append(rep.Failed, USFail{URL: tURL, Reason: "title 清单: " + err.Error()})
+			rep.Partial = true
+			continue
+		}
+		rep.TitleSitemaps++
+		if ts.FromCache {
+			rep.TitleFromCache++
+		}
+		for _, pURL := range ts.Locs {
+			pkg, err := u.FetchPackage(ctx, pURL)
+			if err != nil {
+				if ctxErr := ctx.Err(); ctxErr != nil {
+					rep.Cancelled = len(locs) - rep.TitleSitemaps
+					rep.Partial = true
+					return rep, fmt.Errorf("留证中断（partial，已留 %d 个 title 清单）: %w", rep.TitleSitemaps, ctxErr)
+				}
+				rep.Failed = append(rep.Failed, USFail{URL: pURL, Reason: "包: " + err.Error()})
+				rep.Partial = true
+				continue
+			}
+			if pkg.FromCache {
+				rep.PkgFromCache++
+			} else {
+				rep.PkgDownloaded++
+			}
+			rep.Bytes += int64(pkg.Bytes)
+		}
+	}
+	return rep, nil
 }
 
 // logFetch 每次访问进 import_log（与 cellar 同一留痕口径：来源、状态、哈希、结果）。
