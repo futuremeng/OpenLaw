@@ -287,3 +287,28 @@ func TestDeriveJurisdictionHK(t *testing.T) {
 		t.Errorf("HK 条目不得产生区划码建议: %q", c.Code)
 	}
 }
+
+// TestDeriveJurisdictionJP v18：JP 六级技术标识推导 JP（docs/sources-jp.md §5），并进入
+// nationalEffectLevels 护栏——JP 条目名称开头的地名永不触发地域规则（§5：不进地域列）。
+// 枚举外取值（如臆造的「JP条例」或 Misc 直译）不得瞎猜法域。
+func TestDeriveJurisdictionJP(t *testing.T) {
+	for _, lvl := range []string{"JP憲法", "JP法律", "JP政令", "JP勅令", "JP府省令", "JP規則"} {
+		if got := DeriveJurisdiction(lvl); got != "JP" {
+			t.Errorf("DeriveJurisdiction(%q) = %q, want JP", lvl, got)
+		}
+		if !nationalEffectLevels[lvl] {
+			t.Errorf("%q 必须进 nationalEffectLevels 护栏", lvl)
+		}
+	}
+	if got := DeriveJurisdiction("JP条例"); got != "" {
+		t.Errorf("枚举外取值不得瞎猜: %q", got)
+	}
+	// 护栏实证：JP法律 + 名称以「東京都」开头同样走 national；JP 条目永不写地域。
+	c := &RegionCandidate{Name: "東京都测试法", EffectLevel: "JP法律"}
+	if bucket := classify(c, "", ""); bucket != "national" {
+		t.Errorf("JP 层级必须走 national 护栏: bucket=%q note=%q", bucket, c.Note)
+	}
+	if c.Code != "" {
+		t.Errorf("JP 条目不得产生区划码建议: %q", c.Code)
+	}
+}

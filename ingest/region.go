@@ -61,6 +61,10 @@ func DeriveJurisdiction(effectLevel string) string {
 	// v17：带 HK 前缀的技术标识（避撞既有取值，docs/sources-hk.md §5）；UI 展示按来源原文。
 	case "HK主法例", "HK附屬法例", "HK文件":
 		return "HK"
+	// v18：带 JP 前缀的技术标识（避撞既有取值，docs/sources-jp.md §5），对应 e-Gov law_type
+	// 枚举按来源自行归类；UI 展示按来源原文。
+	case "JP憲法", "JP法律", "JP政令", "JP勅令", "JP府省令", "JP規則":
+		return "JP"
 	default:
 		return ""
 	}
@@ -83,6 +87,8 @@ var nationalEffectLevels = map[string]bool{
 	"TW條約協定": true,
 	// v17：HK 三级一律不进地域列（docs/sources-hk.md §5，与 TW/美/欧同口径）。
 	"HK主法例": true, "HK附屬法例": true, "HK文件": true,
+	// v18：JP 六级一律不进地域列（docs/sources-jp.md §5，与 HK/TW/美/欧同口径）。
+	"JP憲法": true, "JP法律": true, "JP政令": true, "JP勅令": true, "JP府省令": true, "JP規則": true,
 }
 
 // RegionMarker 地域标引执行器（库层）。
