@@ -7,6 +7,10 @@
 //     confirm_status=pending 人工闸口、原始 XML 归档 xml/ 层）——与桌面端共用
 //     ingest.RunUSLMImport。批量包本体的下载仍由用户经官方渠道自行完成（体积与
 //     配额纪律），本命令不代下载。
+//   - 留证模式（-bulk）：以留证的集合清单为底（离线可解析），逐 title 拉
+//     title 清单并下载现行 XML 包落 incoming/us/<COL>/；单点失败不停摆，
+//     中断 = partial 如实保留已留证部分。同样与桌面端共用库层 runner
+//     （ingest.RunUSBulkEvidence）。
 package main
 
 import (
@@ -29,6 +33,7 @@ func main() {
 		dataDir    = flag.String("data", "data", "数据目录")
 		collection = flag.String("collection", "", "govinfo 批量集合名（如 ECFR/CFR/STATUTE/PLAW/FR）")
 		list       = flag.Bool("list", false, "列出收录的集合名后退出")
+		bulk       = flag.Bool("bulk", false, "留证模式：逐 title 拉 title 清单并下载现行 XML 包（集合清单优先复用留证）")
 		timeout    = flag.Duration("timeout", 30*time.Second, "单次请求超时")
 		delay      = flag.Duration("delay", 2*time.Second, "请求间隔（礼貌限速，不得低于 2s）")
 		asJSON     = flag.Bool("json", false, "以 JSON 输出结果")
@@ -112,6 +117,36 @@ func main() {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
+	if *bulk {
+		// 全量留证按百级请求与百 MB 级下载计，预算按小时级；中断 = partial 如实。
+		cancel()
+		ctx, cancel = context.WithTimeout(context.Background(), 6*time.Hour)
+		defer cancel()
+		rep, err := ingest.RunUSBulkEvidence(ctx, u, *collection)
+		if rep != nil && *asJSON {
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			_ = enc.Encode(rep)
+		}
+		if err != nil {
+			if rep != nil && !*asJSON {
+				fmt.Printf("集合 %s 留证中断（partial）：title 清单 %d（复用 %d），包下载 %d（复用 %d），失败 %d，取消 %d\n",
+					rep.Collection, rep.TitleSitemaps, rep.TitleFromCache, rep.PkgDownloaded, rep.PkgFromCache, len(rep.Failed), rep.Cancelled)
+			}
+			fatal(err)
+		}
+		if *asJSON {
+			return
+		}
+		fmt.Printf("集合 %s：title 清单 %d 份（复用 %d），现行包下载 %d 个（复用 %d），共 %.1f MB\n",
+			rep.Collection, rep.TitleSitemaps, rep.TitleFromCache, rep.PkgDownloaded, rep.PkgFromCache, float64(rep.Bytes)/(1<<20))
+		for _, f := range rep.Failed {
+			fmt.Printf("  失败 %s: %s\n", f.URL, f.Reason)
+		}
+		fmt.Printf("留证目录：%s\n", filepath.Join(*dataDir, "incoming", "us", strings.ToUpper(*collection)))
+		fmt.Println("说明：包已留证待解析入库；入库属写路径，需另行拍板后跑。")
+		return
+	}
 
 	idx, err := u.FetchSitemapIndex(ctx, *collection)
 	if err != nil {
