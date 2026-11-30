@@ -75,7 +75,14 @@ import (
 // HK 条目不进地域列（与美/欧/TW 同口径）。改 CHECK 仍须十二步重建；加法式同 v15/v16：
 // 只扩枚举，既有行取值不变。只读消费方读 v16 语料不受影响（SchemaMin 不变）；
 // 要写 HK 条目必须升到 v17。
-const SchemaVersion = "17"
+// v18（2026-12）：JP 法域层级（docs/sources-jp.md §5）——law.effect_level CHECK 扩展
+// JP憲法/JP法律/JP政令/JP勅令/JP府省令/JP規則 六级。依据：e-Gov 法令検索 /api/2 law_type
+// 枚举（Constitution/Act/CabinetOrder/ImperialOrder/MinisterialOrdinance/Rule）按来源自行归类
+// 逐项对应；层级名带 JP 前缀是技术标识避撞既有取值（同 v15 起口径），UI 展示按来源原文。
+// 法域由枚举推导（DeriveJurisdiction → JP），JP 条目不进地域列（与 HK/TW/US/EU 同口径）。
+// 改 CHECK 仍须十二步重建；加法式同 v15–v17：只扩枚举，既有行取值不变。只读消费方读 v17
+// 语料不受影响（SchemaMin 不变）；要写 JP 条目必须升到 v18。
+const SchemaVersion = "18"
 
 // OL-8 版本协商（docs/tasks-opencourt-bridge.md）：
 //   - SchemaMax：本 SDK 可支持的最高 schema（高于它一律 fail-closed：不迁移、
@@ -266,6 +273,10 @@ func migrate(db *sql.DB, from, backup string) error {
 	// v17 十二步重建同 v15/v16（law_status 视图已预清理，DROP 不卡）。
 	if err := upgradeToV17(db); err != nil {
 		return fmt.Errorf("数据库迁移失败（v16→v17）: %w", err)
+	}
+	// v18 十二步重建同 v15–v17（law_status 视图已预清理，DROP 不卡）。
+	if err := upgradeToV18(db); err != nil {
+		return fmt.Errorf("数据库迁移失败（v17→v18）: %w", err)
 	}
 	if _, err := db.Exec(schemaSQL); err != nil {
 		return fmt.Errorf("数据库迁移失败: %w", err)
@@ -852,6 +863,83 @@ func upgradeToV17(db *sql.DB) error {
 		`INSERT INTO law_v17 (` + colList + `) SELECT ` + colList + ` FROM law`,
 		`DROP TABLE law`,
 		`ALTER TABLE law_v17 RENAME TO law`,
+	}
+	for _, s := range stmts {
+		if _, err := tx.Exec(s); err != nil {
+			return fmt.Errorf("%v（语句: %.60s…）", err, s)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	_, err = db.Exec(`PRAGMA foreign_keys=ON`)
+	return err
+}
+
+// upgradeToV18 JP法令层级（docs/sources-jp.md §5）：law 重建以扩展 effect_level CHECK
+// 枚举加 'JP憲法','JP法律','JP政令','JP勅令','JP府省令','JP規則'（十二步法同 v15–v17；
+// 迁移前自动备份）。判定依据：law 表定义文本是否已含 'JP憲法' 枚举（全新库由 schemaSQL
+// 直接建 v18 结构）。拷贝列取现有列交集（同 v15–v17 策略）。存量数据无需回填：本版本
+// 只扩枚举，既有行取值不变。
+func upgradeToV18(db *sql.DB) error {
+	var tblSQL string
+	err := db.QueryRow(`SELECT sql FROM sqlite_master WHERE type='table' AND name='law'`).Scan(&tblSQL)
+	if err == sql.ErrNoRows {
+		return nil // 全新库（或空库），schemaSQL 直接建 v18 结构
+	} else if err != nil {
+		return err
+	}
+	if strings.Contains(tblSQL, "'JP憲法'") {
+		return nil // 已是 v18
+	}
+	cols, err := tableColumns(db, "law")
+	if err != nil {
+		return err
+	}
+	if len(cols) == 0 {
+		return nil // 无 law 表异常形态，交由 schemaSQL 直建
+	}
+	quoted := make([]string, len(cols))
+	for i, c := range cols {
+		quoted[i] = `"` + c + `"`
+	}
+	colList := strings.Join(quoted, ",")
+	if _, err := db.Exec(`PRAGMA foreign_keys=OFF`); err != nil {
+		return err
+	}
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	stmts := []string{
+		`CREATE TABLE law_v18 (
+  law_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  short_name TEXT,
+  issuer TEXT,
+  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規','TW條約協定','HK主法例','HK附屬法例','HK文件','JP憲法','JP法律','JP政令','JP勅令','JP府省令','JP規則')),
+  is_local INTEGER NOT NULL DEFAULT 0,
+  remark TEXT,
+  eli TEXT,
+  celex TEXT,
+  jurisdiction TEXT,
+  region_code TEXT,
+  region_source TEXT,
+  region_rule TEXT,
+  region_reviewer TEXT,
+  region_reviewed_at TEXT,
+  subject_code TEXT,
+  subject_source TEXT,
+  subject_rule TEXT,
+  subject_reviewer TEXT,
+  subject_reviewed_at TEXT,
+  doc_form TEXT,
+  group_code TEXT
+)`,
+		`INSERT INTO law_v18 (` + colList + `) SELECT ` + colList + ` FROM law`,
+		`DROP TABLE law`,
+		`ALTER TABLE law_v18 RENAME TO law`,
 	}
 	for _, s := range stmts {
 		if _, err := tx.Exec(s); err != nil {

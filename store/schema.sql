@@ -13,13 +13,14 @@ CREATE TABLE IF NOT EXISTS meta (
 -- v7：新增法域列 + effect_level 扩展美国类别，见 docs/design-multi-jurisdiction.md；
 -- v15：effect_level 扩展 TW 法域五级，见 docs/sources-tw.md §5；
 -- v16：effect_level 扩展 TW條約協定（Y 系列條約協定单元），见 docs/sources-tw.md §5；
--- v17：effect_level 扩展 HK 法域三级（主法例/附屬法例/文件），见 docs/sources-hk.md §5）
+-- v17：effect_level 扩展 HK 法域三级（主法例/附屬法例/文件），见 docs/sources-hk.md §5；
+-- v18：effect_level 扩展 JP 法域六级（憲法/法律/政令/勅令/府省令/規則），见 docs/sources-jp.md §5）
 CREATE TABLE IF NOT EXISTS law (
   law_id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   short_name TEXT,
   issuer TEXT,
-  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規','TW條約協定','HK主法例','HK附屬法例','HK文件')), -- v15 扩展 TW 五级、v16 扩展條約協定、v17 扩展 HK 三级
+  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規','TW條約協定','HK主法例','HK附屬法例','HK文件','JP憲法','JP法律','JP政令','JP勅令','JP府省令','JP規則')), -- v15 扩展 TW 五级、v16 扩展條約協定、v17 扩展 HK 三级、v18 扩展 JP 六级
   is_local INTEGER NOT NULL DEFAULT 0,
   remark TEXT,
   eli TEXT,      -- 欧盟 European Legislation Identifier（docs/sources-eu.md）
@@ -562,3 +563,14 @@ CREATE INDEX IF NOT EXISTS idx_revision_log_point ON revision_log(point_id);
 -- 法域由枚举推导（DeriveJurisdiction → HK），HK 条目不进地域列，HK 三级入 nationalEffectLevels
 -- 护栏：名称前缀规则对其永不生效（同 TW/US/EU 口径）。
 -- 只读消费方读 v16 语料不受影响（SchemaMin 不变）；要写 HK 条目必须升到 v17。
+
+-- ============ v18 JP法令六级（docs/sources-jp.md §5、docs/design-multi-jurisdiction.md §2） ============
+-- law.effect_level CHECK 扩展 'JP憲法','JP法律','JP政令','JP勅令','JP府省令','JP規則'（改 CHECK
+-- 须十二步重建表，v2/v3/v7/v15–v17 先例；迁移前自动备份）。
+-- 依据：e-Gov 法令検索 /api/2/laws 的 law_type 枚举实查（Constitution/Act/CabinetOrder/
+-- ImperialOrder/MinisterialOrdinance/Rule）与 registdb 种别逐项吻合（憲法 1/法律 2166/政令 2449/
+-- 府省令 4456/規則 454/勅令 74，docs/sources-jp.md §3 三方对账）；按来源自行归类逐一对应，
+-- 名称照来源原文（§2 各法域各自表述）。层级名带 JP 前缀是技术标识避撞既有取值，UI 展示按原文。
+-- 法域由枚举推导（DeriveJurisdiction → JP），JP 条目不进地域列，JP 六级入 nationalEffectLevels
+-- 护栏：名称前缀规则对其永不生效（同 HK/TW/US/EU 口径）。
+-- 只读消费方读 v17 语料不受影响（SchemaMin 不变）；要写 JP 条目必须升到 v18。
