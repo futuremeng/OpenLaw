@@ -1044,6 +1044,25 @@ P3（发布闸口，design §7/§10）：
   新测试 TestParseHKChapterXMLDupNos / TestParseHKChapterXMLS0Marker，
   提交前全门禁绿（gofmt/build/vet/go test/node --check/双 desktop 构建）。
 
+## 阶段进展 · JP 法域全量入库（schema v18，2026-11-30）
+
+- 来源 e-Gov 法令検索（laws.e-gov.go.jp）：bulk zip 285MB + all_law_list.csv
+  （8,995 法）+ API v2 /api/2/laws 枚举（目录 9,579 法）+ law_data 正文补采；
+  许可 PDL 1.0 + 出典记载。层级按来源自行归类（CSV 法令種別 × API
+  law_type 两源互证，复合自署拆集）入 JP 六级 effect_level；废止侧、
+  多版本都收（用户拍板）；未施行版不入库（skip_future + 尾版 expire
+  按最早未来施行日截止，施行后补采）。
+- 实收：9,102 法/9,112 版/460,882 条全部 pending（jpn），FTS 与 article
+  表同数、integrity_check ok；law_data 补采 574 件 0 失败；整法未施行
+  14 法逐条列明；failed 0。
+- 废止标记版（施行=废止同日，amendment_type 8/3）463 法按 TW 同日废止
+  判例 fail-closed 转人工：不臆造次日失效日、不置空 expire 假装仍生效；
+  正文留证 lawdata 层作补录候选，机读层无原版正文已 404/枚举实证；
+  有前版链时尾版 expire 按该日截止（已在库缺失时幂等补）。
+- 坑账：Sentence 子元素丢文、law_data 路径参数与 law_data_response 包装层、
+  Extract 属性非摘录信号，均入 docs/sources-jp.md §7；十法夹具 +
+  TestJPUnwrapLawData/TestJPLawTypeLevels 离线可跑，提交前全门禁绿。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。

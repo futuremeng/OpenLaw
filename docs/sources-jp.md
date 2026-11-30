@@ -55,33 +55,47 @@ V1 `lawdata`（0 件）；旧站 `elaws.e-gov.go.jp/document?lawid=` 301 →
 - 根 `<Law Era Lang LawType Num Year PromulgateMonth PromulgateDay>`（属性式元数据），
   下 `<LawNum>`（法令番号原文）→ `<LawBody>` → `<LawTitle Kana Abbrev>`、
   `<MainProvision>`（`<Article Num><ArticleCaption?><ArticleTitle>…
-  <Paragraph Num><ParagraphNum>（N）<ParagraphSentence>` / `<Item Num>`）、
+  <Paragraph Num><ParagraphNum>（N）<ParagraphSentence><Sentence>本文…</Sentence>
+  </ParagraphSentence>` / `<Item Num><ItemSentence><Column Num><Sentence>…`）、
   附則为 `<EnactmentProvisions>`，改正法 XML 内另有 `<AmendmentProvisions>`
   （别法の改正条文案内），附則番号 `<SupplProvisionLabel>` 原文照录。
+- **正文位置实证（2026-11-30 入库后回查）**：句子文本在 `<Sentence>` 子元素内
+  （可嵌 `<Br>` 换行），对容器直接取 chardata 会丢失全部本文——解析层改取
+  容器 innerxml 展平（每段 CharData 照录成行）；首次入库的 3 法已删除重入。
 - 条号语义：`Article Num="N"` → 「第N条」；第/項/号层级在句内编号。
 
 ## 5. 数据模型映射（拟）
 
-- **一章 = 一个 law**：`doc_id jp_<law_id 小写>`；`law_revision` → `law_version`
-  （761 法多版本天然落多版本模型；HK 每章一版、JP 每法 N 版）。
+- **一章 = 一个 law**：`law_id jp_<law_id 小写>`；**doc_id 为版本级**
+  `jp_<law_revision_id 小写>`（每版一 document，多版天然落 law_version；
+  doc_id 在库拒覆盖 = 版级幂等；HK 每章一版、JP 每法 N 版）。
+- law_version.version_no = `law_revision_id 小写`；effective_date 取施行日
+  （rev_id 内置 × CSV 和历换算 × API 三方互证，同日多版 fail-closed）。
+- **未施行版不入库**（CSV「未施行」列「○」，与未来施行日实测一一对应：
+  1,377 版 / 757 法）：e-Gov 于施行日当日才合并同日多改正，合并前文本未定；
+  已施行版同日多版 = 真冲突转人工（实测 0 例）。尾个已施行版 expire 取最早
+  未来施行日（该日起本文失效为来源明示事实），其后区间如实留缺；
+  未施行文本在 bulk 包留证，施行日后补采（报告逐法 skip_future 计数列明）。
 - effect_level 拟新增六层（**schema v18**，改 CHECK 属十二步重建，迁移前自动备份）：
   `JP憲法` / `JP法律` / `JP政令` / `JP勅令` / `JP府省令` / `JP規則`——
   照录来源法令種別原文（宪法 1、法律、政令、勅令、府省令、規則），
   太政官布告/達等旧法形式由来源自行归入 法律/政令 并在法令番号原文体现，
   机器不重新定性；前缀为防撞值技术标识（TW/HK 先例，§design-multi-jurisdiction §2）。
-- lang `jpn`；公布日→promulgation，施行日→effective_date（和历原文换算 ISO，
+- lang `jpn`；公布日→publish_date（和历原文换算 ISO，确定性换算非推断，
   推断标注同 HK `effective_date_inferred` 口径）；repeal_status/repeal_date
   入版本失效标注与右开区间（None→现行；Repeal/Expire→失效照录；
-  LossOfEffectiveness→标注「実効性喪失」原文）；CSV「未施行」列→尚未生效标注。
+  LossOfEffectiveness→标注「実効性喪失」原文）；CSV「未施行」列→不入库
+  （见上条拍板）；「repeal 却有未来版」两源相左 = conflict 转人工。
 - 一律 `confirm_status=pending`，人工复核闸口不因法域新增而放宽。
 
-## 6. 入库前置拍板点（用户）
+## 6. 入库前置拍板点（用户，2026-11-30 已拍板）
 
-1. 范围：现行 8,995 法（10,379 版）之外，**571+13 条废止/失効/异态条目是否收**——
-   收则逐条 `law_data` 限速取正文留证（≥2s/条，≈20 分钟）再入库
-   （TW「已终止條約協定也收」先例）；不收则 fail-closed 留指引。
-2. 多版本：761 法的全部在包版本一次入 law_version（bulk 天然含）还是仅现行版？
-3. effect_level 六层定名与 schema v18 重建（§5）。
+1. 范围：现行 8,995 法（10,379 版）之外，**571+13 条废止/失効/异态条目都收**
+   （已拍板：逐条 `law_data` 限速取正文留证 ≥2s/条，≈20 分钟；
+   TW「已终止條約協定也收」先例）。
+2. 多版本：在包全部已施行版一次入 law_version（已拍板：都收）；
+   未施行版（○）不入库（施行日合并后补采），同日未施行多版不算冲突。
+3. effect_level 六层定名与 schema v18 重建（已拍板：按来源自行归类，§5）。
 
 ## 7. 实查记录
 
@@ -94,3 +108,35 @@ V1 `lawdata`（0 件）；旧站 `elaws.e-gov.go.jp/document?lawid=` 301 →
   无特别标注时适用**公共数据利用規約 PDL 1.0**；利用须**出典记载**
   （出典例「e-Govポータル」式），编辑加工需另行标注且不得冒充官方发布形态。
   入库展示层按此登记来源标注；SPA 条款页取证方式入档以免复发。
+- 2026-11-30 入库期实证修正两处（入坑账）：
+  1. **law_data 端点为路径参数** `/api/2/law_data/<law_revision_id>?response_format=xml`；
+     query 式 `?law_revision_id=` 实测 404（早期调研误记，首轮补采全部 404 暴露）。
+  2. **句子正文在 `<Sentence>` 子元素**（见 §4），首轮 3 法入库正文丢文，
+     已按「拆 FTS 触发器→单遍批删→重建」流程清零重入。
+- 同日实证：未施行「○」标记与未来施行日双向一一对应（1,377 版/757 法，
+  0 失配）；已施行版同日多版全库 0 例；「repeal 却有未来版」0 例。
+- 2026-11-30 全量重跑实证（第二轮，入坑账续）：
+  1. **law_data 留证层带 `<law_data_response>` 包装层**，内层
+     `<law_full_text>` 才嵌 `<Law>`（zip 条目为纯 Law 原文）；首轮补采侧
+     570 法因此报 expected element type `<Law>`。入库层按
+     `jpUnwrapLawData` 拆包装解析，落盘留证保持 raw 原样；
+     `<law_revision_id>` 与请求 full 不符 = 留证错位 fail-closed。
+  2. **API law_type 存在复合自署**（「Act,CabinetOrder」16 例、
+     「Act,ImperialOrder」3 例、「Act,MinisterialOrdinance」2 例）：
+     CSV 种别值命中拆集即两源相容，消掉 21 例 conflict。
+  3. **废止标记版（施行=废止同日）分区**：目录侧 584 法不在 CSV，其中
+     463 法的现行修订即 e-Gov 废止标记版（amendment_type 8/3，
+     施行日 == repeal_date，左闭右开零区间）；机读层无法取到原版正文
+     （实证：`/api/2/laws?law_id=` 仅返回现行版 total=1；
+     `law_data/<law_id>_公布日_15␀0串` 404；/api/2 无枚举修订史的搜索端点）。
+     按 TW 同日废止判例（2026-11-29）机器不裁决：不臆造次日失效日、
+     不置空 expire 假装仍生效——该版不入库，报告 conflict 行转人工，
+     标记版正文留证 lawdata 层；有前版链时尾版 expire 按该日截止（已在库
+     缺失时幂等补截止）。带正文的标记版（非摘录体）作为后续人工补录候选。
+  4. `MainProvision Extract="true"` 不是摘录信号：zip 内 278 个已入库版带此
+     属性但条文数与邻版相当（实测 >4× 缩减 0 例）；仅废止标记版侧 11 例为
+     真摘录体（改正法别表切出）。
+- 全量入库结果（2026-11-30，幂等重跑）：目录 9,579 法；入库 9,102 法/
+  9,112 版/460,882 条（pending，FTS 与 article 一致，integrity_check ok）；
+  conflict 463（均为废止标记版，见上）；skip_future 14（整法未施行）；
+  failed 0。

@@ -4,6 +4,30 @@
 
 ## Unreleased
 
+- feat(jp): JP 法域开通（schema v18，用户拍板 2026-11-30：废止侧都收、多版本
+  都收、effect_level 按来源自行归类）——effect_level 新增 `JP憲法`/
+  `JP法律`/`JP政令`/`JP勅令`/`JP府省令`/`JP規則` 六级（CSV 法令種別 × API
+  law_type 两源互证，复合自署拆集相容，未知/Misc fail-closed）；新解析器
+  `jp-0.1`（ingest/jp.go）+ CLI `openlaw-jp`（-ingest all|<law_id>、
+  -fetch-missing 补采、-dry-run 只计数）。来源为 e-Gov 法令検索 bulk 包
+  （laws.e-gov.go.jp，zip 285MB + all_law_list.csv）× API v2
+  （/api/2/laws 枚举、/api/2/law_data 正文）；许可 PDL 1.0 + 出典记载。
+- 实收：目录 9,579 法中 9,102 法/9,112 版/460,882 条入库 pending
+  （jpn，FTS 与 article 表一致、integrity_check ok）；zip 无正文的废止/失効
+  侧经 law_data 补采 574 件 0 失败；未施行版 1,391 个不入库（skip_future，
+  与 CSV「未施行」○标记实测一一对应），整法未施行 14 法逐条列明；
+  废止标记版（施行=废止同日，e-Gov amendment_type 8/3）463 法按 TW 同日
+  废止判例 fail-closed 转人工不入库，正文留证 lawdata 层待补录，前版
+  expire 按该日截止（已在库缺失时幂等补截止）；failed 0。
+- 解析器与端点实查订正（坑账详见 docs/sources-jp.md §7）：句子正文在
+  `<Sentence>` 子元素（首轮 3 法丢文已清零重入）；law_data 为路径参数且
+  留证层带 `<law_data_response>` 包装层（首轮 570 fail 根因，拆包 fail-closed
+  验 revision_id）；复合 law_type 21 例拆集相容；`MainProvision Extract="true"`
+  非摘录信号（实测条文数不缩）。新增测试 `TestJPUnwrapLawData`、
+  `TestJPLawTypeLevels`；十法夹具 `TestRunJPIngestOffline` 补废止标记版分区
+  （I 链+标记版尾截、J 仅标记版不入库、幂等轮 expire 补截止）；
+  细则见 docs/sources-jp.md、docs/design-multi-jurisdiction.md §2。
+
 - feat(hk): HK 法域开通（schema v17，用户拍板 2026-11-30：zh-Hant 先行、仅现行
   清单、I 类照录清单自署「HK文件」）——effect_level 新增 `HK主法例`（O 主法例）/
   `HK附屬法例`（S 附属法例）/ `HK文件`（I）三级（照录来源三分法，不另行定性）；
