@@ -11,6 +11,10 @@
 //   - 全文入库（-ingest <pcode|tw_xxx|all>）：只解析 incoming/tw/ 已留证详情页入库
 //     （法域 TW、一律 pending），全程离线绝不抓取；层级按来源页原文 fail-closed
 //     映射，映射不出/无日期/错误页逐条如实转人工或失败（ingest.RunTWMojIngest）。
+//   - 批量 dump 留证（-fetchapi）：拉取来源站页脚自署的层级/列表批量 dump
+//     （§7.6）→ incoming/tw/api/ 留证 + import_log 留痕，幂等复用；
+//   - 层级改标（-relabel）：按批量 dump manifest 改 pending 行的 effect_level
+//     （离线；-dry-run 只报告；人工落判过的行不动）。
 package main
 
 import (
@@ -39,15 +43,19 @@ func main() {
 		delay      = flag.Duration("delay", 2*time.Second, "请求间隔（礼貌限速，不得低于 2s）")
 		asJSON     = flag.Bool("json", false, "以 JSON 输出结果")
 		ingestMode = flag.String("ingest", "", "全文入库：<pcode|详情页 URL|tw_xxx> 单条；all = 按清单批量（只解析留证，全程离线不抓取）")
-		dryRun     = flag.Bool("dry-run", false, "入库模式：只解析不入库")
+		fetchAPI   = flag.Bool("fetchapi", false, "批量 dump 留证：拉取来源站页脚自署的层级/列表批量 dump（≥2s 限速；§7.6）")
+		relabel    = flag.Bool("relabel", false, "层级改标：按批量 dump manifest 改 pending 行的 effect_level（离线；-dry-run 只报告）")
+		dryRun     = flag.Bool("dry-run", false, "入库/改标模式：只解析或只报告，不写库")
 	)
 	flag.Parse()
 
-	if !*sitemap && !*fetch && *ingestMode == "" {
+	if !*sitemap && !*fetch && *ingestMode == "" && !*fetchAPI && !*relabel {
 		fmt.Println("openlaw-tw：全国法规数据库（law.moj.gov.tw）清单、详情留证与解析入库通道（默认离线）。")
 		fmt.Println("  -sitemap          拉取清单 → incoming/tw_sitemap.xml 留证")
 		fmt.Println("  -fetch            按留证清单或 -manifest 抓详情页 → incoming/tw/ 留证")
 		fmt.Println("  -ingest <条目|all> 解析留证入库（离线；层级映射不出 fail-closed 转人工；-dry-run 只解析）")
+		fmt.Println("  -fetchapi         拉取官方批量 dump（层级 manifest 数据源；联网需代理出口）")
+		fmt.Println("  -relabel          按批量 dump manifest 改标 pending 行层级（离线；-dry-run 只报告）")
 		fmt.Println("提示：留证联网绑定用户显式配置的代理（HTTPS_PROXY）；未配置或出口不通时如实报错。")
 		return
 	}
@@ -71,6 +79,9 @@ func main() {
 	defer cancel()
 
 	if *sitemap {
+		if *fetchAPI || *relabel {
+			fatal(fmt.Errorf("-sitemap 与 -fetchapi/-relabel 不混用：各自是独立步骤"))
+		}
 		sm, err := t.FetchSitemap(ctx)
 		if err != nil {
 			fatal(err)
@@ -96,8 +107,8 @@ func main() {
 	}
 
 	if *ingestMode != "" {
-		if *sitemap || *fetch {
-			fatal(fmt.Errorf("-ingest 与 -sitemap/-fetch 不混用：入库是离线解析步骤，留证请单独跑 -sitemap/-fetch"))
+		if *sitemap || *fetch || *fetchAPI || *relabel {
+			fatal(fmt.Errorf("-ingest 与 -sitemap/-fetch/-fetchapi/-relabel 不混用：入库是离线解析步骤，留证请单独跑 -sitemap/-fetch/-fetchapi，改标单独跑 -relabel"))
 		}
 		opts := ingest.TWMojIngestOptions{DryRun: *dryRun, Limit: *limit}
 		if strings.EqualFold(*ingestMode, "all") {
@@ -140,6 +151,60 @@ func main() {
 		}
 		if rep.Counts["failed"] > 0 {
 			os.Exit(1)
+		}
+		return
+	}
+
+	if *fetchAPI {
+		if *sitemap || *fetch || *relabel {
+			fatal(fmt.Errorf("-fetchapi 单独模式：与 -sitemap/-fetch/-relabel 不混用"))
+		}
+		rep, err := t.FetchBulkAPI(ctx)
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			printJSON(rep)
+		} else {
+			for _, it := range rep.Items {
+				fmt.Printf("  %s %s：%s\n", it.Status, it.Name, it.Reason)
+			}
+			fmt.Printf("共 %d 项：新留证 %d，复用留证 %d，失败 %d\n", len(rep.Items), rep.OK, rep.Cached, rep.Failed)
+			fmt.Println("说明：解包 ChLaw.json/ChOrder.json 即层级 manifest，供 -ingest 层级裁决与 -relabel 改标（§7.6）。")
+		}
+		if rep.Failed > 0 {
+			os.Exit(1)
+		}
+		return
+	}
+
+	if *relabel {
+		if *sitemap || *fetch || *ingestMode != "" {
+			fatal(fmt.Errorf("-relabel 与 -sitemap/-fetch/-ingest 不混用：改标是独立离线步骤"))
+		}
+		rep, err := ingest.RunTWRelabel(*dataDir, db, ingest.RunTWRelabelOptions{DryRun: *dryRun})
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			printJSON(rep)
+		} else {
+			fmt.Printf("扫描 TW 行 %d（manifest UpdateDate %s）：不变 %d，改标 %d，manifest 外 %d，层级映射不出 %d，已人工落判 %d，条目编号形态异常 %d\n",
+				rep.Scanned, rep.ManifestUpdate, rep.Same, rep.Updated, rep.NotInManifest, rep.UnknownLevel, rep.NotPending, rep.BadID)
+			shown := 0
+			for _, c := range rep.Changes {
+				if shown == 20 {
+					fmt.Println("  …其余改标条目见 JSON 报告")
+					break
+				}
+				fmt.Printf("  %s %s：%s → %s\n", c.LawID, c.Name, c.From, c.To)
+				shown++
+			}
+			if *dryRun {
+				fmt.Println("说明：dry-run 未写库。")
+			} else {
+				fmt.Println("说明：改标行逐条 import_log 留痕；重跑幂等（应全部「不变」）。")
+			}
 		}
 		return
 	}
