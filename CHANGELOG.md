@@ -4,6 +4,14 @@
 
 ## Unreleased
 
+- feat(vn): VN 法域通道骨架（schema v19，用户拍板 2026-11-30：都收，无协议
+  拒绝的都可采；层级按来源 docType.code 自行归类）——effect_level 新增 VN 十二级
+  带前缀技术标识；解析器 `openlaw-parse/vn-0.1`（parse/vn.go，RSC initialDoc 主源 +
+  ld+json 兜底，两源皆缺 fail-closed）；采集通道 ingest/vn.go（robots 前置
+  fail-closed、≥2s 限速地板、主机锁死、gzip 原字节留证）+ CLI `openlaw-vn`
+  （-harvest 联网须显式触发 / -ingest 全程离线）。实数：试采入库 68 法 pending
+  （VN政令 31、VN通报 37）；**未收口**：全量采集与全量入库待跑，
+  docs/sources-vn.md 实查细则待收口轮补写（代码注释所引 §5 暂为欠账）。
 - feat(tw): TW 层级 manifest（来源站官方批量 dump）与层级改标——来源站页脚
   自署批量 API（`/api/Ch/Law/json`、`/api/Ch/Order/json`，zip 内 ChLaw/ChOrder.json
   逐件自署 LawLevel，实查 2026-12-01）为层级唯一裁决源：`ingest/twlevel.go`
