@@ -4,6 +4,20 @@
 
 ## Unreleased
 
+- feat(tw): TW 层级 manifest（来源站官方批量 dump）与层级改标——来源站页脚
+  自署批量 API（`/api/Ch/Law/json`、`/api/Ch/Order/json`，zip 内 ChLaw/ChOrder.json
+  逐件自署 LawLevel，实查 2026-12-01）为层级唯一裁决源：`ingest/twlevel.go`
+  `LoadTWLevelManifest`（流式扫 dump、BOM 剥离、表外 LawLevel fail-closed）与
+  `RunTWRelabel`（只动 pending 行、逐行 import_log 留痕、幂等）；`ingest/twbulk.go`
+  `FetchBulkAPI`（-fetchapi：zip+json 幂等复用、≥2s 限速、robots 明示供给例外
+  如实登记）；`-ingest` 主循环 manifest 优先裁决，面包屑规则降为 manifest
+  缺失退路并在 provenance 如实标注（实查证实法、令面包屑同形，原五院路径
+  规则证伪）；废止条目 manifest 在档照录失效日（零区间仍 fail-closed）。
+  实跑：`-relabel` 改标 4,451 行 TW法律→TW法規命令（幂等重跑 Updated=0）；
+  重跑 `-ingest all` 新入库 2,253；库内 TW 终态 11,096（憲法 8 + 法律 1,028 +
+  法規命令 6,682 + 條約協定 3,378，全 pending）。测试 `ingest/twlevel_test.go` +
+  `twimport_test.go` manifest 分支（离线临时目录）。细则与订正见
+  docs/sources-tw.md §5/§7.6。
 - feat(us): US 法域 ECFR part 级解析入库——`parse/ecfr.go` 新增
   `ECFRPartSlices`（带字节偏移的 part 定位）、`ParseECFRPart`、
   `ExtractFRDates`、`ECFRTitleCheck`；`ingest/ecfrimport.go` 按 part 成法：

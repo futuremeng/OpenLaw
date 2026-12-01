@@ -1106,6 +1106,18 @@ P3（发布闸口，design §7/§10）：
   …TitleMismatch，夹具含 HEAD 细分、CONTINUED、跨章平行、同号附录、无名空壳，
   离线可跑）。
 
+## 阶段进展 · TW 层级 manifest（官方批量 dump）与改标（2026-12-01）
+
+- 来源站页脚自署批量 API（/api/swagger）实查：ChLaw/ChOrder 两个 zip dump 逐件
+  自署 LawLevel（憲法/法律/命令），pcode 空间 11,809 ⊆ 留证 11,818（多 9 件
+  无层级依据继续 fail-closed）；面包屑「法規類別」实为分类路径，法、令同形
+  ——原五院路径→TW法律规则证伪，降为 manifest 缺失退路（§5 订正）。
+- 实收：`-relabel` 改标 4,451 行 TW法律→TW法規命令（pending 行才动，幂等，
+  import_log 留痕 4,451）；manifest 语义下重跑 `-ingest all` 新入库 2,253；库内
+  TW 终态 11,096 = 憲法 8 + 法律 1,028 + 法規命令 6,682 + 條約協定 3,378，全部
+  pending；最大人工队列为同日废止 3,410 条（生效日取法待拍板）；行政規則/
+  地方法規属 CrossGov 子系统，是否开子通道待拍板。细则见 docs/sources-tw.md §7.6。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。

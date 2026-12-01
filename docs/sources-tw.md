@@ -90,11 +90,21 @@
 - `DeriveJurisdiction`（`ingest/region.go`）对上述枚举技术标识返回 `TW`——法域由
   枚举推导，不靠层级名文本匹配；推导不出仍留空，禁止瞎猜
   （design-multi-jurisdiction.md §3 纪律不变）。
-- **入库层级映射定稿（`ingest/twimport.go` `TWResolveLevel`，fail-closed）**：机器只认
-  §7.4 实证的两形态——「憲法」单元→`TW憲法`；「中央法規 ＞ 行政/立法/司法/考試/
-  監察院 ＞ …」路径→`TW法律`；其余取值（法規命令、行政規則、地方法規、廢止法規
-  单元等）一律映射为空并 skip_no_meta 转人工，不加猜测规则；含廢止日期字段的条目
-  同样 fail-closed（废止不自动裁决）。
+- **层级裁决优先级（2026-12-01 订正，实查依据见 §7.6）**：来源站官方批量 dump
+  manifest（页脚自署 API，逐件 LawLevel）在档时是层级唯一裁决源——「憲法」→
+  `TW憲法`、「法律」→`TW法律`、「命令」→`TW法規命令`；表外 LawLevel 或 pcode
+  不在 dump → skip_no_meta fail-closed 转人工，面包屑文本不再参与裁决。实证依据：
+  留证 11,818 件全量聚合证实面包屑「法規類別」只给分类路径（机关 ＞ X目），
+  法、令形态完全同形——原「五院路径→TW法律」面包屑规则**不能区分法律与
+  法规命令**，历史批次据此误标 TW法律 的 4,451 件已由 `-relabel` 改标（§7.6）。
+  manifest 不在档时退回面包屑保守映射（`TWResolveLevel`：「憲法」单元→`TW憲法`；
+  五院路径→`TW法律`，其余 fail-closed），并在报告与 provenance 如实标注
+  「层级来源：面包屑文本规则（manifest 缺失）」；该退路仅在 manifest 缺失时成立。
+- **manifest 日期退路与废止照录（§7.6）**：页面无可解析公布/修正日而 dump
+  自署發布/修正日（LawModifiedDate）在档 → 取其作生效日并推断标注，两侧皆缺
+  仍 skip_no_date；页面明示「廢止日期」且 manifest 在档 → 失效日照录入库
+  （Notes「法規废止照录」），时效左闭右开：废止日不晚于生效日属零区间形态，
+  机器不裁决 fail-closed 转人工；manifest 缺失时废止条目维持原 fail-closed 口径。
 - **條約協定新形态（v16，解析器升 `tw-moj-v2`，用户拍板纳入）**：條約協定单元
   详情页无「法規類別」字段：Category 为空且「簽約國」在场 → `TW條約協定`
   （fail-closed，不猜其他层级），簽約國照录入来源元数据；正文取
@@ -324,6 +334,61 @@ pcode 法规详情页 **11,818** 为清单口径，其余 5,041 条为 `/News/Ne
   条目，不存在「站内有而库内无」的遗漏；留证 3,383 = 入库 3,378 + fail-closed
   转人工 5，对账相符。余下 5 条均为「时效矛盾」形态（逐条见上段），
   不猜不补；若后续 fetch 有 failed 则续跑 `-fetch` 复用留证补齐。
+
+### 7.6 官方批量 dump 通道与层级改标实查（2026-12-01，订正 §5 原「面包屑五院路径→TW法律」入库口径）
+
+- **批量供给证据**：来源站页脚自署「API文件」（https://law.moj.gov.tw/api/swagger，
+  实查 2026-12-01），spec `/api/swagger/docs/v1` 列两个端点：
+  `GET /api/Ch/Law/json` 与 `GET /api/Ch/Order/json`，各返回一个 zip（路径带 /json
+  但响应是 octet-stream zip），内含全量列表 dump `ChLaw.json`（1,351 件：憲法 9 +
+  法律 1,342）/ `ChOrder.json`（10,458 件全为「命令」），逐件自署
+  LawLevel/LawURL(pcode)/LawModifiedDate(yyyymmdd)/LawAbandonNote/LawArticles。
+  LawLevel 枚举实测只有 憲法/法律/命令 三值；行政規則/地方法規不在这两个文件
+  （站内提示「如欲查询行政規則请利用跨机关检索 /CrossGov/CrossGov.aspx」，
+  属 CrossGov 子系统，本通道不收、待拍板后再开子通道，见 §8）。
+  文件带 UTF-8 BOM（encoding/json 不跳 BOM，解析前剥离）；顶层 UpdateDate
+  自署「2026-11-20 上午 12:00:00」原样照录。
+- **robots 例外（如实登记）**：`/api/` 路径在 robots.txt `Disallow: /` 之内（Allow
+  仅 LawAll.aspx/NewsDetail.aspx/SearchEngineSitemap.aspx）。robots 约束的是爬虫，
+  站内页脚明示供给的数据 API 是另一类通道（与欧盟 cellar SPARQL、日本 e-Gov
+  API 同类）——本通道不做 robots 预检，其余纪律不降：≥2s 限速、主机锁死逐跳
+  复查、UA 如实、每次访问 import_log 留痕、tmp+rename 原子落盘、幂等复用；
+  详情页/sitemap 的 fail-closed 预检维持原样不受影响。
+- **实现**：`ingest/twbulk.go` `FetchBulkAPI`（-fetchapi：两 zip 存
+  `incoming/tw/api/ch_law.zip|ch_order.zip` + 解包 ChLaw.json/ChOrder.json，zip+json
+  同在即 from_cache）；`ingest/twlevel.go` `LoadTWLevelManifest`（流式扫 dump，
+  条文正文不进内存；两份缺一即 ErrNotExist 退回面包屑退路，在档但解析失败是
+  硬错误不做半份）与 `RunTWRelabel`（-relabel：按 manifest 改 pending 行
+  effect_level，有非 pending 文本行即跳过，逐行 import_log 留痕；留痕走既有枚举
+  result='success' + reason 前缀 `[tw-moj doc_id=…] 层级改标`，不为审计行改
+  import_log CHECK 枚举）；`-ingest` 主循环 manifest 优先裁决（§5）。恒等式
+  Scanned = Same+Updated+NotInManifest+UnknownLevel+NotPending+BadID。
+- **pcode 空间对账**：dump law∪order = 11,809 件，law∩order 零交集；留证主体
+  11,818 件 dump ⊆ 留证，留证多 9 件无层级依据（A0010081、A0010114、A0020136、
+  A0040018～A0040022、D0020048）继续 fail-closed 转人工；其中 3 件（tw_a0010081/
+  tw_a0040019/tw_d0020048）系历史批次按面包屑规则已入库行，relabel 按「manifest
+  外不改」纪律保留现层级不擅改，列入人工核对队列；其余 6 件从未入库。
+- **实跑台账**：
+  - 留证：历史手工下载文件名不对位（zip 存成了 ch_*.json），已归位/去重
+    （两份 Law zip 同 SHA-256）；重跑 `-fetchapi` 两件均 from_cache 并补 import_log
+    留痕；首轮实拉 ch_law.zip 6,135,742 bytes → ChLaw.json 26,205,981 bytes
+    带留痕（ch_order 首轮 30s 超时，归位后不再需要拉取）。
+  - `-relabel -dry-run`：扫描 8,843 = 不变 1,011 + 改标 4,451（全部
+      TW法律→TW法規命令）+ manifest 外 3,381（= Y 條約 3,378 + 上述 3）；正式执行
+      Updated=4,451，重跑幂等 Same=5,462、Updated=0；import_log 改标留痕 4,451 行。
+  - manifest 语义下重跑 `-ingest all`（主体 11,818）：新入库 ok_inferred 2,253，
+      skip_dup_db 5,465，skip_no_body 684，skip_no_date 1，skip_no_meta 3,415——
+      其中 3,410 条为「廢止日=公布/修正日同日」零区间形态（历史批次因面包屑
+      判不出层级从未入库，本轮层级已判出而时效仍 fail-closed），5 条 manifest 外
+      pcode；另 1 条两侧皆无日期。Y 队列不依赖本 manifest，维持 §7.5 终态
+      （入庫 3,378 + 矛盾 5）。
+  - 库内终态：TW 共 **11,096** = 憲法 8 + 法律 1,028 + 法規命令 6,682 +
+      條約協定 3,378，全部 pending；带失效日 444 部。留证 15,201 = 入库 11,096 +
+      fail-closed 队列 4,105（无正文 684 + 同日废止 3,410 + manifest 外 5 +
+      无日期 1 + 條約矛盾 5），对账相符。同日废止是最大人工队列，是否换用
+      页面「沿革」内早年公布日作生效日待拍板（需新解析面，机器不自行放宽）。
+- **待拍板**：行政規則/地方法規属 CrossGov 子系统，是否开子通道待拍板；
+  同日废止 3,410 条的生效日取法待拍板（见上）。
 
 ## 8. 明确不做（本通道范围外）
 
