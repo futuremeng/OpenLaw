@@ -140,7 +140,7 @@ func (t *TWMoj) FetchSitemap(ctx context.Context) (*TWSitemap, error) {
 		t.logFetch(endpoint, "", "failed", "robots 策略拒绝: "+why, 0, "", 0, "application/xml")
 		return nil, fmt.Errorf("robots 策略拒绝: %s", why)
 	}
-	body, status, ct, err := t.get(ctx, pol, endpoint)
+	body, status, ct, err := t.get(ctx, pol, endpoint, twMaxBytes)
 	sum := sha256.Sum256(body)
 	if err != nil {
 		t.logFetch(endpoint, "", "failed", err.Error(), status, hex.EncodeToString(sum[:]), len(body), ct)
@@ -240,7 +240,7 @@ func (t *TWMoj) FetchDetail(ctx context.Context, pcode string) (*TWDetail, error
 		t.logFetch(endpoint, docID, "failed", "robots 策略拒绝: "+why, 0, "", 0, "text/html")
 		return nil, fmt.Errorf("robots 策略拒绝抓取: %s", why)
 	}
-	body, status, ct, err := t.get(ctx, pol, endpoint)
+	body, status, ct, err := t.get(ctx, pol, endpoint, twMaxBytes)
 	sum := sha256.Sum256(body)
 	if err != nil {
 		t.logFetch(endpoint, docID, "failed", err.Error(), status, hex.EncodeToString(sum[:]), len(body), ct)
@@ -329,7 +329,10 @@ func (t *TWMoj) wait(ctx context.Context) error {
 
 // get 单一 GET 实现：UA 如实、主机锁重定向逐跳复查、大小上限与 200 校验。
 // 返回已读正文、HTTP 状态与 Content-Type（错误也尽量带正文供留痕核对）。
-func (t *TWMoj) get(ctx context.Context, pol FetchPolicy, endpoint string) ([]byte, int, string, error) {
+func (t *TWMoj) get(ctx context.Context, pol FetchPolicy, endpoint string, maxBytes int64) ([]byte, int, string, error) {
+	if maxBytes <= 0 {
+		maxBytes = twMaxBytes
+	}
 	client := &http.Client{Timeout: pol.Timeout, Transport: transportOf(pol), CheckRedirect: func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 4 {
 			return fmt.Errorf("重定向次数过多")
@@ -353,12 +356,12 @@ func (t *TWMoj) get(ctx context.Context, pol FetchPolicy, endpoint string) ([]by
 	}
 	defer resp.Body.Close()
 	ct := resp.Header.Get("Content-Type")
-	body, err := io.ReadAll(io.LimitReader(resp.Body, twMaxBytes+1))
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBytes+1))
 	if err != nil {
 		return body, resp.StatusCode, ct, fmt.Errorf("读取失败: %w", err)
 	}
-	if int64(len(body)) > twMaxBytes {
-		return body, resp.StatusCode, ct, fmt.Errorf("响应超过 %d 字节上限", twMaxBytes)
+	if int64(len(body)) > maxBytes {
+		return body, resp.StatusCode, ct, fmt.Errorf("响应超过 %d 字节上限", maxBytes)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return body, resp.StatusCode, ct, fmt.Errorf("HTTP %d", resp.StatusCode)

@@ -276,11 +276,12 @@ type TWMojIngestItem struct {
 }
 
 // TWMojIngestReport 批量入库报告。Counts 按 Status 归类；离线批次无 partial
-// 概念——失败逐条如实列出。
+// 概念——失败逐条如实列出。Manifest 如实声明层级裁决依据来源。
 type TWMojIngestReport struct {
-	Total  int               `json:"total"`
-	Counts map[string]int    `json:"counts"`
-	Items  []TWMojIngestItem `json:"items"`
+	Total    int               `json:"total"`
+	Counts   map[string]int    `json:"counts"`
+	Manifest string            `json:"manifest"`
+	Items    []TWMojIngestItem `json:"items"`
 }
 
 func (r *TWMojIngestReport) add(it TWMojIngestItem) {
@@ -335,8 +336,22 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 	if o.Limit > 0 && len(pcodes) > o.Limit {
 		pcodes = pcodes[:o.Limit]
 	}
+	// 层级 manifest（来源站官方批量 dump 自署 LawLevel，§7.6）：在档即层级唯一
+	// 裁决来源；不在档退回面包屑规则并在每条 Notes 如实标注「manifest 缺失」。
+	man, err := LoadTWLevelManifest(twAPIDir(dataDir))
+	switch {
+	case errors.Is(err, os.ErrNotExist):
+		man = nil
+	case err != nil:
+		return nil, err
+	}
 	im := &Importer{DataDir: dataDir, DB: db}
 	rep := &TWMojIngestReport{}
+	if man != nil {
+		rep.Manifest = "批量 dump UpdateDate " + man.UpdateDate + "，条目 " + strconv.Itoa(man.Size()) + " 件"
+	} else {
+		rep.Manifest = "层级 manifest 缺失（-fetchapi 可得），层级按面包屑规则保守映射"
+	}
 	for _, p := range pcodes {
 		docID := twDocID(p)
 		it := TWMojIngestItem{Pcode: p, DocID: docID}
@@ -376,6 +391,33 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 		if parsed.Level == "" && strings.HasPrefix(p, "Y") && parsed.Meta["簽訂日期"] != "" {
 			parsed.Level = "TW條約協定"
 		}
+		// 层级裁决优先级（§7.6）：批量 dump manifest（非 Y）> Y guard / 面包屑文本。
+		// manifest 在档而 pcode 不在清单/LawLevel 未映射，一律 fail-closed 转人工；
+		// 面包屑文本规则不再参与有 manifest 时的裁决（实查证实法、令面包屑同形）。
+		manEntry := TWLevelEntry{}
+		levelNote := "层级来源：面包屑文本规则（manifest 缺失）"
+		if strings.HasPrefix(p, "Y") {
+			levelNote = "层级来源：條約形态字段/签约日 guard"
+		}
+		if man != nil && !strings.HasPrefix(p, "Y") {
+			e, ok := man.Get(p)
+			switch {
+			case !ok:
+				it.Status = "skip_no_meta"
+				it.Reason = fmt.Sprintf("层级 manifest（批量 dump UpdateDate %s）不含该 pcode，面包屑 %q 不足以判级，转人工（§7.6）", man.UpdateDate, parsed.Category)
+				rep.add(it)
+				continue
+			case e.Level == "":
+				it.Status = "skip_no_meta"
+				it.Reason = fmt.Sprintf("批量 dump LawLevel 原文 %q 不在既定层级枚举映射，转人工（§7.6）", e.SourceLevel)
+				rep.add(it)
+				continue
+			default:
+				parsed.Level = e.Level
+				manEntry = e
+				levelNote = fmt.Sprintf("层级来源：批量 dump LawLevel原文「%s」（UpdateDate %s）", e.SourceLevel, man.UpdateDate)
+			}
+		}
 		if parsed.Level == "" {
 			it.Status = "skip_no_meta"
 			it.Reason = fmt.Sprintf("法規類別 %q 无法保守映射层级，转人工（sources-tw.md §5）", parsed.Category)
@@ -409,6 +451,12 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 		} else if eff = parsed.AmendDate; eff == "" {
 			eff = parsed.PublishDate
 		}
+		// manifest 日期退路（§7.6）：页面无可解析公布/修正日而批量 dump 自署
+		// 發布/修正日在档 → 取其作生效日并推断标注；两边皆缺仍 skip_no_date。
+		manifestDate := false
+		if eff == "" && manEntry.ModDate != "" && !strings.HasPrefix(p, "Y") {
+			eff, manifestDate = manEntry.ModDate, true
+		}
 		if eff == "" {
 			it.Status, it.Reason = "skip_no_date", "详情页元数据无可解析日期，转人工"
 			rep.add(it)
@@ -423,11 +471,30 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 			rep.add(it)
 			continue
 		}
-		if parsed.RepealDate != "" {
-			it.Status = "skip_no_meta"
-			it.Reason = fmt.Sprintf("页面含廢止日期 %s（%s），废止标注形态按人工核对处理", parsed.RepealDate, parsed.Meta["廢止日期"])
-			rep.add(it)
-			continue
+		if parsed.Meta["廢止日期"] != "" || parsed.RepealDate != "" {
+			if parsed.RepealDate == "" {
+				it.Status = "skip_no_meta"
+				it.Reason = fmt.Sprintf("页面「廢止日期」%q 不可保守解析日期，转人工", parsed.Meta["廢止日期"])
+				rep.add(it)
+				continue
+			}
+			if man != nil && !strings.HasPrefix(p, "Y") {
+				// 废止侧入库（与已拍板的已终止條約纳入同类同口径，来源自署层级+废止日）：
+				// 失效日照录页面明示「廢止日期」（民国换算）；时效左闭右开，废止日
+				// 不晚于生效日仍 fail-closed 转人工；Y 系列与 manifest 缺失维持原 fail-closed。
+				expire = parsed.RepealDate
+				if expire <= eff {
+					it.Status = "skip_no_meta"
+					it.Reason = fmt.Sprintf("页面「廢止日期」%s 不晚于生效日 %s，时效区间矛盾，转人工核对", expire, eff)
+					rep.add(it)
+					continue
+				}
+			} else {
+				it.Status = "skip_no_meta"
+				it.Reason = fmt.Sprintf("页面含廢止日期 %s（%s），manifest 缺失时废止标注形态按人工核对处理", parsed.RepealDate, parsed.Meta["廢止日期"])
+				rep.add(it)
+				continue
+			}
 		}
 		if o.DryRun {
 			it.Status, it.Reason = "dry_run", "pub="+parsed.PublishDate+" eff="+eff+" name="+parsed.Name
@@ -435,6 +502,9 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 			continue
 		}
 		dateNote := "公布/修正日期非明示施行日，生效日按推断标注"
+		if manifestDate {
+			dateNote = "页面无可解析日期，生效日取批量 dump 自署發布/修正日推断标注"
+		}
 		if parsed.Level == "TW條約協定" {
 			if inferred {
 				dateNote = "页面无生效日期，生效日按簽訂日期推断标注"
@@ -444,6 +514,8 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 			if expire != "" {
 				dateNote += "；失效日取页面明示「終止日期」（條約终止）"
 			}
+		} else if expire != "" {
+			dateNote += "；失效日取页面明示「廢止日期」（法規废止照录）"
 		}
 		if _, err := im.Import(Request{
 			DocID: docID, LawID: docID, LawName: parsed.Name,
@@ -457,8 +529,8 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 			// 条文为空而正文非空（实采实证为「令」类一页式文书与條約協定页）：无条件全文即一节
 			// （防引文中的「第X条」被误切），单条 article_no=全文，绝不伪装成条文。
 			WholeTextForce: len(parsed.Articles) == 0,
-			Notes: fmt.Sprintf("tw-moj 留证入库：pcode %s；法規類別原文「%s」；民國原样：%s；解析器 %s；%s",
-				p, parsed.Category, metaRaw(parsed.Meta), TWParserVersion, dateNote),
+			Notes: fmt.Sprintf("tw-moj 留证入库：pcode %s；%s；法規類別原文「%s」；民國原样：%s；解析器 %s；%s",
+				p, levelNote, parsed.Category, metaRaw(parsed.Meta), TWParserVersion, dateNote),
 			PDFPath:       htmlPath,
 			MDContent:     parsed.Markdown,
 			Articles:      parsed.Articles,

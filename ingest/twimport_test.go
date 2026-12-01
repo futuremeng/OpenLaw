@@ -533,3 +533,150 @@ func queryString(t *testing.T, db *store.DB, q string) string {
 	}
 	return s
 }
+
+// TestRunTWMojIngestWithManifest 批量 dump manifest 在档时的层级裁决（§7.6）：
+// manifest 优先于面包屑（法、令面包屑同形已实证）；pcode 不在 manifest /
+// LawLevel 表外均 fail-closed 转人工；废止条目 manifest 在档即照录失效日入库；
+// 页面无可解析日期时用 manifest 日期退路（推断标注）；Y 系列不走 manifest；
+// manifest 缺失退回面包屑规则并在报告如实标注。
+func TestRunTWMojIngestWithManifest(t *testing.T) {
+	// 面包屑「行政 ＞ 經濟部 ＞ 產業目」：旧规则判 TW法律；manifest 自署「命令」→ TW法規命令。
+	orderPage := twTestPage("經濟部組織法",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=H0000001">經濟部組織法</a>`},
+			{"修正日期", "民國 110 年 06 月 09 日 "},
+			{"法規類別", "行政 ＞ 經濟部 ＞ 產業目"},
+		},
+		[]string{twTestRow("第 1 條", "x", "經濟部為經濟部所轄業務之主管機關。")})
+	// pcode 不在 manifest。
+	ghostPage := twTestPage("某未知層級法規",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=G0000001">某未知層級法規</a>`},
+			{"公布日期", "民國 90 年 01 月 01 日 "},
+			{"法規類別", "行政 ＞ 經濟部 ＞ 產業目"},
+		},
+		[]string{twTestRow("第 1 條", "x", "本法规條文。")})
+	// manifest 有档但 LawLevel 表外。
+	rulePage := twTestPage("某行政規則",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=Z0000001">某行政規則</a>`},
+			{"發布日期", "民國 95 年 05 月 05 日 "},
+			{"法規類別", "行政 ＞ 經濟部 ＞ 行政規則目"},
+		},
+		[]string{twTestRow("一", "", "本規則自發布日施行。")})
+	// 废止条目：manifest 在档 → 照录失效日入库。
+	repealed := twTestPage("行政院勞工委員會組織條例",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=N0000001">行政院勞工委員會組織條例</a>`},
+			{"修正日期", "民國 100 年 02 月 03 日 "},
+			{"廢止日期", "民國 107 年 10 月 31 日 "},
+			{"法規類別", "廢止法規 ＞ 勞動部"},
+		},
+		[]string{twTestRow("第 1 條", "x", "本條例之主管機關為勞動部。")})
+	// 废止日不晚于生效日：时效矛盾仍 fail-closed。
+	repealedSame := twTestPage("同日废止条例",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=N0000002">同日废止条例</a>`},
+			{"公布日期", "民國 107 年 10 月 31 日 "},
+			{"廢止日期", "民國 107 年 10 月 31 日 "},
+			{"法規類別", "廢止法規 ＞ 勞動部"},
+		},
+		[]string{twTestRow("第 1 條", "x", "本條例。")})
+	// 页面无可解析日期，manifest LawModifiedDate 在档 → 退路推断。
+	noDatePage := twTestPage("無日期法規",
+		[][2]string{
+			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=M0000001">無日期法規</a>`},
+			{"法規類別", "行政 ＞ 經濟部 ＞ 產業目"},
+		},
+		[]string{twTestRow("第 1 條", "x", "本法规條文。")})
+	// Y 系列：manifest 不参与裁决，條約 guard 照旧。
+	treatyPage := twTestTreatyPage(`<a id="hlLawName" href="LawClass/LawAll.aspx?pcode=Y0000039">測試條約</a>`,
+		"測試條約",
+		[][2]string{{"簽訂日期", "民國 90 年 01 月 01 日"}, {"生效日期", "民國 90 年 06 月 01 日"}},
+		"一、本條約對缔约国全面有效。")
+
+	dir, db := setupTWTest(t, map[string]string{
+		"tw_h0000001": orderPage, "tw_g0000001": ghostPage, "tw_z0000001": rulePage,
+		"tw_n0000001": repealed, "tw_n0000002": repealedSame, "tw_m0000001": noDatePage,
+		"tw_y0000039": treatyPage,
+	})
+	twWriteDumpManifest(t, dir,
+		twDumpJSON("2026-11-20 上午 12:00:00",
+			twDumpEntry("Z0000001", "行政規則", ""),
+			twDumpEntry("N0000001", "法律", "20110203"),
+			twDumpEntry("N0000002", "法律", "20181031")),
+		twDumpJSON("2026-11-20 上午 12:00:00",
+			twDumpEntry("H0000001", "命令", "20210609"),
+			twDumpEntry("M0000001", "命令", "20200305")))
+
+	rep, err := RunTWMojIngest(dir, db, TWMojIngestOptions{Pcodes: []string{
+		"H0000001", "G0000001", "Z0000001", "N0000001", "N0000002", "M0000001", "Y0000039"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(rep.Manifest, "2026-11-20 上午 12:00:00") || !strings.Contains(rep.Manifest, "5 件") {
+		t.Fatalf("报告须声明 manifest 来源与条目数: %q", rep.Manifest)
+	}
+	want := map[string]int{"ok_inferred": 3, "ok": 1, "skip_no_meta": 3}
+	for k, v := range want {
+		if rep.Counts[k] != v {
+			t.Fatalf("计数 %s=%d want %d（%+v）", k, rep.Counts[k], v, rep.Counts)
+		}
+	}
+	// manifest 覆盖面包屑：法 → 命令。
+	if got := queryString(t, db, `SELECT effect_level FROM law WHERE law_id='tw_h0000001'`); got != "TW法規命令" {
+		t.Fatalf("manifest 应优先于面包屑: %s", got)
+	}
+	notes := string(mustReadProv(t, dir, "tw_h0000001"))
+	if !strings.Contains(notes, "批量 dump LawLevel原文「命令」") || !strings.Contains(notes, "法規類別原文「行政 ＞ 經濟部 ＞ 產業目」") {
+		t.Fatalf("provenance 须同时留层级来源与類別原文: %q", notes)
+	}
+	// pcode 不在 manifest → skip_no_meta。
+	if n := countRows(t, db, "law"); n != 4 {
+		t.Fatalf("manifest 外/表外条目不得入库: law=%d", n)
+	}
+	// 废止照录失效日。
+	exp := queryString(t, db, `SELECT COALESCE(expire_date,'') FROM law_version WHERE law_id='tw_n0000001'`)
+	if exp != "2018-10-31" {
+		t.Fatalf("废止日照录: %q", exp)
+	}
+	if lv := queryString(t, db, `SELECT effect_level FROM law WHERE law_id='tw_n0000001'`); lv != "TW法律" {
+		t.Fatalf("废止条目层级按 manifest: %s", lv)
+	}
+	if n := string(mustReadProv(t, dir, "tw_n0000001")); !strings.Contains(n, "法規废止照录") {
+		t.Fatalf("废止注记缺失: %q", n)
+	}
+	// manifest 日期退路（推断）。
+	if eff := queryString(t, db, `SELECT effective_date FROM law_version WHERE law_id='tw_m0000001'`); eff != "2020-03-05" {
+		t.Fatalf("manifest 日期退路: %q", eff)
+	}
+	if n := string(mustReadProv(t, dir, "tw_m0000001")); !strings.Contains(n, "批量 dump 自署") {
+		t.Fatalf("退路须推断标注: %q", n)
+	}
+	// Y 條約不受 manifest 影响。
+	if lv := queryString(t, db, `SELECT effect_level FROM law WHERE law_id='tw_y0000039'`); lv != "TW條約協定" {
+		t.Fatalf("Y guard: %s", lv)
+	}
+
+	// manifest 撤除后重跑：退回面包屑规则并如实标注（新增条目用 G 页）。
+	api := filepath.Join(dir, "incoming", "tw", "api")
+	if err := os.RemoveAll(api); err != nil {
+		t.Fatal(err)
+	}
+	rep2, err := RunTWMojIngest(dir, db, TWMojIngestOptions{Pcodes: []string{"G0000001"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(rep2.Manifest, "manifest 缺失") {
+		t.Fatalf("报告须如实声明 manifest 缺失: %q", rep2.Manifest)
+	}
+	if rep2.Counts["ok_inferred"] != 1 {
+		t.Fatalf("manifest 缺失退回面包屑: %+v", rep2.Counts)
+	}
+	if got := queryString(t, db, `SELECT effect_level FROM law WHERE law_id='tw_g0000001'`); got != "TW法律" {
+		t.Fatalf("面包屑退路层级: %s", got)
+	}
+	if n := string(mustReadProv(t, dir, "tw_g0000001")); !strings.Contains(n, "面包屑文本规则（manifest 缺失）") {
+		t.Fatalf("退路须在 Notes 标注: %q", n)
+	}
+}
