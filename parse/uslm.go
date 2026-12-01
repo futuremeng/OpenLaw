@@ -23,11 +23,44 @@ type USLMTitle struct {
 
 // uslmNode 通用 XML 节点树（不预设 schema 层级，结构即证据地遍历——USLM 的 div
 // 可嵌套在 body/title/chapter 等任意容器下，固定结构体会漏层）。
+// 自定义 UnmarshalXML：混排内容（P 内联 E）的文本节点按文档顺序存为 "#text"
+// 子节点——结构体 chardata 标签会把直连文本与子元素顺序打乱（实核：
+// "Act <E>honestly</E>." 拼成 "Act .honestly"），而 Text 字段仍为直连文本拼接，
+// uslm.go 既有读法行为不变。
 type uslmNode struct {
 	XMLName  xml.Name
-	Attrs    []xml.Attr  `xml:",any,attr"`
-	Children []*uslmNode `xml:",any"`
-	Text     string      `xml:",chardata"`
+	Attrs    []xml.Attr
+	Children []*uslmNode
+	Text     string
+}
+
+// UnmarshalXML 保序遍历：文本节点→"#text" 子节点；Text 仅累计直连字符数据。
+func (n *uslmNode) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
+	n.XMLName = start.Name
+	n.Attrs = start.Attr
+	for {
+		tok, err := d.Token()
+		if err != nil {
+			return err
+		}
+		switch t := tok.(type) {
+		case xml.EndElement:
+			return nil
+		case xml.CharData:
+			s := string(t)
+			n.Text += s
+			if strings.TrimSpace(s) != "" {
+				n.Children = append(n.Children, &uslmNode{XMLName: xml.Name{Local: "#text"}, Text: s})
+			}
+		case xml.StartElement:
+			child := &uslmNode{}
+			if err := child.UnmarshalXML(d, t); err != nil {
+				return err
+			}
+			n.Children = append(n.Children, child)
+		case xml.Comment, xml.ProcInst:
+		}
+	}
 }
 
 func (n *uslmNode) name() string {
