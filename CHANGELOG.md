@@ -10,8 +10,16 @@
   ld+json 兜底，两源皆缺 fail-closed）；采集通道 ingest/vn.go（robots 前置
   fail-closed、≥2s 限速地板、主机锁死、gzip 原字节留证）+ CLI `openlaw-vn`
   （-harvest 联网须显式触发 / -ingest 全程离线）。实数：试采入库 68 法 pending
-  （VN政令 31、VN通报 37）；**未收口**：全量采集与全量入库待跑，
-  docs/sources-vn.md 实查细则待收口轮补写（代码注释所引 §5 暂为欠账）。
+  （VN政令 31、VN通报 37）；收口轮见下条 fix(parse) 与 docs/sources-vn.md。
+- fix(parse): vbpl.vn 正文丢失修复（`openlaw-parse/vn-0.1` → `vn-0.2`）——实页
+  documentContent 为对象包装 `{"id":…,"content":"$2b"}`，content 值是 flight
+  行引用 `$<hex>`（非 `$L<n>`）；vn-0.1 只认字符串形态致正文全部 absent 走
+  全文兜底（入库 378 法均为片段垃圾）。vn-0.2 对象解包 + 行引用按唯一
+  prov-article chunk 解引用（rowref，歧义/落空仍 absent 不猜）；唯一定位扫描
+  改结构正则以覆盖多 class 形态 `class="MsoNormal prov-article"`（179776 实查）。
+  重灌：删 vn-0.1 机器 pending 行 378 部重跑，库内 vn 终态 586 法 / 10,125 条
+  全 vn-0.2 全 pending；全文即一节 378→15（余均无条文结构纯行政文书）；
+  真实页 7251/132189/179776 → rowref:13、14/7/9 条。细则 docs/sources-vn.md §7.3。
 - feat(tw): TW 层级 manifest（来源站官方批量 dump）与层级改标——来源站页脚
   自署批量 API（`/api/Ch/Law/json`、`/api/Ch/Order/json`，zip 内 ChLaw/ChOrder.json
   逐件自署 LawLevel，实查 2026-12-01）为层级唯一裁决源：`ingest/twlevel.go`

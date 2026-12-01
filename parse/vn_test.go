@@ -197,6 +197,43 @@ func TestVNDetailPageBadDateBlank(t *testing.T) {
 	}
 }
 
+// 实页形态（docs/sources-vn.md §7）：documentContent 是对象包装，content 值
+// 是 flight 行引用 "$<hex>"（非 "$L<n>"），正文 HTML 在另一唯一 chunk。
+func TestVNDetailPageObjectRowRef(t *testing.T) {
+	initial := strings.Replace(vnInitialDocChunk,
+		`"documentContent":"$L13"`,
+		`"documentContent":{"id":"7251","title":null,"content":"$2b"}`, 1)
+	page := vnRSCPage(t, initial, vnLDChunk, `1:I["flight","$2b"]`, vnBodyHTML)
+	d, err := ParseVNDetailPage([]byte(page))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(d.BodySource, "rowref:") || !strings.Contains(d.Body, "CỘNG HÒA") {
+		t.Errorf("对象包装行引用应解引用到唯一正文 chunk: source=%q", d.BodySource)
+	}
+	if arts := d.Articles(); len(arts) == 0 {
+		t.Errorf("解引用后应能切出条文: %+v", arts)
+	}
+}
+
+func TestVNDetailPageObjectRowRefAmbiguousAbsent(t *testing.T) {
+	// 行引用无法定位唯一正文 chunk = 仍 fail-closed absent，元数据保留。
+	initial := strings.Replace(vnInitialDocChunk,
+		`"documentContent":"$L13"`,
+		`"documentContent":{"id":"7251","title":null,"content":"$2b"}`, 1)
+	page := vnRSCPage(t, initial, vnLDChunk, vnBodyHTML, vnBodyHTML)
+	d, err := ParseVNDetailPage([]byte(page))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.Body != "" || d.BodySource != "absent" {
+		t.Errorf("歧义行引用应 absent: source=%q", d.BodySource)
+	}
+	if d.DocNum == "" {
+		t.Errorf("元数据不应受影响: %+v", d)
+	}
+}
+
 func TestVNDetailPageRefAmbiguousAbsent(t *testing.T) {
 	// 两个 chunk 都含 prov-article 标记 = 引用歧义，正文如实 absent，元数据保留。
 	page := vnRSCPage(t, vnInitialDocChunk, vnLDChunk, vnBodyHTML, vnBodyHTML)

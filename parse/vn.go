@@ -11,7 +11,10 @@
 // 照录纪律：标题、条号、正文一律来源原文（越文），只做空白折叠与标签剥离；
 // Body 保留 documentContent 解码/解引用后的原文 HTML，不清洗。
 // 日期只接受 ^\d{4}-\d{2}-\d{2} 前缀，解析不出留空（不猜测、不造数）。
-// 解析器版本化：article.parser_version = openlaw-parse/vn-0.1。
+// documentContent 实查两态：字符串（内联或 "$L<n>" 引用）与对象包装
+// {"id":"…","title":null,"content":"$2b"}——后者 content 值是 flight 行引用
+// "$<hex>"（非 "$L<n>"），按唯一正文 chunk 扫描解引用（rowref）。
+// 解析器版本化：article.parser_version = openlaw-parse/vn-0.2。
 package parse
 
 import (
@@ -24,7 +27,7 @@ import (
 )
 
 // ParserVersionVN vbpl.vn 详情页解析器版本。
-const ParserVersionVN = "openlaw-parse/vn-0.1"
+const ParserVersionVN = "openlaw-parse/vn-0.2"
 
 // VNDoc 一部越南法规详情页的解析产出。字段缺失一律留空如实反映，不造数。
 type VNDoc struct {
@@ -45,7 +48,7 @@ type VNDoc struct {
 	IsAdministrative bool
 	IsConsolidated   bool
 	Body             string // 正文 HTML（documentContent 解码/解引用后的原文，不清洗）
-	BodySource       string // 记录正文来源："inline"|"ref:<chunk>"|"absent"
+	BodySource       string // 记录正文来源："inline"|"ref:<chunk>"|"rowref:<chunk>"|"absent"
 }
 
 var (
@@ -54,9 +57,11 @@ var (
 	// ld+json Legislation 定位标记。
 	vnLegMarkRe = regexp.MustCompile(`"@type"\s*:\s*"Legislation|"legislationLegalForce"|"legislationIdentifier"`)
 	// 页内 <script type="application/ld+json"> 块。
-	vnLDScriptRe  = regexp.MustCompile(`(?is)<script[^>]*application/ld\+json[^>]*>(.*?)</script>`)
-	vnISODateRe   = regexp.MustCompile(`^(\d{4})-(\d{2})-(\d{2})`)
-	vnRefRe       = regexp.MustCompile(`^\$L(\d+)$`)
+	vnLDScriptRe = regexp.MustCompile(`(?is)<script[^>]*application/ld\+json[^>]*>(.*?)</script>`)
+	vnISODateRe  = regexp.MustCompile(`^(\d{4})-(\d{2})-(\d{2})`)
+	vnRefRe      = regexp.MustCompile(`^\$L(\d+)$`)
+	// flight 行引用 "$<hex>"（documentContent 对象包装的 content 值实查形态）。
+	vnRowRefRe    = regexp.MustCompile(`^\$[0-9a-f]+$`)
 	vnArticleOpen = regexp.MustCompile(`(?is)<p\b[^>]*class\s*=\s*["'][^"']*\bprov-article\b[^"']*["'][^>]*>`)
 	vnContainerRe = regexp.MustCompile(`(?is)<(?:div|section|p)\b[^>]*class\s*=\s*["'][^"']*\b(?:prov-chapter|prov-content)\b[^"']*["'][^>]*>`)
 	vnPCloseRe    = regexp.MustCompile(`(?i)</p\s*>`)
@@ -99,6 +104,12 @@ func ParseVNDetailPage(html []byte) (*VNDoc, error) {
 		d.IsAdministrative = vnBool(initial, "isadministrativedocument")
 		d.IsConsolidated = vnBool(initial, "isconsolidateddocument")
 		contentRaw = vnString(initial, "documentcontent")
+		if contentRaw == "" {
+			// 对象包装形态：正文引用在 documentContent.content 里。
+			if dc, ok := initial["documentcontent"].(map[string]any); ok {
+				contentRaw = vnString(vnFlat(dc), "content")
+			}
+		}
 	}
 	if leg != nil {
 		if d.Title == "" {
@@ -134,6 +145,15 @@ func ParseVNDetailPage(html []byte) (*VNDoc, error) {
 			d.BodySource = fmt.Sprintf("ref:%d", idx) // <chunk> = 该 chunk 在页面 push 序列中的下标（0 起）
 		} else {
 			// 引用落不到唯一正文 chunk：该引用解析失败，如实 absent，不猜正文。
+			d.BodySource = "absent"
+		}
+	case vnRowRefRe.MatchString(strings.TrimSpace(contentRaw)):
+		// 行引用不带 chunk 下标（n<0 只走唯一扫描步）：恰 1 个 chunk 含
+		// prov-article 才解引用；歧义/落空仍 fail-closed 记 absent，不猜正文。
+		if idx := vnRefChunk(chunks, -1); idx >= 0 {
+			d.Body = chunks[idx]
+			d.BodySource = fmt.Sprintf("rowref:%d", idx)
+		} else {
 			d.BodySource = "absent"
 		}
 	default:
@@ -314,7 +334,10 @@ func vnRefChunk(chunks []string, n int) int {
 	}
 	found, idx := 0, -1
 	for i, c := range chunks {
-		if strings.Contains(c, `class="prov-article"`) {
+		// 正文形态用结构正则判定（多 class 属性如 class="MsoNormal prov-article"
+		// 实页存在，179776 实查）：能匹配 vnArticleOpen 的 chunk 才能切出条文，
+		// 与 Articles() 口径一致。
+		if vnArticleOpen.MatchString(c) {
 			found++
 			idx = i
 		}
