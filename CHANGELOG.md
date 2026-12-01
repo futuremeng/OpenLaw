@@ -11,6 +11,17 @@
   fail-closed、≥2s 限速地板、主机锁死、gzip 原字节留证）+ CLI `openlaw-vn`
   （-harvest 联网须显式触发 / -ingest 全程离线）。实数：试采入库 68 法 pending
   （VN政令 31、VN通报 37）；收口轮见下条 fix(parse) 与 docs/sources-vn.md。
+- feat(vn): schema v20——effect_level 扩展 VN行政文书一级；来源 code 变体实查归级
+  （docs/sources-vn.md §7.5）：Lu→VN法律、TTLT_TW→VN联合通报（均自署名即既有级
+  同名，仅扩映射）；VBHC（docGroup/parentCode VBHC，来源自置非规范文件树）按
+  来源自行归类设 VN行政文书（TW行政規則 v15 先例同口径，不进地域列）；十二步
+  重建同 v15–v19、迁移前自动备份，v19→v20 迁移测试照先例。重跑 unknown 清零，
+  库内 vn 升至 954 法。
+- fix(ingest): vbpl.vn 详情页响应上限 8MiB→32MiB——实采命中 5 件 >8MiB 真实页
+  （大附件通报/VBHN 合并文本，import_log 逐件留痕），原上限误拒；护栏语义不变
+  （超限仍失败不截断）。空壳页（initialDoc:null 瞬时态）旧留证改名挪出通配，
+  重跑自动重采；实网复测 110644 已正常出数。license 实查：无显式开放许可证
+  声明，站方自署司法部运行国家库，如实登载待拍板（sources-vn §7.6/§8）。
 - fix(parse): vbpl.vn 正文丢失修复（`openlaw-parse/vn-0.1` → `vn-0.2`）——实页
   documentContent 为对象包装 `{"id":…,"content":"$2b"}`，content 值是 flight
   行引用 `$<hex>`（非 `$L<n>`）；vn-0.1 只认字符串形态致正文全部 absent 走

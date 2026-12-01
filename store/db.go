@@ -90,7 +90,12 @@ import (
 // 法域由枚举推导（DeriveJurisdiction → VN），VN 条目不进地域列（与 JP/HK/TW/US/EU 同口径）。
 // 改 CHECK 仍须十二步重建；加法式同 v15–v18：只扩枚举，既有行取值不变。只读消费方读 v18
 // 语料不受影响（SchemaMin 不变）；要写 VN 条目必须升到 v19。
-const SchemaVersion = "19"
+// v20（2026-12）：effect_level 扩展 VN行政文书一级——vbpl.vn 清单实收 code 变体
+// 实查（docs/sources-vn.md §7.5）：Lu/TTLT_TW 自署名即 Luật / Thông tư liên tịch
+// （docGroup VBQPPL）归既有 VN法律/VN联合通报；VBHC（parentCode VBHC，来源自置
+// 非规范文件树）按来源自行归类设 VN行政文书（TW行政規則 v15 先例同口径：非规范
+// 层级入枚举、不进地域列）。加法式：只扩枚举，既有行取值不变；要写 VBHC 条目须升 v20。
+const SchemaVersion = "20"
 
 // OL-8 版本协商（docs/tasks-opencourt-bridge.md）：
 //   - SchemaMax：本 SDK 可支持的最高 schema（高于它一律 fail-closed：不迁移、
@@ -289,6 +294,10 @@ func migrate(db *sql.DB, from, backup string) error {
 	// v19 十二步重建同 v15–v18（law_status 视图已预清理，DROP 不卡）。
 	if err := upgradeToV19(db); err != nil {
 		return fmt.Errorf("数据库迁移失败（v18→v19）: %w", err)
+	}
+	// v20 十二步重建同 v15–v19，仅扩一个枚举取值。
+	if err := upgradeToV20(db); err != nil {
+		return fmt.Errorf("数据库迁移失败（v19→v20）: %w", err)
 	}
 	if _, err := db.Exec(schemaSQL); err != nil {
 		return fmt.Errorf("数据库迁移失败: %w", err)
@@ -1029,6 +1038,81 @@ func upgradeToV19(db *sql.DB) error {
 		`INSERT INTO law_v19 (` + colList + `) SELECT ` + colList + ` FROM law`,
 		`DROP TABLE law`,
 		`ALTER TABLE law_v19 RENAME TO law`,
+	}
+	for _, s := range stmts {
+		if _, err := tx.Exec(s); err != nil {
+			return fmt.Errorf("%v（语句: %.60s…）", err, s)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	_, err = db.Exec(`PRAGMA foreign_keys=ON`)
+	return err
+}
+
+// upgradeToV20 VN行政文书（docs/sources-vn.md §5/§7.5）：law 重建以扩展 effect_level CHECK
+// 枚举加 'VN行政文书'（十二步法同 v15–v19；迁移前自动备份）。判定依据：law 表定义
+// 文本是否已含该枚举（全新库由 schemaSQL 直接建 v20 结构）。存量数据无需回填。
+func upgradeToV20(db *sql.DB) error {
+	var tblSQL string
+	err := db.QueryRow(`SELECT sql FROM sqlite_master WHERE type='table' AND name='law'`).Scan(&tblSQL)
+	if err == sql.ErrNoRows {
+		return nil // 全新库（或空库），schemaSQL 直接建 v20 结构
+	} else if err != nil {
+		return err
+	}
+	if strings.Contains(tblSQL, "'VN行政文书'") {
+		return nil // 已是 v20
+	}
+	cols, err := tableColumns(db, "law")
+	if err != nil {
+		return err
+	}
+	if len(cols) == 0 {
+		return nil // 无 law 表异常形态，交由 schemaSQL 直建
+	}
+	quoted := make([]string, len(cols))
+	for i, c := range cols {
+		quoted[i] = `"` + c + `"`
+	}
+	colList := strings.Join(quoted, ",")
+	if _, err := db.Exec(`PRAGMA foreign_keys=OFF`); err != nil {
+		return err
+	}
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	stmts := []string{
+		`CREATE TABLE law_v20 (
+  law_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  short_name TEXT,
+  issuer TEXT,
+  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規','TW條約協定','HK主法例','HK附屬法例','HK文件','JP憲法','JP法律','JP政令','JP勅令','JP府省令','JP規則','VN宪法','VN法典','VN法律','VN法令','VN决议','VN政令','VN决定','VN指示','VN通报','VN联合通报','VN合并文本','VN公函','VN行政文书')),
+  is_local INTEGER NOT NULL DEFAULT 0,
+  remark TEXT,
+  eli TEXT,
+  celex TEXT,
+  jurisdiction TEXT,
+  region_code TEXT,
+  region_source TEXT,
+  region_rule TEXT,
+  region_reviewer TEXT,
+  region_reviewed_at TEXT,
+  subject_code TEXT,
+  subject_source TEXT,
+  subject_rule TEXT,
+  subject_reviewer TEXT,
+  subject_reviewed_at TEXT,
+  doc_form TEXT,
+  group_code TEXT
+)`,
+		`INSERT INTO law_v20 (` + colList + `) SELECT ` + colList + ` FROM law`,
+		`DROP TABLE law`,
+		`ALTER TABLE law_v20 RENAME TO law`,
 	}
 	for _, s := range stmts {
 		if _, err := tx.Exec(s); err != nil {

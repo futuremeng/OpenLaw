@@ -16,12 +16,13 @@ CREATE TABLE IF NOT EXISTS meta (
 -- v17：effect_level 扩展 HK 法域三级（主法例/附屬法例/文件），见 docs/sources-hk.md §5；
 -- v18：effect_level 扩展 JP 法域六级（憲法/法律/政令/勅令/府省令/規則），见 docs/sources-jp.md §5；
 -- v19：effect_level 扩展 VN 法域十二级（宪法/法典/法律/法令/决议/政令/决定/指示/通报/联合通报/合并文本/公函），见 docs/sources-vn.md §5）
+-- v20：effect_level 扩展 VN行政文书（来源自署非规范文件树 VBHC，见 docs/sources-vn.md §5/§7.5）
 CREATE TABLE IF NOT EXISTS law (
   law_id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   short_name TEXT,
   issuer TEXT,
-  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規','TW條約協定','HK主法例','HK附屬法例','HK文件','JP憲法','JP法律','JP政令','JP勅令','JP府省令','JP規則','VN宪法','VN法典','VN法律','VN法令','VN决议','VN政令','VN决定','VN指示','VN通报','VN联合通报','VN合并文本','VN公函')), -- v15 扩展 TW 五级、v16 扩展條約協定、v17 扩展 HK 三级、v18 扩展 JP 六级、v19 扩展 VN 十二级
+  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規','TW條約協定','HK主法例','HK附屬法例','HK文件','JP憲法','JP法律','JP政令','JP勅令','JP府省令','JP規則','VN宪法','VN法典','VN法律','VN法令','VN决议','VN政令','VN决定','VN指示','VN通报','VN联合通报','VN合并文本','VN公函','VN行政文书')), -- v15 扩展 TW 五级、v16 扩展條約協定、v17 扩展 HK 三级、v18 扩展 JP 六级、v19 扩展 VN 十二级、v20 扩展 VN行政文书
   is_local INTEGER NOT NULL DEFAULT 0,
   remark TEXT,
   eli TEXT,      -- 欧盟 European Legislation Identifier（docs/sources-eu.md）
@@ -586,3 +587,13 @@ CREATE INDEX IF NOT EXISTS idx_revision_log_point ON revision_log(point_id);
 -- 法域由枚举推导（DeriveJurisdiction → VN），VN 条目不进地域列，VN 十二级入 nationalEffectLevels
 -- 护栏：名称前缀规则对其永不生效（同 JP/HK/TW/US/EU 口径）。
 -- 只读消费方读 v18 语料不受影响（SchemaMin 不变）；要写 VN 条目必须升到 v19。
+
+-- ============ v20 VN行政文书（docs/sources-vn.md §5/§7.5） ============
+-- law.effect_level CHECK 扩展 'VN行政文书'（改 CHECK 须十二步重建表，v2/v3/v7/v15–v19 先例；
+-- 迁移前自动备份）。依据：vbpl.vn 清单实收中 docType.code 变体 Lu/TTLT_TW 的自署名
+-- 即 Luật / Thông tư liên tịch（docGroup VBQPPL），归既有 VN法律/VN联合通报无需新枚举；
+-- VBHC（name "Văn bản hành chính liên quan"，parentCode VBHC）由来源自置于非规范文件
+-- 树，照来源自行归类设 VN行政文书（TW行政規則 v15 先例同口径：非规范层级入枚举、
+-- 不进地域列）。层级名带 VN 前缀是技术标识避撞既有取值，UI 展示按来源原文。
+-- 法域由枚举推导（DeriveJurisdiction → VN），入 nationalEffectLevels 护栏。
+-- 只读消费方读 v19 语料不受影响（SchemaMin 不变）；要写 VBHC 条目必须升到 v20。

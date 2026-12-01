@@ -50,11 +50,13 @@ const VNBase = "https://" + VNHost
 // vnMinIntervalFloor 本通道礼貌限速下限（不可绕过，同 govcn/jp/hk ≥2s 纪律）。
 const vnMinIntervalFloor = 2 * time.Second
 
-// 响应体上限（超限即失败不截断入库；详情页实查约 300KB，从严留量）。
+// 响应体上限（超限即失败不截断入库）。详情页定 32MiB：常态约 300KB，但实采
+// 命中 8 件 >8MiB 真实页（大附件通报/VBHN 合并文本，import_log 逐件留痕），
+// 原 8MiB 上限误拒真实页，放宽并保留护栏语义。
 const (
 	vnIndexMaxBytes = 16 << 20 // sitemap index（数十 KB）
 	vnSliceMaxBytes = 64 << 20 // 单切片 urlset（1 万 URL 级）
-	vnPageMaxBytes  = 8 << 20  // 单详情页（约 300KB）
+	vnPageMaxBytes  = 32 << 20 // 单详情页（常态 300KB，极值 >8MiB 实采 8 件）
 )
 
 // vnSourceType document.source_type 取值。
@@ -78,6 +80,11 @@ var VNEffectLevels = map[string]string{
 	"TTLT": "VN联合通报",
 	"VBHN": "VN合并文本",
 	"CV":   "VN公函",
+	// 实收 code 变体（docs/sources-vn.md §7.5 实查）：自署名与既有同级同源，归既有级；
+	// VBHC 由来源自置于非规范文件树（parentCode VBHC），设 VN行政文书（v20）。
+	"Lu":      "VN法律",
+	"TTLT_TW": "VN联合通报",
+	"VBHC":    "VN行政文书",
 }
 
 // vnTestBase 仅测试注入 httptest 基址（回环），生产恒留空 = VNBase。RunVNHarvest 的

@@ -67,7 +67,8 @@ func DeriveJurisdiction(effectLevel string) string {
 		return "JP"
 	// v19：带 VN 前缀的技术标识（避撞既有取值，docs/sources-vn.md §5），对应 vbpl.vn
 	// docType.code 枚举按来源自行归类；UI 展示按来源原文。
-	case "VN宪法", "VN法典", "VN法律", "VN法令", "VN决议", "VN政令", "VN决定", "VN指示", "VN通报", "VN联合通报", "VN合并文本", "VN公函":
+	// v20 加 VN行政文书（来源自置非规范文件树 VBHC，§5/§7.5，TW行政規則同口径）。
+	case "VN宪法", "VN法典", "VN法律", "VN法令", "VN决议", "VN政令", "VN决定", "VN指示", "VN通报", "VN联合通报", "VN合并文本", "VN公函", "VN行政文书":
 		return "VN"
 	default:
 		return ""
@@ -96,6 +97,8 @@ var nationalEffectLevels = map[string]bool{
 	// v19：VN 十二级一律不进地域列（docs/sources-vn.md §5，与 JP/HK/TW/美/欧同口径）。
 	"VN宪法": true, "VN法典": true, "VN法律": true, "VN法令": true, "VN决议": true, "VN政令": true,
 	"VN决定": true, "VN指示": true, "VN通报": true, "VN联合通报": true, "VN合并文本": true, "VN公函": true,
+	// v20：VN行政文书同口径不进地域列（docs/sources-vn.md §7.5）。
+	"VN行政文书": true,
 }
 
 // RegionMarker 地域标引执行器（库层）。

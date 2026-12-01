@@ -86,6 +86,14 @@ openlaw-vn -data data -ingest -dry-run         # 只解析计数不入库
 | VBHN | Văn bản hợp nhất | VN合并文本 |
 | CV | Công văn | VN公函 |
 
+实收 code 变体（§7.5 实查，按来源自署名归既有级或设新级）：
+
+| code | 越文名（原文照录） | docGroup/parentCode | 归级 |
+|------|--------------------|---------------------|------|
+| Lu | Luật | VBQPPL | VN法律（既有级，v20 扩映射） |
+| TTLT_TW | Thông tư liên tịch | VBQPPL | VN联合通报（既有级，v20 扩映射） |
+| VBHC | Văn bản hành chính liên quan | VBHC（来源自置非规范树） | VN行政文书（v20 新枚举，TW行政規則先例同口径） |
+
 - 日期纪律：生效日优先 EffFrom（来源明载，非推断）→ 缺则 IssueDate 推断并标注
   → 皆无不入库；只认 `YYYY-MM-DD` 前缀，解析不出留空不造数。
 - 无 prov-article 结构的页（纯行政文书）走全文即一节模式并如实记 whole_text 计数；
@@ -136,21 +144,49 @@ ld+json 只补空缺。
 
 - dry-run 台账 677 页：skip_dup_db 586、skip_unknown_type 50、failed 26、
   dry_run 15（未入库样张）✓。
-- skip_unknown_type 分布：VBHC 14（Văn bản hành chính liên quan）、
-  TTLT_TW 17（Thông tư liên tịch 的又一 code 变体）、Lu 19（docType.name
-  「Luật」的 code 变体，与 L 同名不同码，parentCode VBQPPL）——均 fail-closed
-  转人工，归类待拍板（§8）。
-- failed 26：`initialDoc:null` 空壳页，PageID 无从构造，fail-closed 转人工。
+- skip_unknown_type 分布：VBHC 14、TTLT_TW 17、Lu 19——后经 §7.5 实查拍板，
+  已全部归级入库，unknown 清零。
+- failed 26：`initialDoc:null` 空壳页，PageID 无从构造，fail-closed 转人工
+  （后续处置见 §7.6）。
+
+### 7.5 code 变体实查与归级拍板（2026-12-01，用户「依次执行」按既定都收+自署口径落地）
+
+- 留证逐件解 initialDoc.docType 对象实查：Lu name「Luật」docGroup VBQPPL；
+  TTLT_TW name「Thông tư liên tịch」docGroup VBQPPL——两者自署名即既有级同名，
+  扩 VNEffectLevels 映射归既有级，无需新枚举；
+- VBHC name「Văn bản hành chính liên quan」，docGroup/parentCode 均为 VBHC，
+  由来源自置于非规范文件树（非 VBQPPL）；按来源自行归类设 VN行政文书
+  （schema v20 加法扩枚举，十二步重建同 v15–v19；TW行政規則 v15 先例同口径：
+  非规范层级入枚举、不进地域列）。实收首批：Lu 27、VBHC 18（含重跑新采）、
+  TTLT_TW 并入 VN联合通报。
+- 重跑台账：981 页 = 368 imported + 586 skip_dup_db + 27 failed ✓，
+  unknown_types 清零；库内 vn 升至 954 法。
+
+### 7.6 空壳页补采、响应上限修正与 license 实查（2026-12-01）
+
+- 空壳页复测：抽验 110644 实网回 200/130KB 且 initialDoc 已完整——
+  `initialDoc:null` 是来源瞬时态非永久缺失。处置：把 27 件旧留证改名为
+  `<id>.html.nullshell.bad.gz` 挪出通配（审计痕迹保留，不入库）；复用规则
+  「已存在正证即复用」会自动重采缺件。
+- 响应上限修正：采集侧另有 5 件（import_log 留痕 8 行含重试）因详情页
+  >8MiB 被拒——大附件通报/VBHN 合并文本真实存在，`vnPageMaxBytes` 8MiB→32MiB，
+  护栏语义保留（超限仍失败不截断）；随重跑自动重试。
+- license/出典实查：首页与常见路径（/dieu-khoan-su-dung /huong-dan /faq 均 404）
+  未找到专门数据开放/使用条款页（/gioi-thieu 存在但内容为配置壳）；站方首页 ld+json 自署：
+  「Cơ sở dữ liệu quốc gia về pháp luật được xây dựng và vận hành bởi Bộ Tư pháp」
+  （司法部建设运行的国家法律数据库，提供越南法律法规完整准确信息）——
+  **无显式开放许可证声明**，属官方库而未声明重授权利，如实登载待拍板（§8）。
 
 ## 8. 明确不做 / 待拍板
 
 - **不做**：相关性重排、语义检索（全局纪律）；层级由 UI 文案改写（层级名仅
-  技术标识，显示取越文原文）；正文清洗（照录原文 HTML）。
-- **待拍板**：
-  1. 地方清单 116,913 条是否跑满（≈100h+ 限速），还是先收中央 58,045；
-  2. VBHC / TTLT_TW / Lu 三个来源 code 变体的归类（Lu 疑即 VN法律同名变体，
-     不猜，等拍板扩映射表）；
-  3. 26 页 `initialDoc:null` 空壳的补录路径（来源站是否仍有等价页面）；
-  4. license/出典记载：vbpl.vn 站内数据开放声明**未核实**，收录条目的出典
-     标注口径待定；
-  5. 同日废止/失效状态（effstatus）在库内的呈现方式。
+  技术标识，显示取越文原文）；正文清洗（照录原文 HTML）；空壳页不猜补录。
+- **已拍板**：
+  1. 全量跑满（中央 58,045 + 地方 116,913，≈100h+ 限速后台续跑）；
+  2. code 变体归类见 §5/§7.5（Lu→VN法律、TTLT_TW→VN联合通报、VBHC→VN行政文书
+     v20）；
+  3. 空壳页补采路径见 §7.6。
+- **仍待拍板**：
+  1. 同日废止/失效状态（effstatus）在库内的呈现方式；
+  2. 出典标注口径：站点无显式开放许可证声明（§7.6 实查），是否按
+     「机关原文 + URL + 文号原文」固定出典式待拍板。
