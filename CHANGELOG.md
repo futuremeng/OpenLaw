@@ -4,6 +4,19 @@
 
 ## Unreleased
 
+- feat(us): US 法域 ECFR part 级解析入库——`parse/ecfr.go` 新增
+  `ECFRPartSlices`（带字节偏移的 part 定位）、`ParseECFRPart`、
+  `ExtractFRDates`、`ECFRTitleCheck`；`ingest/ecfrimport.go` 按 part 成法：
+  同号组预扫描分桶 → HEAD 细编号细分 → `(CONTINUED)` 分段并入 →
+  章级括注（law_id 缀 `_cN`、法名括注章 HEAD 原文）→ law_id 终检 →
+  组合并导入，源码证据裁决、不可裁决 conflict fail-closed，台账恒等式
+  Parts==ΣCounts；law=part、effect_level 一律「联邦规章」、生效日取注记
+  FR 引用 ≤今日 最新日期（未来注记只入 notes）、注记照录原文、一律
+  pending；CLI `openlaw-us -ingest-ecfr`（复用 -dry-run，同一 runner，默认
+  离线）。实跑 8,258 法 / 230,271 条入库（台账 9,708 = ok 8,258 + merged 32
+  + skip_reserved 1,344 + skip_no_date 53 + skip_empty 19 + skip_noname 2，
+  conflict 0、failed 0；幂等复跑 imported 0）；测试
+  `ingest/ecfrimport_test.go`（离线夹具）。细则见 docs/sources-us.md §5。
 - feat(us): US 法域 ECFR 现行版全量留证——govinfo 通道从清单骨架升级为
   两级留证链路（`FetchTitleSitemap` title 清单 + `FetchPackage` 现行包，
   Range 断点续传 `.part` 保进度、写完改名正证；runner

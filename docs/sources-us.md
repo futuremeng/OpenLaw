@@ -66,7 +66,21 @@
 2. 联邦法律 → govinfo COMPS = Statute Compilations（beta，格式观察期，
    集合名订正见 §1）；USCODE 批量旁路若出现再切换。
 3. 行政命令 → govinfo FR/PPP 批量（后续）。
-4. 留证链路已实装两级（`openlaw-us -collection ECFR` 清单模式；
+4. ECFR **part 级解析入库已实施并实跑**（2026-12-01，`openlaw-us -ingest-ecfr -data data`，
+   默认离线，`-dry-run` 试采）：law=part（`us_ecfr_tNN_pX`），effect_level 一律
+   **联邦规章**，生效日取 part 注记（SOURCE/CITA）FR 引用中 ≤今日 的最新日期，
+   未来生效注记只入 notes 不取为生效日；注记照录原文；新条目一律 pending。
+   同号 part 冲突按**源码证据裁决、绝不先到先得**：HEAD 细编号（如 PART 101-1）
+   各自成法 → `(CONTINUED)` 分段并入同一法 → 章级括注（law_id 缀 `_cN`、法名括注
+   章 HEAD 原文）→ 仍不可裁决即 conflict fail-closed 拒绝入库。实数：Parts 台账
+   9,708 = 入库 ok 8,258（230,271 条）+ merged 32（分段并入成员）+ skip_reserved
+   1,344（[RESERVED] 占位）+ skip_no_date 53 + skip_empty 19 + skip_noname 2；
+   conflict 0、failed 0；幂等复跑 imported 0、skip_dup_db 8,290。章级括注终版仅
+   1 条：40 CFR part 52 跨卷（CHAPTER I/II 平行各成一行 `…_p52` / `…_p52_c1`，
+   法名括注章 HEAD 原文）；part 外附录（22 章级 APPENDIX、
+   602 CHAPTER）只如实上报不成法。留证与解析共用同一 runner 纪律，
+   provenance 逐法落 `data/provenance/<doc_id>.json`。
+5. 留证链路已实装两级（`openlaw-us -collection ECFR` 清单模式；
    `-bulk` 留证模式：集合清单 → 逐 title 拉 title 清单 → 逐包下载现行 XML，
    落 `incoming/us/<COL>/`；留证存在即复用（不请求不写痕），单点失败不停摆、
    中断 = partial 如实，重跑自动补缺口）。大包实测经代理链路速度不稳定，
@@ -74,5 +88,5 @@
    40MB 级包实测需 ≥10 分钟预算）。全文解析入库已开通（写路径从严，
    带真实链路测试）：`openlaw-us -ingest <批量包解出的 USLM XML> -doc-id … -effective …`，
    新条目一律待复核（见 design-multi-jurisdiction.md §6）。
-5. 限速 ≥2s/请求、robots 前置 fail-closed、原始响应落 `incoming/` 留证、
+6. 限速 ≥2s/请求、robots 前置 fail-closed、原始响应落 `incoming/` 留证、
    每次访问进 import_log——与中国/欧盟通道同一纪律。

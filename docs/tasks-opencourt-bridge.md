@@ -1076,7 +1076,35 @@ P3（发布闸口，design §7/§10）：
   docs/sources-us.md §1；集合名订正 COMPS 收录、SCD（最高法院裁判文书，
   归 LocalCases）剔除，钉住测试 TestUSGovinfoGuards。
 - 未入库：US 库内仍 0 法——ECFR 包解析入库属写路径，law 粒度（part/section）
-  、效力等级映射、生效日期来源待拍板后实施（带真实链路测试）。
+  、效力等级映射、生效日期来源待拍板后实施（带真实链路测试）。（同日已拍板
+  并实施，见下节。）
+
+## 阶段进展 · US 法域 ECFR part 级解析入库（2026-12-01）
+
+- 口径拍板：law=part（`us_ecfr_tNN_pX`）、effect_level 一律「联邦规章」、
+  生效日取 part 注记（SOURCE/CITA）FR 引用 ≤今日 的最新日期（未来生效注记
+  只入 notes）、注记照录原文、一律 pending。同号 part 冲突按源码证据裁决、
+  绝不先到先得：HEAD 细编号（如 PART 101-1）各自成法 → `(CONTINUED)` 分段
+  并入同一法 → 章级括注（law_id 缀 `_cN`、法名括注章 HEAD 原文）→
+  仍不可裁决即 conflict fail-closed 拒入。
+- 实收：8,258 法 / 230,271 条 pending 入库（jurisdiction 全 US、
+  effect_level 全「联邦规章」、lang eng，FTS 与 article 表一致、integrity ok）；
+  Parts 台账 9,708 = ok 8,258 + merged 32 + skip_reserved 1,344（[RESERVED] 占位）
+  + skip_no_date 53 + skip_empty 19 + skip_noname 2，conflict 0、failed 0；
+  幂等复跑 imported 0、skip_dup_db 8,290，台账恒等式不变。
+- 坑账：章级括注终版仅 1 条（40 CFR part 52 跨 CHAPTER I/II，`_p52`/`_p52_c1`）；
+  26 CFR part 1 的 15 个 `(CONTINUED)` 分段并入同一法（3,780 条，notes 披露）；
+  t15/t24 各一个 N/HEAD 皆空的壳报 skip_noname；part 外附录（22 章级 APPENDIX、
+  602 CHAPTER）只如实上报不成法；无日期 53 个多为 [RESERVED]/XXX。细则入
+  docs/sources-us.md §5。
+- 实现：`parse/ecfr.go`（ECFRPartSlices 带偏移定位、ParseECFRPart、
+  ExtractFRDates、ECFRTitleCheck）+ `ingest/ecfrimport.go`（预扫描分桶 → HEAD
+  细分 → 分段并入 → 章级括注 → law_id 终检 → 组合并导入，台账恒等式
+  Parts==ΣCounts）+ CLI `openlaw-us -ingest-ecfr`（复用 -dry-run 试采，同一
+  代码路径，默认离线）；provenance 逐法落 `data/provenance/<doc_id>.json`。
+  测试 `ingest/ecfrimport_test.go`（TestRunECFRIngest / …DryRun /
+  …TitleMismatch，夹具含 HEAD 细分、CONTINUED、跨章平行、同号附录、无名空壳，
+  离线可跑）。
 
 ## 明确不在本清单内（不扩散）
 
