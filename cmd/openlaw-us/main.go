@@ -11,6 +11,9 @@
 //     title 清单并下载现行 XML 包落 incoming/us/<COL>/；单点失败不停摆，
 //     中断 = partial 如实保留已留证部分。同样与桌面端共用库层 runner
 //     （ingest.RunUSBulkEvidence）。
+//   - ECFR 入库（-ingest-ecfr）：读 incoming/us/ECFR/ 现行包，逐 part 解析入库
+//     （law=part、效力等级「联邦规章」、生效日取注记 FR 引用 ≤今日 最新日期，
+//     一律 pending）；默认离线，同一库层 runner（ingest.RunECFRIngest）。
 package main
 
 import (
@@ -37,6 +40,8 @@ func main() {
 		timeout    = flag.Duration("timeout", 30*time.Second, "单次请求超时")
 		delay      = flag.Duration("delay", 2*time.Second, "请求间隔（礼貌限速，不得低于 2s）")
 		asJSON     = flag.Bool("json", false, "以 JSON 输出结果")
+		// ECFR 批量入库（part 级解析入库，读 incoming/us/ECFR/ 留证包，默认离线）。
+		ingestECFR = flag.Bool("ingest-ecfr", false, "ECFR 批量入库：逐包逐 part 解析入库（law=part，效力等级「联邦规章」，一律待复核）")
 		// 全文模式（USLM 解析入库）。
 		ingestPath  = flag.String("ingest", "", "全文模式：批量包解出的 USLM XML 文件路径")
 		docID       = flag.String("doc-id", "", "全文模式：条目编号（如 us_ecfr_title12_2025）")
@@ -70,6 +75,68 @@ func main() {
 		fatal(err)
 	}
 	defer db.Close()
+
+	if *ingestECFR {
+		rep, err := ingest.RunECFRIngest(*dataDir, db, ingest.ECFRIngestOptions{DryRun: *dryRun})
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			if err := enc.Encode(rep); err != nil {
+				fatal(err)
+			}
+			return
+		}
+		fmt.Printf("留证包    %d 个，part 切片 %d 个\n", rep.Packages, rep.Parts)
+		if rep.DryRun {
+			fmt.Printf("dry-run   应入库 %d 法（条文 %d 条），未入库（去掉 -dry-run 执行导入）\n", rep.Counts["dry_run"], rep.Articles)
+		} else {
+			fmt.Printf("入库      %d 法（条文 %d 条）\n", rep.Imported, rep.Articles)
+		}
+		fmt.Printf("跳过      占位 %d / 空壳 %d / 解不出生效日 %d / 库内已存在 %d / 无名空壳 %d\n",
+			rep.Counts["skip_reserved"], rep.Counts["skip_empty"], rep.Counts["skip_no_date"], rep.Counts["skip_dup_db"], rep.Counts["skip_noname"])
+		if rep.Counts["merged"] > 0 {
+			fmt.Printf("分段并入  %d 个原文片段已并入所属法（源码分段/重复印刷，notes 逐法披露）\n", rep.Counts["merged"])
+		}
+		if rep.FutureNoteParts > 0 {
+			fmt.Printf("未来生效注记 %d 个 part（生效日取 ≤今日 最新，注记照录原文）\n", rep.FutureNoteParts)
+		}
+		if len(rep.Failed) > 0 {
+			fmt.Printf("失败      %d（partial，逐条列明，全量见 -json）\n", len(rep.Failed))
+			printECFRItems(rep.Failed)
+		}
+		if len(rep.SkippedNoName) > 0 {
+			fmt.Printf("N/HEAD 原文皆空的结构性空壳 %d（不造名，NODE 定位转人工，全量见 -json）：\n", len(rep.SkippedNoName))
+			printECFRItems(rep.SkippedNoName)
+		}
+		if len(rep.SkippedNoDate) > 0 {
+			fmt.Printf("解不出生效日 %d（逐条，全量见 -json）：\n", len(rep.SkippedNoDate))
+			printECFRItems(rep.SkippedNoDate)
+		}
+		if len(rep.Conflicts) > 0 {
+			fmt.Printf("law_id 冲突 %d（未入库，转人工，全量见 -json）：\n", len(rep.Conflicts))
+			printECFRItems(rep.Conflicts)
+		}
+		if len(rep.OrphanAppendix) > 0 {
+			fmt.Printf("part 外章级附录 %d 项（按拍板粒度不成法，转人工核对，全量见 -json）：\n", len(rep.OrphanAppendix))
+			shown := rep.OrphanAppendix
+			if len(shown) > 20 {
+				shown = shown[:20]
+			}
+			for _, a := range shown {
+				fmt.Printf("  %s: %s\n", a.File, a.Ref)
+			}
+			if len(shown) < len(rep.OrphanAppendix) {
+				fmt.Printf("  …其余 %d 项见 -json\n", len(rep.OrphanAppendix)-len(shown))
+			}
+		}
+		if !rep.DryRun {
+			fmt.Println("说明：新条目一律待复核——请在界面或 openlaw confirm 复核落判。")
+		}
+		return
+	}
 
 	if *ingestPath != "" {
 		if *docID == "" {
@@ -178,4 +245,18 @@ func main() {
 func fatal(err error) {
 	fmt.Fprintln(os.Stderr, "openlaw-us:", err)
 	os.Exit(1)
+}
+
+// printECFRItems 逐条清单只展示前 20 条，全量走 -json 报告。
+func printECFRItems(items []ingest.ECFRPartResult) {
+	shown := items
+	if len(shown) > 20 {
+		shown = shown[:20]
+	}
+	for _, s := range shown {
+		fmt.Printf("  %s: %s\n", s.LawID, s.Reason)
+	}
+	if len(shown) < len(items) {
+		fmt.Printf("  …其余 %d 条见 -json\n", len(items)-len(shown))
+	}
 }
