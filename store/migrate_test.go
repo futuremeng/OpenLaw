@@ -2,6 +2,7 @@ package store
 
 import (
 	"database/sql"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -1326,6 +1327,126 @@ func TestMigrateV20ToV21(t *testing.T) {
 	defer db3.Close()
 	var n int
 	if err := db3.QueryRow(`SELECT COUNT(*) FROM law_version`).Scan(&n); err != nil || n != 2 {
+		t.Fatalf("幂等打开不得动数据: %d %v", n, err)
+	}
+}
+
+// v21LawDDL v21 形态的 law 表（列与 v22 完全一致，仅 effect_level CHECK 无 NMPA 四类；
+// v21 未重建 law，此 DDL 即 v20 形态枚举）——用于把当前库降级成真实 v21 语料形态，
+// 验证 upgradeToV22 十二步重建链路。
+const v21LawDDL = `CREATE TABLE law_old (
+  law_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  short_name TEXT,
+  issuer TEXT,
+  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規','TW條約協定','HK主法例','HK附屬法例','HK文件','JP憲法','JP法律','JP政令','JP勅令','JP府省令','JP規則','VN宪法','VN法典','VN法律','VN法令','VN决议','VN政令','VN决定','VN指示','VN通报','VN联合通报','VN合并文本','VN公函','VN行政文书')),
+  is_local INTEGER NOT NULL DEFAULT 0,
+  remark TEXT,
+  eli TEXT,
+  celex TEXT,
+  jurisdiction TEXT,
+  region_code TEXT,
+  region_source TEXT,
+  region_rule TEXT,
+  region_reviewer TEXT,
+  region_reviewed_at TEXT,
+  subject_code TEXT,
+  subject_source TEXT,
+  subject_rule TEXT,
+  subject_reviewer TEXT,
+  subject_reviewed_at TEXT,
+  doc_form TEXT,
+  group_code TEXT
+)`
+
+// TestMigrateV21ToV22 v21 库自动升级：十二步重建 law 保数据，旧 CHECK 拒 NMPA 四类而
+// 仍接受既有 CN 级，迁移后可写（拍板 2026-12-02，docs/sources-nmpa.md §4；v19→v20 先例
+// 同款降级构造）。
+func TestMigrateV21ToV22(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "openlaw.db")
+	db, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`
+		INSERT INTO law(law_id,name,issuer,effect_level,jurisdiction,group_code)
+			VALUES('law_cn21','中华人民共和国药品管理法实施条例',NULL,'行政法规','CN','g1');
+		INSERT INTO document(doc_id,file_name,file_path,file_size,sha256,hash_computed_at)
+			VALUES('doc_n1','n1.md','md/n1.md',1,'aa','2026-01-01T00:00:00Z');
+	`); err != nil {
+		db.Close()
+		t.Fatalf("构造存量失败: %v", err)
+	}
+	if _, err := db.Exec(`DROP VIEW law_status; PRAGMA foreign_keys=OFF;` + v21LawDDL + `;
+		INSERT INTO law_old SELECT law_id,name,short_name,issuer,effect_level,is_local,remark,eli,celex,
+			jurisdiction,region_code,region_source,region_rule,region_reviewer,region_reviewed_at,
+			subject_code,subject_source,subject_rule,subject_reviewer,subject_reviewed_at,doc_form,group_code
+			FROM law;
+		DROP TABLE law;
+		ALTER TABLE law_old RENAME TO law;
+		PRAGMA foreign_keys=ON;
+		UPDATE meta SET value='21' WHERE key='schema_version';
+	`); err != nil {
+		db.Close()
+		t.Fatalf("构造 v21 形态失败: %v", err)
+	}
+	// 旧 CHECK 必须拒征求意见稿而仍接受既有 CN 级（证明降级构造真实有效）。
+	if _, err := db.Exec(`INSERT INTO law(law_id,name,effect_level) VALUES('law_nmpa_bad','医疗器械注册管理征求意见稿','征求意见稿')`); err == nil {
+		db.Close()
+		t.Fatal("v21 形态不应接受征求意见稿——构造失效")
+	}
+	if _, err := db.Exec(`INSERT INTO law(law_id,name,effect_level) VALUES('law_cn_ok','某某部门公告','司法解释')`); err != nil {
+		db.Close()
+		t.Fatalf("v21 形态应仍接受既有 CN 级: %v", err)
+	}
+	if _, err := db.Exec(`DELETE FROM law WHERE law_id='law_cn_ok'`); err != nil {
+		db.Close()
+		t.Fatal(err)
+	}
+	db.Close()
+
+	db2, err := Open(path)
+	if err != nil {
+		t.Fatalf("v21→v22 迁移失败: %v", err)
+	}
+	defer db2.Close()
+	if got := getVersion(t, path); got != SchemaVersion {
+		t.Fatalf("schema_version 应为 %s，实际 %s", SchemaVersion, got)
+	}
+	// 四类均可写（NMPA 全生命周期：征求意见→正式→废止解读链路）。
+	for i, lvl := range []string{"规范性文件", "公告通告", "政策解读", "征求意见稿"} {
+		if _, err := db2.Exec(`INSERT INTO law(law_id,name,issuer,effect_level,jurisdiction) VALUES(?,'NMPA 测试条目','国家药监局',?,'CN')`,
+			fmt.Sprintf("law_nmpa%d", i), lvl); err != nil {
+			t.Fatalf("迁移后 %q 枚举必须可写: %v", lvl, err)
+		}
+	}
+	if _, err := db2.Exec(`INSERT INTO law(law_id,name,effect_level) VALUES('law_nmpa_bad2','臆造条目','公示')`); err == nil {
+		t.Error("臆造写法不得撞进枚举")
+	}
+	var gc, jl string
+	if err := db2.QueryRow(`SELECT group_code, jurisdiction FROM law WHERE law_id='law_cn21'`).Scan(&gc, &jl); err != nil {
+		t.Fatal(err)
+	}
+	if gc != "g1" || jl != "CN" {
+		t.Errorf("存量列迁移后失真: group_code=%q jurisdiction=%q", gc, jl)
+	}
+	var raw string
+	if err := db2.QueryRow(`SELECT value FROM meta WHERE key='migration_report'`).Scan(&raw); err != nil {
+		t.Fatalf("应留迁移报告: %v", err)
+	}
+	if !strings.Contains(raw, `"from":"21"`) {
+		t.Errorf("迁移报告应注明 From=21: %s", raw)
+	}
+	// 幂等：重复打开不得再动数据。
+	db2.Close()
+	db3, err := Open(path)
+	if err != nil {
+		t.Fatalf("幂等打开失败: %v", err)
+	}
+	defer db3.Close()
+	var n int
+	if err := db3.QueryRow(`SELECT COUNT(*) FROM law`).Scan(&n); err != nil || n != 5 {
 		t.Fatalf("幂等打开不得动数据: %d %v", n, err)
 	}
 }

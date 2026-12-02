@@ -70,6 +70,11 @@ func DeriveJurisdiction(effectLevel string) string {
 	// v20 加 VN行政文书（来源自置非规范文件树 VBHC，§5/§7.5，TW行政規則同口径）。
 	case "VN宪法", "VN法典", "VN法律", "VN法令", "VN决议", "VN政令", "VN决定", "VN指示", "VN通报", "VN联合通报", "VN合并文本", "VN公函", "VN行政文书":
 		return "VN"
+	// v22：NMPA 通道新增 CN 四级（docs/sources-nmpa.md §4 拍板 2026-12-02：全生命周期——
+	// 征求意见稿→现行→废止，政策解读也收）。栏目自署照录，无撞值不加前缀（同 CN 既有各级）；
+	// 公文详情页面包屑自署即规范性文件，不另设「公文」取值。
+	case "规范性文件", "公告通告", "政策解读", "征求意见稿":
+		return "CN"
 	default:
 		return ""
 	}
@@ -99,6 +104,9 @@ var nationalEffectLevels = map[string]bool{
 	"VN决定": true, "VN指示": true, "VN通报": true, "VN联合通报": true, "VN合并文本": true, "VN公函": true,
 	// v20：VN行政文书同口径不进地域列（docs/sources-vn.md §7.5）。
 	"VN行政文书": true,
+	// v22：NMPA 四类（docs/sources-nmpa.md §4）：中央机关栏目自署，名称开头地名永不
+	// 触发地域规则（若日后 CN 通道收录地方规范性文件，此护栏再议）。
+	"规范性文件": true, "公告通告": true, "政策解读": true, "征求意见稿": true,
 }
 
 // RegionMarker 地域标引执行器（库层）。

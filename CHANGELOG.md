@@ -4,6 +4,17 @@
 
 ## Unreleased
 
+- feat(store): schema **v22**——law.effect_level 加法式扩 CN 四值 规范性文件/
+  公告通告/政策解读/征求意见稿（NMPA 全生命周期拍板 2026-12-02，十二步重建
+  law 照 v15–v21 先例，迁移前自动备份；SchemaMin 不变）。四值入
+  DeriveJurisdiction → CN 与 nationalEffectLevels 护栏（中央机关栏目自署，
+  不进地域列；公文不另设，面包屑自署即规范性文件）。新增
+  TestMigrateV21ToV22 降级构造迁移测试与 TestDeriveJurisdictionNMPA 护栏
+  测试；真实库迁移已实跑（meta 留痕 from=21→to=22，备份
+  openlaw-v21-20261202T080722Z.db）。NMPA 拍板与通道方案落账
+  sources-nmpa §4/§5：已废止也收、征求意见也收（v14 沿革组关联正式版）、
+  政策解读也收；datasearch 数据服务库不采暂不动；公告通告全收为推定
+  待确认。通道代码（BrowserOS list runner）体量另轮；本轮未采一件。
 - docs(sources): NMPA 来源实查入档（用户指定 URL，真实浏览器）——
   法律/行政法规/部门规章已覆盖；缺口=行政规范性文件≈100 件（CN 层级枚举
   无此档）+公文≈3,100+公告通告≈2.6 万条多非规范+解读/数据服务范围外；

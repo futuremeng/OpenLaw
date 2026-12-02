@@ -334,3 +334,29 @@ func TestDeriveJurisdictionJP(t *testing.T) {
 		t.Errorf("JP 条目不得产生区划码建议: %q", c.Code)
 	}
 }
+
+// TestDeriveJurisdictionNMPA v22：NMPA 四类（栏目自署照录，docs/sources-nmpa.md §4
+// 拍板 2026-12-02：全生命周期）推导 CN，并进入 nationalEffectLevels 护栏——NMPA 为
+// 中央机关，名称开头的地名永不触发地域规则。枚举外臆造写法不得瞎猜法域。
+func TestDeriveJurisdictionNMPA(t *testing.T) {
+	for _, lvl := range []string{"规范性文件", "公告通告", "政策解读", "征求意见稿"} {
+		if got := DeriveJurisdiction(lvl); got != "CN" {
+			t.Errorf("DeriveJurisdiction(%q) = %q, want CN", lvl, got)
+		}
+		if !nationalEffectLevels[lvl] {
+			t.Errorf("%q 必须进 nationalEffectLevels 护栏", lvl)
+		}
+	}
+	if got := DeriveJurisdiction("公示"); got != "" {
+		t.Errorf("枚举外臆造取值不得瞎猜: %q", got)
+	}
+	// 护栏实证：公告通告 + 名称以「北京市」开头仍走 national（NMPA 中央机关自署，
+	// 名称开头地名不是地域归属）。
+	c := &RegionCandidate{Name: "北京市药品采购测试公告", EffectLevel: "公告通告"}
+	if bucket := classify(c, "", ""); bucket != "national" {
+		t.Errorf("NMPA 层级必须走 national 护栏: bucket=%q note=%q", bucket, c.Note)
+	}
+	if c.Code != "" {
+		t.Errorf("NMPA 条目不得产生区划码建议: %q", c.Code)
+	}
+}
