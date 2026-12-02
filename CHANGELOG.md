@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+- docs(sources): CrossGov 子通道二轮实查订正——swagger v1 实拉仅 Ch/En×Law/Order
+  四端点，无 CrossGov 供给；robots.txt 全站 Disallow，CrossGov.aspx 在禁爬区而
+  详情页 LawAll.aspx 在 Allow 区；通道缺口定案为 pcode 清单+层级 manifest，照
+  Y 系列先例走真实浏览器人工枚举（本会话浏览器通道未连接，人工环节挂起），
+  代码未动（sources-tw §7.6）。另 VN 采加入库续批：新入库 688（库内 vn 2,953），
+  failed 47（空壳瞬时态）与新地方切片 skip_unknown_type 15 按「判不了的先留着」
+  转人工。
 - feat(store): schema v21——law_version 时效 CHECK 放宽为 expire_date >= effective_date，
   允许同日零区间 [X,X)（用户拍板 A 案 2026-12-02：同日废止「废止时间落到条上」，
   零区间如实入库，sources-tw.md §7.6 / sources-vn.md §8）。十二步重建照 v15–v20 先例、

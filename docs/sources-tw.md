@@ -402,6 +402,19 @@ pcode 法规详情页 **11,818** 为清单口径，其余 5,041 条为 `/News/Ne
      单位树——无空词全量枚举口，属各机关法规网页的跨机关汇聚检索而非批量
      供给；通道实施需先定清单枚举方案（按机关轴逐单位检索枚举的可行性与
      限速成本），再按本通道先例走留证→解析→入库三段，本轮未动代码。
+- **CrossGov 子通道实查订正（2026-12-02 二轮，用户「继续」）**：
+  1. 批量供给面：swagger v1 实拉仅 Ch/En × Law/Order 四端点，**无 CrossGov
+     供给**（上条「spec 列两个端点」订正为四个，新增的是英文 Law/Order，
+     仍不覆盖行政規則）。
+  2. robots 实拉：全站 `Disallow: /`，Allow 例外仅 NewsDetail/LawAll/
+     SearchEngineSitemap——**CrossGov.aspx 在 Disallow 区**，程序化抓取
+     按 robots 前置 fail-closed 不可行；但**详情页 LawAll.aspx 在 Allow
+     区**，拿到 pcode 后留证入库链路可整段复用。
+  3. 通道缺口定案：唯一缺的是行政規則/地方法規 pcode 清单与其层级自署
+     manifest。先例照 Y 系列（條約協定）：真实浏览器人工浏览枚举→清单文件
+     入仓（data/tw_agree_pcodes.txt 同款）→现有 fetch/ingest 路由→层级按
+     页面自署类别照录，判不出 fail-closed。本会话浏览器通道（BrowserOS）
+     未连接，人工枚举环节挂起待用户环境就绪；本轮未动代码。
 
 ## 8. 明确不做（本通道范围外）
 
