@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+- docs(sources): NMPA 来源实查入档（用户指定 URL，真实浏览器）——
+  法律/行政法规/部门规章已覆盖；缺口=行政规范性文件≈100 件（CN 层级枚举
+  无此档）+公文≈3,100+公告通告≈2.6 万条多非规范+解读/数据服务范围外；
+  robots.txt 实返 403（WAF）程序化路径 fail-closed，适用 govlist BrowserOS
+  先例；nbmgzh 与库内药监令差额待对账；四项待拍板 sources-nmpa §4，
+  未动代码未采一件。
 - feat(ingest): VN CThi 归级——实查源页 docType 自署 name「Chỉ thị」/
   parentCode「VBQPPL」与既有级 VN指示（CT）同源，照 §7.5 归既有级先例在
   VNEffectLevels 加 code 映射一行，枚举值已存无需 schema 重建（用户拍板
