@@ -85,6 +85,10 @@ var VNEffectLevels = map[string]string{
 	"Lu":      "VN法律",
 	"TTLT_TW": "VN联合通报",
 	"VBHC":    "VN行政文书",
+	// CThi 实查（docs/sources-vn.md §7.7）：自署名「Chỉ thị」与 CT 同级同源，
+	// 来源置于 VBQPPL 规范树（parentCode VBQPPL），照 Lu/TTLT_TW 先例归既有级，
+	// 无需 schema 扩枚举。
+	"CThi": "VN指示",
 }
 
 // vnTestBase 仅测试注入 httptest 基址（回环），生产恒留空 = VNBase。RunVNHarvest 的

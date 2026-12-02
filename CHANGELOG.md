@@ -4,6 +4,16 @@
 
 ## Unreleased
 
+- feat(ingest): VN CThi 归级——实查源页 docType 自署 name「Chỉ thị」/
+  parentCode「VBQPPL」与既有级 VN指示（CT）同源，照 §7.5 归既有级先例在
+  VNEffectLevels 加 code 映射一行，枚举值已存无需 schema 重建（用户拍板
+  「照 v20 先例加法扩枚举」，v20 实为无同级才设新级，已如实记录差异）；
+  映射表规模测试同步。实装台账：pages 4,360=新入库 153+既有 4,113+转人工
+  88+未定型 6 恒等式相符，CThi 48 件全部入库，库内 vn 终态 4,266；新小块
+  变体 L-CTN/LVBM-TTLB/NQLT 共 6 件照登留人工（sources-vn §7.7）。另 TW
+  data.gov.tw a 案逐个开验收口：法务部资讯处目录无行政規則/地方法規带
+  pcode 批量清单，转 b 案预实查：glrs.moi.gov.tw 本机直连拒绝需代理出口
+  复测（sources-tw §7.6）。
 - docs(sources): CrossGov 子通道三轮实查订正（BrowserOS neo 真实浏览器人工浏览，
   无程序化抓取）——CrossGov.aspx 结果页为按机关计数的关键词全文命中清单，
   链接指向各机关法规共用系统及 StockPage 缓存副本，非 pcode/LawAll 详情面；

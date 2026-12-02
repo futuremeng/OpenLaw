@@ -177,11 +177,21 @@ ld+json 只补空缺。
   （司法部建设运行的国家法律数据库，提供越南法律法规完整准确信息）——
   **无显式开放许可证声明**，属官方库而未声明重授权利，如实登载待拍板（§8）。
 
-### 7.7 code 新变体 CThi 整批留人工（2026-12-02 续批）
+### 7.7 code 变体 CThi 归级实装与新一批小块变体留人工（2026-12-02）
 
-- 续批台账 skip_unknown_type 48 件全部为 docType.code「CThi」——按「成规模新
-  code 变体先问再扩 VNEffectLevels」纪律整批 fail-closed 留人工队列，未擅扩
-  枚举（扩枚举需 schema 十二步重建）；归级待拍板后再走 -ingest 重放。
+- CThi 实查：来源详情页 initialDoc.docType 自署 `name「Chỉ thị」/
+  code「CThi」/parentCode「VBQPPL」`——自署名与既有 code CT（VN指示）同源，
+  来源置于规范文件树；照 §7.5 Lu/TTLT_TW 先例（自署名与既有级同源→归既有级）
+  归 VN指示。用户拍板「schema 加法扩枚举照 v20 先例」——实装发现枚举值
+  VN指示已存在（v19 既有，v20 是 VBHC 无同级才设新级的先例），故按归既有级
+  处理：仅 VNEffectLevels 加 code 映射一行，**无需 schema 十二步重建**，
+  映射表规模门禁测试同步；非绕过拍板而是先例的另一支。
+- 实装后台账（同库重放）：pages 4,360 = imported 153 + skip_dup_db 4,113 +
+  failed 88 + skip_unknown_type 6，恒等式相符；CThi 48 件全部入库，库内
+  VN指示 51 件（含原 CT 3 件），库内 VN 终态 **4,266**。
+- skip_unknown_type 余 6 件为三个新小块变体 L-CTN×1、LVBM-TTLB×2、NQLT×3，
+  未成规模且无先例可依，按「判不了的先留着」照登留人工；failed 88 = 85 件
+  PageID 为空（空壳瞬时态）+ 3 件条文写入约束失败已回滚，均 fail-closed 留人工。
 
 ## 8. 明确不做 / 待拍板
 

@@ -1190,6 +1190,21 @@ P3（发布闸口，design §7/§10）：
   48 件全部为 docType.code「CThi」新变体——按「来源自署扩枚举须先问」纪律不擅扩
   VNEffectLevels，整批留人工队列待拍板。
 
+## 阶段进展 · CThi 归级实装与 data.gov.tw 开验收口（2026-12-02）
+
+- VN CThi 拍板落地：用户拍板「schema 加法扩枚举照 v20 先例」；实查源页
+  docType 自署 name「Chỉ thị」/parentCode「VBQPPL」，与既有级 VN指示（CT）
+  同源——枚举值已在（v19 既有），按 §7.5 归既有级先例仅加 code 映射一行，
+  无需 schema 重建（与拍板差异已如实记录 sources-vn §7.7）。实装后台账：
+  pages 4,360 = 新入库 153 + 既有 4,113 + 转人工 88 + 未定型 6 恒等式相符；
+  CThi 48 件全部入库，库内 VN 终态 **4,266**（VN指示 51）。新小块变体
+  L-CTN×1、LVBM-TTLB×2、NQLT×3 未成规模照登留人工。
+- TW data.gov.tw a 案逐个开验收口：法务部资讯处目录法规类仅中英文法律/命令
+  四 dump（与 swagger 同供给）与机关端领用清单，无行政規則/地方法規带 pcode
+  批量清单——a 案穷尽；b 案主供给面 glrs.moi.gov.tw 本机直连拒绝（真实
+  浏览器亦拒，疑地域限制），需代理出口复测后再定方案，robots 未能预检
+  （sources-tw §7.6 三轮订正）。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。
