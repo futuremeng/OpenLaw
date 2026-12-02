@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+- docs(sources): 2026-12-02 用户拍板四项落账——① TW 同日废止 3,410 条废止时间
+  落到条文记录（页面原文照录，不建「沿革」新解析面；law 级零区间表示待细则
+  确认后落地，落地前队列维持现状）；② TW 行政規則/地方法規开 CrossGov 子通道
+  （实查 CrossGov.aspx：检索词必填、无空词全量枚举口，通道实施前先定机关轴
+  枚举方案，本轮未动代码）；③ VN 出典口径：无显式开放许可证声明不阻断入库，
+  按「机关原文 + URL + 文号原文」固定出典式如实登载（入库侧已具备）；
+  ④ VN/TW 机器判不了队列（VN 32 件、TW fail-closed 4,105 中未拍板项）先留着。
+  VN 全量采集 `-harvest=all` 已后台续跑。详见 sources-tw.md §7.6/§8、
+  sources-vn.md §8、tasks-opencourt-bridge.md 阶段进展。
 - feat(vn): VN 法域通道骨架（schema v19，用户拍板 2026-11-30：都收，无协议
   拒绝的都可采；层级按来源 docType.code 自行归类）——effect_level 新增 VN 十二级
   带前缀技术标识；解析器 `openlaw-parse/vn-0.1`（parse/vn.go，RSC initialDoc 主源 +
