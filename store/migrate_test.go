@@ -1220,3 +1220,112 @@ func TestMigrateV19ToV20(t *testing.T) {
 		t.Errorf("迁移报告应注明 From=19: %s", raw)
 	}
 }
+
+// v20VersionDDL v20 形态的 law_version 表（列与 v21 完全一致，仅时效 CHECK 仍是严格
+// 晚于）——用于把当前库降级成真实 v20 语料形态，验证 upgradeToV21 十二步重建链路。
+const v20VersionDDL = `CREATE TABLE law_version_old (
+  version_id TEXT PRIMARY KEY,
+  law_id TEXT NOT NULL REFERENCES law(law_id),
+  version_no TEXT NOT NULL,
+  effective_date TEXT NOT NULL,
+  expire_date TEXT,
+  doc_id TEXT NOT NULL REFERENCES document(doc_id),
+  is_gongbao INTEGER NOT NULL DEFAULT 0,
+  application_date TEXT,
+  lang TEXT NOT NULL DEFAULT 'zho',
+  version_stage TEXT NOT NULL DEFAULT '正式' CHECK (version_stage IN ('草案','正式','修订')),
+  UNIQUE (law_id, version_no),
+  CHECK (expire_date IS NULL OR expire_date > effective_date)
+)`
+
+// TestMigrateV20ToV21 v20 库自动升级：十二步重建 law_version 保数据、旧 CHECK 拒同日
+// 零区间而迁移后可写（拍板 2026-12-02，docs/sources-tw.md §7.6；v19→v20 先例同款
+// 降级构造）。
+func TestMigrateV20ToV21(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "openlaw.db")
+	db, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`
+		INSERT INTO law(law_id,name,jurisdiction) VALUES('law_sd','同日废止条例','TW');
+		INSERT INTO document(doc_id,file_name,file_path,file_size,sha256,hash_computed_at)
+			VALUES('doc_sd','sd.md','md/sd.md',1,'aa','2026-01-01T00:00:00Z');
+		INSERT INTO law_version(version_id,law_id,version_no,effective_date,expire_date,doc_id)
+			VALUES('v_sd','law_sd','20181031','2010-01-01','2018-10-31','doc_sd');
+	`); err != nil {
+		db.Close()
+		t.Fatalf("构造存量失败: %v", err)
+	}
+	if _, err := db.Exec(`DROP VIEW law_status; PRAGMA foreign_keys=OFF;` + v20VersionDDL + `;
+		INSERT INTO law_version_old SELECT version_id,law_id,version_no,effective_date,expire_date,
+			doc_id,is_gongbao,application_date,lang,version_stage FROM law_version;
+		DROP TABLE law_version;
+		ALTER TABLE law_version_old RENAME TO law_version;
+		PRAGMA foreign_keys=ON;
+		UPDATE meta SET value='20' WHERE key='schema_version';
+	`); err != nil {
+		db.Close()
+		t.Fatalf("构造 v20 形态失败: %v", err)
+	}
+	// 旧 CHECK 必须拒同日零区间而仍接受正常区间（证明降级构造真实有效）。
+	if _, err := db.Exec(`INSERT INTO law_version(version_id,law_id,version_no,effective_date,expire_date,doc_id)
+		VALUES('v_bad','law_sd','BAD','2018-10-31','2018-10-31','doc_sd')`); err == nil {
+		db.Close()
+		t.Fatal("v20 形态不应接受同日零区间——构造失效")
+	}
+	if _, err := db.Exec(`INSERT INTO law_version(version_id,law_id,version_no,effective_date,expire_date,doc_id)
+		VALUES('v_ok','law_sd','OK','2019-01-01','2020-01-01','doc_sd')`); err != nil {
+		db.Close()
+		t.Fatalf("v20 形态应仍接受正常区间: %v", err)
+	}
+	if _, err := db.Exec(`DELETE FROM law_version WHERE version_id='v_ok'`); err != nil {
+		db.Close()
+		t.Fatal(err)
+	}
+	db.Close()
+
+	db2, err := Open(path)
+	if err != nil {
+		t.Fatalf("v20→v21 迁移失败: %v", err)
+	}
+	defer db2.Close()
+	if got := getVersion(t, path); got != SchemaVersion {
+		t.Fatalf("schema_version 应为 %s，实际 %s", SchemaVersion, got)
+	}
+	if _, err := db2.Exec(`INSERT INTO law_version(version_id,law_id,version_no,effective_date,expire_date,doc_id)
+		VALUES('v_sd2','law_sd','V2','2018-10-31','2018-10-31','doc_sd')`); err != nil {
+		t.Fatalf("迁移后同日零区间必须可写: %v", err)
+	}
+	if _, err := db2.Exec(`INSERT INTO law_version(version_id,law_id,version_no,effective_date,expire_date,doc_id)
+		VALUES('v_bad2','law_sd','BAD2','2020-01-01','2019-01-01','doc_sd')`); err == nil {
+		t.Error("失效日早于生效日仍必须拒写入")
+	}
+	// 存量数据原样保留（十二步重建不得丢列）。
+	var eff, exp, stage string
+	if err := db2.QueryRow(`SELECT effective_date, expire_date, version_stage FROM law_version WHERE version_id='v_sd'`).Scan(&eff, &exp, &stage); err != nil {
+		t.Fatal(err)
+	}
+	if eff != "2010-01-01" || exp != "2018-10-31" || stage != "正式" {
+		t.Errorf("存量版本行迁移后失真: [%s,%s) %s", eff, exp, stage)
+	}
+	var raw string
+	if err := db2.QueryRow(`SELECT value FROM meta WHERE key='migration_report'`).Scan(&raw); err != nil {
+		t.Fatalf("应留迁移报告: %v", err)
+	}
+	if !strings.Contains(raw, `"from":"20"`) {
+		t.Errorf("迁移报告应注明 From=20: %s", raw)
+	}
+	// 幂等：重复打开不得再动数据。
+	db2.Close()
+	db3, err := Open(path)
+	if err != nil {
+		t.Fatalf("幂等打开失败: %v", err)
+	}
+	defer db3.Close()
+	var n int
+	if err := db3.QueryRow(`SELECT COUNT(*) FROM law_version`).Scan(&n); err != nil || n != 2 {
+		t.Fatalf("幂等打开不得动数据: %d %v", n, err)
+	}
+}

@@ -431,6 +431,7 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 		var eff string
 		inferred := true
 		expire := ""
+		sameDayRepeal := false
 		if parsed.Level == "TW條約協定" {
 			if eff = parsed.EffectDate; eff != "" {
 				inferred = false
@@ -480,15 +481,20 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 			}
 			if man != nil && !strings.HasPrefix(p, "Y") {
 				// 废止侧入库（与已拍板的已终止條約纳入同类同口径，来源自署层级+废止日）：
-				// 失效日照录页面明示「廢止日期」（民国换算）；时效左闭右开，废止日
-				// 不晚于生效日仍 fail-closed 转人工；Y 系列与 manifest 缺失维持原 fail-closed。
+				// 失效日照录页面明示「廢止日期」（民国换算）；废止日早于生效日属页面
+				// 日期矛盾仍 fail-closed 转人工；Y 系列与 manifest 缺失维持原 fail-closed。
+				// 废止与生效同日（实采 3,410 件最大人工队列）：2026-12-02 拍板「废止
+				// 时间落到条上」——零区间 [X,X) 如实入库（任何日从未生效，效力状态
+				// UNKNOWN 待人工），不再 fail-closed 留队；废止日期同时照录于条文
+				// 元数据（解析器 md）。
 				expire = parsed.RepealDate
-				if expire <= eff {
+				if expire < eff {
 					it.Status = "skip_no_meta"
-					it.Reason = fmt.Sprintf("页面「廢止日期」%s 不晚于生效日 %s，时效区间矛盾，转人工核对", expire, eff)
+					it.Reason = fmt.Sprintf("页面「廢止日期」%s 早于生效日 %s，时效区间矛盾，转人工核对", expire, eff)
 					rep.add(it)
 					continue
 				}
+				sameDayRepeal = expire == eff
 			} else {
 				it.Status = "skip_no_meta"
 				it.Reason = fmt.Sprintf("页面含廢止日期 %s（%s），manifest 缺失时废止标注形态按人工核对处理", parsed.RepealDate, parsed.Meta["廢止日期"])
@@ -516,6 +522,9 @@ func RunTWMojIngest(dataDir string, db *store.DB, o TWMojIngestOptions) (*TWMojI
 			}
 		} else if expire != "" {
 			dateNote += "；失效日取页面明示「廢止日期」（法規废止照录）"
+			if sameDayRepeal {
+				dateNote += "；公布与废止同日，本版区间零长度（任何日从未生效），效力状态如实 UNKNOWN 待人工"
+			}
 		}
 		if _, err := im.Import(Request{
 			DocID: docID, LawID: docID, LawName: parsed.Name,

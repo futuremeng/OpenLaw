@@ -573,7 +573,7 @@ func TestRunTWMojIngestWithManifest(t *testing.T) {
 			{"法規類別", "廢止法規 ＞ 勞動部"},
 		},
 		[]string{twTestRow("第 1 條", "x", "本條例之主管機關為勞動部。")})
-	// 废止日不晚于生效日：时效矛盾仍 fail-closed。
+	// 同日废止（废止日 == 生效日）：2026-12-02 拍板「废止时间落到条上」→ 零区间入库。
 	repealedSame := twTestPage("同日废止条例",
 		[][2]string{
 			{"法規名稱", `<a id="hlLawName" href="LawAll.aspx?pcode=N0000002">同日废止条例</a>`},
@@ -617,7 +617,7 @@ func TestRunTWMojIngestWithManifest(t *testing.T) {
 	if !strings.Contains(rep.Manifest, "2026-11-20 上午 12:00:00") || !strings.Contains(rep.Manifest, "5 件") {
 		t.Fatalf("报告须声明 manifest 来源与条目数: %q", rep.Manifest)
 	}
-	want := map[string]int{"ok_inferred": 3, "ok": 1, "skip_no_meta": 3}
+	want := map[string]int{"ok_inferred": 4, "ok": 1, "skip_no_meta": 2}
 	for k, v := range want {
 		if rep.Counts[k] != v {
 			t.Fatalf("计数 %s=%d want %d（%+v）", k, rep.Counts[k], v, rep.Counts)
@@ -631,9 +631,17 @@ func TestRunTWMojIngestWithManifest(t *testing.T) {
 	if !strings.Contains(notes, "批量 dump LawLevel原文「命令」") || !strings.Contains(notes, "法規類別原文「行政 ＞ 經濟部 ＞ 產業目」") {
 		t.Fatalf("provenance 须同时留层级来源与類別原文: %q", notes)
 	}
-	// pcode 不在 manifest → skip_no_meta。
-	if n := countRows(t, db, "law"); n != 4 {
+	// pcode 不在 manifest → skip_no_meta；同日废止已拍板零区间入库故 law=5。
+	if n := countRows(t, db, "law"); n != 5 {
 		t.Fatalf("manifest 外/表外条目不得入库: law=%d", n)
+	}
+	// 同日废止零区间：生效=废止同日原样入库，notes 如实披露零区间与 UNKNOWN。
+	if p, e := queryString(t, db, `SELECT effective_date FROM law_version WHERE law_id='tw_n0000002'`),
+		queryString(t, db, `SELECT COALESCE(expire_date,'') FROM law_version WHERE law_id='tw_n0000002'`); p != "2018-10-31" || e != "2018-10-31" {
+		t.Fatalf("同日废止零区间应原样入库: [%s,%s)", p, e)
+	}
+	if n := string(mustReadProv(t, dir, "tw_n0000002")); !strings.Contains(n, "同日") || !strings.Contains(n, "UNKNOWN") {
+		t.Fatalf("同日废止需零区间与 UNKNOWN 待人工披露: %q", n)
 	}
 	// 废止照录失效日。
 	exp := queryString(t, db, `SELECT COALESCE(expire_date,'') FROM law_version WHERE law_id='tw_n0000001'`)

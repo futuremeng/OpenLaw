@@ -1153,6 +1153,18 @@ P3（发布闸口，design §7/§10）：
 - VN 全量续采：`openlaw-vn -harvest=all` 后台已启（robots 前置、≥2s 限速，
   断点可重跑续采）。
 
+## 阶段进展 · 同日废止 A 案落地（schema v21，2026-12-02）
+
+- 拍板 A 案实施：law_version CHECK 放宽为 expire_date >= effective_date（十二步重建，
+  真实库迁移实跑+自动备份）；importer 同日放行、早于仍拒；TW 废止分支同日→零区间
+  入库（notes 披露零区间与 UNKNOWN 待人工），早于/条文矛盾仍 fail-closed；sdk
+  EffectStatus 零区间无关系佐证→UNKNOWN。测试：v20→v21 迁移、importer 同日/早于、
+  TW 零区间入库、effectstatus 零区间表驱动。
+- 实跑：TW 重放入库 total 11,818 = ok_inferred 3,353 + skip_dup_db 7,718 + skip_no_body
+  684 + skip_no_date 1 + skip_no_meta 62（同日废止最大人工队列就此消化，余 62 件
+  属「判不了的先留着」）；库内 TW 终态 14,449（零区间 3,353）；VN 同日批次入库
+  +735，库内 vn 2,265；采集后台续跑中。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。

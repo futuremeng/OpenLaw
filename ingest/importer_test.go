@@ -198,13 +198,33 @@ func TestImportVersionOverlap(t *testing.T) {
 	}
 }
 
-// TestImportExpireBeforeEffective 失效日期必须晚于生效日期（左闭右开）。
+// TestImportExpireBeforeEffective 失效日期早于生效日期必须拒入（左闭右开不可能）；
+// 同日零区间 [X,X) v21 起允许入库（同日废止拍板 2026-12-02，sources-tw §7.6）：
+// 该版任何日从未生效，由效力状态层如实 UNKNOWN，不再在入口拒绝。
 func TestImportExpireBeforeEffective(t *testing.T) {
 	im, _ := setupImporter(t)
 	req := sampleRequest()
-	req.ExpireDate = "2018-10-26" // 与生效同日，右开导致空区间
+	req.ExpireDate = "2018-10-25" // 早于生效日 2018-10-26
 	if _, err := im.Import(req); err == nil {
-		t.Fatal("失效日期不晚于生效日期应报错")
+		t.Fatal("失效日期早于生效日期应报错")
+	}
+}
+
+// TestImportExpireSameDayZeroInterval 同日废止零区间入库：law_version 如实落
+// [X,X)，效力状态无关系佐证时 UNKNOWN（绝不渲染现行有效）。
+func TestImportExpireSameDayZeroInterval(t *testing.T) {
+	im, _ := setupImporter(t)
+	req := sampleRequest()
+	req.ExpireDate = "2018-10-26" // 与生效同日：零区间
+	if _, err := im.Import(req); err != nil {
+		t.Fatalf("同日零区间应可入库: %v", err)
+	}
+	var eff, exp string
+	if err := im.DB.QueryRow(`SELECT effective_date, expire_date FROM law_version`).Scan(&eff, &exp); err != nil {
+		t.Fatal(err)
+	}
+	if eff != "2018-10-26" || exp != "2018-10-26" {
+		t.Fatalf("零区间应原样入库: [%s,%s)", eff, exp)
 	}
 }
 

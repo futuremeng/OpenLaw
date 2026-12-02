@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS meta (
 -- v18：effect_level 扩展 JP 法域六级（憲法/法律/政令/勅令/府省令/規則），见 docs/sources-jp.md §5；
 -- v19：effect_level 扩展 VN 法域十二级（宪法/法典/法律/法令/决议/政令/决定/指示/通报/联合通报/合并文本/公函），见 docs/sources-vn.md §5）
 -- v20：effect_level 扩展 VN行政文书（来源自署非规范文件树 VBHC，见 docs/sources-vn.md §5/§7.5）
+-- v21：law_version 时效 CHECK 放宽为 expire_date >= effective_date，允许同日零区间
+-- （公布即同日废止如实入库，见 docs/sources-tw.md §7.6、docs/sources-vn.md §8 拍板 2026-12-02）
 CREATE TABLE IF NOT EXISTS law (
   law_id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
@@ -77,6 +79,8 @@ CREATE TABLE IF NOT EXISTS document (
 );
 
 -- law_version 版本表（时效左闭右开 [effective_date, expire_date)，未失效留 NULL，不用 9999 占位）
+-- v21：expire == effective 为零区间 [X,X)：该版任何日从未生效（来源自署公布即同日
+-- 废止，拍板 2026-12-02），效力状态层无关系佐证时如实 UNKNOWN 待人工，不猜。
 CREATE TABLE IF NOT EXISTS law_version (
   version_id TEXT PRIMARY KEY,
   law_id TEXT NOT NULL REFERENCES law(law_id),
@@ -89,7 +93,7 @@ CREATE TABLE IF NOT EXISTS law_version (
   lang TEXT NOT NULL DEFAULT 'zho',  -- 版本正文语言（v2）
   version_stage TEXT NOT NULL DEFAULT '正式' CHECK (version_stage IN ('草案','正式','修订')),  -- v14：该版本在沿革组中的阶段；历史数据默认「正式」，缺口如实显示「版本阶段未标注」
   UNIQUE (law_id, version_no),
-  CHECK (expire_date IS NULL OR expire_date > effective_date)
+  CHECK (expire_date IS NULL OR expire_date >= effective_date)
 );
 
 -- article 条文表（parser_version 强制版本化，开发文档 7）

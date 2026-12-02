@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+- feat(store): schema v21——law_version 时效 CHECK 放宽为 expire_date >= effective_date，
+  允许同日零区间 [X,X)（用户拍板 A 案 2026-12-02：同日废止「废止时间落到条上」，
+  零区间如实入库，sources-tw.md §7.6 / sources-vn.md §8）。十二步重建照 v15–v20 先例、
+  迁移前自动备份，v20→v21 迁移测试照先例；真实库迁移实跑（备份
+  openlaw-v20-20261202T061234Z.db，law 62,111 行零失真，异常区间 0）。入库侧：
+  importer 拒失效早于生效、同日放行（通道层自行把关）；TW 废止分支同日→零区间
+  入库 notes 如实披露，早于仍 fail-closed；sdk EffectStatus 零区间无关系佐证→UNKNOWN
+  待人工，绝不渲染现行有效。实跑：TW 重放入库新入库 3,353（库内 TW 终态 14,449，
+  零区间行 3,353，台账 11,818 恒等式对账相符）；VN 同日批次新入库 735（库内 vn 2,265）。
 - docs(sources): 2026-12-02 用户拍板四项落账——① TW 同日废止 3,410 条废止时间
   落到条文记录（页面原文照录，不建「沿革」新解析面；law 级零区间表示待细则
   确认后落地，落地前队列维持现状）；② TW 行政規則/地方法規开 CrossGov 子通道

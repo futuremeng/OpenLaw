@@ -279,9 +279,14 @@ func (im *Importer) validateRequest(req *Request) error {
 			return fmt.Errorf("失效日期: %w", err)
 		}
 		req.ExpireDate = exp
-		if exp <= eff {
-			return fmt.Errorf("失效日期 %s 必须晚于生效日期 %s（左闭右开区间）", exp, eff)
+		if exp < eff {
+			return fmt.Errorf("失效日期 %s 早于生效日期 %s（左闭右开区间不可能）", exp, eff)
 		}
+		// 同日（exp == eff）为零区间 [X,X)：该版任何日从未生效——来源自署公布即
+		// 同日废止（拍板 2026-12-02，docs/sources-tw.md §7.6、docs/sources-vn.md §8：
+		// 废止时间落到条上，law 级如实零区间入库）；效力状态层无关系佐证时如实
+		// UNKNOWN 待人工，不猜。早于生效日仍拒；是否允许零区间由各通道在调用前
+		// 自行把关（页面日期矛盾形态仍 fail-closed，不得依赖此处放宽）。
 	}
 	return nil
 }

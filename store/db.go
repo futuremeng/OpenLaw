@@ -95,7 +95,14 @@ import (
 // （docGroup VBQPPL）归既有 VN法律/VN联合通报；VBHC（parentCode VBHC，来源自置
 // 非规范文件树）按来源自行归类设 VN行政文书（TW行政規則 v15 先例同口径：非规范
 // 层级入枚举、不进地域列）。加法式：只扩枚举，既有行取值不变；要写 VBHC 条目须升 v20。
-const SchemaVersion = "20"
+// v21（2026-12）：law_version 时效 CHECK 由 expire_date > effective_date 放宽为 >=（十二步
+// 重建 law_version，同 v15–v20 先例；迁移前自动备份）。同日零区间 [X,X) 代表来源自署
+// 公布即同日废止（拍板 2026-12-02，docs/sources-tw.md §7.6、docs/sources-vn.md §8：废止
+// 时间落到条上，law 级如实零区间入库）：该版任何日从未生效，效力状态层（sdk EffectStatus）
+// 无关系佐证时如实 UNKNOWN 待人工，绝不渲染成现行有效。既有行全部满足 > 故也满足 >=，
+// 存量零回填；expire 早于生效日仍为非法。只读消费方读 v20 语料不受影响（SchemaMin 不变，
+// 旧 CHECK 只会更严不会误写）；要写同日废止条目须升 v21。
+const SchemaVersion = "21"
 
 // OL-8 版本协商（docs/tasks-opencourt-bridge.md）：
 //   - SchemaMax：本 SDK 可支持的最高 schema（高于它一律 fail-closed：不迁移、
@@ -298,6 +305,11 @@ func migrate(db *sql.DB, from, backup string) error {
 	// v20 十二步重建同 v15–v19，仅扩一个枚举取值。
 	if err := upgradeToV20(db); err != nil {
 		return fmt.Errorf("数据库迁移失败（v19→v20）: %w", err)
+	}
+	// v21 十二步重建 law_version（时效 CHECK 放宽允许同日零区间），同 v15–v20；
+	// 视图已在链首预清理，DROP 不卡。
+	if err := upgradeToV21(db); err != nil {
+		return fmt.Errorf("数据库迁移失败（v20→v21）: %w", err)
 	}
 	if _, err := db.Exec(schemaSQL); err != nil {
 		return fmt.Errorf("数据库迁移失败: %w", err)
@@ -1113,6 +1125,75 @@ func upgradeToV20(db *sql.DB) error {
 		`INSERT INTO law_v20 (` + colList + `) SELECT ` + colList + ` FROM law`,
 		`DROP TABLE law`,
 		`ALTER TABLE law_v20 RENAME TO law`,
+	}
+	for _, s := range stmts {
+		if _, err := tx.Exec(s); err != nil {
+			return fmt.Errorf("%v（语句: %.60s…）", err, s)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	_, err = db.Exec(`PRAGMA foreign_keys=ON`)
+	return err
+}
+
+// upgradeToV21 时效区间允许同日零区间（拍板 2026-12-02，docs/sources-tw.md §7.6 /
+// docs/sources-vn.md §8：同日废止废止时间落到条上，law 级如实零区间入库）：
+// law_version 重建以将 CHECK 由 expire_date > effective_date 改为 >=（十二步法同
+// v15–v20；迁移前自动备份）。判定依据：law_version 表定义文本是否已含
+// "expire_date >= effective_date"（全新库由 schemaSQL 直接建 v21 结构）。拷贝列取
+// 现有列交集（同 v15 策略，旧链中途可能尚无 version_stage 列，由 upgradeToV14
+// 加法式补齐）。存量零回填：既有行全部满足 > 故也满足 >=，取值不变。
+func upgradeToV21(db *sql.DB) error {
+	var tblSQL string
+	err := db.QueryRow(`SELECT sql FROM sqlite_master WHERE type='table' AND name='law_version'`).Scan(&tblSQL)
+	if err == sql.ErrNoRows {
+		return nil // 全新库（或空库），schemaSQL 直接建 v21 结构
+	} else if err != nil {
+		return err
+	}
+	if strings.Contains(tblSQL, "expire_date >= effective_date") {
+		return nil // 已是 v21
+	}
+	cols, err := tableColumns(db, "law_version")
+	if err != nil {
+		return err
+	}
+	if len(cols) == 0 {
+		return nil // 无 law_version 表异常形态，交由 schemaSQL 直建
+	}
+	quoted := make([]string, len(cols))
+	for i, c := range cols {
+		quoted[i] = `"` + c + `"`
+	}
+	colList := strings.Join(quoted, ",")
+	if _, err := db.Exec(`PRAGMA foreign_keys=OFF`); err != nil {
+		return err
+	}
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	stmts := []string{
+		`CREATE TABLE law_version_v21 (
+  version_id TEXT PRIMARY KEY,
+  law_id TEXT NOT NULL REFERENCES law(law_id),
+  version_no TEXT NOT NULL,
+  effective_date TEXT NOT NULL,
+  expire_date TEXT,
+  doc_id TEXT NOT NULL REFERENCES document(doc_id),
+  is_gongbao INTEGER NOT NULL DEFAULT 0,
+  application_date TEXT,
+  lang TEXT NOT NULL DEFAULT 'zho',
+  version_stage TEXT NOT NULL DEFAULT '正式' CHECK (version_stage IN ('草案','正式','修订')),
+  UNIQUE (law_id, version_no),
+  CHECK (expire_date IS NULL OR expire_date >= effective_date)
+)`,
+		`INSERT INTO law_version_v21 (` + colList + `) SELECT ` + colList + ` FROM law_version`,
+		`DROP TABLE law_version`,
+		`ALTER TABLE law_version_v21 RENAME TO law_version`,
 	}
 	for _, s := range stmts {
 		if _, err := tx.Exec(s); err != nil {

@@ -40,6 +40,7 @@ func TestEffectStatusTableDriven(t *testing.T) {
 		{"到期+pending修改待落判", "2020-01-01", "2023-01-01", "修改", "pending", EffectRepealedPending},
 		{"到期但关系缺失", "2020-01-01", "2023-01-01", "", "", EffectUnknown},
 		{"尚未生效", "2027-01-01", "", "", "", EffectUnknown},
+		{"同日零区间无佐证如实 UNKNOWN", "2026-01-01", "2026-01-01", "", "", EffectUnknown},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
