@@ -1215,6 +1215,18 @@ P3（发布闸口，design §7/§10）：
   （WAF）→程序化路径 fail-closed 不可行，适用 govlist BrowserOS 先例。
   四项待拍板见 sources-nmpa §4，本轮未动代码未采一件。
 
+## 阶段进展 · NMPA 拍板落账 + schema v22（2026-12-02）
+
+- NMPA 四项全部拍板（sources-nmpa §4）：**全生命周期**口径——已废止的也收、
+  征求意见也收、政策解读也收；datasearch 数据服务库**不采、暂时不动**。
+- schema **v22**：law.effect_level 加法式扩 CN 四值 规范性文件/公告通告/
+  政策解读/征求意见稿（十二步重建照 v15–v21 先例；公文不另设，面包屑自署即
+  规范性文件；四值入 nationalEffectLevels 护栏，DeriveJurisdiction → CN）。
+  真实链路迁移已验：备份 openlaw-v21-20261202T080722Z.db，meta 留痕
+  from=21→to=22；迁移测试 TestMigrateV21ToV22 + 护栏测试入库。
+- NMPA 通道代码（BrowserOS list runner：留证+解析+入库）体量另轮开工；
+  本轮未采一件。VN 采集器已用 v22 二进制重启续采。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。
