@@ -4,6 +4,16 @@
 
 ## Unreleased
 
+- docs(sources): CrossGov 子通道三轮实查订正（BrowserOS neo 真实浏览器人工浏览，
+  无程序化抓取）——CrossGov.aspx 结果页为按机关计数的关键词全文命中清单，
+  链接指向各机关法规共用系统及 StockPage 缓存副本，非 pcode/LawAll 详情面；
+  中央法规浏览自署不含行政規則、综合查询无行政規則/地方法規枚举轴、
+  LawSearchLocal.aspx 实开为系统讯息页；LawData 权威声明库内含行政規則/
+  地方法規而站内无 pcode 清单面；data.gov.tw 法务部出版者数据集以统计/简介类
+  为主未见 pcode 批量清单——清单面定案待拍板（sources-tw §7.6 三轮）。另 VN
+  采加入库续批：pages 3,611 = 新入库 124 + 既有 3,363 + failed 77 + 待定型 48
+  恒等式相符，库内 vn 终态 3,564；skip_unknown_type 全部为 docType.code CThi
+  新变体，按「成规模新变体先问再扩映射」整批留人工待拍板（sources-vn §7.7）。
 - docs(sources): CrossGov 子通道二轮实查订正——swagger v1 实拉仅 Ch/En×Law/Order
   四端点，无 CrossGov 供给；robots.txt 全站 Disallow，CrossGov.aspx 在禁爬区而
   详情页 LawAll.aspx 在 Allow 区；通道缺口定案为 pcode 清单+层级 manifest，照

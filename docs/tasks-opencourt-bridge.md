@@ -1168,6 +1168,28 @@ P3（发布闸口，design §7/§10）：
   TW 62 件——均按「判不了的先留着」不擅动；VN 采加入库同轮推进，
   库内 vn 2,953。
 
+## 阶段进展 · CrossGov 三轮实查订正与 VN 续批（2026-12-02，neo 人工浏览）
+
+- TW CrossGov 子通道三轮实查（用户环境 BrowserOS neo 就绪，真实浏览器人工浏览，
+  无任何程序化抓取）：**CrossGov.aspx 不是 pcode 枚举面**——检索结果页为按机关计数的
+  全文命中清单，条目链接指向各机关法规共用系统页（如 glrs.moi.gov.tw）及其
+  StockPage.ashx 缓存副本，均非 LawAll.aspx?pcode 详情；中央法规浏览页头自署
+  「含憲法、法律及法規命令，如欲查询行政規則请利用跨机关检索」，TY 分类树不含
+  行政規則；综合查询类型轴无行政規則/地方法規枚举轴；Service/LawData.aspx 权威声明
+  检索范围含行政規則（两类）与地方法規——库内存在、站内无 pcode 浏览面。二轮
+  「拿到 pcode 即可复用链路」的假设订正为：pcode 清单面缺失，CrossGov 补不上。
+  候选面 data.gov.tw 已照线索实查：搜「全國法規」见法务部出版者数据集多为统计/
+  简介类（历年收录数量统计、网站使用说明等），未见带 pcode 的现行有效法源批量
+  清单；出版者树下 6 数据集因站点交互未展开、未逐个开验（站点搜索直达 URL 一度
+  500）。定案待拍板：pcode 面是否走 data.gov.tw 逐集开验或按机关法规共用系统另开
+  通道；本轮未动代码。细则 sources-tw.md §7.6 三轮订正。
+- VN 采加入库续批（-ingest，留证 3,611 页）：新入库 ok=124 + 既有 skip_dup_db 3,363
+  + failed 77 + skip_unknown_type 48，恒等式对账相符；库内 VN 终态 **3,564**
+  （whole_text 90）。failed 构成：74 件 PageID 为空（空壳瞬时态，照拍板留人工）
+  + 3 件条文写入约束失败已回滚（fail-closed 留人工，如实照登）；skip_unknown_type
+  48 件全部为 docType.code「CThi」新变体——按「来源自署扩枚举须先问」纪律不擅扩
+  VNEffectLevels，整批留人工队列待拍板。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。
