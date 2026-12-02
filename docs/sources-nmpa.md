@@ -72,3 +72,35 @@
 - 生命周期关联：征求意见稿条目入稿时挂 v14 沿革组，后续正式版入库时归组；
   废止链路靠列表「已废止」筛选 + 详情自署如实标注，机器不裁决。
 - 实装体量（留证+解析+入库 list runner）另轮开工；本轮仅落 schema v22 与拍板。
+
+### 5.1 已实装（2026-12-02）
+
+- 入口：`cmd/openlaw-nmpa`（薄壳，与桌面端同一库层 runner
+  `browser.RunNMPAListAgent`/`RunNMPAHarvest`/`ingest.RunNMPAIngest`）：
+  `-list=<栏目码|all>` 清单浏览、`-harvest=<栏目码|all>` 详情留证、
+  `-ingest [-section <栏目码>] [-dry-run]` 离线解析入库；端点经
+  `-endpoint` 或环境变量 `OPENLAW_BROWSEROS_ENDPOINT`，默认离线不自动联网。
+- 八栏目码：xzhgfxwj/gzwjyp/gzwjylqx/gzwjhzhp/gzwjzh（规章规范性文件系）、
+  ggtg（公告通告）、zhcjd（政策解读）、zhqyj（征求意见稿）；
+  层级→栏目自署映射见 `ingest.NMPASectionLevels`，主题分类自署优先、
+  缺则栏目自署（Notes 双记口径）。
+- 留证布局：`data/incoming/nmpa/<栏目码>/list.json`（清单）、
+  `<slug>.html.gz`（详情页 outerHTML 原始字节只经 gzip，不再加工；
+  slug=URL 尾部 17 位数字，无则 sha256(url) 前 16 位）与
+  `harvest_report_<ts>.json`（含 partial 如实标注）。law_id=doc_id=`nmpa_<slug>`。
+- 限速护栏：清单页间隔与详情篇间隔均下限 2s（默认 2.5s），不可绕过；
+  静态分页 index_N.html 直开，每页 Open 后 location.href 硬核验，绝不在
+  错误页采集；WAF/错误特征页命中即停整批（fail-fast，不重试硬闯，§3）。
+- 回传截断防护：脚本工具内联有上限（新构建 evaluate_in_page 支持 maxChars，
+  本端握手时解析 schema 并显式请求 150000 字节；老构建 evaluate 无此参数、
+  默认约 15000 字节）。详情 outerHTML 按 32768 UTF-16 单元分块；解析失败时
+  同偏移半块自适应重试（下限 4096），到底仍失败如实报错不谎报完整。
+- 日期与废止：发布日期三级回退（详情 meta → 详情正文 → 列表日期），
+  生效日三规则均标 inferred；列表/详情自署「已废止」带日期或不带日期一律
+  照录入备注，不收编不裁决（全生命周期拍板 §4.2）。
+- 真实链路 smoke（zhqyj，BrowserOS 真实浏览）：清单页 1 页 20 条、详情
+  新采 4 失败 0、入库台账恒等式 files=4=入库 4+跳过 0+失败 0+试跑 0，
+  4 条均 effect_level=征求意见稿、confirm_status=pending 待人工复核；
+  source_url 未随留证携带故如实留空并在 Notes 注明（不是缺陷而是如实）。
+- 公告通告 ggtg 全量采集仍按 §4.6 **推定**口径：实采前需用户确认；
+  datasearch 数据服务库维持不采。

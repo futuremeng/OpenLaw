@@ -80,6 +80,7 @@ OpenLaw/
     openlaw-tw/       # CLI：全国法规数据库通道（law.moj.gov.tw sitemap 清单 + 详情页留证 + -ingest 离线留证解析入库；fail-closed 转人工；robots fail-closed、主机锁、限速 ≥2s；绑定用户代理出口）
     openlaw-govcn/    # CLI：gov.cn 官方法规库导入（行政法规库 + 国家规章库；人工清单 + 详情页合规抓取 + TRS 正文解析，默认离线）
     openlaw-govlist/  # CLI：国家规章库清单浏览采集（经本机 BrowserOS neo 人在环代理浏览官方列表页；默认离线、回环硬校验、限速护栏）
+    openlaw-nmpa/     # CLI：国家药监局通道（nmpa.gov.cn 八栏目清单浏览 + 详情分块留证 + -ingest 离线解析入库；BrowserOS 真实浏览、WAF fail-fast、限速 ≥2s、新条目待复核；docs/sources-nmpa.md §5.1）
     openlaw-check/    # 每日哈希重算 + 签名校验 + 断链清单
     openlaw-refcheck/ # CLI：僵尸引用审计（现行条文指向已废止/已改号条文的证书式发现；
                       #   默认只读试采，-diff 报增量；-apply 落审计表，-undo 按批次撤销机器行）

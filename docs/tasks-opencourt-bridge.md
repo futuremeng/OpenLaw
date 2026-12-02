@@ -1227,6 +1227,23 @@ P3（发布闸口，design §7/§10）：
 - NMPA 通道代码（BrowserOS list runner：留证+解析+入库）体量另轮开工；
   本轮未采一件。VN 采集器已用 v22 二进制重启续采。
 
+## 阶段进展 · NMPA 通道实装（2026-12-02）
+
+- browser/ingest/cmd 三层实装（方案 sources-nmpa §5.1）：八栏目清单浏览
+  （静态分页 index_N.html 直开 + location.href 硬核验 + WAF fail-fast）、
+  详情 outerHTML 分块留证（gzip 只进不改）、离线解析入库（层级/日期缺失
+  fail-closed 转人工，入库一律 pending）；限速下限 2s 不可绕过。
+- 真实链路全部实跑验收（zhqyj）：清单页落盘 → 详情新采 4 失败 0 →
+  台账恒等式 files=4=入库 4；库内 law 69,027（CN +4），4 条均
+  effect_level=征求意见稿、pending 待复核；详情回传截断根因已修
+  （evaluate_in_page maxChars 握手探测 + 32768 单元分块 + 同偏移半块
+  自适应回退，TestNMPAHarvestChunkAdaptive）。
+- browseros.go 脚本工具兼容：evaluate / evaluate_in_page 两形态握手解析，
+  能力判定不锁单一工具名。
+- 未采 ggtg 全量（公告通告全收仍为推定，实采前待用户确认）；desktop
+  接线另轮（binding_test 门禁）；nbmgzh 差额对账、TW 机关轴代理出口
+  复测同列后续。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。

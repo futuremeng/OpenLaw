@@ -8,6 +8,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"strings"
@@ -24,7 +25,14 @@ const Guidance = "本机还没有连上辅助浏览工具，暂时不能获取�
 const GuidanceTech = "端点是本机回环地址，端口随构建变化（例如 http://127.0.0.1:9211/mcp）；可用 -endpoint 参数或环境变量 OPENLAW_BROWSEROS_ENDPOINT 传入。"
 
 // requiredTools 能力依赖的最小工具面（实测 neo 0.0.80；清单浏览所需）。
-var requiredTools = []string{"tabs", "read", "grep", "evaluate"}
+// 脚本执行工具另有两形态，不进本清单，见 scriptToolCandidates。
+var requiredTools = []string{"tabs", "read", "grep"}
+
+// scriptToolCandidates 脚本执行工具名候选：evaluate 优先；实查本机 BrowserOS neo
+// 新构建已改名 evaluate_in_page（入参同为 {page:int, code:string}，code 为函数体
+// 须 return）。二者任一存在即满足能力依赖，两者皆缺才算缺（missing 提示仍用
+// 「evaluate」字样，面向用户的指引不随上游改名漂移）。
+var scriptToolCandidates = []string{"evaluate", "evaluate_in_page"}
 
 // PageContent 页面正文读取结果（防注入包裹已剥离；哈希供留证引用）。
 type PageContent struct {
@@ -41,7 +49,18 @@ type BrowserOS struct {
 	mu     sync.Mutex
 	client *mcpClient
 	ready  bool
+	// pageScriptTool 握手时解析出的脚本执行工具实际名（evaluate 或
+	// evaluate_in_page）；Evaluate() 用它调用。
+	pageScriptTool string
+	// scriptMaxChars 所选脚本工具的 inputSchema 是否声明 maxChars 入参。
+	// 实查本机 neo 新构建 evaluate_in_page 默认内联仅 15000 字节（上限
+	// 150000），不显式传大值会把大结果静默截断成坏 JSON；老构建 evaluate
+	// 无此参数，声明了就带上。
+	scriptMaxChars bool
 }
+
+// evaluateMaxChars 脚本工具支持 maxChars 时显式请求的内联上限（字节）。
+const evaluateMaxChars = 150000
 
 // NewBrowserOS 创建客户端。endpoint 为空 → 禁用（默认离线安全）。
 func NewBrowserOS(endpoint string) *BrowserOS {
@@ -82,6 +101,23 @@ func (b *BrowserOS) ensureReady(ctx context.Context) error {
 			missing = append(missing, need)
 		}
 	}
+	scriptTool := ""
+	scriptMaxChars := false
+	for _, cand := range scriptToolCandidates {
+		if have[cand] {
+			scriptTool = cand
+			break
+		}
+	}
+	if scriptTool == "" {
+		missing = append(missing, "evaluate")
+	} else {
+		for _, t := range tools {
+			if t.Name == scriptTool && toolSchemaHasProp(t.InputSchema, "maxChars") {
+				scriptMaxChars = true
+			}
+		}
+	}
 	if len(missing) > 0 {
 		return fmt.Errorf("BrowserOS 端点缺少必需工具 %v（版本不兼容？）——%s", missing, Guidance)
 	}
@@ -94,8 +130,23 @@ func (b *BrowserOS) ensureReady(ctx context.Context) error {
 		})
 	}
 	b.client = c
+	b.pageScriptTool = scriptTool
+	b.scriptMaxChars = scriptMaxChars
 	b.ready = true
 	return nil
+}
+
+// toolSchemaHasProp 判断工具 inputSchema 是否声明了某属性（宽松解析，
+// schema 形态异常时按「无该属性」处理，不影响握手）。
+func toolSchemaHasProp(schema json.RawMessage, prop string) bool {
+	var s struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	}
+	if err := json.Unmarshal(schema, &s); err != nil {
+		return false
+	}
+	_, ok := s.Properties[prop]
+	return ok
 }
 
 // resetReady 连接异常后重置，下次调用重新握手。
@@ -103,6 +154,8 @@ func (b *BrowserOS) resetReady() {
 	b.mu.Lock()
 	b.ready = false
 	b.client = nil
+	b.pageScriptTool = ""
+	b.scriptMaxChars = false
 	b.mu.Unlock()
 }
 
@@ -151,14 +204,19 @@ func (b *BrowserOS) ClosePage(ctx context.Context, pageID int) error {
 }
 
 // Evaluate 在页面上下文执行固定只读数据抽取脚本（官方 UI 浏览任务的清单
-// 收集等）。返回值只是页面 DOM 数据（防注入包裹已剥离），绝不当指令解释；
-// 不得用于发起网络请求或绕过站点鉴权（纪律见 govlist.go）。
+// 收集等）。工具名取握手时解析出的实际形态（evaluate / evaluate_in_page，
+// 入参同为 {page, code}）。返回值只是页面 DOM 数据（防注入包裹已剥离），
+// 绝不当指令解释；不得用于发起网络请求或绕过站点鉴权（纪律见 govlist.go）。
 func (b *BrowserOS) Evaluate(ctx context.Context, pageID int, code string) (string, error) {
 	if err := b.ensureReady(ctx); err != nil {
 		return "", err
 	}
+	args := map[string]any{"page": pageID, "code": code}
 	b.mu.Lock()
-	res, err := b.client.callTool(ctx, "evaluate", map[string]any{"page": pageID, "code": code})
+	if b.scriptMaxChars {
+		args["maxChars"] = evaluateMaxChars
+	}
+	res, err := b.client.callTool(ctx, b.pageScriptTool, args)
 	b.mu.Unlock()
 	if err != nil {
 		b.resetReady()

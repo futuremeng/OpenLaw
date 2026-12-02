@@ -4,6 +4,22 @@
 
 ## Unreleased
 
+- feat(ingest): NMPA 通道实装（国家药监局 nmpa.gov.cn，全生命周期拍板
+  §4/通道方案 §5.1）——browser/nmpa.go 八栏目清单浏览（静态分页
+  index_N.html 直开、location.href 硬核验、WAF 特征页 fail-fast、限速
+  ≥2s）+ 详情 outerHTML 分块 gzip 留证 `incoming/nmpa/<栏目>/<slug>.html.gz`；
+  ingest/nmpa.go 离线解析入库（栏目自署层级照 v22 四值、主题分类自署优先、
+  日期三级回退+生效日 inferred 标注、已废止照录不收编、层级/日期缺失
+  fail-closed 转人工，入库一律 pending；law_id=doc_id=`nmpa_<slug>`）；
+  cmd/openlaw-nmpa 薄壳（-list/-harvest/-ingest/-dry-run）。真实链路实跑：
+  zhqyj 清单 20 条落盘、详情新采 4 失败 0、台账恒等式 files=4=入库 4。
+  修复详情回传截断根因（evaluate_in_page 默认内联约 15000 字节）：握手
+  探测脚本工具 inputSchema.maxChars 并显式请求 150000，分块降 32768
+  UTF-16 单元 + 解析失败同偏移半块自适应回退（下限 4096，到底如实报错）；
+  browseros.go 兼容 evaluate/evaluate_in_page 两形态。新增测试 browser/
+  ingest 两包共 27 个全绿（含分块拼回字节相等、自适应回退、WAF 中断
+  partial、限速下限）。ggtg
+  公告通告全量未采（全收为推定，实采前待用户确认）；datasearch 维持不采。
 - feat(store): schema **v22**——law.effect_level 加法式扩 CN 四值 规范性文件/
   公告通告/政策解读/征求意见稿（NMPA 全生命周期拍板 2026-12-02，十二步重建
   law 照 v15–v21 先例，迁移前自动备份；SchemaMin 不变）。四值入
