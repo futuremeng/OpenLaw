@@ -1,7 +1,7 @@
-# 数据目录整体可迁移，内容严禁提交（开发文档 7、9.1）；仅保留目录骨架
-data/**
-!data/**/
-!data/**/.gitkeep
+# 数据目录已迁至姊妹仓库 OpenLawData（同机平级目录），本路径 data 是指向它的软链接，
+# 链接本身与其内容均不入本仓库；新机器接线见 OpenLawData/README.md。
+# 需要目录骨架时由代码/脚本在运行时 mkdir，不再跟踪 .gitkeep 骨架。
+/data
 *.db
 *.db-wal
 *.db-shm

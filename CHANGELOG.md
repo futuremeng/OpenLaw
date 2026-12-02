@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+- chore(data): 数据目录整体迁出至姊妹仓库 OpenLawData——OpenLaw/data 改为指向
+  ../OpenLawData 的软链接（CLI 默认 -data data 与 OPENLAW_DATA 均透明兼容，代码
+  零改动）；台账库/语料正文/留证/溯源约 19G 入数据仓库 git，52G 历史整库备份与
+  运行日志留目录不入 git；本仓库删除 data/ 目录骨架（.gitkeep）并改 .gitignore
+  /data。迁移前收口：VN 采集器停机（可续采）、WAL checkpoint 合入主库后经软链接
+  验证台账行数一致。接线与目录约定见 OpenLawData/README.md。
 - feat(ingest): NMPA 通道实装（国家药监局 nmpa.gov.cn，全生命周期拍板
   §4/通道方案 §5.1）——browser/nmpa.go 八栏目清单浏览（静态分页
   index_N.html 直开、location.href 硬核验、WAF 特征页 fail-fast、限速

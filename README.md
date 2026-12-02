@@ -132,7 +132,9 @@ OpenLaw/
                 #   go build -tags desktop,production -o dist/openlaw-desktop ./desktop）
   packaging/    # macOS .app 打包：Info.plist（定位用途声明等）+ build-app.sh
                 #   （组装 bundle、ad-hoc 签名、plutil/codesign 自检）
-  data/         # pdf/ md/ db/ backups/ provenance/ logs/ manifest/ incoming/（gitignore）
+  data/         # 指向姊妹仓库 OpenLawData 的软链接（pdf/ md/ db/ backups/ provenance/
+                #   logs/ manifest/ incoming/ 均在那边；本仓库不提交任何数据，
+                #   接线见 OpenLawData/README.md）
   testdata/     # 样例法规与测试数据
   tests/acceptance/  # 端到端验收：导入 → 校验 → 篡改 → 断链
 ```

@@ -1244,6 +1244,16 @@ P3（发布闸口，design §7/§10）：
   接线另轮（binding_test 门禁）；nbmgzh 差额对账、TW 机关轴代理出口
   复测同列后续。
 
+## 阶段进展 · 数据目录迁出至 OpenLawData（2026-12-02，用户指令）
+
+- OpenLaw/data（71G）整体移至同机平级仓库 OpenLawData 根目录，原路径改为
+  软链接；代码零改动（-data/OPENLAW_DATA 透明），迁移前后经软链接验证
+  台账 law 行数一致（70,497）。
+- 入数据仓库 git：台账库 + 语料正文 + 留证 + 溯源约 19G；不入 git：
+  backups/（52G 整库快照，可再生）、*.log、SQLite wal/shm。
+- OpenLaw 侧：删除 data/ 目录骨架（7 个 .gitkeep），.gitignore 改 /data，
+  README/AGENTS 接线说明同步。VN 采集器停机后续采重启。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。
