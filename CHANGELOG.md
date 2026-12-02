@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+- docs(sources): NMPA 公告通告 ggtg 全收拍板（2026-12-02 用户确认，原为
+  推定）——非规范类公文按如实展示纪律标注、不冒充规范不排除不裁决；
+  同日启动分批实采（清单浏览 → 详情留证，跨会话续采，中断 partial
+  如实标注；sources-nmpa §4/§5.1 同步）。
 - chore(data): 数据目录整体迁出至姊妹仓库 OpenLawData——OpenLaw/data 改为指向
   ../OpenLawData 的软链接（CLI 默认 -data data 与 OPENLAW_DATA 均透明兼容，代码
   零改动）；台账库/语料正文/留证/溯源约 19G 入数据仓库 git，52G 历史整库备份与

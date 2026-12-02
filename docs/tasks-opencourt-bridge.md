@@ -1254,6 +1254,15 @@ P3（发布闸口，design §7/§10）：
 - OpenLaw 侧：删除 data/ 目录骨架（7 个 .gitkeep），.gitignore 改 /data，
   README/AGENTS 接线说明同步。VN 采集器停机后续采重启。
 
+## 阶段进展 · NMPA ggtg 公告通告全收拍板并启动实采（2026-12-02）
+
+- 用户确认 ggtg 约 2.6 万件全收（推定转拍板，sources-nmpa §4）；非规范
+  类公文如实标注不排除不裁决；datasearch 维持不采。
+- 分批实采后台启动：清单全页浏览（index_N.html，限速 ≥2s/页）→ 详情
+  留证（已采自动跳过可续采；WAF 命中即停整批如实标 partial）。
+- 待采集完成后：-ingest -section ggtg 入库（层级=公告通告，一律待复核），
+  数据仓库补提留证提交。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。
