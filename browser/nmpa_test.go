@@ -426,8 +426,10 @@ func TestNMPAHarvestEvidenceAndIdempotent(t *testing.T) {
 	}
 }
 
-// TestNMPAHarvestWAFStop 详情页 WAF 特征 → 立即停（Partial=true），后续篇目不再访问。
-func TestNMPAHarvestWAFStop(t *testing.T) {
+// TestNMPAHarvestWAFOneItemContinues 单件 WAF 污染页 → 该件 fail-closed 记失败、
+// Partial 如实标注，但不堵整批：不重试该件，后续篇目照限速继续采。
+// 实盘教训：ggtg 首采 49 件后单个污染 URL 反复堵死 2.6 万件续采（2026-12-03）。
+func TestNMPAHarvestWAFOneItemContinues(t *testing.T) {
 	dir := t.TempDir()
 	u1 := "https://www.nmpa.gov.cn/x/20261130145254111.html"
 	u2 := "https://www.nmpa.gov.cn/x/20261130145254112.html"
@@ -436,25 +438,57 @@ func TestNMPAHarvestWAFStop(t *testing.T) {
 	f := &nmpaFakeBrowser{strictOpen: true, pages: map[string]*nmpaFakePage{
 		u1: {html: "<html>ok</html>"},
 		u2: {waf: true, html: "<html>403 禁止访问</html>"},
-		u3: {html: "<html>不该被访问</html>"},
+		u3: {html: "<html>后续照采</html>"},
 	}}
 	rep, err := RunNMPAHarvest(context.Background(), f, dir, "ggtg", NMPAHarvestOptions{Interval: 2 * time.Second}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !rep.Partial || rep.Fetched != 1 || len(rep.Failed) != 1 {
-		t.Fatalf("WAF 停批: %+v", rep)
+	if !rep.Partial || rep.Fetched != 2 || len(rep.Failed) != 1 {
+		t.Fatalf("单件 WAF 应记失败后续采: %+v", rep)
 	}
 	if !strings.Contains(rep.Failed[0].Reason, "WAF") || rep.Failed[0].URL != u2 {
 		t.Errorf("失败原因: %+v", rep.Failed[0])
 	}
+	if _, err := os.Stat(filepath.Join(dir, "incoming", "nmpa", "ggtg", "20261130145254113.html.gz")); err != nil {
+		t.Errorf("WAF 后的篇目应照常留证: %v", err)
+	}
+	// 污染件不得被重试（只打开一次）。
+	opened := 0
 	for _, u := range f.opened {
-		if u == u3 {
-			t.Error("WAF 停批后不得继续访问后续篇目")
+		if u == u2 {
+			opened++
 		}
 	}
-	if _, err := os.Stat(filepath.Join(dir, "incoming", "nmpa", "ggtg", "20261130145254113.html.gz")); !os.IsNotExist(err) {
-		t.Error("WAF 后的篇目不得有留证文件")
+	if opened != 1 {
+		t.Errorf("WAF 件本程不得重试: opened=%d", opened)
+	}
+}
+
+// TestNMPAHarvestWAFBreaker 连续命中熔断阈（5 件）→ 按站点级封锁整批停：
+// 后续篇目不再访问；已成功采到的留证保留，Partial 如实标注。
+func TestNMPAHarvestWAFBreaker(t *testing.T) {
+	dir := t.TempDir()
+	var es []NMPAEntry
+	pages := map[string]*nmpaFakePage{}
+	for i := 1; i <= 7; i++ {
+		u := fmt.Sprintf("https://www.nmpa.gov.cn/x/2026113014525420%d.html", i)
+		es = append(es, NMPAEntry{URL: u})
+		pages[u] = &nmpaFakePage{waf: true, html: "<html>403 禁止访问</html>"}
+	}
+	nmpaWriteList(t, dir, "ggtg", es)
+	f := &nmpaFakeBrowser{strictOpen: true, pages: pages}
+	rep, err := RunNMPAHarvest(context.Background(), f, dir, "ggtg", NMPAHarvestOptions{Interval: 2 * time.Second}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !rep.Partial || rep.Fetched != 0 || len(rep.Failed) != nmpaWAFBreaker {
+		t.Fatalf("连续 WAF 应熔断停批: %+v", rep)
+	}
+	for _, u := range f.opened {
+		if strings.HasSuffix(u, "206.html") || strings.HasSuffix(u, "207.html") {
+			t.Errorf("熔断后不得继续访问: %s", u)
+		}
 	}
 }
 

@@ -473,8 +473,15 @@ func runNMPAListAgent(ctx context.Context, b PageBrowser, section string, o NMPA
 	return persist(nil)
 }
 
-// errNMPAWAFPage 详情采到 WAF/错误页（立即停整批，Partial 如实标注）。
-var errNMPAWAFPage = fmt.Errorf("详情页命中 WAF/错误页特征——立即停止，绝不重试硬闯（docs/sources-nmpa.md §3）")
+// errNMPAWAFPage 详情采到 WAF/错误页。单件命中记失败转人工、本程不再访问该件
+// （绝不重试硬闯），继续后续篇目；**连续**命中达 nmpaWAFBreaker 件则按站点级
+// 封锁处置，整批停止（Partial 如实标注）。实盘教训（2026-12-03）：ggtg 单个
+// 污染件（URL 存在但恒返 WAF/错误页）堵死 2.6 万件续采，故从「首件即停」
+// 改为本策略；docs/sources-nmpa.md §5.1。
+var errNMPAWAFPage = fmt.Errorf("详情页命中 WAF/错误页特征——该件记失败转人工，本程不重试硬闯；连续命中达熔断阈则整批停（docs/sources-nmpa.md §3）")
+
+// nmpaWAFBreaker 详情连续 WAF 熔断阈：连续这么多件命中即视站点级封锁，整批停。
+const nmpaWAFBreaker = 5
 
 // jsUTF16Len JS 侧 string.length 口径（UTF-16 码元数）：Go 字符串字节数与其不等，
 // 分块偏移必须按此推进，否则中文页会错位截断。
@@ -569,7 +576,8 @@ func writeNMPAPageGz(path string, html []byte) error {
 // RunNMPAHarvest 栏目详情留证采集：读该栏目 list.json → 逐条（已存在
 // <slug>.html.gz 即跳过，幂等续采）Open 详情页 → URL/WAF 核验 → 分块抽取
 // outerHTML → gzip 原子留证。每篇之间 Interval 限速（下限 2s，sleep 贯穿 ctx）。
-// WAF/错误页 → 立即停（Partial=true）；中断/失败 → Failed 逐条如实记录。
+// WAF/错误页 → 单件记失败续采后续；连续命中达熔断阈 → 整批停（Partial=true）；
+// 中断/其它失败 → Failed 逐条如实记录。
 // 收尾写 harvest_report_<UTC ts>.json（含逐篇 sha256 与状态）。
 func RunNMPAHarvest(ctx context.Context, b PageBrowser, dataDir, section string, o NMPAHarvestOptions, progress func(done, total int)) (NMPAHarvestReport, error) {
 	return runNMPAHarvest(ctx, b, dataDir, section, o, progress, nil, nil, 0)
@@ -630,6 +638,7 @@ func runNMPAHarvest(ctx context.Context, b PageBrowser, dataDir, section string,
 	items := make([]nmpaHarvestItem, 0, total)
 	requests := 0
 	stopReason := ""
+	wafStreak := 0 // 连续 WAF 件数（成功采到即归零；skipped 不算请求不动计数）
 
 	for idx := 0; idx < total; idx++ {
 		e := entries[idx]
@@ -700,8 +709,15 @@ func runNMPAHarvest(ctx context.Context, b PageBrowser, dataDir, section string,
 			items = append(items, item)
 			rep.Partial = true
 			if errors.Is(ferr, errNMPAWAFPage) {
-				stopReason = ferr.Error()
-				break
+				wafStreak++
+				if wafStreak >= nmpaWAFBreaker {
+					stopReason = fmt.Sprintf("连续 %d 件详情页命中 WAF/错误页——按站点级封锁处置，整批停止，绝不硬闯（docs/sources-nmpa.md §3）", wafStreak)
+					break
+				}
+				if progress != nil {
+					progress(idx+1, total)
+				}
+				continue // 单件污染不堵整批：转人工，后续篇目照限速继续
 			}
 			if progress != nil {
 				progress(idx+1, total)
@@ -722,6 +738,7 @@ func runNMPAHarvest(ctx context.Context, b PageBrowser, dataDir, section string,
 		item.SHA256 = hex.EncodeToString(sum[:])
 		items = append(items, item)
 		rep.Fetched++
+		wafStreak = 0
 		if progress != nil {
 			progress(idx+1, total)
 		}
