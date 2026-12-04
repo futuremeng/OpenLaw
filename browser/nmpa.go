@@ -100,11 +100,16 @@ var reNMPAChunkSize = regexp.MustCompile(`h\.slice\(o, o \+ (\d+)\)`)
 // nmpaHrefJS 当前页 URL 核验脚本（每页 Open 后必核，绝不在错误页采集）。
 const nmpaHrefJS = `return location.href;`
 
-// nmpaPageProbeJS WAF/错误页特征探测：只看页面渲染文本（title + innerText 前段），
-// 不在 outerHTML 上匹配（避免资源 URL 里的数字造成误报）。返回 waf / clean。
+// nmpaPageProbeJS 页面形态探测：只看渲染文本（title + innerText 前段），不在
+// outerHTML 上匹配（避免资源 URL 里的数字造成误报）。返回 waf / dead / clean：
+// waf = 403/安全验证类拦截（可能站点级封锁）；dead = 404/页面不存在（来源已删页，
+// 站点在正常响应）。实盘（2026-12-04）：ggtg 熔断区实为历史归档段整批 404，
+// 与拦截不同形态，必须分开处置，否则删页堆误判为封锁。
 const nmpaPageProbeJS = `
 const t = ((document.title || '') + ' ' + ((document.body && document.body.innerText) || '')).slice(0, 4096);
-return /(403|禁止访问|拒绝访问|安全验证|页面不存在|404)/.test(t) ? 'waf' : 'clean';`
+if (/(403|禁止访问|拒绝访问|安全验证)/.test(t)) return 'waf';
+if (/(页面不存在|404)/.test(t)) return 'dead';
+return 'clean';`
 
 // nmpaListExtractJS 栏目列表页数据抽取脚本（实查 DOM，只读，无网络）。
 // a[href] 以 location.href 解绝对；span 日期去括号；Total 取分页区「共N页」。
@@ -473,6 +478,10 @@ func runNMPAListAgent(ctx context.Context, b PageBrowser, section string, o NMPA
 	return persist(nil)
 }
 
+// errNMPADeadPage 详情为 404/页面不存在——来源已删页：记失败转人工，不计
+// 封锁熔断（站点在正常响应）；不得误标为 WAF。
+var errNMPADeadPage = fmt.Errorf("详情页为 404/页面不存在——来源已删页，记失败转人工，不计站点封锁熔断（docs/sources-nmpa.md §5.1）")
+
 // errNMPAWAFPage 详情采到 WAF/错误页。单件命中记失败转人工、本程不再访问该件
 // （绝不重试硬闯），继续后续篇目；**连续**命中达 nmpaWAFBreaker 件则按站点级
 // 封锁处置，整批停止（Partial 如实标注）。实盘教训（2026-12-03）：ggtg 单个
@@ -480,7 +489,8 @@ func runNMPAListAgent(ctx context.Context, b PageBrowser, section string, o NMPA
 // 改为本策略；docs/sources-nmpa.md §5.1。
 var errNMPAWAFPage = fmt.Errorf("详情页命中 WAF/错误页特征——该件记失败转人工，本程不重试硬闯；连续命中达熔断阈则整批停（docs/sources-nmpa.md §3）")
 
-// nmpaWAFBreaker 详情连续 WAF 熔断阈：连续这么多件命中即视站点级封锁，整批停。
+// nmpaWAFBreaker 详情连续 WAF 拦截熔断阈：连续这么多件命中即视站点级封锁，整批停。
+// 404 删页（dead）不计入本阈：那是内容缺失不是封锁。
 const nmpaWAFBreaker = 5
 
 // jsUTF16Len JS 侧 string.length 口径（UTF-16 码元数）：Go 字符串字节数与其不等，
@@ -696,7 +706,11 @@ func runNMPAHarvest(ctx context.Context, b PageBrowser, dataDir, section string,
 			if err != nil {
 				return nil, err
 			}
-			if strings.TrimSpace(probe) == "waf" || nmpaErrorPageRe.MatchString(probe) {
+			p := strings.TrimSpace(probe)
+			switch {
+			case p == "dead":
+				return nil, errNMPADeadPage
+			case p == "waf" || nmpaErrorPageRe.MatchString(p):
 				return nil, errNMPAWAFPage
 			}
 			return fetchNMPAPageHTML(ctx, b, pageID)
@@ -708,6 +722,12 @@ func runNMPAHarvest(ctx context.Context, b PageBrowser, dataDir, section string,
 			rep.Failed = append(rep.Failed, NMPAFail{URL: e.URL, Reason: ferr.Error()})
 			items = append(items, item)
 			rep.Partial = true
+			if errors.Is(ferr, errNMPADeadPage) {
+				if progress != nil { // 删页：记失败继续，不计熔断，也不重置连续计数
+					progress(idx+1, total)
+				}
+				continue
+			}
 			if errors.Is(ferr, errNMPAWAFPage) {
 				wafStreak++
 				if wafStreak >= nmpaWAFBreaker {

@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+- fix(browser): NMPA 详情探测分 waf（403/安全验证）/ dead（404 已删页）两态——
+  实盘熔断区实为 2011–2019 归档段整批 404（浏览器实访坐实 HTTP 404，站点
+  正常响应）：dead 逐件记失败转人工、不计封锁熔断；waf 仍连续 5 件停批。
+  原单态把删页堆误判站点封锁，ggtg 余约 7.3k 件因此未推；新例
+  TestNMPAHarvestDeadNoBreaker 锁住语义；sources-nmpa §5.1 同步。
 - fix(browser): NMPA 详情采集 WAF 处置改为**单件 fail-closed + 连续熔断**——
   实盘 ggtg 单个污染件（恒返 WAF/错误页的 URL）反复堵死 2.6 万件续采：
   原「首件即停整批」改为该件记失败转人工、本程不重试该件、后续照限速

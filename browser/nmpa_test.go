@@ -24,7 +24,8 @@ import (
 type nmpaFakePage struct {
 	entries []nmpaRawEntry // 列表页条目（evaluate 回传前已是 JS 口径：绝对 URL、去括号日期）
 	total   string         // 分页区文本（如「共166页」）
-	waf     bool           // 页面文本命中 WAF/错误特征
+	waf     bool           // 页面文本命中 WAF/拦截特征
+	dead    bool           // 页面为 404/不存在（探测回 dead，不计熔断）
 	html    string         // 详情页 document.documentElement.outerHTML
 	href    string         // location.href 覆写（主机核验测试用；空 = 打开的 URL）
 	// inlineCap >0 时，分块回传 JSON 截断到该字节数——模拟老构建 evaluate
@@ -77,6 +78,9 @@ func (f *nmpaFakeBrowser) Evaluate(ctx context.Context, pageID int, code string)
 	case strings.Contains(code, "document.title"):
 		if f.cur != nil && f.cur.waf {
 			return "waf", nil
+		}
+		if f.cur != nil && f.cur.dead {
+			return "dead", nil
 		}
 		return "clean", nil
 	case strings.Contains(code, "div.yp-child-list"):
@@ -488,6 +492,39 @@ func TestNMPAHarvestWAFBreaker(t *testing.T) {
 	for _, u := range f.opened {
 		if strings.HasSuffix(u, "206.html") || strings.HasSuffix(u, "207.html") {
 			t.Errorf("熔断后不得继续访问: %s", u)
+		}
+	}
+}
+
+// TestNMPAHarvestDeadNoBreaker 历史归档段整批 404 删页 → 逐件记失败转人工，
+// 不得误判为站点级封锁熔断：后续存活的篇目必须照常采到。
+func TestNMPAHarvestDeadNoBreaker(t *testing.T) {
+	dir := t.TempDir()
+	var es []NMPAEntry
+	pages := map[string]*nmpaFakePage{}
+	for i := 1; i <= 6; i++ {
+		u := fmt.Sprintf("https://www.nmpa.gov.cn/x/2011010100000120%d.html", i)
+		es = append(es, NMPAEntry{URL: u})
+		pages[u] = &nmpaFakePage{dead: true, html: "<html>404 页面不存在</html>"}
+	}
+	uAlive := "https://www.nmpa.gov.cn/x/20261130145254301.html"
+	es = append(es, NMPAEntry{URL: uAlive})
+	pages[uAlive] = &nmpaFakePage{html: "<html>还活着</html>"}
+	nmpaWriteList(t, dir, "ggtg", es)
+	f := &nmpaFakeBrowser{strictOpen: true, pages: pages}
+	rep, err := RunNMPAHarvest(context.Background(), f, dir, "ggtg", NMPAHarvestOptions{Interval: 2 * time.Second}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Fetched != 1 || len(rep.Failed) != 6 || !rep.Partial {
+		t.Fatalf("删页不得触发熔断: %+v", rep)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "incoming", "nmpa", "ggtg", "20261130145254301.html.gz")); err != nil {
+		t.Errorf("删页堆后续存活篇必须采到: %v", err)
+	}
+	for _, fl := range rep.Failed {
+		if !strings.Contains(fl.Reason, "404") {
+			t.Errorf("删页失败原因应如实标 404: %s", fl.Reason)
 		}
 	}
 }
