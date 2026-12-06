@@ -54,9 +54,9 @@ const vnMinIntervalFloor = 2 * time.Second
 // 命中 8 件 >8MiB 真实页（大附件通报/VBHN 合并文本，import_log 逐件留痕），
 // 原 8MiB 上限误拒真实页，放宽并保留护栏语义。
 const (
-	vnIndexMaxBytes = 16 << 20 // sitemap index（数十 KB）
-	vnSliceMaxBytes = 64 << 20 // 单切片 urlset（1 万 URL 级）
-	vnPageMaxBytes  = 32 << 20 // 单详情页（常态 300KB，极值 >8MiB 实采 8 件）
+	vnIndexMaxBytes = 16 << 20  // sitemap index（数十 KB）
+	vnSliceMaxBytes = 64 << 20  // 单切片 urlset（1 万 URL 级）
+	vnPageMaxBytes  = 128 << 20 // 单详情页（常态 300KB；>8MiB 实采 8 件、>32MiB 6 件，128MiB 从严）
 )
 
 // vnSourceType document.source_type 取值。
