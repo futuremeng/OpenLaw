@@ -4,6 +4,14 @@
 
 ## Unreleased
 
+- fix(browser): NMPA 详情探测改**主内容容器优先**——详情页 div.wenzhang / 列表页
+  div.yp-child-list 有实义内容即判 clean，容器缺失才退回渲染文本特征，且
+  403/404 要求数字边界。实盘教训：ggtg 7 件「WAF/404 失败」全是误报——注册证号
+  「国药准字HJ20140362」等正文数字串命中旧特征，5 连误报触发熔断把整批
+  误停成「站点封锁」（浏览器实访 7 件均为正常详情页，站点并未封锁）；
+  冷却 48 小时后重试仍同点熔断才暴露。修复后 7 件照采、ggtg 余约 7.3k 件
+  恢复续采；新例 TestNMPAHarvestPollutedPageNotFalsePositive 锁住语义；
+  sources-nmpa §5.1 同步三调。
 - fix(browser): NMPA 详情探测分 waf（403/安全验证）/ dead（404 已删页）两态——
   实盘熔断区实为 2011–2019 归档段整批 404（浏览器实访坐实 HTTP 404，站点
   正常响应）：dead 逐件记失败转人工、不计封锁熔断；waf 仍连续 5 件停批。

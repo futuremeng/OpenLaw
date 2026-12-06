@@ -100,15 +100,22 @@ var reNMPAChunkSize = regexp.MustCompile(`h\.slice\(o, o \+ (\d+)\)`)
 // nmpaHrefJS 当前页 URL 核验脚本（每页 Open 后必核，绝不在错误页采集）。
 const nmpaHrefJS = `return location.href;`
 
-// nmpaPageProbeJS 页面形态探测：只看渲染文本（title + innerText 前段），不在
-// outerHTML 上匹配（避免资源 URL 里的数字造成误报）。返回 waf / dead / clean：
+// nmpaPageProbeJS 页面形态探测：先看主内容容器（详情页 div.wenzhang / 列表页
+// div.yp-child-list）——有实义内容即 clean，数字再像拦截码也不误报；容器缺失
+// 才退回渲染文本特征（title + innerText 前段），且 403/404 要求数字边界
+// （前后不贴数字），避免注册证号等正文数字串误判。返回 waf / dead / clean：
 // waf = 403/安全验证类拦截（可能站点级封锁）；dead = 404/页面不存在（来源已删页，
 // 站点在正常响应）。实盘（2026-12-04）：ggtg 熔断区实为历史归档段整批 404，
 // 与拦截不同形态，必须分开处置，否则删页堆误判为封锁。
+// 实盘教训（2026-12-06）：ggtg 7 件「WAF/404 失败」全是误报——正文注册证号
+// 「国药准字HJ20140362」含 403、正文含 404 数字串即被拦截/删页特征误命中，
+// 5 连误报触发熔断、整批误停；浏览器实访页面均正常。站点并未封锁。
 const nmpaPageProbeJS = `
+const main = document.querySelector('div.wenzhang, div.yp-child-list');
+if (main && ((main.innerText || main.textContent || '').trim().length > 0)) return 'clean';
 const t = ((document.title || '') + ' ' + ((document.body && document.body.innerText) || '')).slice(0, 4096);
-if (/(403|禁止访问|拒绝访问|安全验证)/.test(t)) return 'waf';
-if (/(页面不存在|404)/.test(t)) return 'dead';
+if (/(^|[^0-9])403([^0-9]|$)|禁止访问|拒绝访问|安全验证/.test(t)) return 'waf';
+if (/(^|[^0-9])404([^0-9]|$)|页面不存在/.test(t)) return 'dead';
 return 'clean';`
 
 // nmpaListExtractJS 栏目列表页数据抽取脚本（实查 DOM，只读，无网络）。

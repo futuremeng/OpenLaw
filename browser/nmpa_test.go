@@ -26,8 +26,12 @@ type nmpaFakePage struct {
 	total   string         // 分页区文本（如「共166页」）
 	waf     bool           // 页面文本命中 WAF/拦截特征
 	dead    bool           // 页面为 404/不存在（探测回 dead，不计熔断）
-	html    string         // 详情页 document.documentElement.outerHTML
-	href    string         // location.href 覆写（主机核验测试用；空 = 打开的 URL）
+	// hasMain = 页面带实义主内容容器（详情页 div.wenzhang / 列表页 div.yp-child-list）。
+	// 新探测按容器优先：有实义内容即 clean，正文数字串（注册证号等）含 403/404
+	// 也不误判——实盘教训 2026-12-06 ggtg 7 件误报熔断。
+	hasMain bool
+	html    string // 详情页 document.documentElement.outerHTML
+	href    string // location.href 覆写（主机核验测试用；空 = 打开的 URL）
 	// inlineCap >0 时，分块回传 JSON 截断到该字节数——模拟老构建 evaluate
 	// 无 maxChars、默认内联约 15000 字节的静默截断。
 	inlineCap int
@@ -76,6 +80,9 @@ func (f *nmpaFakeBrowser) Evaluate(ctx context.Context, pageID int, code string)
 		}
 		return f.curURL, nil
 	case strings.Contains(code, "document.title"):
+		if f.cur != nil && f.cur.hasMain {
+			return "clean", nil
+		}
 		if f.cur != nil && f.cur.waf {
 			return "waf", nil
 		}
@@ -466,6 +473,37 @@ func TestNMPAHarvestWAFOneItemContinues(t *testing.T) {
 	}
 	if opened != 1 {
 		t.Errorf("WAF 件本程不得重试: opened=%d", opened)
+	}
+}
+
+// TestNMPAHarvestPollutedPageNotFalsePositive 正文含 403/404 数字串的真实详情页
+// （注册证号「国药准字HJ20140362」等）→ 探测按主内容容器优先判 clean，照常留证，
+// 不记失败也不触发熔断。实盘教训：ggtg 7 件纯数字误报曾把整批误停成「站点封锁」
+// （2026-12-06 浏览器实访坐实页面均正常）。
+func TestNMPAHarvestPollutedPageNotFalsePositive(t *testing.T) {
+	dir := t.TempDir()
+	u1 := "https://www.nmpa.gov.cn/x/20261130145254111.html"
+	u2 := "https://www.nmpa.gov.cn/x/20261130145254112.html"
+	u3 := "https://www.nmpa.gov.cn/x/20261130145254113.html"
+	u4 := "https://www.nmpa.gov.cn/x/20261130145254114.html"
+	nmpaWriteList(t, dir, "ggtg", []NMPAEntry{{URL: u1}, {URL: u2}, {URL: u3}, {URL: u4}})
+	f := &nmpaFakeBrowser{strictOpen: true, pages: map[string]*nmpaFakePage{
+		u1: {html: "<html>ok</html>"},
+		u2: {waf: true, hasMain: true, html: "<html>国药准字HJ20140362</html>"},
+		u3: {dead: true, hasMain: true, html: "<html>第404页</html>"},
+		u4: {html: "<html>ok</html>"},
+	}}
+	rep, err := RunNMPAHarvest(context.Background(), f, dir, "ggtg", NMPAHarvestOptions{Interval: 2 * time.Second}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Partial || rep.Fetched != 4 || len(rep.Failed) != 0 {
+		t.Fatalf("污染数字串的真实详情页应全部照采: %+v", rep)
+	}
+	for _, slug := range []string{"20261130145254112", "20261130145254113"} {
+		if _, err := os.Stat(filepath.Join(dir, "incoming", "nmpa", "ggtg", slug+".html.gz")); err != nil {
+			t.Errorf("污染件 %s 应照常留证: %v", slug, err)
+		}
 	}
 }
 
