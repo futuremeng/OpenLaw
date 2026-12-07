@@ -302,6 +302,20 @@ func TestNMPAUnknownSection(t *testing.T) {
 	}
 }
 
+// TestNMPAPageURLZeroOffset 分页 0 偏移实查坐实（2026-12-07 修正）：分页控件
+// 「2→index_1.html」，ggtg/nbmgzh 两栏目一致；此前 1 偏移致 0 偏移第 1 页
+// 从未被访问（ggtg 实漏 20 件）。
+func TestNMPAPageURLZeroOffset(t *testing.T) {
+	if got := nmpaPageURL(nmpaBase, 1); got != nmpaBase+"index.html" {
+		t.Errorf("第 1 页应为 index.html，得 %q", got)
+	}
+	for page, want := range map[int]string{2: "index_1.html", 3: "index_2.html", 1323: "index_1322.html"} {
+		if got := nmpaPageURL(nmpaBase, page); got != nmpaBase+want {
+			t.Errorf("第 %d 页应为 %s，得 %q", page, want, got)
+		}
+	}
+}
+
 // TestParseNMPAListExtract href 解绝对 + URL 硬校验过滤 + 日期去括号/非法留空。
 func TestParseNMPAListExtract(t *testing.T) {
 	pageURL := nmpaBase + "index_2.html"

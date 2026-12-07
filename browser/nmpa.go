@@ -61,6 +61,10 @@ var NMPASections = []NMPASection{
 	{Code: "ggtg", ListBase: "/xxgk/ggtg/"},
 	{Code: "zhcjd", ListBase: "/xxgk/zhcjd/"},
 	{Code: "zhqyj", ListBase: "/xxgk/zhqyj/"},
+	// nbmgzh 部门规章（docs/sources-nmpa.md §7 差额对账，2026-12-07）：建表时按
+	// 「gov.cn 规章库已覆盖」略过，实查 60 件与库内药监 issuer 30+ 行存疑差额
+	// （疑已废止令），对账需先能枚举清单面——补入栏目表（尾位，不改既有采集顺序）。
+	{Code: "nbmgzh", ListBase: "/xxgk/fgwj/nbmgzh/"},
 }
 
 // 限速与规模护栏。
@@ -217,13 +221,16 @@ func nmpaSectionBase(code string) (string, error) {
 	return "", fmt.Errorf("未知 NMPA 栏目码 %q（合法取值见 NMPASections）", code)
 }
 
-// nmpaPageURL 静态分页 URL：第 1 页 index.html，第 N 页 index_N.html
-// （即页面官方分页控件指向的同源文件，等价点页码）。
+// nmpaPageURL 静态分页 URL：第 1 页 index.html，第 N 页 index_(N-1).html
+// （即页面官方分页控件指向的同源文件，等价点页码）。**0 偏移**：分页控件
+// 「2→index_1.html」实查坐实（ggtg 与 nbmgzh 两栏目各自分页控件一致）；
+// 2026-12-07 修正：此前按 1 偏移生成 index_N.html，每轮枚举整体后移一页，
+// 0 偏移第 1 页从未被访问（ggtg 实漏 20 件、nbmgzh 漏 2007 件，实测坐实）。
 func nmpaPageURL(base string, page int) string {
 	if page <= 1 {
 		return base + "index.html"
 	}
-	return base + fmt.Sprintf("index_%d.html", page)
+	return base + fmt.Sprintf("index_%d.html", page-1)
 }
 
 // NMPASlugFromURL 详情页留证文件名：URL 尾部恰好 17 位数字；否则 sha256(URL) hex 前 16 位。

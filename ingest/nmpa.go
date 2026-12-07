@@ -52,6 +52,9 @@ var NMPASectionLevels = map[string]string{
 	"ggtg":     "公告通告",  // 公告通告
 	"zhcjd":    "政策解读",  // 政策解读
 	"zhqyj":    "征求意见稿", // 征求意见
+	// nbmgzh 部门规章（§7 差额对账补入，2026-12-07）：面包屑自署即「部门规章」，
+	// 既有 CN 级无需扩枚举；已废止令的废止日期照 v21 零区间先例落条目。
+	"nbmgzh": "部门规章", // 部门规章（含历史卫生部/食药监总局令）
 }
 
 // nmpaSectionCodes 八码定序（报错信息与遍历用）。
@@ -159,7 +162,7 @@ type nmpaFile struct {
 func RunNMPAIngest(dataDir string, db *store.DB, o NMPAIngestOptions) (*NMPAIngestReport, error) {
 	if o.Section != "" {
 		if _, ok := NMPASectionLevels[o.Section]; !ok {
-			return nil, fmt.Errorf("未知 NMPA 栏目 %q（已知八码：%s）", o.Section, strings.Join(nmpaSectionCodes(), " "))
+			return nil, fmt.Errorf("未知 NMPA 栏目 %q（已知九码：%s）", o.Section, strings.Join(nmpaSectionCodes(), " "))
 		}
 	}
 	root := filepath.Join(dataDir, "incoming", "nmpa")

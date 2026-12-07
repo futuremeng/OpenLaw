@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+- fix(browser): NMPA 分页 0 偏移修正 + nbmgzh 差额对账（2026-12-07）——
+  分页控件实查「2→index_1.html」，`nmpaPageURL` 此前 1 偏移致 0 偏移第 1 页
+  从未被访问（ggtg 实漏 20 件、nbmgzh 漏 2007 件）；改 index_(N-1) + 专项
+  门禁。补件 25 件 0 失败入库 19（台账 251,165，公告通告 24,792 全
+  pending）；nbmgzh 对账 46 件 = 库内 38 + 真缺 8（现行 6 + 已废止 2，非
+  估的 ≈30 差额），栏目码 nbmgzh 入表待采（§7）。
+
 - feat(store): schema v23 VN 十四级 + VN 未知类型 2,302 件入库（2026-12-07，
   用户拍板「可以扩表」）——2,314 件逐类实查 17 类 code，parentCode 多 null
   按自署名逐项对应：同称归既有级 2 类（LVBM-CV→VN公函、LVB-VBLQ→VN行政

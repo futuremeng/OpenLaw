@@ -413,8 +413,8 @@ func TestNMPAIngestDryRun(t *testing.T) {
 // 对齐门禁：NMPASectionLevels 全部层级值必须法域可判（CN）且列入
 // nationalEffectLevels（中央机关栏目自署，不进地域列，docs/sources-nmpa.md §4）。
 func TestNMPASectionLevelsAlignment(t *testing.T) {
-	if len(NMPASectionLevels) != 8 {
-		t.Fatalf("八栏目应为 8 项，得 %d", len(NMPASectionLevels))
+	if len(NMPASectionLevels) != 9 {
+		t.Fatalf("九栏目应为 9 项，得 %d", len(NMPASectionLevels))
 	}
 	for code, level := range NMPASectionLevels {
 		if got := DeriveJurisdiction(level); got != "CN" {
