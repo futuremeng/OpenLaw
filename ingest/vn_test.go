@@ -679,6 +679,14 @@ func TestVNEffectLevelsTable(t *testing.T) {
 		// 实收 code 变体（§7.5 实查）：Lu/TTLT_TW 归既有级，VBHC 归 VN行政文书；
 		// CThi（§7.7）自署名与 CT 同源，归既有级 VN指示，无需 schema 扩枚举。
 		"Lu": "VN法律", "TTLT_TW": "VN联合通报", "VBHC": "VN行政文书", "CThi": "VN指示",
+		// 平铺历史归类 17 类实查（§7.8，拍板 2026-12-06 扩表）：同称归既有级 2 类 +
+		// 异称新级 14 类（v23）；CHUA_XAC_DINH 自署未定不入表（fail-closed 留人工）。
+		"LVBM-CV": "VN公函", "LVB-VBLQ": "VN行政文书",
+		"LVB-SLe": "VN敕令", "L-CTN": "VN令", "LVB-CTr": "VN规划",
+		"NQLT": "VN联合决议", "LVBM-HD": "VN协定", "VBHTH": "VN汇编文本",
+		"LVBM-CU": "VN公约", "LVB-VBK": "VN其它文书", "LVBM-TB": "VN通知",
+		"LVBM-TTLB": "VN部际通报", "LVBM-SL": "VN敕律", "LVBM-NDT": "VN议定书",
+		"LVBM-BGN": "VN备忘录", "LVBM-TT": "VN协议",
 	}
 	if len(VNEffectLevels) != len(want) {
 		t.Fatalf("映射表规模失真: %d", len(VNEffectLevels))

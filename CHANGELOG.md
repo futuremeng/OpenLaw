@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+- feat(store): schema v23 VN 十四级 + VN 未知类型 2,302 件入库（2026-12-07，
+  用户拍板「可以扩表」）——2,314 件逐类实查 17 类 code，parentCode 多 null
+  按自署名逐项对应：同称归既有级 2 类（LVBM-CV→VN公函、LVB-VBLQ→VN行政
+  文书），异称新设十四级（敕令/令/规划/联合决议/协定/汇编文本/公约/其它
+  文书/通知/部际通报/敕律/议定书/备忘录/协议），自署「未定」5 件留人工；
+  实跑恒等式 163,079 相符，台账 251,146，新级全落位全 pending（§7.9）。
+
 - docs(sources): TW 机关轴 glrs.moi.gov.tw 代理出口复测（2026-12-06）——
   代理出口对照正常但站点仍拒：443 读 ClientHello 即断（curl/openssl/带
   指纹 headless Chrome 一致，排除指纹过滤），80 口源站 503 空体；属出口

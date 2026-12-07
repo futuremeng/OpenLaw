@@ -110,7 +110,16 @@ import (
 // CN 自署层级名无撞值不加前缀（同 CN 既有各级）；法域由枚举推导（DeriveJurisdiction → CN），
 // 四级入 nationalEffectLevels 护栏（中央机关自署，不进地域列）。只读消费方读 v21 语料
 // 不受影响（SchemaMin 不变，旧 CHECK 只会更严不会误写）；要写 NMPA 条目须升 v22。
-const SchemaVersion = "22"
+// v23（2026-12）：VN 十四级（docs/sources-vn.md §7.8，拍板 2026-12-06 用户拍板「可以扩表」）——
+// 入库 2,314 件未知类型逐类实查：17 类 code 的 parentCode 几乎全 null（来源平铺历史
+// 归类，非规范树），按自署名逐项对应——同称归既有级（LVBM-CV/LVB-VBLQ），异称设新级
+// 十四级（敕令/令/规划/联合决议/协定/汇编文本/公约/其它文书/通知/部际通报/敕律/议定书/
+// 备忘录/协议），自署「未定」的 CHUA_XAC_DINH 留人工不猜。
+// 十二步重建 law（同 v15–v22 先例；迁移前自动备份），只扩枚举，既有行取值不变。
+// 层级名带 VN 前缀是技术标识；法域由枚举推导（DeriveJurisdiction → VN），
+// 十四级入 nationalEffectLevels 护栏（VN 条目不进地域列）。只读消费方读 v22 语料
+// 不受影响（SchemaMin 不变，旧 CHECK 只会更严不会误写）；要写新级条目须升 v23。
+const SchemaVersion = "23"
 
 // OL-8 版本协商（docs/tasks-opencourt-bridge.md）：
 //   - SchemaMax：本 SDK 可支持的最高 schema（高于它一律 fail-closed：不迁移、
@@ -323,6 +332,11 @@ func migrate(db *sql.DB, from, backup string) error {
 	// 视图已在链首预清理，DROP 不卡。
 	if err := upgradeToV22(db); err != nil {
 		return fmt.Errorf("数据库迁移失败（v21→v22）: %w", err)
+	}
+	// v23 十二步重建 law（effect_level 加法式扩 VN 十四级），同 v15–v22；
+	// 视图已在链首预清理，DROP 不卡。
+	if err := upgradeToV23(db); err != nil {
+		return fmt.Errorf("数据库迁移失败（v22→v23）: %w", err)
 	}
 	if _, err := db.Exec(schemaSQL); err != nil {
 		return fmt.Errorf("数据库迁移失败: %w", err)
@@ -1207,6 +1221,81 @@ func upgradeToV21(db *sql.DB) error {
 		`INSERT INTO law_version_v21 (` + colList + `) SELECT ` + colList + ` FROM law_version`,
 		`DROP TABLE law_version`,
 		`ALTER TABLE law_version_v21 RENAME TO law_version`,
+	}
+	for _, s := range stmts {
+		if _, err := tx.Exec(s); err != nil {
+			return fmt.Errorf("%v（语句: %.60s…）", err, s)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	_, err = db.Exec(`PRAGMA foreign_keys=ON`)
+	return err
+}
+
+// upgradeToV23 law.effect_level 加法式扩 VN 十四级（拍板 2026-12-06，
+// docs/sources-vn.md §7.8：2,314 件未知类型逐类实查，parentCode 多 null 按自署名
+// 逐项对应；十二步法同 v15–v22；迁移前自动备份）。判定依据：law 表定义含 'VN敕令'。
+func upgradeToV23(db *sql.DB) error {
+	var tblSQL string
+	err := db.QueryRow(`SELECT sql FROM sqlite_master WHERE type='table' AND name='law'`).Scan(&tblSQL)
+	if err == sql.ErrNoRows {
+		return nil // 全新库（或空库），schemaSQL 直接建 v23 结构
+	} else if err != nil {
+		return err
+	}
+	if strings.Contains(tblSQL, "'VN敕令'") {
+		return nil // 已是 v23
+	}
+	cols, err := tableColumns(db, "law")
+	if err != nil {
+		return err
+	}
+	if len(cols) == 0 {
+		return nil // 无 law 表异常形态，交由 schemaSQL 直建
+	}
+	quoted := make([]string, len(cols))
+	for i, c := range cols {
+		quoted[i] = `"` + c + `"`
+	}
+	colList := strings.Join(quoted, ",")
+	if _, err := db.Exec(`PRAGMA foreign_keys=OFF`); err != nil {
+		return err
+	}
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	stmts := []string{
+		`CREATE TABLE law_v23 (
+  law_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  short_name TEXT,
+  issuer TEXT,
+  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規','TW條約協定','HK主法例','HK附屬法例','HK文件','JP憲法','JP法律','JP政令','JP勅令','JP府省令','JP規則','VN宪法','VN法典','VN法律','VN法令','VN决议','VN政令','VN决定','VN指示','VN通报','VN联合通报','VN合并文本','VN公函','VN行政文书','VN敕令','VN令','VN规划','VN联合决议','VN协定','VN汇编文本','VN公约','VN其它文书','VN通知','VN部际通报','VN敕律','VN议定书','VN备忘录','VN协议','规范性文件','公告通告','政策解读','征求意见稿')),
+  is_local INTEGER NOT NULL DEFAULT 0,
+  remark TEXT,
+  eli TEXT,
+  celex TEXT,
+  jurisdiction TEXT,
+  region_code TEXT,
+  region_source TEXT,
+  region_rule TEXT,
+  region_reviewer TEXT,
+  region_reviewed_at TEXT,
+  subject_code TEXT,
+  subject_source TEXT,
+  subject_rule TEXT,
+  subject_reviewer TEXT,
+  subject_reviewed_at TEXT,
+  doc_form TEXT,
+  group_code TEXT
+)`,
+		`INSERT INTO law_v23 (` + colList + `) SELECT ` + colList + ` FROM law`,
+		`DROP TABLE law`,
+		`ALTER TABLE law_v23 RENAME TO law`,
 	}
 	for _, s := range stmts {
 		if _, err := tx.Exec(s); err != nil {

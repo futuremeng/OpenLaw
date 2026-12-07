@@ -89,6 +89,26 @@ var VNEffectLevels = map[string]string{
 	// 来源置于 VBQPPL 规范树（parentCode VBQPPL），照 Lu/TTLT_TW 先例归既有级，
 	// 无需 schema 扩枚举。
 	"CThi": "VN指示",
+	// 平铺历史归类 17 类实查（docs/sources-vn.md §7.8，拍板 2026-12-06 扩表）：入库
+	// 2,314 件未知类型的 code 全部 parentCode 近 null（来源平铺库，非规范树），
+	// 按自署名逐项对应——同称归既有级（Lu 先例），异称设新级（v23 扩枚举十四级）；
+	// 自署「未定」的 CHUA_XAC_DINH 不猜，继续 fail-closed 转人工。
+	"LVBM-CV":   "VN公函",   // Công văn 与 CV 同称
+	"LVB-VBLQ":  "VN行政文书", // Văn bản liên quan：行政文书自署同族简式
+	"LVB-SLe":   "VN敕令",   // Sắc lệnh
+	"L-CTN":     "VN令",    // Lệnh
+	"LVB-CTr":   "VN规划",   // Chương trình
+	"NQLT":      "VN联合决议", // Nghị quyết liên tịch（TTLT 联合通报同构）
+	"LVBM-HD":   "VN协定",   // Hiệp định
+	"VBHTH":     "VN汇编文本", // Văn bản hệ thống hóa（与 VBHN 合并文本同族异称）
+	"LVBM-CU":   "VN公约",   // Công ước
+	"LVB-VBK":   "VN其它文书", // Văn bản khác
+	"LVBM-TB":   "VN通知",   // Thông báo（自署异于 TT Thông tư，不设并级）
+	"LVBM-TTLB": "VN部际通报", // Thông tư liên bộ
+	"LVBM-SL":   "VN敕律",   // Sắc luật
+	"LVBM-NDT":  "VN议定书",  // Nghị định thư
+	"LVBM-BGN":  "VN备忘录",  // Bản ghi nhớ
+	"LVBM-TT":   "VN协议",   // Thỏa thuận
 }
 
 // vnTestBase 仅测试注入 httptest 基址（回环），生产恒留空 = VNBase。RunVNHarvest 的

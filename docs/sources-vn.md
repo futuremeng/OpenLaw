@@ -94,6 +94,30 @@ openlaw-vn -data data -ingest -dry-run         # 只解析计数不入库
 | TTLT_TW | Thông tư liên tịch | VBQPPL | VN联合通报（既有级，v20 扩映射） |
 | VBHC | Văn bản hành chính liên quan | VBHC（来源自置非规范树） | VN行政文书（v20 新枚举，TW行政規則先例同口径） |
 
+平铺历史归类 17 类（§7.9 实查，2026-12-06 拍板「可以扩表」；这批 code 的
+parentCode 几乎全 null——来源平铺库非规范树，「同源同级」不能直接套，改按
+自署名逐项对应：同称归既有级、异称设新级 v23 扩枚举十四级）：
+
+| code | 越文名（原文照录） | 件数 | 归级 |
+|------|--------------------|------|------|
+| LVBM-CV | Công văn | 732 | VN公函（既有级，与 CV 同称） |
+| LVB-VBLQ | Văn bản liên quan | 43 | VN行政文书（既有级，行政文书自署同族简式） |
+| LVB-SLe | Sắc lệnh | 981 | VN敕令（v23 新级） |
+| L-CTN | Lệnh | 370 | VN令（v23 新级） |
+| LVB-CTr | Chương trình | 41 | VN规划（v23 新级） |
+| NQLT | Nghị quyết liên tịch | 34 | VN联合决议（v23 新级，TTLT 联合通报同构） |
+| LVBM-HD | Hiệp định | 24 | VN协定（v23 新级） |
+| VBHTH | Văn bản hệ thống hóa | 23 | VN汇编文本（v23 新级，与 VBHN 合并文本同族异称） |
+| LVBM-CU | Công ước | 16 | VN公约（v23 新级） |
+| LVB-VBK | Văn bản khác | 16 | VN其它文书（v23 新级） |
+| LVBM-TB | Thông báo | 11 | VN通知（v23 新级；自署异于 TT Thông tư，不设并级） |
+| LVBM-TTLB | Thông tư liên bộ | 7 | VN部际通报（v23 新级） |
+| LVBM-SL | Sắc luật | 4 | VN敕律（v23 新级） |
+| LVBM-NDT | Nghị định thư | 4 | VN议定书（v23 新级） |
+| LVBM-BGN | Bản ghi nhớ | 2 | VN备忘录（v23 新级） |
+| LVBM-TT | Thỏa thuận | 1 | VN协议（v23 新级） |
+| CHUA_XAC_DINH | Chưa xác định | 5 | 不入表——自署「未定」，不猜，持续 fail-closed 转人工 |
+
 - 日期纪律：生效日优先 EffFrom（来源明载，非推断）→ 缺则 IssueDate 推断并标注
   → 皆无不入库；只认 `YYYY-MM-DD` 前缀，解析不出留空不造数。
 - 无 prov-article 结构的页（纯行政文书）走全文即一节模式并如实记 whole_text 计数；
@@ -212,6 +236,27 @@ ld+json 只补空缺。
   切片 14–36 经注释 carry-forward 继承「Địa phương」段（抽切片 2/19/25 三处
   皆对）；is_local 列 VN 全库为 0——VN 归属走 provenance 非 DB 列（既有
   口径，非本轮新发现缺陷）。
+
+### 7.9 平铺历史归类 2,314 件扩表实装（2026-12-06/07，用户拍板「可以扩表」）
+
+- 实查：入库 2,314 件 skip_unknown_type 逐类聚为 17 类 code（§5 表）。留证逐类
+  抽检 parentCode：除 VBHTH 自指树外几乎全 null——历史平铺归类（多 1950–1990
+  年代文书：敕令 68/SL、協定 171 等），不在来源任何规范/非规范树内，CThi 的
+  「同源同级」先例不能直接套。处置按自署名逐项对应：同称归既有级 2 类
+  （LVBM-CV/LVB-VBLQ），异称设新级 14 类，自署「未定」的 5 件不入表留人工。
+- 实装：schema v23 十二步重建 law（effect_level 加法式扩 VN 十四级，迁移前
+  自动备份 openlaw-v22-20261207T075448Z.db）；VNEffectLevels 加 16 行；
+  DeriveJurisdiction/nationalEffectLevels 同步；门禁：TestVNEffectLevelsTable、
+  TestMigrateV22ToV23（降级构造 + 十四级可写 + 存量保真 + 幂等）。
+- 实跑恒等式：163,079 = 入库 2,302 + 跳过 160,133 + 解析失败 318（315 无
+  PageID + 3 结构不符，与历史同数）+ 写入失败 313（306 历史同因回滚件原样
+  仍在 + 7 新增：3 公函 UNIQUE 条文、4 日期倒挂）+ 未知 5（CHUA_XAC_DINH）。
+  台账 251,146 = 248,844 + 2,302 ✓；新十四级全数落位（敕令 978/令 370/规划 41/
+  联合决议 34/协定 23/汇编文本 23/公约 16/其它文书 16/通知 11/部际通报 7/
+  敕律 4/议定书 4/备忘录 2/协议 1；与预期差额 7 件即上列新增失败，逐级吻合），
+  全部 pending。
+- 写入失败 313 件两形态（UNIQUE 条文碰撞 / 失效日早于生效日）与历史同源，
+  逐条在入库报告可转人工；本轮不另动写入链路。
 
 ## 8. 明确不做 / 待拍板
 

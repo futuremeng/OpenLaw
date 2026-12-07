@@ -20,12 +20,13 @@ CREATE TABLE IF NOT EXISTS meta (
 -- v21：law_version 时效 CHECK 放宽为 expire_date >= effective_date，允许同日零区间
 -- （公布即同日废止如实入库，见 docs/sources-tw.md §7.6、docs/sources-vn.md §8 拍板 2026-12-02）
 -- v22：effect_level 扩展 NMPA 四类（规范性文件/公告通告/政策解读/征求意见稿，栏目自署照录，见 docs/sources-nmpa.md §4）
+-- v23：effect_level 扩展 VN 十四级（vbpl.vn 平铺历史归类 17 类实查逐项对应，见 docs/sources-vn.md §7.8）
 CREATE TABLE IF NOT EXISTS law (
   law_id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   short_name TEXT,
   issuer TEXT,
-  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規','TW條約協定','HK主法例','HK附屬法例','HK文件','JP憲法','JP法律','JP政令','JP勅令','JP府省令','JP規則','VN宪法','VN法典','VN法律','VN法令','VN决议','VN政令','VN决定','VN指示','VN通报','VN联合通报','VN合并文本','VN公函','VN行政文书','规范性文件','公告通告','政策解读','征求意见稿')), -- v15 扩展 TW 五级、v16 扩展條約協定、v17 扩展 HK 三级、v18 扩展 JP 六级、v19 扩展 VN 十二级、v20 扩展 VN行政文书、v22 扩展 NMPA 四类
+  effect_level TEXT CHECK (effect_level IN ('宪法','法律','行政法规','监察法规','地方性法规','部门规章','地方政府规章','司法解释','其他','欧盟条例','欧盟指令','欧盟决定','美国宪法','联邦法律','联邦规章','行政命令','联邦条约','TW憲法','TW法律','TW法規命令','TW行政規則','TW地方法規','TW條約協定','HK主法例','HK附屬法例','HK文件','JP憲法','JP法律','JP政令','JP勅令','JP府省令','JP規則','VN宪法','VN法典','VN法律','VN法令','VN决议','VN政令','VN决定','VN指示','VN通报','VN联合通报','VN合并文本','VN公函','VN行政文书','VN敕令','VN令','VN规划','VN联合决议','VN协定','VN汇编文本','VN公约','VN其它文书','VN通知','VN部际通报','VN敕律','VN议定书','VN备忘录','VN协议','规范性文件','公告通告','政策解读','征求意见稿')), -- v15 扩展 TW 五级、v16 扩展條約協定、v17 扩展 HK 三级、v18 扩展 JP 六级、v19 扩展 VN 十二级、v20 扩展 VN行政文书、v22 扩展 NMPA 四类、v23 扩展 VN 十四级
   is_local INTEGER NOT NULL DEFAULT 0,
   remark TEXT,
   eli TEXT,      -- 欧盟 European Legislation Identifier（docs/sources-eu.md）
@@ -614,3 +615,16 @@ CREATE INDEX IF NOT EXISTS idx_revision_log_point ON revision_log(point_id);
 -- 法域由枚举推导（DeriveJurisdiction → CN），四级入 nationalEffectLevels 护栏：NMPA 为
 -- 中央机关，名称开头地名永不触发地域规则（若日后 CN 通道收录地方规范性文件，再议）。
 -- 只读消费方读 v21 语料不受影响（SchemaMin 不变）；要写 NMPA 全生命周期条目必须升到 v22。
+
+-- ============ v23 VN 十四级（docs/sources-vn.md §7.8，拍板 2026-12-06 用户拍板「可以扩表」） ============
+-- law.effect_level CHECK 扩展 'VN敕令','VN令','VN规划','VN联合决议','VN协定','VN汇编文本','VN公约',
+-- 'VN其它文书','VN通知','VN部际通报','VN敕律','VN议定书','VN备忘录','VN协议'（改 CHECK 须
+-- 十二步重建表，v2/v3/v7/v15–v22 先例；迁移前自动备份）。依据：入库 2,314 件未知类型
+-- 逐类实查——17 类 code 的 parentCode 几乎全 null（来源平铺历史归类，非规范树），
+-- 「同源同级」先例不能直接套，改按自署名逐项对应：同称归既有级（LVBM-CV Công văn
+-- 与 CV 同称归 VN公函；LVB-VBLQ Văn bản liên quan 与行政文书自署同族归 VN行政文书），
+-- 异称设新级（敕令/令/规划/联合决议/协定/汇编文本/公约/其它文书/通知/部际通报/敕律/
+-- 议定书/备忘录/协议），自署「未定」的 CHUA_XAC_DINH 不猜留人工。
+-- 层级名带 VN 前缀是技术标识避撞既有取值，UI 展示按来源原文。
+-- 法域由枚举推导（DeriveJurisdiction → VN），十四级入 nationalEffectLevels 护栏。
+-- 只读消费方读 v22 语料不受影响（SchemaMin 不变）；要写新级条目必须升到 v23。
