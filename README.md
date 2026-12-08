@@ -82,6 +82,7 @@ OpenLaw/
     openlaw-govlist/  # CLI：国家规章库清单浏览采集（经本机 BrowserOS neo 人在环代理浏览官方列表页；默认离线、回环硬校验、限速护栏）
     openlaw-nmpa/     # CLI：国家药监局通道（nmpa.gov.cn 八栏目清单浏览 + 详情分块留证 + -ingest 离线解析入库；BrowserOS 真实浏览、WAF fail-fast、限速 ≥2s、新条目待复核；docs/sources-nmpa.md §5.1）
     openlaw-check/    # 每日哈希重算 + 签名校验 + 断链清单
+    openlaw-coverage/ # CLI：台账覆盖报表（只读主库生成逐层级 coverage.csv：条目/未关联/待复核/已复核确认/驳回/缺失如实列；双恒等式内置核对；吸收自 lexifina 生成式台账，docs/upstream-lexifina.md）
     openlaw-refcheck/ # CLI：僵尸引用审计（现行条文指向已废止/已改号条文的证书式发现；
                       #   默认只读试采，-diff 报增量；-apply 落审计表，-undo 按批次撤销机器行）
     openlaw-group-merge/ # CLI：沿革组归并候选盘点（征求意见稿→正式版→修订版聚类；

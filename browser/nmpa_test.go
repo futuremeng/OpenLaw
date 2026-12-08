@@ -264,6 +264,7 @@ drain:
 }
 
 // TestNMPAListStartPage 续采：起始页直接经静态分页 URL 到达，不访问前置页。
+// 分页 0 偏移（2026-12-07 修正）：第 4 页 = index_3.html。
 func TestNMPAListStartPage(t *testing.T) {
 	f := nmpaListFake(5)
 	out := filepath.Join(t.TempDir(), "list.json")
@@ -272,7 +273,7 @@ func TestNMPAListStartPage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{nmpaBase + "index_4.html", nmpaBase + "index_5.html"}
+	want := []string{nmpaBase + "index_3.html", nmpaBase + "index_4.html"}
 	if len(f.opened) != 2 || f.opened[0] != want[0] || f.opened[1] != want[1] {
 		t.Errorf("应只打开续接页: %v", f.opened)
 	}
