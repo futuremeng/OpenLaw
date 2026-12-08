@@ -404,6 +404,10 @@ func parseNMPADetail(h string) (*nmpaDetail, error) {
 	d := &nmpaDetail{}
 	if m := govcnTitleRe.FindStringSubmatch(h); m != nil {
 		title := strings.TrimSpace(m[1])
+		// 标题脏 HTML 清洗（2026-12-08 nbmgzh 实查）：站内 <title> 自带转义
+		// 标签（如 &lt;font color=red&gt;(废止)&lt;/font&gt;，废止件标记），先解
+		// 实体再剥标签，照录可见文字；不洗则 HTML 残迹入库。
+		title = strings.TrimSpace(govcnTagRe.ReplaceAllString(govcnUnescape(title), ""))
 		for {
 			t2 := strings.TrimSpace(nmpaTitleSuffixRe.ReplaceAllString(title, ""))
 			if t2 == title {

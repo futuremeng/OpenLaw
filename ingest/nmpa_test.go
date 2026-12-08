@@ -285,6 +285,28 @@ func TestNMPAIngestZHQYJ(t *testing.T) {
 
 // 已废止也收（拍板 2）：带日期落 ExpireDate；不带日期仅 Notes 标注、ExpireDate 留空。
 // 「关于废止…」标题正文「第X条」为引文 → WholeTextForce，全文即一节（条文恰 1 条）。
+// 标题脏 HTML 清洗（2026-12-08 nbmgzh 实查）：站内 <title> 自带转义标签
+// （废止件标记 &lt;font...&gt;），先解实体再剥标签，照录可见文字。
+func TestNMPAIngestTitleDirtyHTML(t *testing.T) {
+	dir := t.TempDir()
+	slug := "20040204010101393"
+	title := `《药品经营许可证管理办法》（局令第6号）&lt;font color=red&gt;(废止)&lt;/font&gt;`
+	html := nmpaPage(title, [][2]string{{"发布日期", "2004-02-04"}}, nmpaFill)
+	nmpaWriteGz(t, dir, "nbmgzh", slug, html)
+	db := nmpaOpenDB(t, dir)
+	rep, err := RunNMPAIngest(dir, db, NMPAIngestOptions{Section: "nbmgzh"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Imported != 1 || rep.Failed != 0 {
+		t.Fatalf("应 1 件入库，得 imported=%d failed=%d", rep.Imported, rep.Failed)
+	}
+	got := nmpaQueryStr(t, db, `SELECT name FROM law WHERE law_id=?`, "nmpa_"+slug)
+	if got != "《药品经营许可证管理办法》（局令第6号）(废止)" {
+		t.Errorf("标题应照录可见文字（去转义标签），得 %q", got)
+	}
+}
+
 func TestNMPAIngestRepealed(t *testing.T) {
 	dir := t.TempDir()
 	nmpaFixtures(t, dir)

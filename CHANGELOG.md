@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+- fix(ingest): NMPA 标题脏 HTML 清洗 + nbmgzh 自建 3 件补齐首跑（2026-12-08）——
+  站内 <title> 自带转义标签致名称脏入库，parseNMPADetail 先解实体再剥标签
+  + 同包测试；2 行脏名删旧重入；nbmgzh 栏目码首采首入 0 失败（台账
+  251,168），8 件真缺剩 5 件 samr 外链待拍板（§7.3）。环境：neo 带
+  --proxy-bypass-list 重启精准旁路 nmpa（TW 节点堵中国站）。
+
 - feat(cmd): openlaw-coverage 台账覆盖报表（2026-12-08，吸收自
   lexifina/global-law 生成式台账，决策记录 docs/upstream-lexifina.md）——
   只读主库生成逐层级 coverage.csv（条目/未关联/待复核/已复核确认/驳回/
