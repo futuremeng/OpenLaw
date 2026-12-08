@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+- docs(sources): TW 机关轴多出口判别 + TW 节点复测收口（2026-12-07）——
+  洛杉矶对照坐实 glrs 专属封锁；TW 节点下 443 仍黑洞、80 恒 503 空体，
+  程序化访问全拒；Wayback 旁证通道已验通（7,837 URL 存档，主体停
+  2019）；三案待拍板（sources-tw §7.6-6）。
+
 - fix(browser): NMPA 分页 0 偏移修正 + nbmgzh 差额对账（2026-12-07）——
   分页控件实查「2→index_1.html」，`nmpaPageURL` 此前 1 偏移致 0 偏移第 1 页
   从未被访问（ggtg 实漏 20 件、nbmgzh 漏 2007 件）；改 index_(N-1) + 专项

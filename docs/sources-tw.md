@@ -451,6 +451,23 @@ pcode 法规详情页 **11,818** 为清单口径，其余 5,041 条为 `/News/Ne
      ERR_CONNECTION_CLOSED（Orca 内嵌实测，与首轮一致）。**结论：站点按
      出口 IP/地域封锁该代理，robots 预检仍不可行**；进展依赖换一个出口
      位置（如 TW 境内出口）复测，否则按 fail-closed 挂起待拍板。
+  6. **多出口判别 + TW 节点复测（2026-12-07 三轮，用户切 TW 节点）**：
+     判别实验穷尽出口面——家宽直连、Veee 代理（HTTP+SOCKS）、阿里云
+     北京（39.106）、阿里云洛杉矶（sincebirth.space）四出口下对照：
+     LA 出口同在内政部的 moi.gov.tw / law.moj.gov.tw / data.gov.tw 全部
+     200 秒回，唯 glrs 443/80 皆死 → **glrs 专属封锁，非「非中国全封」**；
+     用户切 Veee 至 TW 节点（ipinfo 坐实 103.137.63.21 Taipei）后复测：
+     443 仍 15/16 超时（旧节点是 TCP 通+ClientHello 后断，新节点是 TCP
+     直接黑洞 → 前置过滤器按来源 IP 网段工作而非单纯国别）；80 口 23 次
+     重试恒 503 空体（无 Server 头，源站侧 WAF 丢弃，从未 200）；headless
+     Chrome 系统代理走 443 亦 ERR_CONNECTION_CLOSED；check-host.net 16 节点
+     全球探针 443/80 全超时（池内无 TW，与国别封锁不矛盾）。**旁证通道
+     已验通：Wayback 有 glrs 全档 7,837 个去重 URL（LawContent 详情 2,595、
+     机关分类面 399），2022 快照含真实自署层级面，但主体快照停在 2010–2019，
+     2023 后为 0，且 archive.org CDX 间歇「Temporarily Offline」。**结论：
+     站点当前对程序化访问全拒（TW 节点亦未打开）；剩余可能性：Veee 内
+     第二个 TW 节点（中华电信系）值得一试；备选 B 案 Wayback 历史基线
+     （按快照日如实标注）或 fail-closed 挂起——三案待拍板，本轮未动代码。
 
 ## 8. 明确不做（本通道范围外）
 
