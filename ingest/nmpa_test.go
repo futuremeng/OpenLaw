@@ -283,6 +283,48 @@ func TestNMPAIngestZHQYJ(t *testing.T) {
 	}
 }
 
+// samr 外链页解析（2026-12-09 实查，host 白名单 a 案）：散落 <p> 元素，
+// gztitle 标题 / gztz 令号线照录 / gzpub 自署机关 / 发布时间入 PubMeta。
+func TestNMPAIngestSAMRExternal(t *testing.T) {
+	dir := t.TempDir()
+	slug := "05faaaa77ab2a47b" // sha256 兑底形态（samr URL 尾部 art_<32hex>）
+	body := "第一条" + strings.Repeat("为了加强医疗器械生产监督管理，规范生产活动。", 4)
+	html := `<html><head><title>医疗器械生产监督管理办法</title></head><body>` +
+		`<div class="gzpub">国家市场监督管理总局发布</div>` +
+		`<li class="Three_xilan_04">发布时间：2022-03-22 03:27&nbsp;&nbsp;来源：法规司</li>` +
+		`<p class="gztitle">医疗器械生产监督管理办法</p>` +
+		`<p class="gztz">（2022年3月10日国家市场监督管理总局令第53号公布 自2022年5月1日起施行）</p>` +
+		`<p align="justify"><font face="黑体">` + body + `</font></p>` +
+		`<div class="gzbluebotline">&nbsp;</div><div class="gzpub">国家市场监督管理总局发布</div>` +
+		`</body></html>`
+	nmpaWriteGz(t, dir, "nbmgzh", slug, html)
+	db := nmpaOpenDB(t, dir)
+	rep, err := RunNMPAIngest(dir, db, NMPAIngestOptions{Section: "nbmgzh"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Imported != 1 || rep.Failed != 0 {
+		t.Fatalf("应 1 件入库，得 imported=%d failed=%d items=%v failed=%v", rep.Imported, rep.Failed, rep.Items, rep.FailedItems)
+	}
+	docID := "nmpa_" + slug
+	if got := nmpaQueryStr(t, db, `SELECT name||'|'||issuer||'|'||effect_level FROM law WHERE law_id=?`, docID); got != "医疗器械生产监督管理办法|国家市场监督管理总局|部门规章" {
+		t.Errorf("标题/机关（gzpub 照录）/层级异常: %q", got)
+	}
+	if got := nmpaQueryStr(t, db, `SELECT publish_date FROM document WHERE doc_id=?`, docID); got != "2022-03-22" {
+		t.Errorf("公布日（发布时间）异常: %q", got)
+	}
+	if got := nmpaQueryStr(t, db, `SELECT effective_date FROM law_version WHERE doc_id=?`, docID); got != "2022-05-01" {
+		t.Errorf("施行日（gztz 照录）异常: %q", got)
+	}
+	if got := nmpaQueryStr(t, db, `SELECT COUNT(*)||'' FROM article WHERE doc_id=?`, docID); got != "1" {
+		t.Errorf("全文应成节，得 %q", got)
+	}
+	notes := nmpaNotes(t, dir, docID)
+	if !strings.Contains(notes, "samr.gov.cn 外链") || !strings.Contains(notes, "总局令第53号") {
+		t.Errorf("Notes 缺外链来源/令号照录，全文：%s", notes)
+	}
+}
+
 // 已废止也收（拍板 2）：带日期落 ExpireDate；不带日期仅 Notes 标注、ExpireDate 留空。
 // 「关于废止…」标题正文「第X条」为引文 → WholeTextForce，全文即一节（条文恰 1 条）。
 // 标题脏 HTML 清洗（2026-12-08 nbmgzh 实查）：站内 <title> 自带转义标签

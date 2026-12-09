@@ -89,13 +89,18 @@ var (
 
 // 正文内日期与状态标记（docs/sources-nmpa.md §5 实查形态）。
 var (
-	nmpaPubTimeRe  = regexp.MustCompile(`发布时间\s*[:：]\s*([0-9]{4}-[0-9]{1,2}-[0-9]{1,2}|[0-9]{4}年[0-9]{1,2}月[0-9]{1,2}日)`)
-	nmpaCNDateRe   = regexp.MustCompile(`[0-9]{4}年[0-9]{1,2}月[0-9]{1,2}日`)
-	nmpaEffFromRe  = regexp.MustCompile(`自\s*([0-9]{4})年([0-9]{1,2})月([0-9]{1,2})日?起\s*(?:施行|实施|生效)`)
-	nmpaEffPubRe   = regexp.MustCompile(`自(?:本公告)?发布之日起(?:施行|实施|生效)`)
-	nmpaExpireRe   = regexp.MustCompile(`自\s*([0-9]{4})年([0-9]{1,2})月([0-9]{1,2})日起\s*废止`)
-	nmpaDocNoRe    = regexp.MustCompile(`[\p{Han}A-Za-z0-9]{2,15}〔[0-9]{4}〕[0-9]+号`)
-	nmpaFeedbackRe = regexp.MustCompile(`意见反馈截止日期?[^\n]{0,40}`)
+	nmpaPubTimeRe = regexp.MustCompile(`发布时间\s*[:：]\s*([0-9]{4}-[0-9]{1,2}-[0-9]{1,2}|[0-9]{4}年[0-9]{1,2}月[0-9]{1,2}日)`)
+	nmpaCNDateRe  = regexp.MustCompile(`[0-9]{4}年[0-9]{1,2}月[0-9]{1,2}日`)
+	nmpaEffFromRe = regexp.MustCompile(`自\s*([0-9]{4})年([0-9]{1,2})月([0-9]{1,2})日?起\s*(?:施行|实施|生效)`)
+	nmpaEffPubRe  = regexp.MustCompile(`自(?:本公告)?发布之日起(?:施行|实施|生效)`)
+	nmpaExpireRe  = regexp.MustCompile(`自\s*([0-9]{4})年([0-9]{1,2})月([0-9]{1,2})日起\s*废止`)
+	nmpaDocNoRe   = regexp.MustCompile(`[\p{Han}A-Za-z0-9]{2,15}〔[0-9]{4}〕[0-9]+号`)
+	// samr 令号另式（2026-12-09 实查）：总局令第 53 号，无〔〕年份。
+	nmpaSAMRDocNoRe = regexp.MustCompile(`[^\s（）()]{2,25}令第[0-9]+号`)
+	// samr 详情页标记：gztitle 标题 / gzpub 自署发布机关（照录）。
+	nmpaSAMRGZTitleRe = regexp.MustCompile(`(?s)<p class="gztitle">(.*?)</p>`)
+	nmpaSAMRBPubRe    = regexp.MustCompile(`(?s)<div class="gzpub">(.*?)</div>`)
+	nmpaFeedbackRe    = regexp.MustCompile(`意见反馈截止日期?[^\n]{0,40}`)
 )
 
 // nmpaRepealedMark 来源自署已废止标记（正文或 meta 状态行，照录不裁决）。
@@ -309,9 +314,16 @@ func RunNMPAIngest(dataDir string, db *store.DB, o NMPAIngestOptions) (*NMPAInge
 		if strings.Contains(d.FullText, "国家药监局综合司") {
 			issuer = "国家药监局综合司"
 		}
+		if samr := strings.TrimSpace(d.Issuer); samr != "" {
+			issuer = samr // samr gzpub 自署（照录，不改写）
+		}
 
+		srcNote := fmt.Sprintf("nmpa.gov.cn 栏目浏览留证入库")
+		if strings.TrimSpace(d.Issuer) != "" {
+			srcNote = "栏目浏览留证入库（详情页 samr.gov.cn 外链，host 白名单 a 案 2026-12-08）"
+		}
 		notes := []string{
-			fmt.Sprintf("nmpa.gov.cn 栏目浏览留证入库：%s；%s", levelNote, pubNote),
+			srcNote + fmt.Sprintf("：%s；%s", levelNote, pubNote),
 			fmt.Sprintf("文号：%s；索引号：%s", orAbsent(d.DocNo, "未提取"), orAbsent(d.IndexNo, "未载（详情无 meta 表）")),
 			effNote,
 		}
@@ -394,13 +406,20 @@ type nmpaDetail struct {
 	Topic    string // meta 主题分类（可空；ggtg 详情无 meta 表）
 	IndexNo  string // meta 索引号（留证引用，进 Notes）
 	PubMeta  string // meta 发布日期（ISO，非法即空）
-	DocNo    string // 文号（〔〕内含年份）
+	DocNo    string // 文号（〔〕内含年份；samr 令号另式，见 nmpaSAMRDocNoRe）
+	Issuer   string // 自署发布机关（samr gzpub，照录；空则调用方取默认）
 }
 
 // parseNMPADetail 解析 NMPA 详情页 HTML：标题取 <title>（去站点后缀）；meta 取
 // 表格行文本；正文取 div.text/wenzhang（divSpan 深度配对，复用 govcn 实现）。
 // 正文容器缺失/过短即报错（绝不静默入库），由调用方 fail-closed 转人工。
 func parseNMPADetail(h string) (*nmpaDetail, error) {
+	if strings.Contains(h, `<p class="gztitle">`) {
+		// samr.gov.cn 外链页（nbmgzh host 白名单 a 案 2026-12-08 放行）：页面
+		// 形态不同，按页面特征派发（留证不带 URL）；nmpa 自站页无 gztitle，
+		// samr 页无 div.text/wenzhang，二者不歧义。
+		return parseNMPASAMRDetail(h)
+	}
 	d := &nmpaDetail{}
 	if m := govcnTitleRe.FindStringSubmatch(h); m != nil {
 		title := strings.TrimSpace(m[1])
@@ -452,6 +471,47 @@ func parseNMPADetail(h string) (*nmpaDetail, error) {
 	d.FullText = d.MD + "\n" + strings.Join(metaLines, "\n")
 	if m := nmpaDocNoRe.FindString(d.FullText); m != "" {
 		d.DocNo = m
+	}
+	return d, nil
+}
+
+// parseNMPASAMRDetail 解析 samr.gov.cn 详情页（2026-12-09 实查）：正文无
+// 容器包裹，为散落 <p> 元素，边界 <p class="gztitle"> → <div class="gzbluebotline">；
+// gztitle 即标题，gztz 令号线（含公布/施行日，照录留正文供施行日/废止日
+// 检索域照常工作），gzpub 自署发布机关（照录），发布时间入 PubMeta。
+// 边界/正文过短即报错，绝不静默入库。
+func parseNMPASAMRDetail(h string) (*nmpaDetail, error) {
+	d := &nmpaDetail{}
+	if m := nmpaSAMRGZTitleRe.FindStringSubmatch(h); m != nil {
+		d.Title = strings.TrimSpace(govcnUnescape(govcnTagRe.ReplaceAllString(m[1], "")))
+	}
+	if m := nmpaSAMRBPubRe.FindStringSubmatch(h); m != nil {
+		// gzpub 自署发布声明（「国家市场监督管理总局发布」）：机关名照录，
+		// 去尾部动词「发布」（gzpub 是声明句非机关名）。
+		d.Issuer = strings.TrimSuffix(strings.TrimSpace(govcnUnescape(govcnTagRe.ReplaceAllString(m[1], ""))), "发布")
+	}
+	if m := nmpaPubTimeRe.FindStringSubmatch(h); m != nil {
+		d.PubMeta = govcnNormalizeDate(m[1])
+	}
+	i := strings.Index(h, `<p class="gztitle">`)
+	j := strings.Index(h, `<div class="gzbluebotline">`)
+	if i < 0 || j <= i {
+		return nil, fmt.Errorf("samr 详情页缺 gztitle/gzbluebotline 正文边界——页面形态与实查不符，转人工核查")
+	}
+	md := govcnToMarkdown(h[i:j])
+	// 剔 gztitle 行（另存 Title）；gztz 令号线照录留正文。
+	if d.Title != "" {
+		if k := strings.Index(md, d.Title); k >= 0 {
+			md = strings.TrimSpace(md[:k] + md[k+len(d.Title):])
+		}
+	}
+	if len([]rune(md)) < 50 {
+		return nil, fmt.Errorf("samr 正文缺失或过短（%d 字）——页面形态与实查不符，转人工核查", len([]rune(md)))
+	}
+	d.MD = md
+	d.FullText = d.Title + "\n" + md
+	if m := nmpaSAMRDocNoRe.FindString(d.FullText); m != "" {
+		d.DocNo = strings.TrimSpace(m)
 	}
 	return d, nil
 }

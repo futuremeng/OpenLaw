@@ -327,7 +327,7 @@ func TestParseNMPAListExtract(t *testing.T) {
 		`{"title":"协议伪装","url":"http://www.nmpa.gov.cn/x.html"},` +
 		`{"title":"资源","url":"https://www.nmpa.gov.cn/x.js"},` +
 		`{"title":"","url":"https://www.nmpa.gov.cn/x/1.html"}]} noise`
-	entries, total := ParseNMPAListExtract(raw, pageURL)
+	entries, total := ParseNMPAListExtract(raw, pageURL, "ggtg")
 	if total != "共166页" {
 		t.Errorf("total=%q", total)
 	}
@@ -342,6 +342,16 @@ func TestParseNMPAListExtract(t *testing.T) {
 	}
 	if entries[1].Date != "" {
 		t.Errorf("非法日期应如实留空: %q", entries[1].Date)
+	}
+	// 栏目级 host 白名单（2026-12-08 拍板 a 案）：samr 外链仅在 nbmgzh
+	// 放行；同一 raw 在其他栏目仍被滤。
+	samrRaw := `noise {"items":[` +
+		`{"title":"samr 外链","url":"https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2026/art_e4d03a20c0fd49769e408c7bf3791ff5.html"}]} noise`
+	if got, _ := ParseNMPAListExtract(samrRaw, nmpaBase+"index.html", "nbmgzh"); len(got) != 1 {
+		t.Errorf("nbmgzh 应放行 samr 外链: %+v", got)
+	}
+	if got, _ := ParseNMPAListExtract(samrRaw, nmpaBase+"index.html", "ggtg"); len(got) != 0 {
+		t.Errorf("ggtg 不应放行 samr 外链: %+v", got)
 	}
 }
 

@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+- feat(nmpa): nbmgzh samr 外链 a 案实斡，43 件全入库（2026-12-09）——
+  栏目级 host 白名单（ParseNMPAListExtract 加 section 参）+ samr 详情页
+  异构解析 parseNMPASAMRDetail（散落 <p> 元素、gzpub 自署机关照录）+
+  同包门禁；43 = 5 新增 + 38 同题异键（对账预判吻合），台账 251,211，
+  8 件真缺 8/8 闭合（§7.4）。
+
 - fix(ingest): NMPA 标题脏 HTML 清洗 + nbmgzh 自建 3 件补齐首跑（2026-12-08）——
   站内 <title> 自带转义标签致名称脏入库，parseNMPADetail 先解实体再剥标签
   + 同包测试；2 行脏名删旧重入；nbmgzh 栏目码首采首入 0 失败（台账

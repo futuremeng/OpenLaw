@@ -85,6 +85,52 @@ const (
 // 导航/资源/外链一律过滤（相对链接先在解析层以页面 URL 解绝对）。
 var nmpaEntryURLRe = regexp.MustCompile(`^https://www\.nmpa\.gov\.cn/[^\s"'<>]*\.html$`)
 
+// nmpaSectionHosts 栏目级详情页 host 白名单（2026-12-08 用户拍板 a 案）：
+// 默认仅 NMPA 主站；nbmgzh 46 件清单中 43 件链 samr.gov.cn（2018 后
+// 市场监管总局接管药监规章，实查坐实），放行的代价是库内已有的 35 件
+// 会同题异键多源行——拍板接受（docs/sources-nmpa.md §7.3）。samr 详情
+// 页尾部是 art_<32hex>.html，slug 走 sha256 兑底（非 17 位数字）。
+var nmpaSectionHosts = map[string][]string{
+	"nbmgzh": {"www.samr.gov.cn"},
+}
+
+var nmpaSectionHostRes = func() map[string][]*regexp.Regexp {
+	out := map[string][]*regexp.Regexp{}
+	for s, hosts := range nmpaSectionHosts {
+		for _, h := range hosts {
+			out[s] = append(out[s], regexp.MustCompile(`^https://`+regexp.QuoteMeta(h)+`/[^\s"'<>]*\.html$`))
+		}
+	}
+	return out
+}()
+
+// nmpaEntryAllowed 条目 URL 硬校验（栏目级 host 白名单）：NMPA 主站恒
+// 可；其余按该栏目白名单逐 host 校验。
+func nmpaEntryAllowed(section, u string) bool {
+	if nmpaEntryURLRe.MatchString(u) {
+		return true
+	}
+	for _, re := range nmpaSectionHostRes[section] {
+		if re.MatchString(u) {
+			return true
+		}
+	}
+	return false
+}
+
+// nmpaHostAllowed 详情页导航后的主机核验：主站恒可；其余按栏目白名单。
+func nmpaHostAllowed(section, host string) bool {
+	if host == NMPAHost {
+		return true
+	}
+	for _, hs := range nmpaSectionHosts[section] {
+		if host == hs {
+			return true
+		}
+	}
+	return false
+}
+
 // nmpaErrorPageRe WAF/错误页文本特征（实查：WAF「ALGV1.3.1」拦截页与 404 页；
 // 仅当页面无列表条目时据此 fail-fast，绝不重试硬闯，docs/sources-nmpa.md §3）。
 var nmpaErrorPageRe = regexp.MustCompile(`403|禁止访问|拒绝访问|安全验证|页面不存在|404`)
@@ -265,9 +311,10 @@ type nmpaRawEntry struct {
 }
 
 // ParseNMPAListExtract 解析列表页抽取回传（容忍包裹噪声）：相对链接以 pageURL
-// 解绝对（页面 JS 失败时的兜底），URL 硬校验 + 空标题过滤，日期非法格式如实留空。
+// 解绝对（页面 JS 失败时的兜底），URL 硬校验 + 空标题过滤（栏目级 host
+// 白名单，2026-12-08 nbmgzh 放 samr.gov.cn），日期非法格式如实留空。
 // 页面内容仅作数据解析，绝不当指令解释。返回 (条目, 分页文本)。
-func ParseNMPAListExtract(raw, pageURL string) ([]NMPAEntry, string) {
+func ParseNMPAListExtract(raw, pageURL, section string) ([]NMPAEntry, string) {
 	i, j := strings.Index(raw, "{"), strings.LastIndex(raw, "}")
 	if i < 0 || j <= i {
 		return nil, ""
@@ -291,7 +338,7 @@ func ParseNMPAListExtract(raw, pageURL string) ([]NMPAEntry, string) {
 				u = base.ResolveReference(ref).String()
 			}
 		}
-		if !nmpaEntryURLRe.MatchString(u) || strings.TrimSpace(r.Title) == "" {
+		if !nmpaEntryAllowed(section, u) || strings.TrimSpace(r.Title) == "" {
 			continue
 		}
 		d := strings.Trim(strings.TrimSpace(r.Date), "()（） \t") // 去括号兑底（页面 JS 已去，此为解析层防泄漏）
@@ -441,7 +488,7 @@ func runNMPAListAgent(ctx context.Context, b PageBrowser, section string, o NMPA
 			if err != nil {
 				return false, fmt.Errorf("第 %d 页抽取失败: %w", curPage, err)
 			}
-			entries, total := ParseNMPAListExtract(raw, pageURL)
+			entries, total := ParseNMPAListExtract(raw, pageURL, section)
 			if total != "" && rep.Total == "" {
 				rep.Total = total
 			}
@@ -683,7 +730,7 @@ func runNMPAHarvest(ctx context.Context, b PageBrowser, dataDir, section string,
 			}
 			continue // 幂等续采：已有留证不重复抓
 		}
-		if !nmpaEntryURLRe.MatchString(e.URL) {
+		if !nmpaEntryAllowed(section, e.URL) {
 			item.Status = "failed"
 			item.Reason = "URL 硬校验不过"
 			rep.Failed = append(rep.Failed, NMPAFail{URL: e.URL, Reason: item.Reason})
@@ -713,7 +760,7 @@ func runNMPAHarvest(ctx context.Context, b PageBrowser, dataDir, section string,
 				return nil, err
 			}
 			href = strings.TrimSpace(href)
-			if u, perr := url.Parse(href); perr != nil || u.Host != NMPAHost {
+			if u, perr := url.Parse(href); perr != nil || !nmpaHostAllowed(section, u.Host) {
 				return nil, fmt.Errorf("详情页主机核验不过: %s", firstLine(href))
 			}
 			probe, err := b.Evaluate(ctx, pageID, nmpaPageProbeJS)
