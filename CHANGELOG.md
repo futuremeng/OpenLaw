@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+- feat(corpus): 药监法规 Lean 化·阶段二 ⑤ 收口（2026-12-10）——
+  README 更新至 464 件/226 万字/8323 条/3930 xrefs，写入范围声明「Lean 只
+  保证参照图自洽，不保证抽取忠实」与挂账总账（② 6 件 + ③ 16 家 + 归属遗留
+  128 处）；门禁扩展第 6 组：直属单位/CDE 件 version_chain 在位、省级文件
+  source_url 域名、README 范围声明、CORRECTIONS ≥7 条；report-01…05 与
+  CORRECTIONS 全部在位；全量门禁绿后双推。阶段二①—⑤ 收口。
+
 - feat(corpus): 药监法规 Lean 化·阶段二 ④ 实施条例修订草案 lint 首跑（2026-12-10）——
   新增 scripts/lint_drug_corpus.py 四检：A 编号序（强错误 0）、B 锚点验实
   （目标条存在且唯一，验实失败 128 处均为 slips 级归属遗留/待判，合并文

@@ -122,6 +122,21 @@ def main():
     if pz and manifest.get('phase2', {}).get('paozhi_count') and len(pz) != manifest['phase2']['paozhi_count']:
         err('炮制品种数与 manifest 不符：%d != %d' % (len(pz), manifest['phase2']['paozhi_count']))
 
+    # 6. 阶段二 ③④⑤ 新增覆盖：版本链、省级源域名、范围声明
+    for d in docs:
+        if d['level'] == '直属单位文件' and not d.get('version_chain'):
+            err('%s 直属单位文件缺 version_chain' % d['doc_id'])
+        if d['doc_id'].startswith('cde-') and not d.get('version_chain'):
+            err('%s CDE 件缺 version_chain' % d['doc_id'])
+        if d['doc_id'].startswith('sj-') and 'gov.cn' not in (d.get('source_url') or ''):
+            err('%s 省级文件 source_url 非 gov.cn' % d['doc_id'])
+    readme = open(os.path.join(C, 'README.md'), encoding='utf-8').read()
+    if 'Lean 只保证参照图自洽，不保证抽取忠实' not in readme:
+        err('README 缺范围声明')
+    corr = open(os.path.join(C, 'CORRECTIONS.md'), encoding='utf-8').read()
+    if corr.count('### C-') < 7:
+        err('CORRECTIONS 条目不足 7 条（应有 C-001…C-007）')
+
     if errors:
         print('FAIL %d 项：' % len(errors))
         for e in errors[:40]:
