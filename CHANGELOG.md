@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+- feat(corpus): 药监法规 Lean 化·阶段三 3-2 fault 分族 + 回归门（2026-12-10）——
+  首轮 12 错分四族入 `checks/triage-baseline.json`（F-版本重排/F-文本层缺失/
+  F-表格归属/F-合并文，计数与生成器重算同源互验）；门禁 `scripts/check_drug_lean.py`
+  独立入口（台账/修正记录在位 + 回归门对基线 + `lake build` 72×3 定理全证；
+  缺工具链报缺失+指引不静默跳过；与阶段二共用的 check_drug_corpus.py 零改动）；
+  seeded 埋错测试 3 例 `scripts/test_seeded_faults.py`（删条→回归门红、改声明
+  清单→定理一红、去后缀→定理三红）；CORRECTIONS.md 首版两条新旧并排（xref 状态
+  8 档→7 档；report-01 829 归属→824+5 悬空），复核节占位待异上下文复读补签。
+
 - feat(corpus): 药监法规 Lean 化·阶段三 3-1 位置式引用证明最小闭环（2026-12-10）——
   `scripts/gen_lean_corpus.py` 消费阶段一三 jsonl，生成 72 个自包含 Lean 模块
   （`corpus/drug-reg-lean/lean/`，lean-toolchain v4.36.0 + lakefile），每件三定理
