@@ -87,7 +87,7 @@
   "G10-E001 错位点处置": {
    "status": "green",
    "points": 23,
-   "dangling_in_family": 22,
+   "dangling_in_family": 0,
    "ledger_E001": 23,
    "ledgered": true,
    "disposition": "草案全量置换 2002 条例，23 处 2002→2019 法错位引用随草案重查覆盖（草案引法 33 处全验实）；错位点保留在 E001 族台账（计数一致），草案未施行不改判"

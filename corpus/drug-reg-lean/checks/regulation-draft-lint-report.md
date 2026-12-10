@@ -25,7 +25,7 @@
 | 7 | G7-2002 锚点 | 绿 | articles=80; missing=[]; validity=已修改（2026-01-16 修订版施行）; consistent_with_draft=True |
 | 8 | G8-置换追加删除对账 | slips | from_2002=80; to_draft=181; deleted_in_2026=[]; swap_mapping=未处置-人工：80 条 2002→草案置换对应待抽样 |
 | 9 | G9-新旧冲突 | 绿 | draft_count=181; enacted_2026_count=89; validity_2026=现行有效; disposition=草案（2022-05 征求意见，181 条）未施行；2026-01-16 国务院令第 828 号第四次修订（89 条，保号式）在其后施行，草案被沿革取代 |
-| 10 | G10-E001 错位点处置 | 绿 | points=23; dangling_in_family=22; ledger_E001=23; ledgered=True; disposition=草案全量置换 2002 条例，23 处 2002→2019 法错位引用随草案重查覆盖（草案引法 33 处全验实）；错位点保留在 E001 族台账（计数一致），草案未施行不改判 |
+| 10 | G10-E001 错位点处置 | 绿 | points=23; dangling_in_family=0; ledger_E001=23; ledgered=True; disposition=草案全量置换 2002 条例，23 处 2002→2019 法错位引用随草案重查覆盖（草案引法 33 处全验实）；错位点保留在 E001 族台账（计数一致），草案未施行不改判 |
 
 ## 未处置-人工项
 
