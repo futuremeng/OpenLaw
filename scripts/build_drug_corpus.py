@@ -587,6 +587,81 @@ if os.path.exists(P2 + '/index.json'):
                      retrieval, sha=None, note='；'.join(note) or None)
             prov[-1]['validity'] = v
 
+# C 层版本监测：阶段一 CDE 20 件同步登记版本链
+for d in cde:
+    d['version_chain'] = '现行' if d.get('validity') == '现行有效' else '征求意见稿（未生效）'
+
+# ================= 4d. 阶段二 ③：直属单位全量 + C 层版本监测（首批 17 件） =================
+# 24 家直属单位中 7 家本轮取到源（核查中心/评价中心/药审中心/器审中心/药品大湾区分中心/器械长三角分中心/药品分中心），
+# 其余 16 家挂账（线索见 checks/report-04.md）。每件登记版本链 version_chain。
+U3 = '/tmp/drug2/u3'
+U3_DOCS = [
+    # (doc_id, file, kind, title, issuer, url, validity, version_chain)
+    ('tz-cfdi-01', 'u3_cfdi1.html', 'html', '关于发布《药物非临床安全性评价研究机构年度报告撰写指南》的通告',
+     '国家药品监督管理局药品审核查验中心', 'https://www.cfdi.org.cn/cfdi/resource/news/17014.html', '现行有效', '现行（首次发布）'),
+    ('tz-cfdi-02', 'u3_cfdi2.html', 'html', '关于公开征求《抗体偶联药物生产质量管理指南（征求意见稿）》意见的通知',
+     '国家药品监督管理局药品审核查验中心', 'https://www.cfdi.org.cn/cfdi/resource/news/16913.html', '征求意见中', '征求意见稿（未生效）'),
+    ('tz-cfdi-03', 'u3_cfdi3.html', 'html', '国家药监局关于将《丁基乙酰氨基丙酸乙酯》等4项标准纳入化妆品原料目录的公告',
+     '国家药品监督管理局药品审核查验中心', 'https://www.cfdi.org.cn/cfdi/resource/news/17012.html', '现行有效', '现行（目录增补）'),
+    ('tz-cdr-01', 'u3_cdr1.html', 'html', '关于发布《医疗器械不良事件报告表》（2026年修订版）的通告',
+     '国家药品监督管理局药品评价中心（国家药品监督管理局不良反应监测中心）', 'https://www.cdr-adr.org.cn/tzgg_home/202611/t20261117_51835.html', '现行有效', '现行（2026年修订版，前版被替代）'),
+    ('tz-cdr-02', 'u3_cdr2.html', 'html', '关于公开征求《注册人基于网络交易数据报告医疗器械不良事件工作指南（征求意见稿）》意见的通知',
+     '国家药品监督管理局药品评价中心（国家药品监督管理局不良反应监测中心）', 'https://www.cdr-adr.org.cn/tzgg_home/202612/t20261208_51863.html', '征求意见中', '征求意见稿（未生效）'),
+    ('tz-cdr-03', 'u3_cdr3.html', 'html', '关于公开征求《医疗机构开展医疗器械警戒工作指南（征求意见稿）》意见的通知',
+     '国家药品监督管理局药品评价中心（国家药品监督管理局不良反应监测中心）', 'https://www.cdr-adr.org.cn/tzgg_home/202611/t20261103_51813.html', '征求意见中', '征求意见稿（未生效）'),
+    ('tz-cdr-04', 'u3_cdr4.html', 'html', '关于公开征求《植入式脑机接口手部运动功能代偿系统个例不良事件报告指南（征求意见稿）》意见的通知',
+     '国家药品监督管理局药品评价中心（国家药品监督管理局不良反应监测中心）', 'https://www.cdr-adr.org.cn/tzgg_home/202610/t20261019_51788.html', '征求意见中', '征求意见稿（未生效）'),
+    ('tz-cde-01', 'u3_cde1.html', 'html', '国家药监局关于发布仿制药参比制剂目录（第一百一十一批）的通告（2026年第44号）',
+     '国家药品监督管理局药品审评中心', 'https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypqtggtg/20261201102446129.html', '现行有效', '现行（第一百一十一批，前批被替代）'),
+    ('tz-cde-02', 'u3_cde2.html', 'html', '国家药监局关于优化细胞与基因治疗药品审评审批有关事项的公告（2026年第115号）',
+     '国家药品监督管理局药品审评中心', 'https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypqtggtg/20261204150407154.html', '现行有效', '现行（首次发布）'),
+    ('tz-cde-03', 'u3_cde3.html', 'html', '中药保护品种公告（第39号）（2026年第110号）',
+     '国家药品监督管理局药品审评中心（兼国家中药品种保护审评委员会）', 'https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/zhybhpzh/zhybhpzhgg/20261123141135178.html', '现行有效', '现行（第39号，前号被替代）'),
+    ('tz-cde-04', 'u3_cde4.html', 'html', '国家药监局关于适用《M15：模型引导的药物研发一般原则》国际人用药品注册技术协调会指导原则的公告（2026年第119号）',
+     '国家药品监督管理局药品审评中心', 'https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypqtggtg/20261209165628139.html', '现行有效', '现行（ICH M15 转化适用）'),
+    ('tz-cmde-01', 'u3_cmde1.txt', 'txt', '国家药监局关于全面开展医疗器械临床试验方案前置咨询服务的通告（2026年第40号）',
+     '国家药品监督管理局医疗器械技术审评中心', 'https://www.cmde.org.cn/flfg/fgwj/tz/20261116134200161.html', '现行有效', '现行（2027-01-01 施行）'),
+    ('tz-cmde-02', 'u3_cmde2.txt', 'txt', '国家药监局关于发布YY/T 2029—2026《脑机接口医疗器械 用于人工智能算法的脑电数据集质量要求与评价方法》医疗器械行业标准的公告（2026年第79号）',
+     '国家药品监督管理局医疗器械技术审评中心', 'https://www.cmde.org.cn/flfg/fgwj/ggtg/20261123093318154.html', '现行有效', '现行（制定标准，无替代）'),
+    ('tz-cmde-03', 'u3_cmde3.txt', 'txt', '国家药监局关于发布《牙科学 光固化机》等46项医疗器械行业标准 公告（2026年第76号）',
+     '国家药品监督管理局医疗器械技术审评中心', 'https://www.cmde.org.cn/flfg/fgwj/ggtg/20260831143233118.html', '现行有效', '现行（46 项，附件表含逐项替代关系）'),
+    ('tz-fen-01', 'u3_fen1.html', 'html', '《斑秃治疗药物临床试验技术指导原则》',
+     '国家药品监督管理局药品审评检查大湾区分中心', 'https://www.gbacdei.org.cn/dwq/news/details/2125037698224885760', '现行有效', '现行（分中心发布）'),
+    ('tz-fen-02', 'u3_fen2.html', 'html', '《青少年体重管理适应症临床试验设计指导原则》',
+     '国家药品监督管理局药品审评检查大湾区分中心', 'https://www.gbacdei.org.cn/dwq/news/details/2125037004969349120', '现行有效', '现行（分中心发布）'),
+    ('tz-fen-03', 'u3_fen3.html', 'html', '关于公开征求《无菌咬口注册审查指导原则（征求意见稿）》等10项第二类医疗器械注册审查指导原则意见的通知',
+     '国家药品监督管理局医疗器械技术审评检查长三角分中心', 'https://www.ydcmdei.org.cn/article/1012', '征求意见中', '征求意见稿（10 项，未生效）'),
+]
+U3_ATT = {'tz-cmde-02': 'u3_cmde2_att.txt', 'tz-cmde-03': 'u3_cmde3_att.txt'}
+if os.path.isdir(U3):
+    for doc_id, fn, kind, title, issuer, url, validity, vchain in U3_DOCS:
+        p = os.path.join(U3, fn)
+        if not os.path.exists(p):
+            DUP_WARNINGS.append('u3 %s 缺件' % fn)
+            continue
+        if kind == 'txt':
+            body = open(p).read()
+        else:
+            raw = open(p, 'rb').read()
+            body = html_to_text(raw.decode('utf-8', errors='replace'))
+            body = cut_body(body, START, ENDS)
+        att = U3_ATT.get(doc_id)
+        if att and os.path.exists(os.path.join(U3, att)):
+            body += '\n\n【附件全文】' + open(os.path.join(U3, att)).read()
+        m = re.search(r'20(\d{2})-(\d{2})-(\d{2})', body[:400]) or re.search(r'发布时间：(20\d{2}-\d{2}-\d{2})', body[:400])
+        date = m.group(1) if m and m.lastindex == 0 else (m.group(0) if m else None)
+        if not date:
+            m2 = re.search(r'/(20\d{2})(\d{2})/', url)
+            date = '20%s-%s' % (m2.group(1), m2.group(2)) if m2 else '2026'
+        prov.append({
+            'doc_id': doc_id, 'title': title, 'doc_no': None, 'level': '直属单位文件',
+            'issuer': issuer, 'publish_date': date, 'effective_date': None, 'expire_date': None,
+            'validity': validity, 'version_chain': vchain,
+            'source_url': url, 'retrieved_at': FETCH_DATE,
+            'retrieval': '直属单位官网（curl 实采%s）' % ('；BrowserOS neo 渲染（反爬 202）' if 'cmde' in doc_id and kind=='txt' else '；附件 doc 离线解析' if doc_id in U3_ATT else ''),
+            'source_sha256': None, 'note': None, '_text': body,
+        })
+
 # ================= 组装 =================
 os.makedirs(os.path.join(OUT, 'checks'), exist_ok=True)
 docs = laws + rules + cde + prov + pzhz
