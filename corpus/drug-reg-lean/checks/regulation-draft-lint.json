@@ -1,0 +1,100 @@
+{
+ "draft_version": {
+  "notice_date": "2022-05-09",
+  "index_no": "FGWJ-2022-10066",
+  "issuer": "国家药监局综合司",
+  "notice_url": "https://www.nmpa.gov.cn/xxgk/zhqyj/zhqyjyp/20220509222233134.html",
+  "attachment": "中华人民共和国药品管理法实施条例（修订草案征求意见稿）.doc",
+  "text_file": "regulation-draft-2022-05-09.txt"
+ },
+ "text_sha256": "9b1a7cb3d91bb511eef63240bc6f968a9d982d98515f66ab60d23dd19192a1ec",
+ "chapters": 10,
+ "sections": 5,
+ "draft_articles": 181,
+ "law_refs": {
+  "total": 36,
+  "dangling": 0,
+  "by_law": {
+   "药品管理法": 33,
+   "专利法": 1,
+   "疫苗管理法": 2
+  }
+ },
+ "gaps": {
+  "G1-编号连续": {
+   "status": "green",
+   "articles": 181,
+   "max_index": 181,
+   "dup": [],
+   "missing": []
+  },
+  "G2-条头 tag": {
+   "status": "green",
+   "tagged": 181,
+   "untagged": []
+  },
+  "G3-引法存在": {
+   "status": "green",
+   "refs": 36,
+   "dangling": 0,
+   "out_of_corpus": 1,
+   "disposition": "语料外法律引用 1 处（专利法等），照录不机验"
+  },
+  "G4-引法有效性": {
+   "status": "green",
+   "targets": {
+    "药品管理法": "现行有效",
+    "疫苗管理法": "现行有效"
+   }
+  },
+  "G5-内部引用": {
+   "status": "green",
+   "refs": 0,
+   "dangling": 0
+  },
+  "G6-裸条号": {
+   "status": "slip",
+   "count": 1,
+   "items": [
+    {
+     "article_no": "第一百二十四条",
+     "index": 124,
+     "context": "受赠的药品不得销售。⏎⏎第八章  监督管理⏎第一百二十八条【第一百二十四条细化】  《药品管理法》第一百二十四条第四项所称检验，是指《药品管"
+    }
+   ]
+  },
+  "G7-2002 锚点": {
+   "status": "green",
+   "articles": 80,
+   "missing": [],
+   "validity": "已修改（2026-01-16 修订版施行）",
+   "consistent_with_draft": true
+  },
+  "G8-置换追加删除对账": {
+   "status": "slip",
+   "from_2002": 80,
+   "to_draft": 181,
+   "deleted_in_2026": [],
+   "swap_mapping": "未处置-人工：80 条 2002→草案置换对应待抽样"
+  },
+  "G9-新旧冲突": {
+   "status": "green",
+   "draft_count": 181,
+   "enacted_2026_count": 89,
+   "validity_2026": "现行有效",
+   "disposition": "草案（2022-05 征求意见，181 条）未施行；2026-01-16 国务院令第 828 号第四次修订（89 条，保号式）在其后施行，草案被沿革取代"
+  },
+  "G10-E001 错位点处置": {
+   "status": "green",
+   "points": 23,
+   "dangling_in_family": 22,
+   "ledger_E001": 23,
+   "ledgered": true,
+   "disposition": "草案全量置换 2002 条例，23 处 2002→2019 法错位引用随草案重查覆盖（草案引法 33 处全验实）；错位点保留在 E001 族台账（计数一致），草案未施行不改判"
+  }
+ },
+ "hard_errors": [],
+ "slips": [],
+ "verdict": "PASS",
+ "hard_error_codes": []
+}

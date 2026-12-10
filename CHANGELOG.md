@@ -4,6 +4,16 @@
 
 ## Unreleased
 
+- feat(corpus): 药监法规 Lean 化·阶段三 3-5 实施条例修订草案 lint（2026-12-10）——
+  《药品管理法实施条例（修订草案征求意见稿）》（NMPA 综合司 2022-05-09，
+  FGWJ-2022-10066）锚点验实 100%：181 条条号连续无缺无重全部带 tag，引法
+  36 处（含同句枚举续接）全验实零悬空，2002 条例 80 条锚点全存在且有效性
+  与草案预期一致；十缺口清单（OpenCourt 模式）`checks/regulation-draft-lint-
+  report.md` 强错误 0 / slips 2（tag 裸条号 1 + 置换对应 80 条待人工抽样）；
+  草案未施行（2026 第四次修订 89 条沿革取代）与 E001 23 错位点显式处置在案；
+  脚本 `scripts/lint_regulation_draft.py` 按草案版本号锚定整体重跑不增量，
+  原件 .doc 与逐字文本留证 `checks/regulation-draft-2022-05-09.{doc,txt}`。
+
 - feat(corpus): 药监法规 Lean 化·阶段三 3-4 修正纪律运转收尾（2026-12-10）——
   seeded 埋错 3 例进固定门禁顺序：`check_drug_lean.py` 新增第五段 e) 内置
   `test_seeded_faults.py`（固定 a→e，3 例必全抓）；CORRECTIONS.md 增运转记录节
