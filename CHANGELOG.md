@@ -4,6 +4,16 @@
 
 ## Unreleased
 
+- feat(corpus): 药监法规 Lean 化·阶段三 3-1 位置式引用证明最小闭环（2026-12-10）——
+  `scripts/gen_lean_corpus.py` 消费阶段一三 jsonl，生成 72 个自包含 Lean 模块
+  （`corpus/drug-reg-lean/lean/`，lean-toolchain v4.36.0 + lakefile），每件三定理
+  danglingInternal/externalIndex/designationsUnique 全 `by decide` 可证，无 sorry、
+  无自定义 axiom；位置式查找（引用携带目标条序表下标，内核查表+串比较，悬空引用
+  附兜底扫描）、外部参照只嵌被引条目 154 条（体积控制）；fault 清单＝E001 版本
+  错位 23 + S001 表格归属悬空 24，待采 198（S004×191 + S002×7）＝阶段二 8 错的
+  可证子集不多不少；随查新发现：条例 2002 语料 80 条 vs 施行文本 84 条 4 条差额
+  待核（CORRECTIONS.md #2）。
+
 - feat(corpus): 药监法规 Lean 化·阶段一语料层 `corpus/drug-reg-lean/`（2026-12-10）——
   72 件/84.7 万字/2,927 条+317 节/855 处交叉引用：2 法（药管法 2019、
   疫苗法 2019）+ 2 条例（实施条例 2002/2026 双版本）+ 28 部门规章 +
