@@ -1,0 +1,2593 @@
+{
+ "version": "1",
+ "task": "阶段三 3-3 忠实性精度抽样（item 32）",
+ "created": "2026-12-11",
+ "reviewer": "阶段三异上下文复核 worker（Orca session 777dc60e-576d-465e-a54c-a98f5fee2655，分支 review-stage3-cross-context）——复核人≠3-1/3-2 操作者",
+ "basis": "docs/phase3-design.md §2.3 精度门槛 / 接口 B（full_text 为忠实性抽样底料）",
+ "population": {
+  "xrefs": 855,
+  "documents": 72
+ },
+ "sampling": {
+  "rule": "样本次数 ≥ 总数 15% 且 ≥120 条：855×0.15=128.25 → 取 129",
+  "stratification": "按 层级×来源站 分层（来源站按 source_url 域名归族）",
+  "allocation": {
+   "法律/flk": 1,
+   "行政法规/flk": 7,
+   "部门规章/nmpa": 28,
+   "省级文件/provincial": 93
+  },
+  "stratum_sizes": {
+   "法律/flk": 7,
+   "行政法规/flk": 44,
+   "部门规章/nmpa": 187,
+   "省级文件/provincial": 617
+  },
+  "seed": 20261210,
+  "method": "random.Random(seed) 逐层无放回抽样后洗牌；判定逐条执行，无跳过"
+ },
+ "judgment_axes": {
+  "raw_in_source": "raw 引用串是否确在原文（对照 articles.jsonl 源条 text 与 documents.jsonl full_text）；接受口径：① 逐字命中；② 成文壳规范形命中（第第X条条/第X条条→第X条，gen_lean_corpus 成文规则）；③ 空白规整后命中。其余（本法族改写、并称合成串）判未照录",
+  "attribution": "归属（target_doc/target_article_no）是否正确：档位语义、目标文档在语料、条号与 raw 一致（并称拆条按接口 A 允许归属并称中一条）、目标存在性与语料实况一致或语料缺口如实",
+  "pass": "两轴同时通过"
+ },
+ "summary": {
+  "sample_n": 129,
+  "combined_pass": 105,
+  "combined_precision": 0.814,
+  "raw_axis_pass": 105,
+  "raw_axis_precision": 0.814,
+  "attribution_axis_pass": 129,
+  "attribution_axis_precision": 1.0,
+  "threshold": 0.95,
+  "verdict": "FAIL — 合并精度 81.4% < 95%，退回错模式清单（不修，报上；修查找器模式后重验）",
+  "note": "归属轴 100%（129/129）：target_doc/target_article_no 无一判错；失分全部在 raw 照录轴（24 条，全部为 本法/本办法/本细则 统一改写或顿号并称拆分合成）"
+ },
+ "error_patterns": [
+  {
+   "id": "E1-本法族改写",
+   "family": "P3/P4",
+   "global": 188,
+   "in_sample": 24,
+   "desc": "查找器把 本办法/本细则/本条例 统一改写为「本法第X条」再入库，raw 违反接口 A 照录纪律（全库 149 处相邻改写 + 38 处本法族并称拆分合成 + 1 处非本法族并称合成即 383 型）；并称原文「本办法第五十二条、第五十三条…」拆条后，非首项 raw 为合成串",
+   "verdict_impact": "raw 轴全部 24 处失分的成因",
+   "fix_direction": "查找器捕获组照录 本[法办法细则章] 原文形态；并称拆分时逐条 raw 照录原文片段（含前缀）而非合成",
+   "sample_evidence": [
+    "242 本细则第十四条→本法第十四条",
+    "78 本办法第三十四条→本法第三十四条",
+    "93 本办法第五十二条、…第五十五条 并称拆条合成 本法第五十五条",
+    "383 《麻醉药品和精神药品管理条例》第三十四条、第三十五条 并称拆条合成 后项 raw"
+   ]
+  },
+  {
+   "id": "E2-壳伪影陈旧target_exists",
+   "family": "P1",
+   "global": 290,
+   "in_sample": 17,
+   "desc": "465 条 raw 含提取壳 第第X条条（照录+成文规范规则，本身不判错），但语料生成期用壳形查存在性，290 条 resolved 记录的 target_exists 记为 false 而规范条号实际在目标语料内——归属不受影响，字段陈旧",
+   "fix_direction": "target_exists 改按规范形计算（gen_lean_corpus 规范规则前移至语料生成期）",
+   "sample_evidence": [
+    "467 药品管理法第九十八条 记 false 实存",
+    "22 药品管理法第七十四条（E001 族）记 false 实存"
+   ]
+  },
+  {
+   "id": "E3-档位错标",
+   "family": "P2",
+   "global": 55,
+   "in_sample": 7,
+   "desc": "关联法条/裁量表块中 语料外法名+条 的引用标为 resolved-alias/intra-resolved 且 target_doc=null，档位应为 external-named（归属字段按接口 A 语料外语义不判错）",
+   "fix_direction": "法名已特定且目标语料外 → external-named；裸条号语境再判 intra",
+   "sample_evidence": [
+    "743 医疗器械监督管理条例第八十一条 标 intra-resolved",
+    "170 医疗器械监督管理条例第六十六条 标 resolved-alias"
+   ]
+  },
+  {
+   "id": "E4-短形法名未特定化",
+   "family": "P6",
+   "global": 28,
+   "in_sample": 4,
+   "desc": "《条例》《办法》等简称照录进 target_title，全称未写入记录；上下文可特定（438 441 412 化妆品/医械条例、235 易制毒语境）但记录层未特定",
+   "fix_direction": "简称按上下文补特定化全称（新字段），原简称照录不动",
+   "sample_evidence": [
+    "438 441 412《条例》→化妆品/医疗器械监督管理条例（语料外）",
+    "235《条例》易制毒语境"
+   ]
+  },
+  {
+   "id": "E5-已登记族",
+   "family": "E001/P7",
+   "global": null,
+   "in_sample": null,
+   "desc": "E001 版本错位（ypstl-2002 按 2001 法编号引 2019 法）与 P7 条例语料缺口（81-85 条，CORRECTIONS #2 已记 80 vs 84 差额）均在 triage-baseline 登记，抽样如实复现，不计新错",
+   "sample_evidence": [
+    "22 16 E001 族",
+    "357 336 条例 81-85 语料缺口"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "idx": 242,
+   "source_art": "sj-gd-01#A007",
+   "source_doc": "sj-gd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "本法第十四条",
+   "target_doc": "sj-gd-01",
+   "target_article_no": "第十四条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3 本法族改写：原文「本细则第十四条」被统一改写为「本法第十四条」，raw 未照录（接口 A 要求照录不改写）"
+   ]
+  },
+  {
+   "idx": 218,
+   "source_art": "gz-d612e0c0726f#A060",
+   "source_doc": "gz-d612e0c0726f",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "第四十二条",
+   "target_doc": "gz-d612e0c0726f",
+   "target_article_no": "第四十二条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 450,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-dangling",
+   "raw": "第四十条",
+   "target_doc": "sj-sd-01",
+   "target_article_no": "第四十条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "悬空如实（目标条语料内不存在，suggest_doc 留待阶段二）"
+   ]
+  },
+  {
+   "idx": 357,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品管理法实施条例》第第八十三条条",
+   "target_doc": "ypstl-2002",
+   "target_article_no": "第第八十三条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P7 语料缺口如实（规范条号语料内无；CORRECTIONS #2 同族）"
+   ]
+  },
+  {
+   "idx": 817,
+   "source_art": "sj-sc-01#A013.3",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第十二条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第十二条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 623,
+   "source_art": "sj-sc-01#A086",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品经营和使用质量监督管理办法》第第六十八条条",
+   "target_doc": "gz-5ed51048bf2e",
+   "target_article_no": "第第六十八条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 510,
+   "source_art": "sj-sc-01#A027",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品管理法》第第一百三十三条条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第第一百三十三条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 467,
+   "source_art": "sj-sc-01#A004",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品管理法》第第九十八条条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第第九十八条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 67,
+   "source_art": "gz-1528e392f540#A069",
+   "source_doc": "gz-1528e392f540",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "resolved",
+   "raw": "《药品管理法》第第一百二十六条条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第第一百二十六条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 113,
+   "source_art": "gz-05faaaa77ab2#A022",
+   "source_doc": "gz-05faaaa77ab2",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "本法第十条",
+   "target_doc": "gz-05faaaa77ab2",
+   "target_article_no": "第十条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3 本法族改写：原文「本办法第十条」被统一改写为「本法第十条」，raw 未照录（接口 A 要求照录不改写）"
+   ]
+  },
+  {
+   "idx": 284,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved-alias",
+   "raw": "本法第三十四条",
+   "target_doc": "gz-5ed51048bf2e",
+   "target_article_no": "第三十四条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3+P4 本法族改写叠加并称拆分：原文为并称串（如「本办法第三十四条、…」），raw 合成「本法第三十四条」"
+   ]
+  },
+  {
+   "idx": 78,
+   "source_art": "gz-5ed51048bf2e#A070",
+   "source_doc": "gz-5ed51048bf2e",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "本法第三十四条",
+   "target_doc": "gz-5ed51048bf2e",
+   "target_article_no": "第三十四条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3 本法族改写：原文「本办法第三十四条」被统一改写为「本法第三十四条」，raw 未照录（接口 A 要求照录不改写）"
+   ]
+  },
+  {
+   "idx": 213,
+   "source_art": "gz-0ed179dc9ba1#A056",
+   "source_doc": "gz-0ed179dc9ba1",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "第五十九条",
+   "target_doc": "gz-0ed179dc9ba1",
+   "target_article_no": "第五十九条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 16,
+   "source_art": "ypstl-2002#A058",
+   "source_doc": "ypstl-2002",
+   "level": "行政法规",
+   "station": "flk",
+   "status": "resolved",
+   "raw": "《药品管理法》第第七十九条条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第第七十九条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）",
+    "E001 版本错位族（已登记 triage-baseline）"
+   ]
+  },
+  {
+   "idx": 826,
+   "source_art": "sj-sc-01#A018.3",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第十七条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第十七条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 377,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《麻醉药品和精神药品管理条例》第第六十六条条",
+   "target_doc": null,
+   "target_article_no": "第第六十六条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 557,
+   "source_art": "sj-sc-01#A053",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《医疗机构制剂配制监督管理办法（试行）》第第四十八条条",
+   "target_doc": null,
+   "target_article_no": "第第四十八条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 499,
+   "source_art": "sj-sc-01#A020",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第十八条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第十八条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 460,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-dangling",
+   "raw": "第六十一条",
+   "target_doc": "sj-sd-01",
+   "target_article_no": "第六十一条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "悬空如实（目标条语料内不存在，suggest_doc 留待阶段二）"
+   ]
+  },
+  {
+   "idx": 150,
+   "source_art": "gz-b1e4e863c4d3#A015",
+   "source_doc": "gz-b1e4e863c4d3",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "本法第十三条",
+   "target_doc": "gz-b1e4e863c4d3",
+   "target_article_no": "第十三条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3 本法族改写：原文「本办法第十三条」被统一改写为「本法第十三条」，raw 未照录（接口 A 要求照录不改写）"
+   ]
+  },
+  {
+   "idx": 473,
+   "source_art": "sj-sc-01#A007",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品管理法》第第一百二十条条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第第一百二十条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 170,
+   "source_art": "gz-f9e7e1a20363#A029",
+   "source_doc": "gz-f9e7e1a20363",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "resolved-alias",
+   "raw": "《医疗器械监督管理条例》第第六十六条条",
+   "target_doc": null,
+   "target_article_no": "第第六十六条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P2 档位错标：法名已特定但语料外，档位应为 external-named（target_doc=null 属接口 A 语料外语义，归属不判错）"
+   ]
+  },
+  {
+   "idx": 438,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《条例》第第六十五条条",
+   "target_doc": null,
+   "target_article_no": "第第六十五条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 273,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved-alias",
+   "raw": "本法第九条",
+   "target_doc": "gz-3b2dd4fa7815",
+   "target_article_no": "第九条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3+P4 本法族改写叠加并称拆分：原文为并称串（如「本办法第九条、…」），raw 合成「本法第九条」"
+   ]
+  },
+  {
+   "idx": 342,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品管理法》第第一百三十八条条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第第一百三十八条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 581,
+   "source_art": "sj-sc-01#A069",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品网络销售监督管理办法》第第八条条",
+   "target_doc": "gz-3b2dd4fa7815",
+   "target_article_no": "第第八条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 598,
+   "source_art": "sj-sc-01#A076",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第七十五条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第七十五条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 743,
+   "source_art": "sj-sc-01#A033.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "医疗器械监督管理条例第八十一条",
+   "target_doc": null,
+   "target_article_no": "第八十一条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "P2 档位错标：关联法条 法名+条（语料外法规）标 intra-resolved；归属字段按接口 A（null=语料外）不判错，档位应为 external-named"
+   ]
+  },
+  {
+   "idx": 596,
+   "source_art": "sj-sc-01#A075",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品网络销售监督管理办法》第第九条条",
+   "target_doc": "gz-3b2dd4fa7815",
+   "target_article_no": "第第九条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 52,
+   "source_art": "gz-64f22ae9da48#A110",
+   "source_doc": "gz-64f22ae9da48",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "resolved",
+   "raw": "《疫苗管理法》第第六十一条条",
+   "target_doc": "ypmfl-2019",
+   "target_article_no": "第第六十一条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 659,
+   "source_art": "sj-sc-01#A103",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《麻醉药品和精神药品管理条例》第第八十一条条",
+   "target_doc": null,
+   "target_article_no": "第第八十一条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 512,
+   "source_art": "sj-sc-01#A028",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品管理法》第第一百三十四条条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第第一百三十四条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 380,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《麻醉药品和精神药品管理条例》第第六十九条条",
+   "target_doc": null,
+   "target_article_no": "第第六十九条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 567,
+   "source_art": "sj-sc-01#A057",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《互联网药品信息服务管理办法》第第二十三条条",
+   "target_doc": "gz-420eaf67b1ae",
+   "target_article_no": "第第二十三条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 295,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "unresolved-thislaw",
+   "raw": "本法第二十九条",
+   "target_doc": null,
+   "target_article_no": "第二十九条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 389,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《麻醉药品和精神药品管理条例》第第八十一条条",
+   "target_doc": null,
+   "target_article_no": "第第八十一条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 179,
+   "source_art": "gz-f9e7e1a20363#A034",
+   "source_doc": "gz-f9e7e1a20363",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "第二十七条",
+   "target_doc": "gz-f9e7e1a20363",
+   "target_article_no": "第二十七条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 6,
+   "source_art": "ypmfl-2019#A086",
+   "source_doc": "ypmfl-2019",
+   "level": "法律",
+   "station": "flk",
+   "status": "intra-resolved",
+   "raw": "本法第八十五条",
+   "target_doc": "ypmfl-2019",
+   "target_article_no": "第八十五条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 312,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《麻醉药品和精神药品管理条例》第第七十八条条",
+   "target_doc": null,
+   "target_article_no": "第第七十八条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 696,
+   "source_art": "sj-sc-01#A014.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved-alias",
+   "raw": "《医疗器械监督管理条例》第第八十八条条",
+   "target_doc": null,
+   "target_article_no": "第第八十八条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P2 档位错标：法名已特定但语料外，档位应为 external-named（target_doc=null 属接口 A 语料外语义，归属不判错）"
+   ]
+  },
+  {
+   "idx": 615,
+   "source_art": "sj-sc-01#A082",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品网络销售监督管理办法》第第三十九条条",
+   "target_doc": "gz-3b2dd4fa7815",
+   "target_article_no": "第第三十九条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 632,
+   "source_art": "sj-sc-01#A088",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品经营和使用质量监督管理办法》第第七十二条条",
+   "target_doc": "gz-5ed51048bf2e",
+   "target_article_no": "第第七十二条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 643,
+   "source_art": "sj-sc-01#A091",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第九十条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第九十条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 404,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《医疗器械经营监督管理办法》第第六十六条条",
+   "target_doc": "gz-0a75859763e7",
+   "target_article_no": "第第六十六条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 198,
+   "source_art": "gz-18aeb9aa13e7#A045",
+   "source_doc": "gz-18aeb9aa13e7",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "resolved-alias",
+   "raw": "《医疗器械监督管理条例》第第六十七条条",
+   "target_doc": null,
+   "target_article_no": "第第六十七条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P2 档位错标：法名已特定但语料外，档位应为 external-named（target_doc=null 属接口 A 语料外语义，归属不判错）"
+   ]
+  },
+  {
+   "idx": 33,
+   "source_art": "ypstl-2026#A015",
+   "source_doc": "ypstl-2026",
+   "level": "行政法规",
+   "station": "flk",
+   "status": "resolved-alias",
+   "raw": "药品管理法第二十五条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第二十五条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 539,
+   "source_art": "sj-sc-01#A045",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《疫苗管理法》第第八十三条条",
+   "target_doc": "ypmfl-2019",
+   "target_article_no": "第第八十三条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 755,
+   "source_art": "sj-sc-01#A040.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved-alias",
+   "raw": "本法第七十八条",
+   "target_doc": "gz-0e2f15a9da2e",
+   "target_article_no": "第七十八条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3 本法族改写：原文「本办法第七十八条」被统一改写为「本法第七十八条」，raw 未照录（接口 A 要求照录不改写）"
+   ]
+  },
+  {
+   "idx": 48,
+   "source_art": "ypstl-2026#A081",
+   "source_doc": "ypstl-2026",
+   "level": "行政法规",
+   "station": "flk",
+   "status": "resolved-alias",
+   "raw": "药品管理法第一百二十九条、第一百三十九条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第一百二十九条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "顿号并称拆条：本记录归属并称中一条（另有姐妹记录）"
+   ]
+  },
+  {
+   "idx": 65,
+   "source_art": "gz-1528e392f540#A016",
+   "source_doc": "gz-1528e392f540",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "本法第六条",
+   "target_doc": "gz-1528e392f540",
+   "target_article_no": "第六条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3 本法族改写：原文「本办法第六条」被统一改写为「本法第六条」，raw 未照录（接口 A 要求照录不改写）"
+   ]
+  },
+  {
+   "idx": 316,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品管理法》第第一百二十二条条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第第一百二十二条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 771,
+   "source_art": "sj-sc-01#A045.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《医疗器械不良事件监测和再评价管理办法》第第七十二条条",
+   "target_doc": "gz-0bed16006568",
+   "target_article_no": "第第七十二条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 149,
+   "source_art": "gz-b1e4e863c4d3#A015",
+   "source_doc": "gz-b1e4e863c4d3",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "本法第十条",
+   "target_doc": "gz-b1e4e863c4d3",
+   "target_article_no": "第十条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3 本法族改写：原文「本办法第十条」被统一改写为「本法第十条」，raw 未照录（接口 A 要求照录不改写）"
+   ]
+  },
+  {
+   "idx": 330,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品注册管理办法》第第一百一十三条条",
+   "target_doc": "gz-64f22ae9da48",
+   "target_article_no": "第第一百一十三条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 509,
+   "source_art": "sj-sc-01#A026",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品管理法》第第一百三十三条条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第第一百三十三条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 748,
+   "source_art": "sj-sc-01#A035.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第三十三条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第三十三条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 721,
+   "source_art": "sj-sc-01#A023.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved-alias",
+   "raw": "《医疗器械监督管理条例》第第九十三条条",
+   "target_doc": null,
+   "target_article_no": "第第九十三条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P2 档位错标：法名已特定但语料外，档位应为 external-named（target_doc=null 属接口 A 语料外语义，归属不判错）"
+   ]
+  },
+  {
+   "idx": 487,
+   "source_art": "sj-sc-01#A016",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品管理法》第第一百二十五条条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第第一百二十五条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 650,
+   "source_art": "sj-sc-01#A097",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《麻醉药品和精神药品管理条例》第第三十四条条",
+   "target_doc": null,
+   "target_article_no": "第第三十四条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 172,
+   "source_art": "gz-f9e7e1a20363#A030",
+   "source_doc": "gz-f9e7e1a20363",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "本法第十五条",
+   "target_doc": "gz-f9e7e1a20363",
+   "target_article_no": "第十五条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3+P4 本法族改写叠加并称拆分：原文为并称串（如「本办法第十五条、…」），raw 合成「本法第十五条」"
+   ]
+  },
+  {
+   "idx": 640,
+   "source_art": "sj-sc-01#A090",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved-alias",
+   "raw": "本法第五十六条",
+   "target_doc": "gz-5ed51048bf2e",
+   "target_article_no": "第五十六条",
+   "raw_check": "parallel-synth",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P4 并称拆分合成串：原文以顿号并称、法名/本办法前缀只冠首项，raw「本法第五十六条」为合成串"
+   ]
+  },
+  {
+   "idx": 235,
+   "source_art": "gz-2bd3f355d15a#A045",
+   "source_doc": "gz-2bd3f355d15a",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "external",
+   "raw": "《条例》第第三十八条条",
+   "target_doc": null,
+   "target_article_no": "第第三十八条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 93,
+   "source_art": "gz-5ed51048bf2e#A073",
+   "source_doc": "gz-5ed51048bf2e",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "本法第五十五条",
+   "target_doc": "gz-5ed51048bf2e",
+   "target_article_no": "第五十五条",
+   "raw_check": "parallel-synth",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P4 并称拆分合成串：原文以顿号并称、法名/本办法前缀只冠首项，raw「本法第五十五条」为合成串"
+   ]
+  },
+  {
+   "idx": 336,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品管理法实施条例》第第八十一条条",
+   "target_doc": "ypstl-2002",
+   "target_article_no": "第第八十一条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P7 语料缺口如实（规范条号语料内无；CORRECTIONS #2 同族）"
+   ]
+  },
+  {
+   "idx": 828,
+   "source_art": "sj-sc-01#A020.3",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《化妆品监督管理条例》第第七十条条",
+   "target_doc": null,
+   "target_article_no": "第第七十条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 256,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external-named",
+   "raw": "医疗器械监督管理条例第八十一条",
+   "target_doc": null,
+   "target_article_no": "第八十一条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 661,
+   "source_art": "sj-sc-01#A002.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "医疗器械监督管理条例第八十一条",
+   "target_doc": null,
+   "target_article_no": "第八十一条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "P2 档位错标：关联法条 法名+条（语料外法规）标 intra-resolved；归属字段按接口 A（null=语料外）不判错，档位应为 external-named"
+   ]
+  },
+  {
+   "idx": 441,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《条例》第第七十条条",
+   "target_doc": null,
+   "target_article_no": "第第七十条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 257,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external-named",
+   "raw": "医疗器械监督管理条例第八十四条",
+   "target_doc": null,
+   "target_article_no": "第八十四条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 829,
+   "source_art": "sj-sc-01#A020.3",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第十九条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第十九条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 143,
+   "source_art": "gz-0bed16006568#A071",
+   "source_doc": "gz-0bed16006568",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "resolved-alias",
+   "raw": "《医疗器械监督管理条例》第第六十八条条",
+   "target_doc": null,
+   "target_article_no": "第第六十八条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P2 档位错标：法名已特定但语料外，档位应为 external-named（target_doc=null 属接口 A 语料外语义，归属不判错）"
+   ]
+  },
+  {
+   "idx": 196,
+   "source_art": "gz-18aeb9aa13e7#A038",
+   "source_doc": "gz-18aeb9aa13e7",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "resolved-alias",
+   "raw": "《医疗器械监督管理条例》第第六十三条条",
+   "target_doc": null,
+   "target_article_no": "第第六十三条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P2 档位错标：法名已特定但语料外，档位应为 external-named（target_doc=null 属接口 A 语料外语义，归属不判错）"
+   ]
+  },
+  {
+   "idx": 649,
+   "source_art": "sj-sc-01#A097",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《麻醉药品和精神药品管理条例》第第七十一条条",
+   "target_doc": null,
+   "target_article_no": "第第七十一条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 533,
+   "source_art": "sj-sc-01#A041",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第四十条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第四十条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 22,
+   "source_art": "ypstl-2002#A063",
+   "source_doc": "ypstl-2002",
+   "level": "行政法规",
+   "station": "flk",
+   "status": "resolved",
+   "raw": "《药品管理法》第第七十四条条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第第七十四条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）",
+    "E001 版本错位族（已登记 triage-baseline）"
+   ]
+  },
+  {
+   "idx": 266,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved-alias",
+   "raw": "本法第四十二条",
+   "target_doc": "gz-5ed51048bf2e",
+   "target_article_no": "第四十二条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3+P4 本法族改写叠加并称拆分：原文为并称串（如「本办法第四十二条、…」），raw 合成「本法第四十二条」"
+   ]
+  },
+  {
+   "idx": 545,
+   "source_art": "sj-sc-01#A048",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第四十七条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第四十七条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 229,
+   "source_art": "gz-2bd3f355d15a#A016",
+   "source_doc": "gz-2bd3f355d15a",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "本法第二十一条",
+   "target_doc": "gz-2bd3f355d15a",
+   "target_article_no": "第二十一条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3 本法族改写：原文「本办法第二十一条」被统一改写为「本法第二十一条」，raw 未照录（接口 A 要求照录不改写）"
+   ]
+  },
+  {
+   "idx": 841,
+   "source_art": "sj-sc-01#A025.3",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第十九条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第十九条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 548,
+   "source_art": "sj-sc-01#A050",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《疫苗管理法》第第八十六条条",
+   "target_doc": "ypmfl-2019",
+   "target_article_no": "第第八十六条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 475,
+   "source_art": "sj-sc-01#A008",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第七条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第七条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 84,
+   "source_art": "gz-5ed51048bf2e#A071",
+   "source_doc": "gz-5ed51048bf2e",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "resolved-alias",
+   "raw": "本法第三十九条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第三十九条",
+   "raw_check": "parallel-synth",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P4 并称拆分合成串：原文以顿号并称、法名/本办法前缀只冠首项，raw「本法第三十九条」为合成串"
+   ]
+  },
+  {
+   "idx": 687,
+   "source_art": "sj-sc-01#A012.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved-alias",
+   "raw": "《医疗器械监督管理条例》第第八十六条条",
+   "target_doc": null,
+   "target_article_no": "第第八十六条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P2 档位错标：法名已特定但语料外，档位应为 external-named（target_doc=null 属接口 A 语料外语义，归属不判错）"
+   ]
+  },
+  {
+   "idx": 420,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved-alias",
+   "raw": "《医疗器械监督管理条例》第第九十四条条",
+   "target_doc": null,
+   "target_article_no": "第第九十四条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P2 档位错标：法名已特定但语料外，档位应为 external-named（target_doc=null 属接口 A 语料外语义，归属不判错）"
+   ]
+  },
+  {
+   "idx": 369,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品网络销售监督管理办法》第第十七条条",
+   "target_doc": "gz-3b2dd4fa7815",
+   "target_article_no": "第第十七条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 677,
+   "source_art": "sj-sc-01#A007.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第八十四条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第八十四条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 26,
+   "source_art": "ypstl-2002#A066",
+   "source_doc": "ypstl-2002",
+   "level": "行政法规",
+   "station": "flk",
+   "status": "resolved",
+   "raw": "《药品管理法》第第七十五条条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第第七十五条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）",
+    "E001 版本错位族（已登记 triage-baseline）"
+   ]
+  },
+  {
+   "idx": 42,
+   "source_art": "ypstl-2026#A072",
+   "source_doc": "ypstl-2026",
+   "level": "行政法规",
+   "station": "flk",
+   "status": "resolved-alias",
+   "raw": "药品管理法第九十八条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第九十八条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 130,
+   "source_art": "gz-0a75859763e7#A066",
+   "source_doc": "gz-0a75859763e7",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "external-named",
+   "raw": "医疗器械监督管理条例第八十一条",
+   "target_doc": null,
+   "target_article_no": "第八十一条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 681,
+   "source_art": "sj-sc-01#A010.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved-alias",
+   "raw": "《医疗器械监督管理条例》第第八十五条条",
+   "target_doc": null,
+   "target_article_no": "第第八十五条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P2 档位错标：法名已特定但语料外，档位应为 external-named（target_doc=null 属接口 A 语料外语义，归属不判错）"
+   ]
+  },
+  {
+   "idx": 348,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品注册管理办法》第第一百一十二条条",
+   "target_doc": "gz-64f22ae9da48",
+   "target_article_no": "第第一百一十二条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 254,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved-alias",
+   "raw": "药品管理法实施条例第三十九条",
+   "target_doc": "ypstl-2026",
+   "target_article_no": "第三十九条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 707,
+   "source_art": "sj-sc-01#A017.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "本法第三十一条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第三十一条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 802,
+   "source_art": "sj-sc-01#A006.3",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第二条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第二条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 193,
+   "source_art": "gz-3b2dd4fa7815#A040",
+   "source_doc": "gz-3b2dd4fa7815",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "本法第二十条",
+   "target_doc": "gz-3b2dd4fa7815",
+   "target_article_no": "第二十条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3+P4 本法族改写叠加并称拆分：原文为并称串（如「本办法第二十条、…」），raw 合成「本法第二十条」"
+   ]
+  },
+  {
+   "idx": 166,
+   "source_art": "gz-f9e7e1a20363#A027",
+   "source_doc": "gz-f9e7e1a20363",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "本法第二十一条",
+   "target_doc": "gz-f9e7e1a20363",
+   "target_article_no": "第二十一条",
+   "raw_check": "parallel-synth",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P4 并称拆分合成串：原文以顿号并称、法名/本办法前缀只冠首项，raw「本法第二十一条」为合成串"
+   ]
+  },
+  {
+   "idx": 588,
+   "source_art": "sj-sc-01#A072",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第七十一条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第七十一条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 220,
+   "source_art": "gz-d612e0c0726f#A092",
+   "source_doc": "gz-d612e0c0726f",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "第六十九条",
+   "target_doc": "gz-d612e0c0726f",
+   "target_article_no": "第六十九条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 190,
+   "source_art": "gz-3b2dd4fa7815#A038",
+   "source_doc": "gz-3b2dd4fa7815",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "本法第十七条",
+   "target_doc": "gz-3b2dd4fa7815",
+   "target_article_no": "第十七条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3 本法族改写：原文「本办法第十七条」被统一改写为「本法第十七条」，raw 未照录（接口 A 要求照录不改写）"
+   ]
+  },
+  {
+   "idx": 412,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《条例》第第八十八条条",
+   "target_doc": null,
+   "target_article_no": "第第八十八条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 522,
+   "source_art": "sj-sc-01#A034",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《药\n品管理法》第第一百三十八条条",
+   "target_doc": null,
+   "target_article_no": "第第一百三十八条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 385,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《麻醉药品和精神药品管理条例》第第七十四条条",
+   "target_doc": null,
+   "target_article_no": "第第七十四条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 735,
+   "source_art": "sj-sc-01#A029.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第二十八条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第二十八条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 233,
+   "source_art": "gz-2bd3f355d15a#A042",
+   "source_doc": "gz-2bd3f355d15a",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "external",
+   "raw": "《条例》第第四十条条",
+   "target_doc": null,
+   "target_article_no": "第第四十条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 711,
+   "source_art": "sj-sc-01#A018.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《中华人民共和国电子商务法》第第八十条条",
+   "target_doc": null,
+   "target_article_no": "第第八十条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 758,
+   "source_art": "sj-sc-01#A041.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved-alias",
+   "raw": "本法第十四条",
+   "target_doc": "gz-f9e7e1a20363",
+   "target_article_no": "第十四条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3+P4 本法族改写叠加并称拆分：原文为并称串（如「本办法第十四条、…」），raw 合成「本法第十四条」"
+   ]
+  },
+  {
+   "idx": 746,
+   "source_art": "sj-sc-01#A034.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第三十三条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第三十三条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 383,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《麻醉药品和精神药品管理条例》第三十五条",
+   "target_doc": null,
+   "target_article_no": "第三十五条",
+   "raw_check": "parallel-synth",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P4 并称拆分合成串：原文以顿号并称、法名/本办法前缀只冠首项，raw「《麻醉药品和精神药品管理条例》第三十五条」为合成串"
+   ]
+  },
+  {
+   "idx": 387,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《麻醉药品和精神药品管理条例》第第七十九条条",
+   "target_doc": null,
+   "target_article_no": "第第七十九条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 597,
+   "source_art": "sj-sc-01#A076",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品网络销售监督管理办法》第第三十四条条",
+   "target_doc": "gz-3b2dd4fa7815",
+   "target_article_no": "第第三十四条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 355,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品网络销售监督管理办法》第第三十三条条",
+   "target_doc": "gz-3b2dd4fa7815",
+   "target_article_no": "第第三十三条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 626,
+   "source_art": "sj-sc-01#A087",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved-alias",
+   "raw": "本法第四十五条",
+   "target_doc": "gz-5ed51048bf2e",
+   "target_article_no": "第四十五条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3 本法族改写：原文「本办法第四十五条」被统一改写为「本法第四十五条」，raw 未照录（接口 A 要求照录不改写）"
+   ]
+  },
+  {
+   "idx": 290,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved-alias",
+   "raw": "本法第五十五条",
+   "target_doc": "gz-5ed51048bf2e",
+   "target_article_no": "第五十五条",
+   "raw_check": "parallel-synth",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P4 并称拆分合成串：原文以顿号并称、法名/本办法前缀只冠首项，raw「本法第五十五条」为合成串"
+   ]
+  },
+  {
+   "idx": 526,
+   "source_art": "sj-sc-01#A037",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《疫苗管理法》第第八十条条",
+   "target_doc": "ypmfl-2019",
+   "target_article_no": "第第八十条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 572,
+   "source_art": "sj-sc-01#A063",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-dangling",
+   "raw": "第六十二条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第六十二条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "悬空如实（目标条语料内不存在，suggest_doc 留待阶段二）"
+   ]
+  },
+  {
+   "idx": 720,
+   "source_art": "sj-sc-01#A022.2",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第十九条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第十九条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 819,
+   "source_art": "sj-sc-01#A015.3",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《化妆品监督管理条例》第第六十五条条",
+   "target_doc": null,
+   "target_article_no": "第第六十五条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 850,
+   "source_art": "sj-sc-03#A024.2",
+   "source_doc": "sj-sc-03",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第五条",
+   "target_doc": "sj-sc-03",
+   "target_article_no": "第五条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 37,
+   "source_art": "ypstl-2026#A042",
+   "source_doc": "ypstl-2026",
+   "level": "行政法规",
+   "station": "flk",
+   "status": "resolved-alias",
+   "raw": "药品管理法第五十二条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第五十二条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 641,
+   "source_art": "sj-sc-01#A090",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品经营和使用质量监督管理办法》第第七十三条条",
+   "target_doc": "gz-5ed51048bf2e",
+   "target_article_no": "第第七十三条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 215,
+   "source_art": "gz-0ed179dc9ba1#A057",
+   "source_doc": "gz-0ed179dc9ba1",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "本法第二十一条",
+   "target_doc": "gz-0ed179dc9ba1",
+   "target_article_no": "第二十一条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3 本法族改写：原文「本办法第二十一条」被统一改写为「本法第二十一条」，raw 未照录（接口 A 要求照录不改写）"
+   ]
+  },
+  {
+   "idx": 123,
+   "source_art": "gz-05faaaa77ab2#A077",
+   "source_doc": "gz-05faaaa77ab2",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "intra-resolved",
+   "raw": "本法第十五条",
+   "target_doc": "gz-05faaaa77ab2",
+   "target_article_no": "第十五条",
+   "raw_check": "rewrite-ben",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "fail",
+   "fails": [
+    "raw-not-in-source"
+   ],
+   "notes": [
+    "P3 本法族改写：原文「本办法第十五条」被统一改写为「本法第十五条」，raw 未照录（接口 A 要求照录不改写）"
+   ]
+  },
+  {
+   "idx": 592,
+   "source_art": "sj-sc-01#A074",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品网络销售监督管理办法》第第三十四条条",
+   "target_doc": "gz-3b2dd4fa7815",
+   "target_article_no": "第第三十四条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 823,
+   "source_art": "sj-sc-01#A016.3",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "intra-resolved",
+   "raw": "第十五条",
+   "target_doc": "sj-sc-01",
+   "target_article_no": "第十五条",
+   "raw_check": "verbatim",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": []
+  },
+  {
+   "idx": 807,
+   "source_art": "sj-sc-01#A008.3",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《化妆品监督管理条例》第第六十一条条",
+   "target_doc": null,
+   "target_article_no": "第第六十一条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 568,
+   "source_art": "sj-sc-01#A061",
+   "source_doc": "sj-sc-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《互联网药品信息服务管理办法》第第二十三条条",
+   "target_doc": "gz-420eaf67b1ae",
+   "target_article_no": "第第二十三条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 340,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "resolved",
+   "raw": "《药品管理法》第第一百三十四条条",
+   "target_doc": "ypfl-2019",
+   "target_article_no": "第第一百三十四条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P1 陈旧字段：target_exists=false 但规范条号在目标语料内存在（壳伪影致语料生成期误判）"
+   ]
+  },
+  {
+   "idx": 434,
+   "source_art": "sj-sd-01#S001",
+   "source_doc": "sj-sd-01",
+   "level": "省级文件",
+   "station": "provincial",
+   "status": "external",
+   "raw": "《牙膏监督管理办法》第第二十一条条",
+   "target_doc": null,
+   "target_article_no": "第第二十一条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中"
+   ]
+  },
+  {
+   "idx": 137,
+   "source_art": "gz-827b6e2ec3ef#A029",
+   "source_doc": "gz-827b6e2ec3ef",
+   "level": "部门规章",
+   "station": "nmpa",
+   "status": "resolved-alias",
+   "raw": "《医疗器械监督管理条例》第第六十八条条",
+   "target_doc": null,
+   "target_article_no": "第第六十八条条",
+   "raw_check": "canonical-shell",
+   "number_consistent": true,
+   "attribution_ok": true,
+   "verdict": "pass",
+   "fails": [],
+   "notes": [
+    "壳伪影：raw 含 第第X条条/第X条条 提取壳，规范形（gen_lean_corpus 成文规则）在源条原文命中",
+    "P2 档位错标：法名已特定但语料外，档位应为 external-named（target_doc=null 属接口 A 语料外语义，归属不判错）"
+   ]
+  }
+ ]
+}
