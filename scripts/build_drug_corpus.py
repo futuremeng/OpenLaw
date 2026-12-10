@@ -529,14 +529,15 @@ for a in all_articles:
         refs = re.findall(r'第[一二三四五六七八九十百零千]+条', m.group(2))
         target = KWMAP[name]
         own = {x['article_no'] for x in all_articles if x['doc_id']==a['doc_id'] and x['article_no']}
+        # 3-3 E3：法名已特定且语料外 → external-named，不再回落本文条号判 intra
         for tno in refs:
-            tt = target or a['doc_id']
-            if tt == a['doc_id'] and tno in own:
-                status = 'intra-resolved'
-            elif target is None:
+            if target is None:
                 status = 'external-named'
+            elif target == a['doc_id'] and tno in own:
+                status = 'intra-resolved'
             else:
                 status = 'resolved-alias'
+            tt = target or a['doc_id']
             key = (a['art_id'], 'named', name, tno)
             if key in xr_seen: continue
             xr_seen.add(key)
@@ -559,7 +560,11 @@ for a in all_articles:
         if target is None and any(x['article_no'] for x in all_articles if x['doc_id']==a['doc_id']):
             # 本文即「本法/本办法」所指（法律/法规/规章/细则行文）
             target = a['doc_id']
-        for tno in re.findall(r'第[一二三四五六七八九十百零千]+条', m.group(1)):
+        # 3-3 E1：raw 照录——首项带原文前缀（本办法/本细则/该法…），
+        # 并称拆条后非首项 raw = 原文「第X条」逐字片段，不合成「本法+条号」
+        whole = m.group(0)
+        prefix = re.match(r'[^第]*', whole).group(0)
+        for i, tno in enumerate(re.findall(r'第[一二三四五六七八九十百零千]+条', m.group(1))):
             key = (a['art_id'], 'thislaw', tm or '?', tno)
             if key in xr_seen: continue
             xr_seen.add(key)
@@ -567,13 +572,20 @@ for a in all_articles:
             st = 'intra-resolved' if (target == a['doc_id'] and tno in own) else ('resolved-alias' if target else 'unresolved-thislaw')
             if target == a['doc_id'] and tno not in own: st = 'intra-dangling'
             tobj = next((x for x in all_articles if x['doc_id']==target and x['article_no']==tno), None) if target else None
-            xrefs.append({'source_art': a['art_id'], 'source_doc': a['doc_id'], 'raw': '本法'+tno,
+            raw = (prefix + tno) if i == 0 else tno
+            xrefs.append({'source_art': a['art_id'], 'source_doc': a['doc_id'], 'raw': raw,
                           'target_title': tm, 'target_doc': target, 'target_article_no': tno,
                           'status': st, 'target_exists': bool(tobj) if target else None})
     thislaw_spans = [(mm.start(), mm.end()) for mm in THISLAW.finditer(text)]
     bracket_spans = [(mm.start(), mm.end()) for mm in BRACKET_ART.finditer(text)]
     for m in BRACKET_ART.finditer(text):
-        refs = ['第%s条' % m.group(2)] + re.findall(r'第[一二三四五六七八九十百零千]+条', m.group(3) or '')
+        # 3-3 E1/E2：条号取原文逐字捕获组，不再包壳「第第X条条」；
+        # target_exists 按规范形计算；首项 raw = 原文《名》+首条号逐字切片
+        whole = m.group(0)
+        first_tno = m.group(2)
+        pre = re.match(r'《[^《》]*》\s*', whole).group(0)
+        refs = [first_tno] + re.findall(r'第[一二三四五六七八九十百零千]+条', m.group(3) or '')
+        raws = [pre + first_tno] + refs[1:]
         tname = norm_title(m.group(1))
         hits = title_map.get(tname)
         if hits:
@@ -583,20 +595,36 @@ for a in all_articles:
         else:
             for kw, did in list(KWMAP.items()):
                 if kw in tname:
-                    target = did; status = 'resolved-alias'; break
+                    target = did
+                    # 3-3 E3：法名已特定且语料外 → external-named（原误标 resolved-alias）
+                    status = 'external-named' if did is None else 'resolved-alias'
+                    break
             else:
                 target, status = None, 'external'
+        # 3-3 E4：短形法名按上下文特定化全称（新字段 title_resolved，条件附加，
+        # 接口 A 8 字段冻结只加不改；简称照录在 target_title/raw 不动）
+        title_resolved = None
+        _short = re.fullmatch(r'(条例|办法|细则|规定|规程|规范|指南)', tname.strip())
+        if _short:
+            # 特定化须同后缀族：《条例》→ 上下文最近的《X条例》，不得跨到《X办法》
+            _suf = _short.group(1)
+            back_names = re.findall(r'《([^《》\n]{4,40})》', text[:m.start()])
+            full = [nm for nm in reversed(back_names)
+                    if nm.endswith(_suf) and len(nm) > len(_suf)]
+            if full:
+                title_resolved = full[0]
         own = {x['article_no'] for x in all_articles if x['doc_id']==a['doc_id'] and x['article_no']}
-        for tno in refs:
+        for tno, raw in zip(refs, raws):
             key = (a['art_id'], 'bracket', m.group(1), tno)
             if key in xr_seen: continue
             xr_seen.add(key)
             if target and target == a['doc_id'] and tno in own:
                 status = 'intra-resolved'
             tobj = next((x for x in all_articles if x['doc_id']==target and x['article_no']==tno), None) if target else None
-            xrefs.append({'source_art': a['art_id'], 'source_doc': a['doc_id'], 'raw': '《%s》%s' % (m.group(1), tno),
+            xrefs.append({'source_art': a['art_id'], 'source_doc': a['doc_id'], 'raw': raw,
                           'target_title': m.group(1), 'target_doc': target, 'target_article_no': tno,
-                          'status': status, 'target_exists': bool(tobj) if status.startswith('resolved') or status=='resolved-alias' else None})
+                          'status': status, 'target_exists': bool(tobj) if status.startswith('resolved') or status=='resolved-alias' else None,
+                          **({'title_resolved': title_resolved} if title_resolved else {})})
     # 文内裸引用（同文档）；已被 NAMED_ART 覆盖的位置跳过
     named_spans = [(mm.start(), mm.end()) for mm in NAMED_ART.finditer(text)] + bracket_spans + thislaw_spans
     own = {x['article_no'] for x in all_articles if x['doc_id']==a['doc_id'] and x['article_no']}

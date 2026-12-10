@@ -124,7 +124,7 @@ def sameFaults (a b : List Fault) : Bool :=
 theorem danglingInternal : sameFaults internalFaultsComputed internalFaultsDeclared = true := by decide
 
 /-- 语料外参照（target_doc 为空的全部 3 处）。-/
-def externalRefs : List ExternalRef := [{ sourceArt := "gz-18aeb9aa13e7#A038", sourceDoc := "gz-18aeb9aa13e7", titleCanon := "医疗器械监督管理条例", targetNo := "第六十三条", origin := "resolved-alias" }, { sourceArt := "gz-18aeb9aa13e7#A038", sourceDoc := "gz-18aeb9aa13e7", titleCanon := "医疗器械监督管理条例", targetNo := "第六十五条", origin := "resolved-alias" }, { sourceArt := "gz-18aeb9aa13e7#A045", sourceDoc := "gz-18aeb9aa13e7", titleCanon := "医疗器械监督管理条例", targetNo := "第六十七条", origin := "resolved-alias" }]
+def externalRefs : List ExternalRef := [{ sourceArt := "gz-18aeb9aa13e7#A038", sourceDoc := "gz-18aeb9aa13e7", titleCanon := "医疗器械监督管理条例", targetNo := "第六十三条", origin := "external-named" }, { sourceArt := "gz-18aeb9aa13e7#A038", sourceDoc := "gz-18aeb9aa13e7", titleCanon := "医疗器械监督管理条例", targetNo := "第六十五条", origin := "external-named" }, { sourceArt := "gz-18aeb9aa13e7#A045", sourceDoc := "gz-18aeb9aa13e7", titleCanon := "医疗器械监督管理条例", targetNo := "第六十七条", origin := "external-named" }]
 
 def pendingTag (r : ExternalRef) : String :=
   if r.origin == "unresolved-thislaw" then "S002" else "S004"

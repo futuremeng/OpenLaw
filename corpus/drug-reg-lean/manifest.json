@@ -2,7 +2,7 @@
  "dataset": "drug-reg-lean-corpus",
  "title": "中国药监法规 Lean 化·阶段一语料层",
  "version": "1",
- "generated_at": "2026-12-10T12:25:38Z",
+ "generated_at": "2026-12-10T16:12:52Z",
  "generator": "/tmp/drug/build_corpus.py（本仓 scripts/build_drug_corpus.py 可复跑）",
  "scope": "public",
  "source": {
@@ -38,8 +38,8 @@
    "records": 3244
   },
   "xrefs.jsonl": {
-   "sha256": "90f6697d856b16f0ec8c4ec6bc733ebe4c826dbcd3ee064f53a2716f6e9272d0",
-   "bytes": 233371,
+   "sha256": "08b1a9aa169d3903389718ed97285b2370c893dd3e11256b620943d455cf0d1f",
+   "bytes": 228290,
    "records": 855
   }
  },

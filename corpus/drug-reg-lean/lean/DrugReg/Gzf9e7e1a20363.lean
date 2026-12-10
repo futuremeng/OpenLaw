@@ -124,7 +124,7 @@ def sameFaults (a b : List Fault) : Bool :=
 theorem danglingInternal : sameFaults internalFaultsComputed internalFaultsDeclared = true := by decide
 
 /-- 语料外参照（target_doc 为空的全部 1 处）。-/
-def externalRefs : List ExternalRef := [{ sourceArt := "gz-f9e7e1a20363#A029", sourceDoc := "gz-f9e7e1a20363", titleCanon := "医疗器械监督管理条例", targetNo := "第六十六条", origin := "resolved-alias" }]
+def externalRefs : List ExternalRef := [{ sourceArt := "gz-f9e7e1a20363#A029", sourceDoc := "gz-f9e7e1a20363", titleCanon := "医疗器械监督管理条例", targetNo := "第六十六条", origin := "external-named" }]
 
 def pendingTag (r : ExternalRef) : String :=
   if r.origin == "unresolved-thislaw" then "S002" else "S004"

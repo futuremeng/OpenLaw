@@ -33,7 +33,7 @@
 - `articles.jsonl` — 条文级：`art_id / doc_id / article_no / art_index / order /
   text / paragraphs[]`（款 → 项）；
 - `xrefs.jsonl` — 交叉引用：《X》第Y条、法名+条、本法/本办法、顿号并称、
-  同文裸引用五类模式，状态 8 档（resolved / intra-resolved / … / unresolved-thislaw）；
+  同文裸引用五类模式，状态 7 档（resolved / intra-resolved / … / unresolved-thislaw）；
 - `checks/errors-01.jsonl` — 首轮 12 条错误（强错误 2 / slips 10），分级与处置；
 - `checks/report-01.md` — 首轮检查报告（结构 / 脚本模式 / 双读 / 文本层）；
 - `manifest.json` — 恒等式（sha256/字节/记录数）+ 编号口径 + 来源通道。
