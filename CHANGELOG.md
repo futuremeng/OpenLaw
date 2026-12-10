@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+- feat(corpus): 药监法规 Lean 化·阶段一语料层 `corpus/drug-reg-lean/`（2026-12-10）——
+  72 件/84.7 万字/2,927 条+317 节/855 处交叉引用：2 法（药管法 2019、
+  疫苗法 2019）+ 2 条例（实施条例 2002/2026 双版本）+ 28 部门规章 +
+  20 件 CDE 指导原则（17 件挂征求意见稿）+ 苏粤鲁川浙五省 20 件；统一
+  条/款/目编号（款位置序、项原文标记）、逐件溯源（来源 URL+采集日+方式）、
+  五类引用模式八档状态；首轮四通道检查 12 条错误（强错误 2：条例 2002 旧法
+  编号 23 处错位风险、CDE 扫描 2 件待 OCR；slips 10 已处置 4）；同包
+  `scripts/build_drug_corpus.py` 可复跑 + `scripts/check_drug_corpus.py` 校验
+  门禁全绿（manifest 恒等式/唯一性与序/引用归属）。
 - feat(nmpa): nbmgzh samr 外链 a 案实斡，43 件全入库（2026-12-09）——
   栏目级 host 白名单（ParseNMPAListExtract 加 section 参）+ samr 详情页
   异构解析 parseNMPASAMRDetail（散落 <p> 元素、gzpub 自署机关照录）+

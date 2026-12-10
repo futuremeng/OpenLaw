@@ -138,6 +138,12 @@ OpenLaw/
                 #   接线见 OpenLawData/README.md）
   testdata/     # 样例法规与测试数据
   tests/acceptance/  # 端到端验收：导入 → 校验 → 篡改 → 断链
+  corpus/       # 结构化语料层（条文级 JSONL + 交叉引用 + 检查报告；不入台账库）：
+                #   drug-reg-lean/  # 药监法规 Lean 化·阶段一语料层（72 件/84.7 万字：
+                #                   #   2 法 + 2 条例、28 部门规章、20 件 CDE 指导原则、
+                #                   #   苏粤鲁川浙五省 20 件），口径见目录内 README/manifest
+  scripts/      # Python 辅助脚本（govmerge.py、missinglaw_formal_verify.py、
+                #   build_drug_corpus.py 药监语料构建 / check_drug_corpus.py 语料校验门禁）
 ```
 
 ## 快速开始
