@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+- docs: 药监法规 Lean 化·阶段三设计稿（item 32，主人 2026-12-10 拍板开工）——
+  五条吸收落点（位置式证明/fault 分族回归门/≥95% 人工精度门槛/CORRECTIONS
+  公开修正/议案 lint 锚点验实）、五步实施顺序与验收、与阶段二三项接口契约、
+  范围声明「Lean 只保证参照图自洽，不保证抽取忠实」。
+
 - feat(corpus): 药监法规 Lean 化·阶段三 3-2 fault 分族 + 回归门（2026-12-10）——
   首轮 12 错分四族入 `checks/triage-baseline.json`（F-版本重排/F-文本层缺失/
   F-表格归属/F-合并文，计数与生成器重算同源互验）；门禁 `scripts/check_drug_lean.py`
