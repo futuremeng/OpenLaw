@@ -3,7 +3,7 @@
  "title": "中国药监法规 Lean 化·语料层（阶段二增量）",
  "version": "2",
  "phase": 2,
- "generated_at": "2026-12-10T14:04:22Z",
+ "generated_at": "2026-12-10T15:03:40Z",
  "generator": "/tmp/drug/build_corpus.py（本仓 scripts/build_drug_corpus.py 可复跑）",
  "scope": "public",
  "source": {
@@ -13,35 +13,35 @@
   "provincial": "江苏 da.jiangsu.gov.cn / 广东 mpa.gd.gov.cn / 山东 mpa.shandong.gov.cn / 四川 yjj.sc.gov.cn / 浙江 mpa.zj.gov.cn（阶段二 ①d：浙江炮制 272 品种 docx 展开）"
  },
  "counts": {
-  "documents": 347,
-  "articles": 6346,
-  "xrefs": 876,
+  "documents": 447,
+  "articles": 8298,
+  "xrefs": 3930,
   "levels": {
    "法律": 2,
    "行政法规": 5,
    "部门规章": 28,
    "指导原则": 20,
-   "省级文件": 292
+   "省级文件": 392
   },
   "article_docs": 35,
   "guideline_docs": 20,
-  "provincial_docs": 292
+  "provincial_docs": 392
  },
  "files": {
   "documents.jsonl": {
-   "sha256": "9489cb8175913bb3b01212d3151fd45b53cadd2a7d2f99a3f9ff243f9a2daa05",
-   "bytes": 3086106,
-   "records": 347
+   "sha256": "56bfe35f0ba9a1fca52a8da8754ecaa3a9381734eda8a162023056791935107c",
+   "bytes": 6611957,
+   "records": 447
   },
   "articles.jsonl": {
-   "sha256": "7d66a830c7a13e55931738ff3c1b8f06970d27487d2258cf72ab79e02607d2ae",
-   "bytes": 7099699,
-   "records": 6346
+   "sha256": "ab2d0e19c178e005776e6f64501e37dae4c56943d6416c83564db07e98d63b7b",
+   "bytes": 15073474,
+   "records": 8298
   },
   "xrefs.jsonl": {
-   "sha256": "db0b745fc6185d9d3b918f305f20d96e48b13dafe048b2ba393dfb13a2c2ddd0",
-   "bytes": 234051,
-   "records": 876
+   "sha256": "b3ba037cca186a2c65c5f36c1b0e85b801dabc4873ffd9f8829df4d410ed2185",
+   "bytes": 1078873,
+   "records": 3930
   }
  },
  "numbering": {

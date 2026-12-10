@@ -521,6 +521,72 @@ if os.path.exists(ZJ_JAR):
             'split_brackets': True, '_text': text,
         })
 
+# ================= 4c. 阶段二 ②：31 省铺开（26 省 × 4 件 + 苏粤裁量基准补 2 件） =================
+# 源: /tmp/drug2/（select.json 选目 + fetch_prov.py 抓取 + parse_all.py 解析）。
+# 每省 4 件：① 规范性文件 ② 许可细则 ③ 裁量基准 ④ 受理/监管专项；取不到的如实挂账（见 checks/report-03.md）。
+P2 = '/tmp/drug2/parsed'
+PROV_NAME = {'bj':'北京','tj':'天津','sx':'山西','jx':'江西','he':'河北','ha':'河南','cq':'重庆',
+             'ln':'辽宁','jl':'吉林','hl':'黑龙江','sh':'上海','ah':'安徽','fj':'福建','nm':'内蒙古',
+             'hb':'湖北','hn':'湖南','gx':'广西','hi':'海南','gz':'贵州','yn':'云南','sn':'陕西',
+             'gs':'甘肃','qh':'青海','nx':'宁夏','xj':'新疆','xz':'西藏'}
+PROV_ISSUER = {'bj':'北京市药品监督管理局','tj':'天津市药品监督管理局','sx':'山西省药品监督管理局',
+               'jx':'江西省药品监督管理局','he':'河北省药品监督管理局','ha':'河南省药品监督管理局',
+               'cq':'重庆市药品监督管理局','ln':'辽宁省药品监督管理局','jl':'吉林省药品监督管理局',
+               'hl':'黑龙江省药品监督管理局','sh':'上海市药品监督管理局','ah':'安徽省药品监督管理局',
+               'fj':'福建省药品监督管理局','nm':'内蒙古自治区药品监督管理局','hb':'湖北省药品监督管理局',
+               'hn':'湖南省药品监督管理局','gx':'广西壮族自治区药品监督管理局','hi':'海南省药品监督管理局',
+               'gz':'贵州省药品监督管理局','yn':'云南省药品监督管理局','sn':'陕西省药品监督管理局',
+               'gs':'甘肃省药品监督管理局','qh':'青海省药品监督管理局','nx':'宁夏回族自治区药品监督管理局',
+               'xj':'新疆维吾尔自治区药品监督管理局','xz':'西藏自治区药品监督管理局'}
+CAT_ORDER = {'gfxwj': 1, 'xuke': 2, 'cz': 3, 'zy': 4}
+挂账 = []
+if os.path.exists(P2 + '/index.json'):
+    p2idx = json.load(open(P2 + '/index.json'))
+    by_prov = {}
+    for e in p2idx:
+        code = 'js' if e['doc_id'].startswith('sj-js-') else ('gd' if e['doc_id'].startswith('sj-gd-') else e['doc_id'].split('-')[1])
+        by_prov.setdefault(code, []).append(e)
+    for code, entries in by_prov.items():
+        entries.sort(key=lambda e: CAT_ORDER.get(e['cat'], 9))
+        seq = 0
+        start = 5 if code in ('js', 'gd') else 1   # 苏粤补件从 05 起
+        for e in entries:
+            if e['chars'] < 600:
+                挂账.append((code, e['cat'], e['url'], e['chars']))
+                continue
+            seq += 1
+            n = start + seq - 1
+            text = open(os.path.join(P2, e['file'])).read()
+            title = re.sub(r'\s*[-_|—]\s*[^-|—]{2,20}(药品监督管理局|市场监督管理局|人民政府|政府网|监督管理局|政务网)$', '', e['title']).strip()
+            # 日期：优先文内 发布日期，其次 文号年份，最后 URL 年月（精度到月，如实记 note）
+            date, date_note = None, None
+            m = re.search(r'(20\d{2})[-年]\s?(\d{1,2})[-月]\s?(\d{1,2})', text[:1200])
+            if m:
+                date = '%s-%02d-%02d' % (m.group(1), int(m.group(2)), int(m.group(3)))
+            else:
+                m = re.search(r'20(\d{2})', text[:400])
+                if m: date, date_note = '20%s' % m.group(1), 'publish_date 按文号年份推定'
+                else:
+                    m = re.search(r'/(20\d{2})(\d{2})/', e['url'])
+                    if m: date, date_note = '20%s-%s' % (m.group(1), m.group(2)), 'publish_date 按 URL 年月推定'
+                    else: date = '2026'
+            issuer = PROV_ISSUER.get(code, PROV_ISSUER.get(code[:-1], '省级药品监督管理部门'))
+            if code == 'tj' and '京津冀' in title: issuer = '天津市药品监督管理局 北京市药品监督管理局 河北省药品监督管理局'
+            retrieval = '省级官网（curl 实采 + 附件离线解析）' if e.get('att') else '省级官网（curl 实采）'
+            if e.get('kind') == 'pdf': retrieval += '；附件 PDF 文本层解析'
+            elif e.get('kind') == 'doc': retrieval += '；附件 doc/docx 离线解析'
+            note = []
+            if date_note: note.append(date_note)
+            if e.get('att'): note.append('正文取附件 %s' % e['att'][:90])
+            if e.get('reprint'): note.append('县级政府网 reprint（省局原文）')
+            if '征求意见' in title or '征求意见' in text[:600]:
+                v = '征求意见中'
+            else:
+                v = '现行有效'
+            add_prov(code, PROV_NAME.get(code, code), n, title, e['url'], date, issuer, None, text,
+                     retrieval, sha=None, note='；'.join(note) or None)
+            prov[-1]['validity'] = v
+
 # ================= 组装 =================
 os.makedirs(os.path.join(OUT, 'checks'), exist_ok=True)
 docs = laws + rules + cde + prov + pzhz
