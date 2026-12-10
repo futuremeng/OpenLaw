@@ -4,6 +4,30 @@
 
 ## Unreleased
 
+- docs: 药监法规 Lean 化·阶段三设计稿（item 32，主人 2026-12-10 拍板开工）——
+  五条吸收落点（位置式证明/fault 分族回归门/≥95% 人工精度门槛/CORRECTIONS
+  公开修正/议案 lint 锚点验实）、五步实施顺序与验收、与阶段二三项接口契约、
+  范围声明「Lean 只保证参照图自洽，不保证抽取忠实」。
+
+- feat(corpus): 药监法规 Lean 化·阶段三 3-2 fault 分族 + 回归门（2026-12-10）——
+  首轮 12 错分四族入 `checks/triage-baseline.json`（F-版本重排/F-文本层缺失/
+  F-表格归属/F-合并文，计数与生成器重算同源互验）；门禁 `scripts/check_drug_lean.py`
+  独立入口（台账/修正记录在位 + 回归门对基线 + `lake build` 72×3 定理全证；
+  缺工具链报缺失+指引不静默跳过；与阶段二共用的 check_drug_corpus.py 零改动）；
+  seeded 埋错测试 3 例 `scripts/test_seeded_faults.py`（删条→回归门红、改声明
+  清单→定理一红、去后缀→定理三红）；CORRECTIONS.md 首版两条新旧并排（xref 状态
+  8 档→7 档；report-01 829 归属→824+5 悬空），复核节占位待异上下文复读补签。
+
+- feat(corpus): 药监法规 Lean 化·阶段三 3-1 位置式引用证明最小闭环（2026-12-10）——
+  `scripts/gen_lean_corpus.py` 消费阶段一三 jsonl，生成 72 个自包含 Lean 模块
+  （`corpus/drug-reg-lean/lean/`，lean-toolchain v4.36.0 + lakefile），每件三定理
+  danglingInternal/externalIndex/designationsUnique 全 `by decide` 可证，无 sorry、
+  无自定义 axiom；位置式查找（引用携带目标条序表下标，内核查表+串比较，悬空引用
+  附兜底扫描）、外部参照只嵌被引条目 154 条（体积控制）；fault 清单＝E001 版本
+  错位 23 + S001 表格归属悬空 24，待采 198（S004×191 + S002×7）＝阶段二 8 错的
+  可证子集不多不少；随查新发现：条例 2002 语料 80 条 vs 施行文本 84 条 4 条差额
+  待核（CORRECTIONS.md #2）。
+
 - feat(corpus): 药监法规 Lean 化·阶段二 ⑤ 收口（2026-12-10）——
   README 更新至 464 件/226 万字/8323 条/3930 xrefs，写入范围声明「Lean 只
   保证参照图自洽，不保证抽取忠实」与挂账总账（② 6 件 + ③ 16 家 + 归属遗留
