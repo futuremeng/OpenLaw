@@ -9,6 +9,8 @@
      阶段二扩批后按 CORRECTIONS 纪律重算基线并新旧并排）；
   d) lake build：72 件 × 3 定理（danglingInternal / externalIndex /
      designationsUnique）全证。缺工具链报缺失 + 安装指引，不静默跳过。
+  e) 3-4 埋错固定项：seeded 3 例（删引用/改故障标签/去 art_id 后缀）在
+     本门禁固定运行顺序内必抓——test_seeded_faults.py 作为第五段常绿。
 
 用法：python3 scripts/check_drug_lean.py [--corpus corpus/drug-reg-lean]
 退出码 0 = 全绿。
@@ -126,13 +128,27 @@ def main():
         except subprocess.TimeoutExpired:
             err('lake build 超时（>3600s；首轮全量串行约 30–45 分钟，二轮起缓存秒级）')
 
+    # e) 3-4 埋错固定项：seeded 3 例进固定门禁顺序
+    seed_script = os.path.join(HERE, 'test_seeded_faults.py')
+    if not os.path.exists(seed_script):
+        err('test_seeded_faults.py 缺失（3-4 埋错固定项）')
+    else:
+        try:
+            r = subprocess.run([sys.executable, seed_script, '--corpus', C],
+                               capture_output=True, text=True, timeout=900)
+            if r.returncode != 0:
+                err('埋错固定项：seeded 3 例未全抓到：%s'
+                    % ((r.stdout or '') + (r.stderr or ''))[-300:])
+        except subprocess.TimeoutExpired:
+            err('埋错固定项超时（>900s）')
+
     if errors:
         print('FAIL %d 项：' % len(errors))
         for e in errors[:40]:
             print('  -', e)
         sys.exit(1)
-    print('OK 阶段三 Lean 门禁全绿：72 件 × 3 定理全证（decide），'
-          '回归门 == 台账基线，台账/修正记录在位')
+    print('OK 阶段三 Lean 门禁全绿（固定顺序 a→e）：72 件 × 3 定理全证（decide），'
+          '回归门 == 台账基线，台账/修正记录在位，埋错 3 例全抓')
     sys.exit(0)
 
 

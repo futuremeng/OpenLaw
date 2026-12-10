@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+- feat(corpus): 药监法规 Lean 化·阶段三 3-4 修正纪律运转收尾（2026-12-10）——
+  seeded 埋错 3 例进固定门禁顺序：`check_drug_lean.py` 新增第五段 e) 内置
+  `test_seeded_faults.py`（固定 a→e，3 例必全抓）；CORRECTIONS.md 增运转记录节
+  （两批修正 100% 带新旧并排，复核待 3-3 同波补签）。
+
 - docs: 药监法规 Lean 化·阶段三设计稿（item 32，主人 2026-12-10 拍板开工）——
   五条吸收落点（位置式证明/fault 分族回归门/≥95% 人工精度门槛/CORRECTIONS
   公开修正/议案 lint 锚点验实）、五步实施顺序与验收、与阶段二三项接口契约、
