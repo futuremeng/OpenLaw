@@ -1,4 +1,4 @@
-# drug-reg-lean — 中国药监法规 Lean 化·阶段一语料层
+# drug-reg-lean — 中国药监法规 Lean 化·语料层
 
 仿 Lexifina 对 US federal law 的 Lean 化路径，把中国药监法规做成
 **条文级结构化语料**：统一 条/款/目 编号、逐件溯源、交叉引用索引、
@@ -6,15 +6,18 @@
 规章文本已由 OpenLaw nbmgzh/govcn 通道入库，本目录的 doc_id 与
 `documents.jsonl.openlaw_law_id` 互相对应。
 
-## 构成（72 件 / 847,401 字 / 2,927 条 + 317 节 / 855 处交叉引用）
+**范围声明（照抄进口径）**：Lean 只保证参照图自洽，不保证抽取忠实。
+
+## 构成（469 件 / 2,704,064 字 / 8,334 条 / 3,931 处交叉引用）
 
 | 层 | 件数 | 来源 |
 |---|---|---|
 | 法律 | 2 | 药品管理法 2019、疫苗管理法 2019（flk 官方 docx 存量） |
-| 行政法规 | 2 | 药品管理法实施条例 2002（2019 修订文本）+ 2026（现行） |
+| 行政法规 | 5 | 实施条例 2002/2026 双版本 + 器审 276 号令 + 麻精 442 号令 + 化妆品 727 号令 |
 | 部门规章 | 28 | 药品/器械/化妆品注册、生产经营、QMP/GSP、网络销售、召回、不良反应监测等（NMPA 规章栏目 + samr 外链，OpenLaw 台账条文级文本） |
-| 指导原则 | 20 | CDE 指导原则专栏（17 件挂征求意见稿 = 修订中优先 + 3 件现行） |
-| 省级文件 | 20 | 苏/粤/鲁/川/浙各 4 件：许可办法与验收细则、裁量基准、检查工作程序、专项通知 |
+| 指导原则 | 20 | CDE 指导原则专栏（17 件挂征求意见稿 + 3 件现行），全部登记 version_chain |
+| 直属单位文件 | 20 | 核查中心 3 / 评价中心 4 / 药审 4 / 器审 3 / 分中心 4（含挂账清理批次补收 3 件） |
+| 省级文件 | 394 | 31 省铺开：试点五省 20 件 + 26 省 ×4 件 + 苏粤裁量补 2 件 + 浙江炮制规范 272 品种 + 挂账清理批次补收 2 件（福建④ 广东④） |
 
 ## 编号口径
 
@@ -24,30 +27,60 @@
   项标记归入前款；
 - **节**：指导原则与通知类无条结构，按 一、二、… 切分（`art_id` 后缀 S）；
   细则/办法/程序类省级文件探测到条结构则按条切分（`structure: article`）；
+  炮制规范品种按【名称】【炮制】…切节（`split_brackets`）；
 - 通知+附件合并文允许条号重复（办法与检查细则各一套），`art_id` 带序号后缀区分。
 
 ## 文件
 
 - `documents.jsonl` — 每件一条记录：标题、文号、层级、机关、公布/施行/失效、
-  有效性、来源 URL、采集日期与方式、全文 sha256、条文数；
+  有效性、来源 URL、采集日期与方式、全文 sha256、条文数；直属单位文件另带
+  `version_chain`（现行/征求意见稿/替代关系）；
 - `articles.jsonl` — 条文级：`art_id / doc_id / article_no / art_index / order /
   text / paragraphs[]`（款 → 项）；
 - `xrefs.jsonl` — 交叉引用：《X》第Y条、法名+条、本法/本办法、顿号并称、
-  同文裸引用五类模式，状态 8 档（resolved / intra-resolved / … / unresolved-thislaw）；
+  同文裸引用五类模式，状态 7 档（resolved / intra-resolved / … / unresolved-thislaw，新旧并排见 CORRECTIONS.md #1）；
+- `CORRECTIONS.md` — 公开修正台账（C-001…，改哪条、新旧值并排、独立复核署名）；
 - `checks/errors-01.jsonl` — 首轮 12 条错误（强错误 2 / slips 10），分级与处置；
-- `checks/report-01.md` — 首轮检查报告（结构 / 脚本模式 / 双读 / 文本层）；
+- `checks/report-01.md` — 首轮检查报告；
+- `checks/report-02.md` — 阶段二 ① 遗留五项清账（E-002/S-005 闭合）；
+- `checks/report-03.md` — 阶段二 ② 31 省铺开（挂账 6 件 + 归属遗留 88 处）；
+- `checks/report-04.md` — 阶段二 ③ 直属单位首批（挂账 16 家）；
+- `checks/report-05.md` — 阶段二 ④ lint 首跑（四检 + 归属修正 20 处）；
+- `checks/report-06.md` — 挂账清理批次（阶段三合入后，5 件补收 / 17 件挂账，见 CORRECTIONS C-008）；
 - `manifest.json` — 恒等式（sha256/字节/记录数）+ 编号口径 + 来源通道。
 
 ## 复跑
 
 ```sh
-python3 scripts/build_drug_corpus.py    # 重建（需 /tmp/drug 采集工件与 OPENLAW_DATA）
-python3 scripts/check_drug_corpus.py    # 校验门禁（manifest 恒等式/唯一性/归属）
+export OPENLAW_DATA=/path/to/OpenLawData
+python3 scripts/build_drug_corpus.py    # 重建（需 /tmp/drug 与 /tmp/drug2 采集工件）
+python3 scripts/lint_drug_corpus.py     # ④ 四检 lint（出 report-05）
+python3 scripts/check_drug_corpus.py    # 校验门禁（manifest 恒等式/唯一性/归属/在位）
+# 阶段三新增入口（Lean 证明层）：
+python3 scripts/gen_lean_corpus.py      # 语料→Lean 生成器（重算 fault 统计）
+python3 scripts/check_drug_lean.py      # Lean 层独立门禁（台账/回归门/lake build）
+python3 scripts/test_seeded_faults.py   # seeded 埋错测试（删条→回归门红等 3 例）
 ```
+
+## 挂账总账（挂账清理批次后，2026-12-10）
+
+- ② 4 件：贵州② 安徽② 新疆③（镜像页无正文）新疆④（正文为图片流程图）；
+  福建④ 广东④ 已于清理批次补收；
+- ③ 13 家：执业药师中心、特药检查中心、受理中心、器械大湾区分中心、三分中心
+  （京津冀/华中/西南）、信息中心、研修中心、新闻宣传中心、健康传媒、国际
+  交流中心、南方所、药学会（无独立规范发布栏目或官网不可达）；药典委/中检院/
+  长三角药品分中心已于清理批次补收；
+- 归属遗留 130 处 slips 级（含挂账清理批次新增 2 处悬空）：裁量表/附件表
+  「本法第X条」近邻无法名，随 lint 批处（report-03/05/06）；
+- 强错误 E-001（条例 2002 按 2001 法编号）保留为双版本历史证据，错位面已
+  由 ④ C 层并排覆盖。
 
 ## 已知边界（首轮，详见 checks/）
 
+- 裁量表 → 条例 2002 第八十一~八十五条 5 处悬空（阶段三 72 件语料下新发现，
+  出自 CORRECTIONS.md #2；阶段二 ④ 已按「2002 无此条号而 2026 有」改指
+  2026 修订版 20 处，见 CORRECTIONS C-007）；条例 2002 语料 80 条 vs 施行
+  文本 84 条，4 条差额待核；
 - 强错误 2 条：条例 2002 按 2001 法编号（23 处引用错位风险，2026 版已并行入库）、
-  CDE 扫描版 2 件待 OCR；
-- 26 处裁量基准表内条引用主法名跨行未归属；127 处外部引用待阶段二补采
-  （器械条例/麻精条例/化妆品条例三件可闭合大半）。
+  CDE 扫描版 2 件待 OCR——**阶段二均已闭合**（E-002 OCR 全文替换、E-001 保留
+  双版本证据）。

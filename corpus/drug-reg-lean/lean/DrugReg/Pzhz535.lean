@@ -1,0 +1,203 @@
+
+/-
+  自动生成 by scripts/gen_lean_corpus.py v1 — 勿手改。
+  语料：corpus/drug-reg-lean（documents/articles/xrefs.jsonl）
+  文档：pzhz-535 《《浙江省中药炮制规范》（2026版）拟收载品种（第三批）：蟋蟀》（省级文件）
+  范围声明：Lean 只保证参照图自洽，不保证抽取忠实；忠实性用人工抽样门槛兜底。
+  口径：位置式查找（引用携带目标下标，内核查表+串比较；悬空引用附带兜底扫描）；
+  条号/法规名规范化正确性入人工抽样；外部参照只嵌被引条目。
+-/
+namespace DrugReg.Pzhz535
+
+/- decide 内核归约限额：合并文前缀计数 O(n²)、长清单递归同构比较需高限额。-/
+set_option maxRecDepth 100000
+set_option maxHeartbeats 4000000
+
+structure ArticleRow where
+  artId : String
+  articleNo : String
+  deriving DecidableEq, Repr
+
+structure InternalRef where
+  sourceArt : String
+  sourceDoc : String
+  targetDoc : String
+  targetNo : String
+  targetPos : Option Nat
+  origin : String
+  deriving DecidableEq, Repr
+
+structure Fault where
+  source : String
+  target : String
+  tag : String
+  deriving DecidableEq, Repr
+
+structure ExternalRef where
+  sourceArt : String
+  sourceDoc : String
+  titleCanon : String
+  targetNo : String
+  origin : String
+  deriving DecidableEq, Repr
+
+structure PendingEntry where
+  title : String
+  articleNo : String
+  tag : String
+  deriving DecidableEq, Repr
+
+/-- 本文档条序表（位置式基盘）。顺序 = articles.jsonl order；空串 = 节结构无条号。-/
+def articleRows : List ArticleRow := [{ artId := "pzhz-535#S001", articleNo := "" }, { artId := "pzhz-535#S002", articleNo := "" }, { artId := "pzhz-535#S003", articleNo := "" }, { artId := "pzhz-535#S004", articleNo := "" }, { artId := "pzhz-535#S005", articleNo := "" }, { artId := "pzhz-535#S006", articleNo := "" }, { artId := "pzhz-535#S007", articleNo := "" }, { artId := "pzhz-535#S008", articleNo := "" }, { artId := "pzhz-535#S009", articleNo := "" }, { artId := "pzhz-535#S010", articleNo := "" }, { artId := "pzhz-535#S011", articleNo := "" }]
+
+/-- 本文档条序表（Array 形态，供位置查表）。-/
+def ownTable : Array String := #["", "", "", "", "", "", "", "", "", "", ""]
+
+/-- 语料内被引文档的条序表（只嵌实际被引的文档——体积控制）。-/
+def table_Pzhz535 : Array String := #["", "", "", "", "", "", "", "", "", "", ""]
+def tableOf : String → Option (Array String)
+  | "pzhz-535" => some ownTable
+  | _ => none
+
+structure InternalRefCtor where
+  sourceArt : String
+  sourceDoc : String
+  targetDoc : String
+  targetNo : String
+  targetPos : Option Nat
+  origin : String
+
+/-- 语料内引用（target_doc 非空的全部 855 中之 0 处）。-/
+def internalRefs : List InternalRef := []
+
+/-- E001 闭规则：2002 条例按 2001 法编号行文，指向 2019 法的引用语义错位。-/
+def versionAligned (r : InternalRef) : Bool :=
+  r.sourceDoc == "ypstl-2002" && r.targetDoc == "ypfl-2019"
+
+/-- 位置式核检：some p → 查表命中且与声明一致；none → 兜底扫描确认表中无此条号。-/
+def resolves (r : InternalRef) : Bool :=
+  match r.targetPos with
+  | some p =>
+    match tableOf r.targetDoc with
+    | some t =>
+      match t[p]? with
+      | some s => s == r.targetNo
+      | none => false
+    | none => false
+  | none =>
+    match tableOf r.targetDoc with
+    | some t =>
+      -- 兜底核检：表确无此条号才承认悬空（resolves=false）；若表中实有
+      -- （生成器误判悬空），按已解析计，偏离由回归门对基线的计数差抓住。
+      t.toList.any fun x => x == r.targetNo
+    | none => false
+
+def dangling (r : InternalRef) : Bool := !resolves r
+
+def faultTag (r : InternalRef) : String :=
+  if versionAligned r then "E001"
+  else
+    match r.origin with
+    | "intra-dangling" => "S001"
+    | "resolved" => "S001"
+    | _ => "S002"
+
+def mkFault (r : InternalRef) : Fault :=
+  { source := r.sourceArt, target := r.targetNo, tag := faultTag r }
+
+def isFault (r : InternalRef) : Bool := dangling r || versionAligned r
+
+def internalFaultsComputed : List Fault :=
+  internalRefs.filterMap fun r => if isFault r then some (mkFault r) else none
+
+def internalFaultsDeclared : List Fault := []
+
+def faultEq (x y : Fault) : Bool :=
+  x.source == y.source && x.target == y.target && x.tag == y.tag
+
+def sameFaults (a b : List Fault) : Bool :=
+  match a, b with
+  | [], [] => true
+  | x :: xs, y :: ys => faultEq x y && sameFaults xs ys
+  | _, _ => false
+
+theorem danglingInternal : sameFaults internalFaultsComputed internalFaultsDeclared = true := by decide
+
+/-- 语料外参照（target_doc 为空的全部 0 处）。-/
+def externalRefs : List ExternalRef := []
+
+def pendingTag (r : ExternalRef) : String :=
+  if r.origin == "unresolved-thislaw" then "S002" else "S004"
+
+def mkPending (r : ExternalRef) : PendingEntry :=
+  { title := r.titleCanon, articleNo := r.targetNo, tag := pendingTag r }
+
+/-- 待采索引：由参照归并（同目标首现保留），只嵌被引条目。-/
+def externalComputedAux : List ExternalRef → List PendingEntry → List PendingEntry
+  | [], acc => acc.reverse
+  | r :: rs, acc =>
+    let e := mkPending r
+    if acc.any fun x =>
+        x.title == e.title && x.articleNo == e.articleNo && x.tag == e.tag
+    then externalComputedAux rs acc
+    else externalComputedAux rs (e :: acc)
+
+def externalComputed : List PendingEntry := externalComputedAux externalRefs []
+
+def externalIndexDeclared : List PendingEntry := []
+
+def pendingEq (x y : PendingEntry) : Bool :=
+  x.title == y.title && x.articleNo == y.articleNo && x.tag == y.tag
+
+def samePending (a b : List PendingEntry) : Bool :=
+  match a, b with
+  | [], [] => true
+  | x :: xs, y :: ys => pendingEq x y && samePending xs ys
+  | _, _ => false
+
+/-- 规范化卫生核检：法规名无换行/空格残留；条号无「第第…条条」提取壳。-/
+def endsWithTiaoTiao (s : String) : Bool :=
+  let n := s.toList.length
+  n >= 2 &&
+  (s.toList.drop (n - 2)).head? == some '条' &&
+  (s.toList.drop (n - 1)).head? == some '条'
+
+def canonHygiene (r : ExternalRef) : Bool :=
+  r.titleCanon.toList.all fun c => c != '\n' && c != '\r' && c != ' ' &&
+  !(r.targetNo.toList.length >= 2 && r.targetNo.toList.head? == some '第' &&
+    endsWithTiaoTiao r.targetNo)
+
+theorem externalIndex :
+    externalRefs.all canonHygiene &&
+    samePending externalComputed externalIndexDeclared = true := by decide
+
+/-- 前缀同条号计数（合并文口径：首次出现免检，再次出现必须带 .数字 后缀，
+    与 check_drug_corpus.py 门禁 third 段同构，内核独立复核）。-/
+def prefixCount (rows : List ArticleRow) (r : ArticleRow) : Nat :=
+  go rows true
+where
+  go : List ArticleRow → Bool → Nat
+  | [], _ => 0
+  | x :: rs, passed =>
+    let hit := x.articleNo == r.articleNo && x.artId != r.artId && r.articleNo != ""
+    (if passed && hit then 1 else 0) + go rs (passed && x.artId != r.artId)
+
+def isDigitChar (c : Char) : Bool :=
+  c == '0' || c == '1' || c == '2' || c == '3' || c == '4' ||
+  c == '5' || c == '6' || c == '7' || c == '8' || c == '9'
+
+def hasMergeSuffix (s : String) : Bool :=
+  match s.toList.reverse with
+  | [] => false
+  | last :: rest =>
+    if isDigitChar last then
+      match rest.head? with
+      | some '.' => true
+      | _ => false
+    else false
+
+def dupManaged : Bool :=
+  articleRows.all fun r =>
+    r.articleNo == "" || prefixCount articleRows r == 0 || hasMergeSuffix r.artId
+
+theorem designationsUnique : dupManaged = true := by decide

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-# 药监法规 Lean 化·阶段一语料层构建器（corpus/drug-reg-lean 唯一代码路径）。
+# 药监法规 Lean 化·语料层构建器（corpus/drug-reg-lean 唯一代码路径）。
+# 阶段二增量：① 遗留五项（三条例补采 ①b / mineru OCR 两件 ①c / 炮制 272 品种展开 ①d /
+# 进口办法文号 ①e / 26 处悬空引用回溯归属 ①a）。③ 直属单位与 C 层见 prov2/ 工件。
 #
 # 输入（一次采买的采集工件，均在仓库外）：
 #   $OPENLAW_DATA   姊妹仓 OpenLawData（docx/ 官方原文 + db/openlaw.db 台账条文），默认 ../OpenLawData
@@ -133,8 +135,10 @@ def cut_body(txt, start_marks, end_marks):
 START = ['省局各处室','各设区市','各省辖市','各地级以上市','各市（州','省局机关','机关各处室','各直属单位','省局有关处室','现将','为贯彻','根据','为了','第一条','一、']
 ENDS = ['【关闭本页】','扫一扫在手机打开','网站地图','版权所有','打印本页','上一条','关闭窗口','【打印】','关闭】']
 
-def docx_text(path):
-    z = zipfile.ZipFile(path)
+def docx_text(src):
+    """src 为路径或 bytes（阶段二：压缩包内 docx 直接展开）。"""
+    import io as _io
+    z = zipfile.ZipFile(_io.BytesIO(src) if isinstance(src, (bytes, bytearray)) else open(src, 'rb'))
     xml = z.read('word/document.xml').decode('utf-8')
     paras = re.findall(r'<w:p[ >].*?</w:p>', xml, re.S)
     out = []
@@ -157,6 +161,13 @@ for doc_id, path, title, pub, eff, exp, validity, url in [
      'https://flk.npc.gov.cn/detail?id=(flk_be36947e4530)'),
     ('ypstl-2026', 'docx/flk_be36947e4530_20260116.docx', '中华人民共和国药品管理法实施条例', '2026-01-16', '2026-05-15', None, '现行有效',
      'https://flk.npc.gov.cn/detail?id=(flk_be36947e4530)'),
+    # ---- 阶段二 ①b：三件行政法规补采（现行版，flk 官方 docx 存量） ----
+    ('jlqx-2024', 'docx/flk_1d031ea1d868_20241206.docx', '医疗器械监督管理条例', '2020-12-21', '2021-06-01', None, '现行有效',
+     'https://flk.npc.gov.cn/detail?id=(flk_1d031ea1d868)'),
+    ('mjyl-2024', 'docx/flk_c1180e3e9111_20241206.docx', '麻醉药品和精神药品管理条例', '2005-08-03', '2005-11-01', None, '现行有效',
+     'https://flk.npc.gov.cn/detail?id=(flk_c1180e3e9111)'),
+    ('hzstl-2020', 'docx/flk_017689fba56c_20200616.docx', '化妆品监督管理条例', '2020-01-03', '2021-01-01', None, '现行有效',
+     'https://flk.npc.gov.cn/detail?id=(flk_017689fba56c)'),
 ]:
     raw = open(os.path.join(DATA, path), 'rb').read()
     text = docx_text(os.path.join(DATA, path))
@@ -164,13 +175,18 @@ for doc_id, path, title, pub, eff, exp, validity, url in [
         'doc_id': doc_id, 'title': title, 'doc_no': {
             'ypfl-2019': '主席令第三十一号', 'ypmfl-2019': '主席令第三十一号',
             'ypstl-2002': '国务院令第360号（2019-03-02 国务院令第709号修订）',
-            'ypstl-2026': '国务院令（2026 修订）'}[doc_id],
+            'ypstl-2026': '国务院令（2026 修订）',
+            'jlqx-2024': '国务院令第276号公布（2014 修订，2017-05-04、2024-12-06 两次修订）',
+            'mjyl-2024': '国务院令第442号（2016-02-06、2024-12-06 两次修订）',
+            'hzstl-2020': '国务院令第727号'}[doc_id],
         'level': '法律' if doc_id.startswith('yp') and 'stl' not in doc_id else '行政法规',
         'issuer': '全国人民代表大会常务委员会' if doc_id.startswith(('ypfl','ypmfl')) else '国务院',
         'publish_date': pub, 'effective_date': eff, 'expire_date': exp, 'validity': validity,
         'source_url': url, 'retrieved_at': FETCH_DATE,
         'retrieval': 'flk.npc.gov.cn 批量下载 docx（站内官方原文，本地存量 OpenLawData/docx/）',
         'source_sha256': sha256_bytes(raw), 'source_file': path,
+        'openlaw_law_id': {'jlqx-2024': 'flk_1d031ea1d868', 'mjyl-2024': 'flk_c1180e3e9111',
+                           'hzstl-2020': 'flk_017689fba56c'}.get(doc_id),
     })
     laws[-1]['_text'] = text
 
@@ -192,7 +208,7 @@ RULE_IDS = [
     ('nmpa_a9eb93a79047a743','药品医疗器械飞行检查办法','2015-09-01','国家食品药品监督管理总局令第14号'),
     ('nmpa_572d2b08ea4b3f6e','药品说明书和标签管理规定','2006-06-01','国家食品药品监督管理局令第24号'),
     ('nmpa_8b13081c3b1db710','医疗器械说明书和标签管理规定','2014-10-01','国家食品药品监督管理总局令第6号'),
-    ('nmpa_b1e4e863c4d3e7c2','药品进口管理办法','2004-01-01',None),
+    ('nmpa_b1e4e863c4d3e7c2','药品进口管理办法','2004-01-01','国家食品药品监督管理局 海关总署令第4号（2003-08-18 公布；gov.cn 原文沿革核对 2026-12-10）'),
     ('nmpa_f9e7e1a203631643','医疗器械召回管理办法','2017-05-01','国家食品药品监督管理总局令第29号'),
     ('nmpa_3b2dd4fa7815a3e1','药品网络销售监督管理办法','2022-12-01','国家市场监督管理总局令第58号'),
     ('nmpa_18aeb9aa13e745cf','医疗器械网络销售监督管理办法','2018-03-01','国家食品药品监督管理总局令第38号'),
@@ -250,6 +266,20 @@ for g in report:
         cand = glob.glob('/tmp/drug/cde/text/%s*' % code[:8])
         tf = cand[0] if cand else None
     text = open(tf).read() if tf else ''
+    # ---- 阶段二 ①c：mineru OCR 全文替换（扫描/图文混排件，工件 /tmp/drug/cde/ocr/） ----
+    ocr = '/tmp/drug/cde/ocr/%s.md' % code[:8]
+    ocr_note = None
+    if os.path.exists(ocr) and os.path.getsize(ocr) > 1000:
+        md = open(ocr).read()
+        md = re.sub(r'(?m)^\s*!?\[[^\]]*\]\([^)]*\)\s*$', '', md)   # 去图片链接行
+        md = re.sub(r'(?m)^#{1,6}\s*', '', md)                       # 去标题记号
+        md = md.replace('**', '').replace('__', '')
+        md = re.sub(r'\n{3,}', '\n\n', md).strip()
+        # 完整性判据：含 ≥2 个 一、/二、… 节标题且非空短；OCR 文本层更干净（无页码噪声），
+        # 不以字节长度论优劣。
+        if len(md) > 800 and len(re.findall(r'(?m)^[一二三四五六七八九十]、', md)) >= 2:
+            text = md
+            ocr_note = '阶段二：mineru OCR 全文（dual3090 解析 parser 4.4.0+narrative，Markdown 转纯文本，替换 PDF 部分文本层）'
     att = g['attachments'][0] if g['attachments'] else {}
     partial = len(text) < 4000 and att.get('bytes',0) > 100000
     cde.append({
@@ -257,9 +287,10 @@ for g in report:
         'level': '指导原则', 'issuer': '国家药监局药审中心（CDE）',
         'publish_date': '%s-%s-%s' % (g['issueDate'][:4], g['issueDate'][4:6], g['issueDate'][6:8]),
         'effective_date': None, 'expire_date': None,
-        'validity': g['revision'], 'note': '图文混排 PDF，文本层部分缺失，OCR 遗留阶段二' if partial else None,
+        'validity': g['revision'],
+        'note': ocr_note or ('图文混排 PDF，文本层部分缺失，OCR 遗留阶段二' if partial else None),
         'source_url': g['detail_url'], 'retrieved_at': FETCH_DATE,
-        'retrieval': 'cde.org.cn 指导原则专栏 API + 附件直下（PDF/doc）',
+        'retrieval': 'cde.org.cn 指导原则专栏 API + 附件直下（PDF/doc）' + ('；mineru OCR（阶段二 ①c）' if ocr_note else ''),
         'source_sha256': sha256_bytes(open(att['path'],'rb').read()) if att.get('path') and os.path.exists(att.get('path','')) else None,
         'source_file': att.get('path','').replace('/tmp/drug/cde/',''),
         '_text': text,
@@ -456,9 +487,197 @@ for path, n, title, url, date, issuer in zj_files:
         'note': ('附件2 拟收载品种公示稿为 272 个 .docx 的 5.1MB 压缩包，正文文本层留阶段二' if n==4 else None), '_text': body,
     })
 
+# ================= 4b. 阶段二 ①d：浙江炮制规范 272 品种 docx 展开 =================
+pzhz = []
+ZJ_JAR = '/tmp/drug/prov/att/zj_zj_炮制规范公示_1.bin'
+if os.path.exists(ZJ_JAR):
+    zj_url = json.load(open('/tmp/drug/prov/zj_sel.json'))['炮制']['url']
+    zz = zipfile.ZipFile(ZJ_JAR)
+    for name in zz.namelist():
+        base = os.path.basename(name)
+        if not base.endswith('.docx') or base.startswith('~'):
+            continue
+        m = re.match(r'^(\d+)\.(.+?)\.docx$', base)
+        if not m:
+            continue
+        num, var = int(m.group(1)), m.group(2)
+        data = zz.read(name)
+        try:
+            text = docx_text(data).strip()
+        except Exception as e:
+            DUP_WARNINGS.append('pzhz %s 展开失败: %s' % (base, e))
+            continue
+        if not text:
+            DUP_WARNINGS.append('pzhz %s 空文本' % base)
+            continue
+        pzhz.append({
+            'doc_id': 'pzhz-%03d' % num,
+            'title': '《浙江省中药炮制规范》（2026版）拟收载品种（第三批）：%s' % var,
+            'doc_no': None, 'level': '省级文件', 'issuer': '浙江省药品监督管理局',
+            'publish_date': '2026', 'effective_date': None, 'expire_date': None,
+            'validity': '公示稿', 'source_url': zj_url, 'retrieved_at': FETCH_DATE,
+            'retrieval': 'mpa.zj.gov.cn 公示附件2 压缩包内品种标准 docx 逐件离线解析（阶段二 ①d）',
+            'source_sha256': sha256_bytes(data), 'batch': 'zj-paozhi-2026-batch3-%03d' % num,
+            'split_brackets': True, '_text': text,
+        })
+
+# ================= 4c. 阶段二 ②：31 省铺开（26 省 × 4 件 + 苏粤裁量基准补 2 件） =================
+# 源: /tmp/drug2/（select.json 选目 + fetch_prov.py 抓取 + parse_all.py 解析）。
+# 每省 4 件：① 规范性文件 ② 许可细则 ③ 裁量基准 ④ 受理/监管专项；取不到的如实挂账（见 checks/report-03.md）。
+P2 = '/tmp/drug2/parsed'
+PROV_NAME = {'bj':'北京','tj':'天津','sx':'山西','jx':'江西','he':'河北','ha':'河南','cq':'重庆',
+             'ln':'辽宁','jl':'吉林','hl':'黑龙江','sh':'上海','ah':'安徽','fj':'福建','nm':'内蒙古',
+             'hb':'湖北','hn':'湖南','gx':'广西','hi':'海南','gz':'贵州','yn':'云南','sn':'陕西',
+             'gs':'甘肃','qh':'青海','nx':'宁夏','xj':'新疆','xz':'西藏'}
+PROV_ISSUER = {'bj':'北京市药品监督管理局','tj':'天津市药品监督管理局','sx':'山西省药品监督管理局',
+               'jx':'江西省药品监督管理局','he':'河北省药品监督管理局','ha':'河南省药品监督管理局',
+               'cq':'重庆市药品监督管理局','ln':'辽宁省药品监督管理局','jl':'吉林省药品监督管理局',
+               'hl':'黑龙江省药品监督管理局','sh':'上海市药品监督管理局','ah':'安徽省药品监督管理局',
+               'fj':'福建省药品监督管理局','nm':'内蒙古自治区药品监督管理局','hb':'湖北省药品监督管理局',
+               'hn':'湖南省药品监督管理局','gx':'广西壮族自治区药品监督管理局','hi':'海南省药品监督管理局',
+               'gz':'贵州省药品监督管理局','yn':'云南省药品监督管理局','sn':'陕西省药品监督管理局',
+               'gs':'甘肃省药品监督管理局','qh':'青海省药品监督管理局','nx':'宁夏回族自治区药品监督管理局',
+               'xj':'新疆维吾尔自治区药品监督管理局','xz':'西藏自治区药品监督管理局'}
+CAT_ORDER = {'gfxwj': 1, 'xuke': 2, 'cz': 3, 'zy': 4}
+挂账 = []
+if os.path.exists(P2 + '/index.json'):
+    p2idx = json.load(open(P2 + '/index.json'))
+    by_prov = {}
+    for e in p2idx:
+        code = 'js' if e['doc_id'].startswith('sj-js-') else ('gd' if e['doc_id'].startswith('sj-gd-') else e['doc_id'].split('-')[1])
+        by_prov.setdefault(code, []).append(e)
+    for code, entries in by_prov.items():
+        entries.sort(key=lambda e: CAT_ORDER.get(e['cat'], 9))
+        seq = 0
+        start = 5 if code in ('js', 'gd') else 1   # 苏粤补件从 05 起
+        for e in entries:
+            if e['chars'] < 600:
+                挂账.append((code, e['cat'], e['url'], e['chars']))
+                continue
+            seq += 1
+            n = start + seq - 1
+            text = open(os.path.join(P2, e['file'])).read()
+            title = re.sub(r'\s*[-_|—]\s*[^-|—]{2,20}(药品监督管理局|市场监督管理局|人民政府|政府网|监督管理局|政务网)$', '', e['title']).strip()
+            if not title:
+                first = next((l.strip() for l in text.split('\n') if len(l.strip()) >= 8), '')
+                title = first[:60] or e['doc_id']
+            # 日期：优先文内 发布日期，其次 文号年份，最后 URL 年月（精度到月，如实记 note）
+            date, date_note = None, None
+            if e.get('date'):
+                date, date_note = e['date'], '印发通知日期经官网镜像核实'
+            else:
+                m = re.search(r'(20\d{2})[-年]\s?(\d{1,2})[-月]\s?(\d{1,2})', text[:1200])
+                if m:
+                    date = '%s-%02d-%02d' % (m.group(1), int(m.group(2)), int(m.group(3)))
+                else:
+                    m = re.search(r'20(\d{2})', text[:400])
+                    if m: date, date_note = '20%s' % m.group(1), 'publish_date 按文号年份推定'
+                    else:
+                        m = re.search(r'/(20\d{2})(\d{2})/', e['url'])
+                        if m: date, date_note = '20%s-%s' % (m.group(1), m.group(2)), 'publish_date 按 URL 年月推定'
+                        else: date = '2026'
+            issuer = PROV_ISSUER.get(code, PROV_ISSUER.get(code[:-1], '省级药品监督管理部门'))
+            if code == 'tj' and '京津冀' in title: issuer = '天津市药品监督管理局 北京市药品监督管理局 河北省药品监督管理局'
+            retrieval = '省级官网（curl 实采 + 附件离线解析）' if e.get('att') else '省级官网（curl 实采）'
+            if e.get('kind') == 'pdf': retrieval += '；附件 PDF 文本层解析'
+            elif e.get('kind') == 'doc': retrieval += '；附件 doc/docx 离线解析'
+            note = []
+            if date_note: note.append(date_note)
+            if e.get('att'): note.append('正文取附件 %s' % e['att'][:90])
+            if e.get('reprint'): note.append('县级政府网 reprint（省局原文）')
+            if '征求意见' in title or '征求意见' in text[:600]:
+                v = '征求意见中'
+            else:
+                v = '现行有效'
+            add_prov(code, PROV_NAME.get(code, code), n, title, e['url'], date, issuer, None, text,
+                     retrieval, sha=None, note='；'.join(note) or None)
+            prov[-1]['validity'] = v
+
+# C 层版本监测：阶段一 CDE 20 件同步登记版本链
+for d in cde:
+    d['version_chain'] = '现行' if d.get('validity') == '现行有效' else '征求意见稿（未生效）'
+
+# ================= 4d. 阶段二 ③：直属单位全量 + C 层版本监测（首批 17 件） =================
+# 24 家直属单位中 7 家本轮取到源（核查中心/评价中心/药审中心/器审中心/药品大湾区分中心/器械长三角分中心/药品分中心），
+# 其余 16 家挂账（线索见 checks/report-04.md）。每件登记版本链 version_chain。
+U3 = '/tmp/drug2/u3'
+U3_DOCS = [
+    # (doc_id, file, kind, title, issuer, url, validity, version_chain)
+    ('tz-cfdi-01', 'u3_cfdi1.html', 'html', '关于发布《药物非临床安全性评价研究机构年度报告撰写指南》的通告',
+     '国家药品监督管理局药品审核查验中心', 'https://www.cfdi.org.cn/cfdi/resource/news/17014.html', '现行有效', '现行（首次发布）'),
+    ('tz-cfdi-02', 'u3_cfdi2.html', 'html', '关于公开征求《抗体偶联药物生产质量管理指南（征求意见稿）》意见的通知',
+     '国家药品监督管理局药品审核查验中心', 'https://www.cfdi.org.cn/cfdi/resource/news/16913.html', '征求意见中', '征求意见稿（未生效）'),
+    ('tz-cfdi-03', 'u3_cfdi3.html', 'html', '国家药监局关于将《丁基乙酰氨基丙酸乙酯》等4项标准纳入化妆品原料目录的公告',
+     '国家药品监督管理局药品审核查验中心', 'https://www.cfdi.org.cn/cfdi/resource/news/17012.html', '现行有效', '现行（目录增补）'),
+    ('tz-cdr-01', 'u3_cdr1.html', 'html', '关于发布《医疗器械不良事件报告表》（2026年修订版）的通告',
+     '国家药品监督管理局药品评价中心（国家药品监督管理局不良反应监测中心）', 'https://www.cdr-adr.org.cn/tzgg_home/202611/t20261117_51835.html', '现行有效', '现行（2026年修订版，前版被替代）'),
+    ('tz-cdr-02', 'u3_cdr2.html', 'html', '关于公开征求《注册人基于网络交易数据报告医疗器械不良事件工作指南（征求意见稿）》意见的通知',
+     '国家药品监督管理局药品评价中心（国家药品监督管理局不良反应监测中心）', 'https://www.cdr-adr.org.cn/tzgg_home/202612/t20261208_51863.html', '征求意见中', '征求意见稿（未生效）'),
+    ('tz-cdr-03', 'u3_cdr3.html', 'html', '关于公开征求《医疗机构开展医疗器械警戒工作指南（征求意见稿）》意见的通知',
+     '国家药品监督管理局药品评价中心（国家药品监督管理局不良反应监测中心）', 'https://www.cdr-adr.org.cn/tzgg_home/202611/t20261103_51813.html', '征求意见中', '征求意见稿（未生效）'),
+    ('tz-cdr-04', 'u3_cdr4.html', 'html', '关于公开征求《植入式脑机接口手部运动功能代偿系统个例不良事件报告指南（征求意见稿）》意见的通知',
+     '国家药品监督管理局药品评价中心（国家药品监督管理局不良反应监测中心）', 'https://www.cdr-adr.org.cn/tzgg_home/202610/t20261019_51788.html', '征求意见中', '征求意见稿（未生效）'),
+    ('tz-cde-01', 'u3_cde1.html', 'html', '国家药监局关于发布仿制药参比制剂目录（第一百一十一批）的通告（2026年第44号）',
+     '国家药品监督管理局药品审评中心', 'https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypqtggtg/20261201102446129.html', '现行有效', '现行（第一百一十一批，前批被替代）'),
+    ('tz-cde-02', 'u3_cde2.html', 'html', '国家药监局关于优化细胞与基因治疗药品审评审批有关事项的公告（2026年第115号）',
+     '国家药品监督管理局药品审评中心', 'https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypqtggtg/20261204150407154.html', '现行有效', '现行（首次发布）'),
+    ('tz-cde-03', 'u3_cde3.html', 'html', '中药保护品种公告（第39号）（2026年第110号）',
+     '国家药品监督管理局药品审评中心（兼国家中药品种保护审评委员会）', 'https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/zhybhpzh/zhybhpzhgg/20261123141135178.html', '现行有效', '现行（第39号，前号被替代）'),
+    ('tz-cde-04', 'u3_cde4.html', 'html', '国家药监局关于适用《M15：模型引导的药物研发一般原则》国际人用药品注册技术协调会指导原则的公告（2026年第119号）',
+     '国家药品监督管理局药品审评中心', 'https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypqtggtg/20261209165628139.html', '现行有效', '现行（ICH M15 转化适用）'),
+    ('tz-cmde-01', 'u3_cmde1.txt', 'txt', '国家药监局关于全面开展医疗器械临床试验方案前置咨询服务的通告（2026年第40号）',
+     '国家药品监督管理局医疗器械技术审评中心', 'https://www.cmde.org.cn/flfg/fgwj/tz/20261116134200161.html', '现行有效', '现行（2027-01-01 施行）'),
+    ('tz-cmde-02', 'u3_cmde2.txt', 'txt', '国家药监局关于发布YY/T 2029—2026《脑机接口医疗器械 用于人工智能算法的脑电数据集质量要求与评价方法》医疗器械行业标准的公告（2026年第79号）',
+     '国家药品监督管理局医疗器械技术审评中心', 'https://www.cmde.org.cn/flfg/fgwj/ggtg/20261123093318154.html', '现行有效', '现行（制定标准，无替代）'),
+    ('tz-cmde-03', 'u3_cmde3.txt', 'txt', '国家药监局关于发布《牙科学 光固化机》等46项医疗器械行业标准 公告（2026年第76号）',
+     '国家药品监督管理局医疗器械技术审评中心', 'https://www.cmde.org.cn/flfg/fgwj/ggtg/20260831143233118.html', '现行有效', '现行（46 项，附件表含逐项替代关系）'),
+    ('tz-fen-01', 'u3_fen1.html', 'html', '《斑秃治疗药物临床试验技术指导原则》',
+     '国家药品监督管理局药品审评检查大湾区分中心', 'https://www.gbacdei.org.cn/dwq/news/details/2125037698224885760', '现行有效', '现行（分中心发布）'),
+    ('tz-fen-02', 'u3_fen2.html', 'html', '《青少年体重管理适应症临床试验设计指导原则》',
+     '国家药品监督管理局药品审评检查大湾区分中心', 'https://www.gbacdei.org.cn/dwq/news/details/2125037004969349120', '现行有效', '现行（分中心发布）'),
+    ('tz-fen-03', 'u3_fen3.html', 'html', '关于公开征求《无菌咬口注册审查指导原则（征求意见稿）》等10项第二类医疗器械注册审查指导原则意见的通知',
+     '国家药品监督管理局医疗器械技术审评检查长三角分中心', 'https://www.ydcmdei.org.cn/article/1012', '征求意见中', '征求意见稿（10 项，未生效）'),
+    # ---- 挂账清理批次（阶段三协调后 2026-12-10 补收 3 件） ----
+    ('tz-ydwc-01', '../u3b/u3b_ydwc.txt', 'txt', '国家药监局 国家卫生健康委关于颁布2025年版《中华人民共和国药典》的公告（2025年第29号）',
+     '国家药典委员会（承担）；国家药监局 国家卫生健康委 颁布', 'https://www.gov.cn/zhengce/zhengceku/202503/content_7015682.htm', '现行有效', '现行（2025年版，前版 2020 被替代）'),
+    ('tz-zjy-01', '../u3b/u3b_zjy.txt', 'txt', '中国食品药品检定研究院国家药品标准物质目录',
+     '国家药品检定院（中检院）', 'https://www.nidc.org.cn/directory/web/nifdc/infoAttach/34c1993e-73eb-4a7e-a3ff-20240cbabb47.pdf', '现行有效', '现行（目录持续增补，无替代关系）'),
+    ('tz-ydc-01', '../u3b/u3b_ydc1.txt', 'txt', '国家药监局关于印发优化中药补充申请审评审批程序改革工作方案的通知',
+     '国家药品监督管理局药品审评检查长三角分中心（政策法规栏转载）', 'https://www.ydcdei.org.cn/policy/show/1299342763749552128', '现行有效', '现行（分中心转载，原文以 nmpa 为准）'),
+]
+U3_ATT = {'tz-cmde-02': 'u3_cmde2_att.txt', 'tz-cmde-03': 'u3_cmde3_att.txt'}
+if os.path.isdir(U3):
+    for doc_id, fn, kind, title, issuer, url, validity, vchain in U3_DOCS:
+        p = os.path.join(U3, fn)
+        if not os.path.exists(p):
+            DUP_WARNINGS.append('u3 %s 缺件' % fn)
+            continue
+        if kind == 'txt':
+            body = open(p).read()
+        else:
+            raw = open(p, 'rb').read()
+            body = html_to_text(raw.decode('utf-8', errors='replace'))
+            body = cut_body(body, START, ENDS)
+        att = U3_ATT.get(doc_id)
+        if att and os.path.exists(os.path.join(U3, att)):
+            body += '\n\n【附件全文】' + open(os.path.join(U3, att)).read()
+        m = re.search(r'20(\d{2})-(\d{2})-(\d{2})', body[:400]) or re.search(r'发布时间：(20\d{2}-\d{2}-\d{2})', body[:400])
+        date = m.group(1) if m and m.lastindex == 0 else (m.group(0) if m else None)
+        if not date:
+            m2 = re.search(r'/(20\d{2})(\d{2})/', url)
+            date = '%s-%s' % (m2.group(1), m2.group(2)) if m2 else '2026'
+        prov.append({
+            'doc_id': doc_id, 'title': title, 'doc_no': None, 'level': '直属单位文件',
+            'issuer': issuer, 'publish_date': date, 'effective_date': None, 'expire_date': None,
+            'validity': validity, 'version_chain': vchain,
+            'source_url': url, 'retrieved_at': FETCH_DATE,
+            'retrieval': '直属单位官网（curl 实采%s）' % ('；BrowserOS neo 渲染（反爬 202）' if 'cmde' in doc_id and kind=='txt' else '；附件 doc 离线解析' if doc_id in U3_ATT else ''),
+            'source_sha256': None, 'note': None, '_text': body,
+        })
+
 # ================= 组装 =================
 os.makedirs(os.path.join(OUT, 'checks'), exist_ok=True)
-docs = laws + rules + cde + prov
+docs = laws + rules + cde + prov + pzhz
 all_articles = []
 for d in docs:
     text = d.pop('_text')
@@ -484,7 +703,10 @@ for d in docs:
             d['article_count'] = len(arts)
             d['structure'] = 'article'
         else:
-            sections = re.split(r'(?m)^(?=[一二三四五六七八九十]{1,3}、)', text)
+            sec_re = r'(?m)^(?=[一二三四五六七八九十]{1,3}、)'
+            if d.get('split_brackets'):   # 阶段二 ①d：炮制规范按【名称】【炮制】…切节
+                sec_re = r'(?m)^(?=[一二三四五六七八九十]{1,3}、|【[^】]{2,14}】)'
+            sections = re.split(sec_re, text)
             sections = [s for s in sections if s.strip()]
             arts = []
             for i, s in enumerate(sections, 1):
@@ -510,6 +732,9 @@ alias = {
     '药品管理法':'ypfl-2019','疫苗管理法':'ypmfl-2019',
     '药品管理法实施条例':'ypstl-2026','药品管理法实施条例（2002）':'ypstl-2002',
     '疫苗管理法（2019）':'ypmfl-2019',
+    # 阶段二 ①b 三条例
+    '医疗器械监督管理条例':'jlqx-2024','麻醉药品和精神药品管理条例':'mjyl-2024',
+    '化妆品监督管理条例':'hzstl-2020',
 }
 doc_by_id = {d['doc_id']: d for d in docs}
 
@@ -518,9 +743,102 @@ xrefs = []
 xr_seen = set()
 BRACKET_ART = re.compile(r'《([^《》]{2,40})》\s*(第[一二三四五六七八九十百零千]+条)((?:[、，,]\s*(?:第[一二三四五六七八九十百零千]+条))*)')
 THISLAW = re.compile(r'(?:本办法|该办法|本细则|本法|该法)((?:第[一二三四五六七八九十百零千]+条)(?:[、，,]\s*(?:第[一二三四五六七八九十百零千]+条))*)')
-NAMED_ART = re.compile(r'(?:中华人民共和国)?(药品管理法实施条例|药品管理法|疫苗管理法|医疗器械监督管理条例)((?:第[一二三四五六七八九十百零千]+条)(?:[、，,](?:第[一二三四五六七八九十百零千]+条))*)')
+NAMED_ART = re.compile(r'(?:中华人民共和国)?(麻醉药品和精神药品管理条例|药品管理法实施条例|化妆品监督管理条例|药品管理法|疫苗管理法|医疗器械监督管理条例)((?:第[一二三四五六七八九十百零千]+条)(?:[、，,](?:第[一二三四五六七八九十百零千]+条))*)')
 BARE_ART = re.compile(r'(?<![》])第([一二三四五六七八九十百零千]+)条')
-KWMAP = {'药品管理法实施条例':'ypstl-2026','药品管理法':'ypfl-2019','疫苗管理法':'ypmfl-2019','医疗器械监督管理条例':None}
+KWMAP = {'药品管理法实施条例':'ypstl-2026','麻醉药品和精神药品管理条例':'mjyl-2024',
+         '化妆品监督管理条例':'hzstl-2020','药品管理法':'ypfl-2019','疫苗管理法':'ypmfl-2019',
+         '医疗器械监督管理条例':'jlqx-2024','药品经营和使用质量管理办法':'gz-5ed51048bf2e'}
+
+# ---------- 阶段二 ①a：悬空引用归属（法名跨行/简称书写，附件大表处罚依据块） ----------
+# 近邻法名归属：回看 600 字（按匹配末端去重，同末端取更长法名）与前看 1200 字（按起点去重），
+# 取最近者；自指（本基准/本细则 第X条 = 自身 order X 的序号指涉）另归 target_art。
+BACKSCAN_TITLES = []
+_bs_seen = set()
+for _d in docs:
+    _t = re.sub(r'[（(][^（()）]*[）)]', '', _d['title']).strip()
+    for _v in {_t, _t.replace('中华人民共和国', '')}:
+        if _v and _v not in _bs_seen:
+            _bs_seen.add(_v)
+            BACKSCAN_TITLES.append((_v, _d['doc_id']))
+BACKSCAN_TITLES += [
+    ('药品经营和使用质量管理办法','gz-5ed51048bf2e'),   # 简称别名
+    ('麻醉药品和精神药品生产管理办法',None),
+    ('山东省药品使用条例',None),
+    ('生物制品批签发管理办法',None),
+    ('电子商务法',None),
+    ('进口药材管理办法',None),
+    ('易制毒化学品管理条例',None),
+]
+SELF_PAT = re.compile(r'(本基准|本细则|本程序|本办法)第([一二三四五六七八九十百零千]+)条')
+
+def backscan(text, pos):
+    best = None   # (dist, side, title, did)
+    ends = {}     # 回溯：按匹配末端去重，同末端取更长法名（药品管理法实施条例 > 药品管理法）
+    for t, did in BACKSCAN_TITLES:
+        i = text.rfind(t, 0, pos)
+        if i < 0:
+            continue
+        end = i + len(t)
+        if pos - end > 600:
+            continue
+        cur = ends.get(end)
+        if cur is None or len(t) > len(cur[0]):
+            ends[end] = (t, did, i)
+    for end, (t, did, i) in ends.items():
+        dist = pos - end
+        if best is None or dist < best[0]:
+            best = (dist, 'back', t, did)
+    starts = {}   # 前看：按起点去重
+    for t, did in BACKSCAN_TITLES:
+        j = text.find(t, pos)
+        if j < 0 or j - pos > 1200:
+            continue
+        cur = starts.get(j)
+        if cur is None or len(t) > len(cur[0]):
+            starts[j] = (t, did)
+    for j, (t, did) in starts.items():
+        dist = j - pos
+        if best is None or dist < best[0]:
+            best = (dist, 'fwd', t, did)
+    if best:
+        tname = best[2]
+        if '电子商务' in tname:
+            tname = '中华人民共和国电子商务法'
+        return ('title', tname, best[3])
+    win = text[max(0, pos-220):pos]
+    m = None
+    for mm in SELF_PAT.finditer(win):
+        m = mm
+    if m:
+        return ('self', m.group(0), m.group(2))
+    return None
+
+def attrib_dangling(a, text, pos, no, own):
+    """阶段二 ①a：悬空裸/本法引用的归属，返回 xref dict 或 None。"""
+    bs = backscan(text, pos)
+    if bs and bs[0] == 'title':
+        _, tname, did = bs
+        if did and did != a['doc_id']:
+            tobj = next((x for x in all_articles if x['doc_id']==did and x['article_no']==no), None)
+            return {'source_art': a['art_id'], 'source_doc': a['doc_id'], 'raw': no,
+                    'target_title': tname, 'target_doc': did, 'target_article_no': no,
+                    'status': 'resolved' if tobj else 'external-named',
+                    'target_exists': bool(tobj) if tobj else None,
+                    'attrib': 'phase2-backscan'}
+        if not did:
+            return {'source_art': a['art_id'], 'source_doc': a['doc_id'], 'raw': no,
+                    'target_title': tname, 'target_doc': None, 'target_article_no': no,
+                    'status': 'external-named', 'target_exists': None,
+                    'attrib': 'phase2-backscan'}
+    if bs and bs[0] == 'self':
+        idx = art_index('第%s条' % bs[2])
+        tgt = next((x for x in all_articles if x['doc_id']==a['doc_id'] and x['order']==idx), None)
+        if tgt:
+            return {'source_art': a['art_id'], 'source_doc': a['doc_id'], 'raw': no,
+                    'target_title': None, 'target_doc': a['doc_id'], 'target_article_no': None,
+                    'target_art': tgt['art_id'], 'status': 'intra-resolved', 'target_exists': True,
+                    'note': '序号指涉（附件表 第%d 项，非条文）' % idx, 'attrib': 'phase2-backscan'}
+    return None
 for a in all_articles:
     doc = doc_by_id[a['doc_id']]
     text = a['text']
@@ -567,13 +885,18 @@ for a in all_articles:
             st = 'intra-resolved' if (target == a['doc_id'] and tno in own) else ('resolved-alias' if target else 'unresolved-thislaw')
             if target == a['doc_id'] and tno not in own: st = 'intra-dangling'
             tobj = next((x for x in all_articles if x['doc_id']==target and x['article_no']==tno), None) if target else None
-            xrefs.append({'source_art': a['art_id'], 'source_doc': a['doc_id'], 'raw': '本法'+tno,
-                          'target_title': tm, 'target_doc': target, 'target_article_no': tno,
-                          'status': st, 'target_exists': bool(tobj) if target else None})
+            rec = {'source_art': a['art_id'], 'source_doc': a['doc_id'], 'raw': '本法'+tno,
+                   'target_title': tm, 'target_doc': target, 'target_article_no': tno,
+                   'status': st, 'target_exists': bool(tobj) if target else None}
+            if st in ('unresolved-thislaw', 'intra-dangling'):
+                fix = attrib_dangling(a, text, m.start(), tno, own)
+                if fix and fix.get('target_article_no') == tno:
+                    rec = fix
+            xrefs.append(rec)
     thislaw_spans = [(mm.start(), mm.end()) for mm in THISLAW.finditer(text)]
     bracket_spans = [(mm.start(), mm.end()) for mm in BRACKET_ART.finditer(text)]
     for m in BRACKET_ART.finditer(text):
-        refs = ['第%s条' % m.group(2)] + re.findall(r'第[一二三四五六七八九十百零千]+条', m.group(3) or '')
+        refs = [m.group(2)] + re.findall(r'第[一二三四五六七八九十百零千]+条', m.group(3) or '')
         tname = norm_title(m.group(1))
         hits = title_map.get(tname)
         if hits:
@@ -615,10 +938,46 @@ for a in all_articles:
             for c in ('ypfl-2019','ypmfl-2019'):
                 if any(x['doc_id']==c and x['article_no']==no for x in all_articles):
                     sug = c; break
-        xrefs.append({'source_art': a['art_id'], 'source_doc': a['doc_id'], 'raw': no,
-                      'target_title': None, 'target_doc': a['doc_id'], 'target_article_no': no,
-                      'status': 'intra-resolved' if no in own else 'intra-dangling', 'target_exists': no in own,
-                      **({'suggest_doc': sug} if sug else {})})
+        if no in own:
+            xrefs.append({'source_art': a['art_id'], 'source_doc': a['doc_id'], 'raw': no,
+                          'target_title': None, 'target_doc': a['doc_id'], 'target_article_no': no,
+                          'status': 'intra-resolved', 'target_exists': True,
+                          **({'suggest_doc': sug} if sug else {})})
+        else:
+            # 阶段二 ①a：悬空裸引用回溯归属（法名跨行书写在附件大表）
+            fix = attrib_dangling(a, text, m.start(), no, own)
+            xrefs.append(fix if fix else {
+                'source_art': a['art_id'], 'source_doc': a['doc_id'], 'raw': no,
+                'target_title': None, 'target_doc': a['doc_id'], 'target_article_no': no,
+                'status': 'intra-dangling', 'target_exists': False,
+                **({'suggest_doc': sug} if sug else {})})
+
+# ---------- 阶段二 ①b：三条例入库后闭合存量外部引用 ----------
+CLOSE_DOCS = {'麻醉药品和精神药品管理条例':'mjyl-2024','化妆品监督管理条例':'hzstl-2020','医疗器械监督管理条例':'jlqx-2024'}
+own_by_doc = {}
+for x in all_articles:
+    own_by_doc.setdefault(x['doc_id'], set()).add(x['article_no'])
+closed = 0
+for x in xrefs:
+    if x['status'] in ('external', 'external-named') and x.get('target_title') in CLOSE_DOCS:
+        did = CLOSE_DOCS[x['target_title']]
+        if x.get('target_article_no') in own_by_doc.get(did, set()):
+            x['target_doc'] = did; x['status'] = 'resolved-alias'
+            x['target_exists'] = True; x['attrib'] = 'phase2-close-三条例'
+            closed += 1
+print('三条例闭合存量外部引用:', closed)
+
+# ---------- 阶段二 ④：双版本条例归属修正（2002 无此条号而 2026 有 → 改指 2026） ----------
+no2002 = {x['article_no'] for x in all_articles if x['doc_id']=='ypstl-2002'}
+no2026 = {x['article_no'] for x in all_articles if x['doc_id']=='ypstl-2026'}
+retargeted = 0
+for x in xrefs:
+    if x.get('target_doc') == 'ypstl-2002' and x.get('target_article_no'):
+        if x['target_article_no'] not in no2002 and x['target_article_no'] in no2026:
+            x['target_doc'] = 'ypstl-2026'; x['target_exists'] = True
+            x['attrib'] = 'phase2-④-双版本条例按条号存在性改指 2026 修订版'
+            retargeted += 1
+print('双版本条例归属修正:', retargeted)
 
 # ================= 写盘 =================
 def write_jsonl(name, rows):
@@ -643,16 +1002,17 @@ levels = {}
 for d in docs: levels[d['level']] = levels.get(d['level'],0)+1
 manifest = {
     'dataset': 'drug-reg-lean-corpus',
-    'title': '中国药监法规 Lean 化·阶段一语料层',
-    'version': '1',
+    'title': '中国药监法规 Lean 化·语料层（阶段二增量）',
+    'version': '2',
+    'phase': 2,
     'generated_at': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),
     'generator': '/tmp/drug/build_corpus.py（本仓 scripts/build_drug_corpus.py 可复跑）',
     'scope': 'public',
     'source': {
-        'flk': 'https://flk.npc.gov.cn（法律/行政法规，官方 docx 存量）',
+        'flk': 'https://flk.npc.gov.cn（法律/行政法规，官方 docx 存量；阶段二补三条例：器审/麻精/化妆品，台账 law_id 见 documents 行）',
         'nmpa': 'NMPA 官网规章栏目 + samr 外链（部门规章，经 OpenLaw nbmgzh 通道）',
-        'cde': 'https://www.cde.org.cn 指导原则专栏',
-        'provincial': '江苏 da.jiangsu.gov.cn / 广东 mpa.gd.gov.cn / 山东 mpa.shandong.gov.cn / 四川 yjj.sc.gov.cn / 浙江 mpa.zj.gov.cn',
+        'cde': 'https://www.cde.org.cn 指导原则专栏（阶段二 ①c：2 件扫描版经 mineru OCR，dual3090 解析）',
+        'provincial': '江苏 da.jiangsu.gov.cn / 广东 mpa.gd.gov.cn / 山东 mpa.shandong.gov.cn / 四川 yjj.sc.gov.cn / 浙江 mpa.zj.gov.cn（阶段二 ①d：浙江炮制 272 品种 docx 展开）',
     },
     'counts': {
         'documents': len(docs),
@@ -668,7 +1028,16 @@ manifest = {
         'article': '第X条 按原文照录；art_index 为中文数字换算值',
         'paragraph': '款无编号，p_index 为位置序号（1 起）',
         'item': '项/目按原文标记（（一）/1.），item_index 为出现序号',
-        'section': '指导原则与省级文件无条结构，按 一、二、… 节切分（art_id 后缀 S）',
+        'section': '指导原则与省级文件无条结构，按 一、二、… 节切分（art_id 后缀 S；炮制品种另按【】标题切节）',
+    },
+    'phase2': {
+        'attrib': '阶段二 ①a：26 处悬空引用经回溯归属（backscan，回看 220 字内最近法名/序号自指）全部处置',
+        'close': '阶段二 ①b：三条例入库，存量 external 引用闭合标 resolved-alias',
+        'ocr': '阶段二 ①c：CDE 2 件扫描版 mineru 全文 OCR 替换部分文本层',
+        'paozhi': '阶段二 ①d：浙江炮制规范 272 品种 docx 展开为独立文档',
+        'paozhi_count': len(pzhz),
+        'wenhao': '阶段二 ①e：药品进口管理办法文号补录（食药监总局 海关总署令第4号）',
+        'scope_note': 'Lean 只保证参照图自洽，不保证抽取忠实；忠实性由 provenance 台账承担',
     },
 }
 json.dump(manifest, open(os.path.join(OUT,'manifest.json'),'w'), ensure_ascii=False, indent=1)

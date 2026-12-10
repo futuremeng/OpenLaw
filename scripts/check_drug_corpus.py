@@ -4,7 +4,7 @@
 用法：python3 scripts/check_drug_corpus.py [--corpus corpus/drug-reg-lean]
 退出码 0 = 全绿。新语料批次的验收门禁（AGENTS.md 验证门禁的语料侧补充）。
 """
-import json, os, sys, hashlib, argparse, collections
+import json, os, sys, hashlib, argparse, collections, subprocess
 
 ALLOWED_XREF_STATUS = {
     'intra-resolved', 'intra-dangling', 'resolved', 'resolved-alias',
@@ -112,17 +112,49 @@ def main():
     if manifest['counts']['xrefs'] != len(xr):
         err('manifest xrefs 不符')
 
-    # 5. 检查文件在位
-    for f in ['checks/errors-01.jsonl', 'checks/report-01.md']:
+    # 5. 检查文件在位（阶段二：report-02 与 CORRECTIONS 公开修正台账）
+    for f in ['checks/errors-01.jsonl', 'checks/report-01.md',
+              'checks/report-02.md', 'checks/report-03.md', 'checks/report-04.md', 'checks/report-05.md', 'checks/report-06.md', 'CORRECTIONS.md']:
         if not os.path.exists(os.path.join(C, f)):
             err('%s 缺失' % f)
+    # 阶段二 ①d：炮制品种批完整性（批内序号连续、件数与批次相符）
+    pz = [d for d in docs if d['doc_id'].startswith('pzhz-')]
+    if pz and manifest.get('phase2', {}).get('paozhi_count') and len(pz) != manifest['phase2']['paozhi_count']:
+        err('炮制品种数与 manifest 不符：%d != %d' % (len(pz), manifest['phase2']['paozhi_count']))
+
+    # 6. 阶段二 ③④⑤ 新增覆盖：版本链、省级源域名、范围声明
+    for d in docs:
+        if d['level'] == '直属单位文件' and not d.get('version_chain'):
+            err('%s 直属单位文件缺 version_chain' % d['doc_id'])
+        if d['doc_id'].startswith('cde-') and not d.get('version_chain'):
+            err('%s CDE 件缺 version_chain' % d['doc_id'])
+        if d['doc_id'].startswith('sj-') and 'gov.cn' not in (d.get('source_url') or ''):
+            err('%s 省级文件 source_url 非 gov.cn' % d['doc_id'])
+    readme = open(os.path.join(C, 'README.md'), encoding='utf-8').read()
+    if 'Lean 只保证参照图自洽，不保证抽取忠实' not in readme:
+        err('README 缺范围声明')
+    corr = open(os.path.join(C, 'CORRECTIONS.md'), encoding='utf-8').read()
+    if corr.count('### C-') < 7:
+        err('CORRECTIONS 条目不足 7 条（应有 C-001…C-007）')
 
     if errors:
         print('FAIL %d 项：' % len(errors))
         for e in errors[:40]:
             print('  -', e)
         sys.exit(1)
-    print('OK 72 docs / %d articles / %d xrefs，manifest 恒等式、唯一性与序全绿' % (len(arts), len(xr)))
+    print('OK %d docs / %d articles / %d xrefs，manifest 恒等式、唯一性与序全绿' % (len(docs), len(arts), len(xr)))
+    # 统一入口：语料门禁通过后串跑阶段三 Lean 门禁（check_drug_lean 只读语料，
+    # 缺工具链时自报错误与安装指引，不静默跳过）。
+    here = os.path.dirname(os.path.abspath(__file__))
+    lean_script = os.path.join(here, 'check_drug_lean.py')
+    if os.path.exists(lean_script):
+        r = subprocess.run([sys.executable, lean_script, '--corpus', args.corpus],
+                           capture_output=True, text=True)
+        tail = (r.stdout or r.stderr).strip().splitlines()
+        print('Lean 门禁：%s' % (tail[-1] if tail else '(无输出)'))
+        if r.returncode != 0:
+            print('\n'.join(tail[-8:]))
+            sys.exit(1)
     sys.exit(0)
 
 if __name__ == '__main__':

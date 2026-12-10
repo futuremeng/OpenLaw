@@ -1,0 +1,142 @@
+{
+  "version": "1",
+  "basis": "checks/errors-01.jsonl 首轮 12 错 × 四族（docs/phase3-design.md §2.2）；计数同源 scripts/gen_lean_corpus.py --check-only 重算",
+  "created": "2026-12-10",
+  "regression_rule": "各族计数不高于基线（阶段三语料冻结期按恰好相等断言；阶段二扩批按 CORRECTIONS 纪律重算基线并新旧并排）",
+  "families": {
+    "F-版本重排": {
+      "errors": [
+        "E001"
+      ],
+      "refs_baseline": 23,
+      "lean_channel": "danglingInternal 定理（E001 闭规则：ypstl-2002→ypfl-2019 句法可解析但语义错位）",
+      "note": "条例 2002 按 2001 法编号行文，2019 修法重排号。新发现随查：条例 2002 语料 80 条 vs 施行文本 84 条，4 条差额阶段二待核（CORRECTIONS.md #2）"
+    },
+    "F-文本层缺失": {
+      "errors": [
+        "E002"
+      ],
+      "docs_baseline": 2,
+      "lean_channel": "无（证明层不覆盖文本层；OCR 回填后随阶段二重算）",
+      "note": "CDE 两件图文混排扫描 PDF 待 OCR"
+    },
+    "F-表格归属": {
+      "errors": [
+        "S001",
+        "S002",
+        "S004"
+      ],
+      "refs_baseline": {
+        "S001": 24,
+        "S002": 7,
+        "S004": 191
+      },
+      "lean_channel": "danglingInternal（S001×24 悬空 / S002 语料内路）+ externalIndex（S002×7 与 S004×191 外部待采路）",
+      "note": "S001 的 24 = 19 处 intra-dangling + 5 处裁量表→条例 2002 第八十一~八十五条悬空（首轮报告归入「已归属 829」，见 CORRECTIONS.md #2）；S004 的 191 = 语料外参照 198 处扣除 7 处 S002 归属路，归并后待采索引 154 条"
+    },
+    "F-合并文": {
+      "errors": [
+        "S003",
+        "S006"
+      ],
+      "docs_baseline": {
+        "S003": 2,
+        "S006": 19
+      },
+      "lean_channel": "designationsUnique 定理（合并文重复条号全部带 .数字 后缀，内核独立复核，剩余故障 0）",
+      "note": "已处置：art_id 序号后缀 + validity 过滤（征求意见中/修订中 19 件自然排除）"
+    }
+  },
+  "lean_faults": {
+    "E001": 23,
+    "S001": 107,
+    "S002": 23
+  },
+  "lean_pending": {
+    "S002": 9,
+    "S004": 360
+  },
+  "lean_refs": {
+    "internal": 3562,
+    "external": 369,
+    "total": 3931
+  },
+  "lean_pending_index_entries": 200,
+  "lean_build": {
+    "generator": "scripts/gen_lean_corpus.py",
+    "generator_version": "1",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "shards": 469,
+    "theorems_per_shard": 3,
+    "theorem_names": [
+      "danglingInternal",
+      "externalIndex",
+      "designationsUnique"
+    ],
+    "gate": "scripts/check_drug_lean.py",
+    "shards_prev": {
+      "value": 72,
+      "as_of": "阶段三冻结",
+      "superseded_by": "C-008"
+    },
+    "revision": "C-008（2026-12-10 阶段二挂账清理批次：469 件语料重算，新旧并排见 *_prev 节）"
+  },
+  "disposals_stage2": [
+    "E001",
+    "E002",
+    "S001",
+    "S002",
+    "S004",
+    "S005",
+    "S007",
+    "S008"
+  ],
+  "disposals_done": [
+    "S003",
+    "S006",
+    "S009",
+    "S010"
+  ],
+  "provable_subset_of_stage2": [
+    "E001",
+    "S001",
+    "S002",
+    "S004"
+  ],
+  "unprovable_stage2": {
+    "E002": "文本层，OCR 后随阶段二",
+    "S005": "文号缺失，NMPA 详情页补",
+    "S007": "压缩包未展开，按需展开",
+    "S008": "并称校对建议，句法已可解析（无故障），文本校对兜底"
+  },
+  "lean_faults_prev": {
+    "value": {
+      "E001": 23,
+      "S001": 24
+    },
+    "as_of": "阶段三冻结（triage-baseline 创建）",
+    "superseded_by": "阶段二挂账清理批次（C-008）"
+  },
+  "lean_pending_prev": {
+    "value": {
+      "S002": 7,
+      "S004": 191
+    },
+    "as_of": "阶段三冻结（triage-baseline 创建）",
+    "superseded_by": "阶段二挂账清理批次（C-008）"
+  },
+  "lean_refs_prev": {
+    "value": {
+      "internal": 657,
+      "external": 198,
+      "total": 855
+    },
+    "as_of": "阶段三冻结",
+    "superseded_by": "C-008"
+  },
+  "lean_pending_index_entries_prev": {
+    "value": 154,
+    "as_of": "阶段三冻结",
+    "superseded_by": "C-008"
+  }
+}
