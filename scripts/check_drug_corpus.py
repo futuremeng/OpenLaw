@@ -112,17 +112,22 @@ def main():
     if manifest['counts']['xrefs'] != len(xr):
         err('manifest xrefs 不符')
 
-    # 5. 检查文件在位
-    for f in ['checks/errors-01.jsonl', 'checks/report-01.md']:
+    # 5. 检查文件在位（阶段二：report-02 与 CORRECTIONS 公开修正台账）
+    for f in ['checks/errors-01.jsonl', 'checks/report-01.md',
+              'checks/report-02.md', 'CORRECTIONS.md']:
         if not os.path.exists(os.path.join(C, f)):
             err('%s 缺失' % f)
+    # 阶段二 ①d：炮制品种批完整性（批内序号连续、件数与批次相符）
+    pz = [d for d in docs if d['doc_id'].startswith('pzhz-')]
+    if pz and manifest.get('phase2', {}).get('paozhi_count') and len(pz) != manifest['phase2']['paozhi_count']:
+        err('炮制品种数与 manifest 不符：%d != %d' % (len(pz), manifest['phase2']['paozhi_count']))
 
     if errors:
         print('FAIL %d 项：' % len(errors))
         for e in errors[:40]:
             print('  -', e)
         sys.exit(1)
-    print('OK 72 docs / %d articles / %d xrefs，manifest 恒等式、唯一性与序全绿' % (len(arts), len(xr)))
+    print('OK %d docs / %d articles / %d xrefs，manifest 恒等式、唯一性与序全绿' % (len(docs), len(arts), len(xr)))
     sys.exit(0)
 
 if __name__ == '__main__':

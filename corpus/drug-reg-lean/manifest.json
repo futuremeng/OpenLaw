@@ -1,52 +1,62 @@
 {
  "dataset": "drug-reg-lean-corpus",
- "title": "中国药监法规 Lean 化·阶段一语料层",
- "version": "1",
- "generated_at": "2026-12-10T12:25:38Z",
+ "title": "中国药监法规 Lean 化·语料层（阶段二增量）",
+ "version": "2",
+ "phase": 2,
+ "generated_at": "2026-12-10T14:04:22Z",
  "generator": "/tmp/drug/build_corpus.py（本仓 scripts/build_drug_corpus.py 可复跑）",
  "scope": "public",
  "source": {
-  "flk": "https://flk.npc.gov.cn（法律/行政法规，官方 docx 存量）",
+  "flk": "https://flk.npc.gov.cn（法律/行政法规，官方 docx 存量；阶段二补三条例：器审/麻精/化妆品，台账 law_id 见 documents 行）",
   "nmpa": "NMPA 官网规章栏目 + samr 外链（部门规章，经 OpenLaw nbmgzh 通道）",
-  "cde": "https://www.cde.org.cn 指导原则专栏",
-  "provincial": "江苏 da.jiangsu.gov.cn / 广东 mpa.gd.gov.cn / 山东 mpa.shandong.gov.cn / 四川 yjj.sc.gov.cn / 浙江 mpa.zj.gov.cn"
+  "cde": "https://www.cde.org.cn 指导原则专栏（阶段二 ①c：2 件扫描版经 mineru OCR，dual3090 解析）",
+  "provincial": "江苏 da.jiangsu.gov.cn / 广东 mpa.gd.gov.cn / 山东 mpa.shandong.gov.cn / 四川 yjj.sc.gov.cn / 浙江 mpa.zj.gov.cn（阶段二 ①d：浙江炮制 272 品种 docx 展开）"
  },
  "counts": {
-  "documents": 72,
-  "articles": 3244,
-  "xrefs": 855,
+  "documents": 347,
+  "articles": 6346,
+  "xrefs": 876,
   "levels": {
    "法律": 2,
-   "行政法规": 2,
+   "行政法规": 5,
    "部门规章": 28,
    "指导原则": 20,
-   "省级文件": 20
+   "省级文件": 292
   },
-  "article_docs": 32,
+  "article_docs": 35,
   "guideline_docs": 20,
-  "provincial_docs": 20
+  "provincial_docs": 292
  },
  "files": {
   "documents.jsonl": {
-   "sha256": "f9c07b68886943a42435aa813937b42ee41936647048ecfbbc6d387703938405",
-   "bytes": 2365384,
-   "records": 72
+   "sha256": "9489cb8175913bb3b01212d3151fd45b53cadd2a7d2f99a3f9ff243f9a2daa05",
+   "bytes": 3086106,
+   "records": 347
   },
   "articles.jsonl": {
-   "sha256": "4a2f1242c8a0507aa295c8acdd75bd9b5cf81cca237d5dcfe333515e30c5f928",
-   "bytes": 5648229,
-   "records": 3244
+   "sha256": "7d66a830c7a13e55931738ff3c1b8f06970d27487d2258cf72ab79e02607d2ae",
+   "bytes": 7099699,
+   "records": 6346
   },
   "xrefs.jsonl": {
-   "sha256": "90f6697d856b16f0ec8c4ec6bc733ebe4c826dbcd3ee064f53a2716f6e9272d0",
-   "bytes": 233371,
-   "records": 855
+   "sha256": "db0b745fc6185d9d3b918f305f20d96e48b13dafe048b2ba393dfb13a2c2ddd0",
+   "bytes": 234051,
+   "records": 876
   }
  },
  "numbering": {
   "article": "第X条 按原文照录；art_index 为中文数字换算值",
   "paragraph": "款无编号，p_index 为位置序号（1 起）",
   "item": "项/目按原文标记（（一）/1.），item_index 为出现序号",
-  "section": "指导原则与省级文件无条结构，按 一、二、… 节切分（art_id 后缀 S）"
+  "section": "指导原则与省级文件无条结构，按 一、二、… 节切分（art_id 后缀 S；炮制品种另按【】标题切节）"
+ },
+ "phase2": {
+  "attrib": "阶段二 ①a：26 处悬空引用经回溯归属（backscan，回看 220 字内最近法名/序号自指）全部处置",
+  "close": "阶段二 ①b：三条例入库，存量 external 引用闭合标 resolved-alias",
+  "ocr": "阶段二 ①c：CDE 2 件扫描版 mineru 全文 OCR 替换部分文本层",
+  "paozhi": "阶段二 ①d：浙江炮制规范 272 品种 docx 展开为独立文档",
+  "paozhi_count": 272,
+  "wenhao": "阶段二 ①e：药品进口管理办法文号补录（食药监总局 海关总署令第4号）",
+  "scope_note": "Lean 只保证参照图自洽，不保证抽取忠实；忠实性由 provenance 台账承担"
  }
 }

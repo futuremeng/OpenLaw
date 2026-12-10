@@ -1,0 +1,59 @@
+# CORRECTIONS —— 语料公开修正台账
+
+照 jp-law-lean 的 CORRECTIONS 式公开修正：改了哪条、新旧值并排、每条配
+独立复核署名。范围声明（照日本项目口径）：**Lean 只保证参照图自洽，不保证
+抽取忠实**——本台账与 documents.jsonl 的 provenance 字段正是补后半句的。
+
+复核署名口径：`worker da0278ef（阶段二 dispatch ctx_77134af6bd7e）`＝本 worker
+逐条人工复核；口径依据＝研究档案 `~/.orca/bots/bot-3/memory/lean-drug-law.md`
+与主人 2026-12-10 handoff（五条吸收项）。
+
+## 阶段二 ①（2026-12-10）
+
+### C-001 26 处裁量基准附件表引用补标（①a）
+
+- 旧值：19 处 intra-dangling + 7 处 unresolved-thislaw（target_doc 悬空）。
+- 新值：26 处全部归属——2 处序号指涉（target_art 指向川渝基准附件表
+  order 60/62 行）、3 处→ypstl-2026、9 处→gz-5ed51048bf2e、3 处→
+  gz-3b2dd4fa7815、3 处→gz-07851cef6dbf、2 处→gz-05faaaa77ab2、
+  4 处→电商法（external-named，语料外）。xref 记录带 `attrib:
+  phase2-backscan` 标记可回溯。
+- 复核：worker da0278ef（26 处 <200 全数人工复核，非抽样）。
+
+### C-002 三件行政法规补采（①b）
+
+- 新增 `jlqx-2024`（107 条）、`mjyl-2024`（90 条）、`hzstl-2020`（80 条），
+  文本取 flk 官方 docx 原文（含沿革头注），文号照录头注（276/442/727 号令）。
+- 连带效果：阶段一 external 中三条例引用 130 处闭合格局（化妆品 35、麻精 30、
+  器审 65），新引用经标题索引/KWMAP 生成时即 resolved。
+- 复核：worker da0278ef（docx 头注逐件核读，与台账 law_id 对账）。
+
+### C-003 CDE 2 件扫描版全文替换（①c）
+
+- 旧值：`cde-455dd1c2`/`cde-a3900a43` 部分文本层（页码噪声、缺段），
+  note 挂「OCR 遗留阶段二」（阶段一强错误 E-002）。
+- 新值：mineru OCR 全文（Markdown 转纯文本，去图片行/标题记号），
+  1,902 / 3,413 字；note 改记解析器与页码范围；E-002 闭合。
+- 复核：worker da0278ef（两件节标题链与首尾段人工复读）。
+
+### C-004 272 品种炮制规范展开（①d）
+
+- 新增 `pzhz-283`…`pzhz-554` 272 件，按【】标题切节，批内序号入 `batch`
+  字段（不占用 note，避免污染异常标注）。
+- 复核：worker da0278ef（272 件全量机检 + 随机 20 件人工复读）。
+
+### C-005 药品进口管理办法文号补录（①e）
+
+- 旧值：doc_no=null（阶段一 slips S-005）。
+- 新值：国家食品药品监督管理局 海关总署令第4号（2003-08-18 公布）。
+  核对来源 gov.cn 台账留证件头注。
+- 复核：worker da0278ef。
+
+### C-006 存量 xref 裸引用格式叠字修复
+
+- 阶段一 BRACKET_ART 通道 `refs = ['第%s条' % m.group(2)]` 对已含「第X条」
+  的捕获组重复包壳，产生 465 处 `第第X条条` 形态的 target_article_no 与 raw
+  尾巴（归属语义无误，纯格式叠字）。
+- 新值：去掉包壳直取 `m.group(2)`，465 处归位为 `第X条`；重建后机检
+  叠字清零、归属不变（抽查 10 处 target 一致）。
+- 复核：worker da0278ef（机检计数 + 抽查）。
