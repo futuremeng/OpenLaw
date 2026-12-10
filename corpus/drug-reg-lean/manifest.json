@@ -3,7 +3,7 @@
  "title": "中国药监法规 Lean 化·语料层（阶段二增量）",
  "version": "2",
  "phase": 2,
- "generated_at": "2026-12-10T15:11:43Z",
+ "generated_at": "2026-12-10T15:15:12Z",
  "generator": "/tmp/drug/build_corpus.py（本仓 scripts/build_drug_corpus.py 可复跑）",
  "scope": "public",
  "source": {
@@ -40,8 +40,8 @@
    "records": 8323
   },
   "xrefs.jsonl": {
-   "sha256": "b3ba037cca186a2c65c5f36c1b0e85b801dabc4873ffd9f8829df4d410ed2185",
-   "bytes": 1078873,
+   "sha256": "fd16a50c16c030d1ea8fa8a58136f06c8a8d626f2f34cd27e1f827c22d29fc37",
+   "bytes": 1080433,
    "records": 3930
   }
  },

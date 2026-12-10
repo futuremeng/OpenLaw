@@ -954,6 +954,18 @@ for x in xrefs:
             closed += 1
 print('三条例闭合存量外部引用:', closed)
 
+# ---------- 阶段二 ④：双版本条例归属修正（2002 无此条号而 2026 有 → 改指 2026） ----------
+no2002 = {x['article_no'] for x in all_articles if x['doc_id']=='ypstl-2002'}
+no2026 = {x['article_no'] for x in all_articles if x['doc_id']=='ypstl-2026'}
+retargeted = 0
+for x in xrefs:
+    if x.get('target_doc') == 'ypstl-2002' and x.get('target_article_no'):
+        if x['target_article_no'] not in no2002 and x['target_article_no'] in no2026:
+            x['target_doc'] = 'ypstl-2026'; x['target_exists'] = True
+            x['attrib'] = 'phase2-④-双版本条例按条号存在性改指 2026 修订版'
+            retargeted += 1
+print('双版本条例归属修正:', retargeted)
+
 # ================= 写盘 =================
 def write_jsonl(name, rows):
     p = os.path.join(OUT, name)
