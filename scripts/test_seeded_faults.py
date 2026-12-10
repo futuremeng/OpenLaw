@@ -67,9 +67,10 @@ def main():
     # 计数无变化，回归门抓不到）——埋错位置本身也是查找器精度的考题。
     with tempfile.TemporaryDirectory() as tmp:
         cp = fresh_corpus(tmp)
-        arts = [l for l in read_lines(os.path.join(cp, 'articles.jsonl'))
-                if '"ypfl-2019#A052"' not in l]
-        assert len(arts) == 3243, 'seed-1 前置：应删掉 1 条，实删 %d' % (3244 - len(arts))
+        orig = read_lines(os.path.join(cp, 'articles.jsonl'))
+        arts = [l for l in orig if '"ypfl-2019#A052"' not in l]
+        assert len(arts) == len(orig) - 1, \
+            'seed-1 前置：应删掉 1 条，实删 %d' % (len(orig) - len(arts))
         write_lines(os.path.join(cp, 'articles.jsonl'), arts)
         r = subprocess.run([sys.executable, os.path.join(HERE, 'gen_lean_corpus.py'),
                             '--corpus', cp, '--check-only'],

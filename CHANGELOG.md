@@ -4,6 +4,16 @@
 
 ## Unreleased
 
+- feat(corpus): 药监法规 Lean 化·阶段二 挂账清理批次 + 阶段三合入吸收（2026-12-10）——
+  合入 `origin/design-lean-phase-3`（CHANGELOG 并集、CORRECTIONS 双台账并排）；
+  吸收阶段三建议 3/4 项：README 三处（xref 状态 7 档、复跑入口 3 行、已知边界
+  悬空 5 处）、回归门基线重算（新旧并排存 `*_prev` 节）、门禁统一（check_drug_corpus
+  通过后串跑 check_drug_lean）；挂账清理新收 5 件（福建④ 广东④ 药典委 中检院
+  长三角药品分中心），语料 464→469 件 / 8,334 条 / 3,931 xrefs；回归门基线
+  faults/pending/shards 重算入台账；Lean 469 分片 × 3 定理全证；顺带修 4 处
+  （gd 裁量日期 2023-12-25 镜像核实、空标题推定、4d 日期拼接、硬编码件数），
+  修正记录 CORRECTIONS C-008 + checks/report-06。
+
 - docs: 药监法规 Lean 化·阶段三设计稿（item 32，主人 2026-12-10 拍板开工）——
   五条吸收落点（位置式证明/fault 分族回归门/≥95% 人工精度门槛/CORRECTIONS
   公开修正/议案 lint 锚点验实）、五步实施顺序与验收、与阶段二三项接口契约、

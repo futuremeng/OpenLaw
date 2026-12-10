@@ -117,12 +117,12 @@ def main():
             env['PATH'] = elan_bin + os.pathsep + env.get('PATH', '')
         try:
             # elabArts facet：只证不编 C——定理在 elaboration 阶段即 checked，
-            # 72 件首轮全量约 20 分钟（串行），二轮起缓存秒级。
+            # 首轮全量约 20 分钟（串行），二轮起缓存秒级；件数随语料扩批增长。
             r = subprocess.run([lake, 'build', 'DrugReg:elabArts'], cwd=lean_dir,
                                capture_output=True, text=True, timeout=3600, env=env)
             if r.returncode != 0:
                 tail = ((r.stdout or '') + (r.stderr or ''))[-600:]
-                err('lake build 失败（72 件 × 3 定理未全证）：%s' % tail)
+                err('lake build 失败（分片 × 3 定理未全证）：%s' % tail)
         except subprocess.TimeoutExpired:
             err('lake build 超时（>3600s；首轮全量串行约 30–45 分钟，二轮起缓存秒级）')
 
@@ -131,8 +131,8 @@ def main():
         for e in errors[:40]:
             print('  -', e)
         sys.exit(1)
-    print('OK 阶段三 Lean 门禁全绿：72 件 × 3 定理全证（decide），'
-          '回归门 == 台账基线，台账/修正记录在位')
+    print('OK 阶段三 Lean 门禁全绿：%d 件 × 3 定理全证（decide），回归门 == 台账基线，台账/修正记录在位'
+          % ((bl or {}).get('lean_build', {}).get('shards') or 72))
     sys.exit(0)
 
 

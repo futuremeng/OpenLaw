@@ -558,18 +558,24 @@ if os.path.exists(P2 + '/index.json'):
             n = start + seq - 1
             text = open(os.path.join(P2, e['file'])).read()
             title = re.sub(r'\s*[-_|—]\s*[^-|—]{2,20}(药品监督管理局|市场监督管理局|人民政府|政府网|监督管理局|政务网)$', '', e['title']).strip()
+            if not title:
+                first = next((l.strip() for l in text.split('\n') if len(l.strip()) >= 8), '')
+                title = first[:60] or e['doc_id']
             # 日期：优先文内 发布日期，其次 文号年份，最后 URL 年月（精度到月，如实记 note）
             date, date_note = None, None
-            m = re.search(r'(20\d{2})[-年]\s?(\d{1,2})[-月]\s?(\d{1,2})', text[:1200])
-            if m:
-                date = '%s-%02d-%02d' % (m.group(1), int(m.group(2)), int(m.group(3)))
+            if e.get('date'):
+                date, date_note = e['date'], '印发通知日期经官网镜像核实'
             else:
-                m = re.search(r'20(\d{2})', text[:400])
-                if m: date, date_note = '20%s' % m.group(1), 'publish_date 按文号年份推定'
+                m = re.search(r'(20\d{2})[-年]\s?(\d{1,2})[-月]\s?(\d{1,2})', text[:1200])
+                if m:
+                    date = '%s-%02d-%02d' % (m.group(1), int(m.group(2)), int(m.group(3)))
                 else:
-                    m = re.search(r'/(20\d{2})(\d{2})/', e['url'])
-                    if m: date, date_note = '20%s-%s' % (m.group(1), m.group(2)), 'publish_date 按 URL 年月推定'
-                    else: date = '2026'
+                    m = re.search(r'20(\d{2})', text[:400])
+                    if m: date, date_note = '20%s' % m.group(1), 'publish_date 按文号年份推定'
+                    else:
+                        m = re.search(r'/(20\d{2})(\d{2})/', e['url'])
+                        if m: date, date_note = '20%s-%s' % (m.group(1), m.group(2)), 'publish_date 按 URL 年月推定'
+                        else: date = '2026'
             issuer = PROV_ISSUER.get(code, PROV_ISSUER.get(code[:-1], '省级药品监督管理部门'))
             if code == 'tj' and '京津冀' in title: issuer = '天津市药品监督管理局 北京市药品监督管理局 河北省药品监督管理局'
             retrieval = '省级官网（curl 实采 + 附件离线解析）' if e.get('att') else '省级官网（curl 实采）'
@@ -631,6 +637,13 @@ U3_DOCS = [
      '国家药品监督管理局药品审评检查大湾区分中心', 'https://www.gbacdei.org.cn/dwq/news/details/2125037004969349120', '现行有效', '现行（分中心发布）'),
     ('tz-fen-03', 'u3_fen3.html', 'html', '关于公开征求《无菌咬口注册审查指导原则（征求意见稿）》等10项第二类医疗器械注册审查指导原则意见的通知',
      '国家药品监督管理局医疗器械技术审评检查长三角分中心', 'https://www.ydcmdei.org.cn/article/1012', '征求意见中', '征求意见稿（10 项，未生效）'),
+    # ---- 挂账清理批次（阶段三协调后 2026-12-10 补收 3 件） ----
+    ('tz-ydwc-01', '../u3b/u3b_ydwc.txt', 'txt', '国家药监局 国家卫生健康委关于颁布2025年版《中华人民共和国药典》的公告（2025年第29号）',
+     '国家药典委员会（承担）；国家药监局 国家卫生健康委 颁布', 'https://www.gov.cn/zhengce/zhengceku/202503/content_7015682.htm', '现行有效', '现行（2025年版，前版 2020 被替代）'),
+    ('tz-zjy-01', '../u3b/u3b_zjy.txt', 'txt', '中国食品药品检定研究院国家药品标准物质目录',
+     '国家药品检定院（中检院）', 'https://www.nidc.org.cn/directory/web/nifdc/infoAttach/34c1993e-73eb-4a7e-a3ff-20240cbabb47.pdf', '现行有效', '现行（目录持续增补，无替代关系）'),
+    ('tz-ydc-01', '../u3b/u3b_ydc1.txt', 'txt', '国家药监局关于印发优化中药补充申请审评审批程序改革工作方案的通知',
+     '国家药品监督管理局药品审评检查长三角分中心（政策法规栏转载）', 'https://www.ydcdei.org.cn/policy/show/1299342763749552128', '现行有效', '现行（分中心转载，原文以 nmpa 为准）'),
 ]
 U3_ATT = {'tz-cmde-02': 'u3_cmde2_att.txt', 'tz-cmde-03': 'u3_cmde3_att.txt'}
 if os.path.isdir(U3):
@@ -652,7 +665,7 @@ if os.path.isdir(U3):
         date = m.group(1) if m and m.lastindex == 0 else (m.group(0) if m else None)
         if not date:
             m2 = re.search(r'/(20\d{2})(\d{2})/', url)
-            date = '20%s-%s' % (m2.group(1), m2.group(2)) if m2 else '2026'
+            date = '%s-%s' % (m2.group(1), m2.group(2)) if m2 else '2026'
         prov.append({
             'doc_id': doc_id, 'title': title, 'doc_no': None, 'level': '直属单位文件',
             'issuer': issuer, 'publish_date': date, 'effective_date': None, 'expire_date': None,

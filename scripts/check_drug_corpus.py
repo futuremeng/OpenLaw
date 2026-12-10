@@ -4,7 +4,7 @@
 用法：python3 scripts/check_drug_corpus.py [--corpus corpus/drug-reg-lean]
 退出码 0 = 全绿。新语料批次的验收门禁（AGENTS.md 验证门禁的语料侧补充）。
 """
-import json, os, sys, hashlib, argparse, collections
+import json, os, sys, hashlib, argparse, collections, subprocess
 
 ALLOWED_XREF_STATUS = {
     'intra-resolved', 'intra-dangling', 'resolved', 'resolved-alias',
@@ -114,7 +114,7 @@ def main():
 
     # 5. 检查文件在位（阶段二：report-02 与 CORRECTIONS 公开修正台账）
     for f in ['checks/errors-01.jsonl', 'checks/report-01.md',
-              'checks/report-02.md', 'checks/report-03.md', 'checks/report-04.md', 'checks/report-05.md', 'CORRECTIONS.md']:
+              'checks/report-02.md', 'checks/report-03.md', 'checks/report-04.md', 'checks/report-05.md', 'checks/report-06.md', 'CORRECTIONS.md']:
         if not os.path.exists(os.path.join(C, f)):
             err('%s 缺失' % f)
     # 阶段二 ①d：炮制品种批完整性（批内序号连续、件数与批次相符）
@@ -143,6 +143,18 @@ def main():
             print('  -', e)
         sys.exit(1)
     print('OK %d docs / %d articles / %d xrefs，manifest 恒等式、唯一性与序全绿' % (len(docs), len(arts), len(xr)))
+    # 统一入口：语料门禁通过后串跑阶段三 Lean 门禁（check_drug_lean 只读语料，
+    # 缺工具链时自报错误与安装指引，不静默跳过）。
+    here = os.path.dirname(os.path.abspath(__file__))
+    lean_script = os.path.join(here, 'check_drug_lean.py')
+    if os.path.exists(lean_script):
+        r = subprocess.run([sys.executable, lean_script, '--corpus', args.corpus],
+                           capture_output=True, text=True)
+        tail = (r.stdout or r.stderr).strip().splitlines()
+        print('Lean 门禁：%s' % (tail[-1] if tail else '(无输出)'))
+        if r.returncode != 0:
+            print('\n'.join(tail[-8:]))
+            sys.exit(1)
     sys.exit(0)
 
 if __name__ == '__main__':

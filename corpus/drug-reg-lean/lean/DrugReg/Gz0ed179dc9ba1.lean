@@ -55,8 +55,10 @@ def ownTable : Array String := #["第一条", "第二条", "第三条", "第四�
 
 /-- 语料内被引文档的条序表（只嵌实际被引的文档——体积控制）。-/
 def table_Gz0ed179dc9ba1 : Array String := #["第一条", "第二条", "第三条", "第四条", "第五条", "第六条", "第七条", "第八条", "第九条", "第十条", "第十一条", "第十二条", "第十三条", "第十四条", "第十五条", "第十六条", "第十七条", "第十八条", "第十九条", "第二十条", "第二十一条", "第二十二条", "第二十三条", "第二十四条", "第二十五条", "第二十六条", "第二十七条", "第二十八条", "第二十九条", "第三十条", "第三十一条", "第三十二条", "第三十三条", "第三十四条", "第三十五条", "第三十六条", "第三十七条", "第三十八条", "第三十九条", "第四十条", "第四十一条", "第四十二条", "第四十三条", "第四十四条", "第四十五条", "第四十六条", "第四十七条", "第四十八条", "第四十九条", "第五十条", "第五十一条", "第五十二条", "第五十三条", "第五十四条", "第五十五条", "第五十六条", "第五十七条", "第五十八条", "第五十九条", "第六十条", "第六十一条", "第六十二条", "第六十三条"]
+def table_Hzstl2020 : Array String := #["第一条", "第二条", "第三条", "第四条", "第五条", "第六条", "第七条", "第八条", "第九条", "第十条", "第十一条", "第十二条", "第十三条", "第十四条", "第十五条", "第十六条", "第十七条", "第十八条", "第十九条", "第二十条", "第二十一条", "第二十二条", "第二十三条", "第二十四条", "第二十五条", "第二十六条", "第二十七条", "第二十八条", "第二十九条", "第三十条", "第三十一条", "第三十二条", "第三十三条", "第三十四条", "第三十五条", "第三十六条", "第三十七条", "第三十八条", "第三十九条", "第四十条", "第四十一条", "第四十二条", "第四十三条", "第四十四条", "第四十五条", "第四十六条", "第四十七条", "第四十八条", "第四十九条", "第五十条", "第五十一条", "第五十二条", "第五十三条", "第五十四条", "第五十五条", "第五十六条", "第五十七条", "第五十八条", "第五十九条", "第六十条", "第六十一条", "第六十二条", "第六十三条", "第六十四条", "第六十五条", "第六十六条", "第六十七条", "第六十八条", "第六十九条", "第七十条", "第七十一条", "第七十二条", "第七十三条", "第七十四条", "第七十五条", "第七十六条", "第七十七条", "第七十八条", "第七十九条", "第八十条"]
 def tableOf : String → Option (Array String)
   | "gz-0ed179dc9ba1" => some ownTable
+  | "hzstl-2020" => some table_Hzstl2020
   | _ => none
 
 structure InternalRefCtor where
@@ -68,7 +70,7 @@ structure InternalRefCtor where
   origin : String
 
 /-- 语料内引用（target_doc 非空的全部 855 中之 3 处）。-/
-def internalRefs : List InternalRef := [{ sourceArt := "gz-0ed179dc9ba1#A056", sourceDoc := "gz-0ed179dc9ba1", targetDoc := "gz-0ed179dc9ba1", targetNo := "第五十九条", targetPos := some 58, origin := "intra-resolved" }, { sourceArt := "gz-0ed179dc9ba1#A056", sourceDoc := "gz-0ed179dc9ba1", targetDoc := "gz-0ed179dc9ba1", targetNo := "第六十一条", targetPos := some 60, origin := "intra-resolved" }, { sourceArt := "gz-0ed179dc9ba1#A057", sourceDoc := "gz-0ed179dc9ba1", targetDoc := "gz-0ed179dc9ba1", targetNo := "第二十一条", targetPos := some 20, origin := "intra-resolved" }]
+def internalRefs : List InternalRef := [{ sourceArt := "gz-0ed179dc9ba1#A056", sourceDoc := "gz-0ed179dc9ba1", targetDoc := "hzstl-2020", targetNo := "第五十九条", targetPos := some 58, origin := "resolved-alias" }, { sourceArt := "gz-0ed179dc9ba1#A056", sourceDoc := "gz-0ed179dc9ba1", targetDoc := "hzstl-2020", targetNo := "第六十一条", targetPos := some 60, origin := "resolved-alias" }, { sourceArt := "gz-0ed179dc9ba1#A057", sourceDoc := "gz-0ed179dc9ba1", targetDoc := "gz-0ed179dc9ba1", targetNo := "第二十一条", targetPos := some 20, origin := "intra-resolved" }]
 
 /-- E001 闭规则：2002 条例按 2001 法编号行文，指向 2019 法的引用语义错位。-/
 def versionAligned (r : InternalRef) : Bool :=
