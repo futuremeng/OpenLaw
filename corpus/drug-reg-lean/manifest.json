@@ -76,9 +76,9 @@
   "articles_typed": 6540,
   "files": {
    "rules.jsonl": {
-    "sha256": "c5952687ab5b8cc884aa64e1bde6c57143445d5970439675c756cafaf498cc14",
-    "bytes": 11287235,
-    "records": 19342
+    "sha256": "77d33926655035b95320937ff12fde76987f9fd437b9d31d96c88b9ddeb6607d",
+    "bytes": 11405166,
+    "records": 19527
    },
    "checks/typing-coverage.json": {
     "sha256": "771bad750463000c66fd5ca34f4114434c5d8f4bfc9fc80b9a6a8e8adb2098ce",
@@ -217,10 +217,49 @@
     "records": 7152
    },
    "rules.jsonl": {
-    "sha256": "c5952687ab5b8cc884aa64e1bde6c57143445d5970439675c756cafaf498cc14",
-    "bytes": 11287235,
-    "records": 19342
+    "sha256": "77d33926655035b95320937ff12fde76987f9fd437b9d31d96c88b9ddeb6607d",
+    "bytes": 11405166,
+    "records": 19527
    }
+  }
+ },
+ "phase4_typing_hist": {
+  "scope_statement": "修法历史 3 件沿 A 层「起草+二读」判断层口径与母法族文体；证明只覆盖 art_id 实在与恒等式",
+  "docs": 3,
+  "articles_typed": 185,
+  "mother_law": {
+   "ypfl-2015": "ypfl-2019",
+   "ypstl-2024": "ypstl-2002",
+   "ypsd-2024": "ypsd（修改废止决定，正文主导）"
+  },
+  "files": {
+   "rules.jsonl": {
+    "sha256": "77d33926655035b95320937ff12fde76987f9fd437b9d31d96c88b9ddeb6607d",
+    "bytes": 11405166,
+    "records": 19527
+   },
+   "checks/typing-coverage-hist.json": {
+    "sha256": "f1c1e32ad640dab70b3cc8b0c30535afabb7df9c76aac0b8b0520a75ffd75b2d",
+    "bytes": 560,
+    "records": 33
+   },
+   "checks/typing-llm-drafts-hist.jsonl": {
+    "sha256": "7cd3a7e48c832f73b67db63627968857a123e3627b44c57c118d15df88852243",
+    "bytes": 4694,
+    "records": 30
+   }
+  },
+  "type_totals": {
+   "非规则": 21,
+   "义务": 113,
+   "许可": 9,
+   "罚则": 38,
+   "定义": 4
+  },
+  "full_corpus_identity": {
+   "rules": 19527,
+   "articles": 19527,
+   "statement": "rules.jsonl 19,527 条 = 全语料 1:1（A 层 6,540 + B 层 12,802 + 修法历史 185）"
   }
  }
 }

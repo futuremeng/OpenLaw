@@ -472,6 +472,99 @@ def main():
                           'typing-second-read-result-b.json'), 'w',
                           encoding='utf-8'), ensure_ascii=False, indent=1)
 
+    # 10. 修法历史 3 件（item 116 尾批，阶段五版本文档沿母法族 1:1 收口）：
+    #     1:1 恒等、rule_id 全局唯一、类型合法、art_id 实在、片段逐字、
+    #     判读表恒等、覆盖度表复算、全语料 1:1 声明。
+    HIST_IDS = ('ypfl-2015', 'ypstl-2024', 'ypsd-2024')
+    ph = mf.get('phase4_typing_hist')
+    if not ph:
+        err('manifest 缺 phase4_typing_hist 段')
+    else:
+        if '起草+二读' not in ph.get('scope_statement', ''):
+            err('phase4_typing_hist 缺范围声明')
+        for name, meta in ph.get('files', {}).items():
+            p = os.path.join(C, name)
+            if not os.path.exists(p):
+                err('%s 缺失' % name); continue
+            raw = open(p, 'rb').read()
+            n = sum(1 for _ in open(p, encoding='utf-8'))
+            if sha256_bytes(raw) != meta['sha256']:
+                err('phase4_typing_hist %s sha256 不符' % name)
+            if len(raw) != meta['bytes']:
+                err('phase4_typing_hist %s 字节数不符' % name)
+            if n != meta['records']:
+                err('phase4_typing_hist %s 记录数不符' % name)
+        hist_docs = {k for k in docs if k in HIST_IDS}
+        if hist_docs != set(HIST_IDS):
+            err('修法历史 3 件不全：%s' % (set(HIST_IDS) - hist_docs,))
+        h_arts = {k for k, a in arts.items() if a['doc_id'] in hist_docs}
+        hrules = [r for r in rules if r['doc_id'] in hist_docs]
+        if len(hrules) != len(h_arts) or len(h_arts) != 185:
+            err('修法历史 1:1 不符：%d 行 vs %d 条' % (len(hrules), len(h_arts)))
+        seen_h = set()
+        for r in hrules:
+            if r['rule_id'] in seen_rid:
+                err('修法历史 %s rule_id 与既有行重复' % r['rule_id'])
+            seen_h.add(r['rule_id'])
+            if r['art_id'] not in arts:
+                err('修法历史 悬空 art_id：%s' % r['art_id']); continue
+            if r['art_id'] in seen_aid:
+                err('修法历史 art_id 重复：%s' % r['art_id'])
+            if r['type'] not in TYPES:
+                err('修法历史 非法类型：%s' % r['art_id'])
+            a = arts[r['art_id']]
+            if r['excerpt'] not in a['text']:
+                err('修法历史 %s 片段非逐字' % r['art_id'])
+            if r['draft_source'] not in ('rule-pattern', 'llm-draft'):
+                err('修法历史 %s 起草来源非法' % r['art_id'])
+            if r['draft_source'] == 'rule-pattern':
+                typ, sig, _ = tp.adjudicate(a)
+                if r['type'] != typ:
+                    err('修法历史 %s 模式复算不符：%s vs %s'
+                        % (r['art_id'], r['type'], typ))
+            elif r['type'] == '非规则' and not r.get('nonrule_reason'):
+                err('修法历史 %s 非规则缺理由' % r['art_id'])
+        # 判读表 恒等与覆盖
+        llm_h = {}
+        lp = os.path.join(C, 'checks', 'typing-llm-drafts-hist.jsonl')
+        if os.path.exists(lp):
+            for l in open(lp, encoding='utf-8'):
+                r = json.loads(l)
+                if r['art_id'] in llm_h:
+                    err('判读表 H 重复：%s' % r['art_id'])
+                if r['art_id'] not in arts or arts[r['art_id']]['doc_id'] not in hist_docs:
+                    err('判读表 H 越界：%s' % r['art_id'])
+                if r['decision'] not in set(TYPES) | {'非规则'}:
+                    err('判读表 H 非法类型：%s' % r['art_id'])
+                if not r.get('reason'):
+                    err('判读表 H 缺理由：%s' % r['art_id'])
+                llm_h[r['art_id']] = r
+        need = {k for k in h_arts
+                if tp.adjudicate(arts[k])[0] == '非规则' or k == 'ypsd-2024#A001'}
+        miss = need - set(llm_h)
+        if miss:
+            err('判读表 H 缺 %d 条（如 %s）' % (len(miss), sorted(miss)[:3]))
+        # 覆盖度表复算
+        cp = os.path.join(C, 'checks', 'typing-coverage-hist.json')
+        if os.path.exists(cp):
+            cov = json.load(open(cp, encoding='utf-8'))
+            recomputed = collections.defaultdict(collections.Counter)
+            for r in hrules:
+                recomputed[r['doc_id']][r['type']] += 1
+            for d in sorted(HIST_IDS):
+                if cov.get('per_doc', {}).get(d) != dict(recomputed[d]):
+                    err('覆盖度表 H 复算不符：%s' % d)
+        # 全语料 1:1 声明
+        fci = ph.get('full_corpus_identity') or {}
+        n_rules_total = sum(1 for _ in open(rules_path, encoding='utf-8'))
+        if fci.get('rules') != n_rules_total or fci.get('articles') != len(arts):
+            err('全语料 1:1 声明不符：%s vs rules %d / articles %d'
+                % (fci, n_rules_total, len(arts)))
+        hist_rid = {r['rule_id'] for r in rules}
+        if len(hist_rid) != len(rules):
+            err('rule_id 全局唯一性不符：%d 行 / 去重 %d' % (
+                len(rules), len(hist_rid)))
+
     if errors:
         print('FAIL %d 项：' % len(errors))
         for e in errors[:40]:
@@ -487,6 +580,9 @@ def main():
     if p4b:
         print('B 层：%s 条 / 已完成族 %s（错率见 typing-second-read-result-b.json）' % (
             n_b, p4b.get('families_completed')))
+    n_h = sum(1 for r in rules if r['doc_id'] in HIST_IDS)
+    print('修法历史：%d 件 / %d 条 1:1（全语料 %d 条 1:1）' % (
+        len(HIST_IDS), n_h, len(rules)))
     print('四类计数：%s' % dict(tot))
 
 
