@@ -76,8 +76,8 @@
   "articles_typed": 6540,
   "files": {
    "rules.jsonl": {
-    "sha256": "55379f2d92c20d2855fce7e29a46fa81dd1528dd3105150a1e54a33731054ccd",
-    "bytes": 11277142,
+    "sha256": "c5952687ab5b8cc884aa64e1bde6c57143445d5970439675c756cafaf498cc14",
+    "bytes": 11287235,
     "records": 19342
    },
    "checks/typing-coverage.json": {
@@ -112,26 +112,26 @@
    "B6"
   ],
   "type_totals": {
-   "非规则": 6839,
-   "义务": 4152,
-   "许可": 115,
-   "罚则": 1008,
-   "定义": 688
+   "非规则": 7142,
+   "定义": 538,
+   "义务": 4029,
+   "罚则": 1006,
+   "许可": 87
   },
   "files": {
    "checks/typing-coverage-b.json": {
-    "sha256": "58b0fc3bd88b37cb9f32646e393d467f171fe52b9e1ec1847555fa40ccd5861c",
-    "bytes": 104402,
-    "records": 7316
+    "sha256": "5d6fb418b17c855ac1bfc47367a0cd10e07ec87b2932555bc4ce5f898b9dfbef",
+    "bytes": 100633,
+    "records": 7072
    },
    "checks/typing-llm-drafts-b.jsonl": {
-    "sha256": "f00654b3f793fed28ee00e780b252623aff50d8a60adcff2327e9ea3a68cfe69",
-    "bytes": 760898,
-    "records": 6849
+    "sha256": "f386d0835259adf053642cb1c005d0f1e5d06dd2c6755b781bb2e9dfa284c7a8",
+    "bytes": 792536,
+    "records": 7152
    },
    "rules.jsonl": {
-    "sha256": "55379f2d92c20d2855fce7e29a46fa81dd1528dd3105150a1e54a33731054ccd",
-    "bytes": 11277142,
+    "sha256": "c5952687ab5b8cc884aa64e1bde6c57143445d5970439675c756cafaf498cc14",
+    "bytes": 11287235,
     "records": 19342
    }
   }

@@ -384,7 +384,7 @@ def main():
                 nf = by_fam.get(fam, 0)
                 if nf < 1:
                     err('B 二读未覆盖族 %s' % fam)
-                if nf > meta_b['per_family'].get(fam, {}).get('typed', 0) // 2:
+                if nf > meta_b['by_family'].get(fam, {}).get('typed', 0) // 2:
                     err('B 族 %s 止损线触发：二读 %d 行 > 手标一半' % (fam, nf))
             s_types_b = collections.Counter(s['machine_type'] for s in sample_b)
             for t, floor in (('义务', 20), ('许可', 10), ('定义', 15),
@@ -422,10 +422,14 @@ def main():
                         if not v.get('comment'):
                             err('B %s disagree 缺 comment' % s['rule_id'])
                         bad = True
-                    if v.get('excerpt_faithful') is False and not v.get('comment'):
-                        err('B %s 片段判假缺 comment' % s['rule_id']); bad = True
-                    if v.get('basis_sufficient') is False and not v.get('comment'):
-                        err('B %s 依据判不足缺 comment' % s['rule_id']); bad = True
+                    if v.get('excerpt_faithful') is False:
+                        if not v.get('comment'):
+                            err('B %s 片段判假缺 comment' % s['rule_id'])
+                        bad = True
+                    if v.get('basis_sufficient') is False:
+                        if not v.get('comment'):
+                            err('B %s 依据判不足缺 comment' % s['rule_id'])
+                        bad = True
                     if bad:
                         bad_fam[fam] += 1
                 # 10. report-10：分族并排表 + 分族错率 + 范围声明
@@ -454,9 +458,9 @@ def main():
                         'bad_rows': bad_fam.get(f, 0),
                         'field_error_rate': '%.1f%%' % (
                             bad_fam.get(f, 0) / n_fam_rows[f] * 100),
-                        'typed': meta_b['per_family'].get(f, {}).get('typed'),
+                        'typed': meta_b['by_family'].get(f, {}).get('typed'),
                         'stop_loss': '未触发' if n_fam_rows[f] <=
-                            meta_b['per_family'].get(f, {}).get('typed', 0) // 2
+                            meta_b['by_family'].get(f, {}).get('typed', 0) // 2
                             else '触发',
                     } for f in sorted(n_fam_rows)},
                 }, open(os.path.join(C, 'checks',

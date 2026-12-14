@@ -65,11 +65,18 @@ GRANT_NARROW = re.compile(
     r'(经[^。；\n]{0,40}(?:批准|同意|核准|准予)[^。；\n]{0,25}(?:可以|方可|发给|核发|予以|免予)'
     r'|准予[^。；\n]{0,25}(?:注册|许可|批准|生产|经营|配制)'
     r'|(?:方可|才可)[^。；\n]{0,20}(?:上岗|配制|生产|经营|销售|使用|进口|调剂|执业)'
-    r'|(颁发|发给|核发|换发|补发|注销|撤销|收回)[^。；\n]{0,15}(?:许可证|批准文号|证书|资格|批件|凭证)'
+    r'|(颁发|发给|核发|换发|补发|注销|撤销|收回)[^。；\n]{0,15}(?:许可证|批准文号|证书|资格|批件|凭证)(?!公告)'
     r'|免予[^。；\n]{0,12}(?:批签发|审批|备案)'
     r'|可以不[^。；\n]{0,20}(?:凭|配备|拆零|销售|召回)'
     r'|(申请|申领)[^。；\n]{0,12}(?:许可证|批件|凭证)'
     r'|有权[^。；\n]{0,20}(?:申请|要求))')
+
+# B4 定义替换模式：基座 是指 防「是指导…」假命中（二读：政策解读「是指导
+# 使用人员」被拆为 是+指 误记定义），并入 本…所指…是 扩项。
+DEF_B4 = re.compile(
+    r'(所称[^，。；\n]{1,40}[，]?\s*(?:是指|系指|指)|下列用语的含义|用语的含义|'
+    r'用语的含义|下列术语的含义|术语的含义|是指(?!导)|系指|'
+    r'所指[^。；\n]{1,40}(?:是|是指|系指))')
 # B2 通告公示：无类型增补模式——通告体正文的印发执行/名单公示走
 # LLM 判读（非规则·GS 公示/SX 印发施行，与 A 层 SX 先例一致），
 # 义务课予由基座 应当/不得 捕获。
@@ -78,15 +85,22 @@ B2_ADD = []
 # 印发执行与裁量施行废止走 LLM 判读 非规则·SX）
 B4_ADD = [
     ('定义', re.compile(r'所指[^。；\n]{1,40}(?:是|是指|系指)')),
+    # 应…课予 补强（二读：「应…在规定时限内开展首次监督检查」有时限 duty
+    # 被 判读 默认键 低估；单字 应 防 相应/适应/对应 等）
+    ('义务', re.compile(
+        r'应(?!该|当|急|变|对|适|相|用|届|聘|试|付|答|效|援|征|标)'
+        r'[^。；\n]{0,12}(?:开展|采取|制定|建立|履行|组织|实施|报送|上报|'
+        r'收回|召回|责令|核发|受理|审查|注销|收回)')),
 ]
 # B3 省级条例：所称…包括（外延界定并入定义信号）
 B3_ADD = [
     ('定义', re.compile(r'所称[^，。；\n]{1,40}[，]?\s*(?:是指|系指|指|包括)')),
 ]
-# B5 炮制品种：【炮制】加工操作课予（义务）、本品为…植物（品种来源定义）、
-#   性味/归经/功能主治/规格（品种属性记载，非规则信号但不裁决类型）
+# B5 炮制品种：本品为…植物（品种来源定义）；【炮制】工艺记载不立义务
+# 模式——二读 4/4 一致：炮制条目系工艺描述无应/应当课予，归 非规则·PZ
+# 工艺记载键（见判读表）；性味/归经/功能主治/规格（品种属性记载，
+# 非规则信号但不裁决类型）
 B5_ADD = [
-    ('义务', re.compile(r'【炮制】')),
     ('定义', re.compile(r'本品为')),
 ]
 # B6 办事流程：应当提交/须提交（材料课予已由 OBL 覆盖）之外，
@@ -96,9 +110,10 @@ FAMILY_PATTERNS = {
     'B1': B1_BASE[:-1] + [('许可', GRANT_NARROW)] + B1_ADD,
     'B2': [p if p[0] != '许可' else ('许可', GRANT_NARROW) for p in BASE_PATTERNS] + B2_ADD,
     'B3': BASE_PATTERNS + B3_ADD,
-    'B4': [p if p[0] != '许可' else ('许可', GRANT_NARROW) for p in BASE_PATTERNS] + B4_ADD,
+    'B4': [('罚则', PEN), ('定义', DEF_B4), ('义务', OBL),
+           ('许可', GRANT_NARROW)] + B4_ADD,
     'B5': BASE_PATTERNS + B5_ADD,
-    'B6': BASE_PATTERNS,
+    'B6': [p if p[0] != '许可' else ('许可', GRANT_NARROW) for p in BASE_PATTERNS],
 }
 # 段内同现主导裁决序：条文文体族沿 A（罚则>定义>义务>许可）；
 # B5 品种条目【炮制】操作课予优先于来源定义；B1 技术指导定义先行。
@@ -147,16 +162,82 @@ def para_signals(p, fam):
     return sig
 
 
+# 页脚版权套语过滤：义务信号仅 禁止/不得 且后随 转载/镜像/复制/翻印 时
+# 不取信号（二读：tz-cfdi/cdr 四行页脚套语误记义务）
+BOILERPLATE = re.compile(r'(转载|镜像|复制|翻印)')
+# 原则宣示过滤（沿 A 层 二读 先例 R-bcfl-07#A018：「应当遵循…原则」无
+# 课予义务主体，属原则宣示）：义务 唯一 信号 且 应当/必须+原则 时不取
+PRINCIPLE_DECL = re.compile(r'(应当|必须)[^。；\n]{0,15}原则')
+# 统计/减分 字段 过滤（二读：统计表字段 吊销/罚款 与 减分情形 给予警告
+# 被 基座 罚则 模式 误中）：罚则 唯一 信号 且 段含 减分/统计 标记 时不取
+STATMARK = re.compile(r'(每次减|减\d+\s*分|扣\d+\s*分|加\d+\s*分|'
+                      r'总额度|批次数|机构数|人次数|案件数量|罚款.{0,6}机构数)')
+# 列表页残片（二读：政策文件/公告通告 标题列表页 的 题录 命中 授予形态
+# 被误记 许可）：短题录行密度 ≥60% 的 全文 不取 信号
+LISTLINE = re.compile(
+    r'(公告|通告|通知|公示|批复|意见|办法|规定|指引|指南|方案|清单|目录)\s*$')
+
+
+def is_listing_page(text):
+    lines = [l.strip() for l in text.split('\n') if l.strip()]
+    if len(lines) < 5:
+        return False
+    hits = sum(1 for l in lines
+               if len(l) < 50 and LISTLINE.search(l))
+    return hits >= max(3, int(len(lines) * 0.6))
+
+
 def adjudicate(art, fam):
     """族内裁决：首段主导；首段无信号则顺延到有信号的段；
-    段内多类型按族裁决序。返回 (type, signals)。"""
+    段内多类型按族裁决序；段唯一信号系 禁止/不得+转载套语 时不取。
+    返回 (type, signals)。"""
     paras = paragraphs_of(art)
     priority = FAMILY_PRIORITY[fam]
+    if is_listing_page(art['text']):
+        return NONRULE, {}
+    sigs = []
     for p in paras:
         sig = para_signals(p, fam)
-        if sig:
-            top = next(t for t in priority if t in sig)
-            return top, sig
+        if sig and set(sig) == {'义务'} and sig['义务'] in ('禁止', '不得'):
+            if BOILERPLATE.search(p[p.find(sig['义务']):][:30]):
+                sig = {}
+        if (sig and set(sig) == {'义务'}
+                and sig['义务'] in ('应当', '必须')
+                and PRINCIPLE_DECL.search(p)):
+            sig = {}
+        if sig and set(sig) == {'罚则'} and STATMARK.search(p):
+            sig = {}
+        sigs.append(sig)
+    # 首段主导；首段无信号则顺延到有信号的段
+    for p, sig in zip(paras, sigs):
+        if not sig:
+            continue
+        top = next(t for t in priority if t in sig)
+        # 全文主导校正（沿 B 层二读口径：定义/义务并存看全文主导功能，
+        # 指导原则/办法 节块文体下 从属术语解释句 不应压过 全文技术课予）：
+        # 首段裁决 定义 且 全文义务信号段数 > 定义信号段数 → 改判义务，
+        # 证据取全文最早义务信号段（纯定义文档无义务段，不翻）
+        if top == '定义':
+            n_def = sum(1 for s in sigs if '定义' in s)
+            n_obl = sum(1 for s in sigs if '义务' in s)
+            if n_obl > n_def:
+                for s2 in sigs:
+                    if '义务' in s2:
+                        return '义务', {'义务': s2['义务']}
+            elif '定义' in sig and '义务' in sig:
+                # 同一 段 两信号（节块文体）：段内义务标记次数 > 定义标记
+                # 次数 → 义务主导（沿复判口径：从属术语解释句不压过全文
+                # 技术课予；纯定义段无义务标记，不翻）
+                n_obl_m = n_def_m = 0
+                for name, pat in FAMILY_PATTERNS[fam]:
+                    c = len(pat.findall(p))
+                    if name == '义务':
+                        n_obl_m += c
+                    elif name == '定义':
+                        n_def_m += c
+                if n_obl_m > n_def_m and '义务' in sig:
+                    return '义务', {'义务': sig['义务']}
+        return top, sig
     return NONRULE, {}
 
 
