@@ -384,3 +384,28 @@
   - 器审长三角审评资讯 63 件如实销项（资讯类非发文）。
 - 23 处法名裸引与 9 处短形法名两节结论见 report-08 第三节（C-010 记法
   变化核验成立、9 处全处置），无新增数据变更——本批为纯台账销项。
+
+### C-014 阶段五缺口清理批（2026-12-14，item 110，分支 phase5-gaps）
+
+- 取源台账缺口 ①② 处置（checks/report-10.md 第一二节）：部门规章 28 件
+  源 sha256 补录（27 件留证 gzip 解压复算 + gz-7d8c6b46703f 台账留证
+  provenance/govcn_5713746.json 照录并勘正 retrieval 指向）；1,936 件语料层
+  留证回补 OpenLawData/provenance/corpus/（三件套 1,659 + 兜底 277）；
+  兜底 277 件（CDE 附件工件未持久化 20 + 实采 innerText 无文件形态 257）
+  兜底策略定案成文（source-reconciliation.json fallback_policy）。
+  生成器 build_drug_corpus.py 组装段新增 _phase5_sha_backfill 同源对齐，
+  复跑产物与落盘语料一致；manifest phase5 段登记。
+- 条例 2002 条数差额销项（report-10 第三节）：语料 80 条 vs flk 官方
+  2019 合文本 80 条逐条核对全绿；2002 原文实测 86 条（xzfg LawID=937），
+  挂账所记「施行文本 84 条」**勘正为 86**（CORRECTIONS #2 旧记随此勘正）；
+  差额 6 条 = 2016 一次修订（国务院令 666 号第三十项）删去原第三十二、
+  四十八、四十九、五十、五十一、七十五条——版本间正常删条，非语料缺口，
+  designationGap 挂账销项。
+- figureSlip 盲区部分机械化（report-10 第四节）：check_drug_corpus 第 8 段
+  两检（raw 与目标条号一致检 + 并称条号量纲存在检），现行 6,335 处已解析
+  引用 0 违例；seeded seed-D 召回 0/1 → 1/1（test_recall_seeded.py 同步）；
+  纯语义盲区（义项非原指）成文边界 + 人工抽样口径首轮 100 处全 right
+  （checks/figureslip-sample.csv，seed=110）。
+- 顺带核实：23 处法名裸引（ypstl-2002→tz-ydc-222）复核实测 23/23
+  resolved 且 raw 照录，C-013 核验成立，挂账销项；器审长三角审评资讯
+  63 件不入库定案理由扩写入档（report-10 第五节，C-013 销项理由为据）。

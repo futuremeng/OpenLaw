@@ -738,6 +738,44 @@ if os.path.exists(P4G):
 # ================= 组装 =================
 os.makedirs(os.path.join(OUT, 'checks'), exist_ok=True)
 docs = laws + rules + cde + prov + pzhz
+
+# ---------- 阶段五（item 110）：部门规章 28 件源 sha256 补录 ----------
+# 与 scripts/backfill_phase5_gaps.py A 节同源：留证 html.gz 在位则解压复算；
+# 否则按 source_url 查台账 provenance 留证照录。复跑时产物与已落盘语料对齐。
+import gzip as _gzip
+
+
+def _phase5_sha_backfill(d):
+    if d.get('source_sha256') or d['level'] != '部门规章':
+        return
+    m = re.search(r'留证\s*(incoming/\S+?\.gz)', d.get('retrieval', ''))
+    if m and os.path.exists(os.path.join(DATA, m.group(1))):
+        with _gzip.open(os.path.join(DATA, m.group(1)), 'rb') as f:
+            d['source_sha256'] = sha256_bytes(f.read())
+        d['source_file'] = m.group(1) + '（留证 gzip，sha256 按解压后源 html 复算）'
+        return
+    u = (d.get('source_url') or '').strip()
+    pdir = os.path.join(DATA, 'provenance')
+    if not os.path.isdir(pdir):
+        return
+    for fn in sorted(os.listdir(pdir)):
+        if not fn.endswith('.json'):
+            continue
+        try:
+            j = json.load(open(os.path.join(pdir, fn), encoding='utf-8'))
+        except Exception:
+            continue
+        if (j.get('source_url') or '').strip() == u and j.get('sha256'):
+            d['source_sha256'] = j['sha256']
+            d['source_file'] = 'provenance/%s（台账留证照录）' % fn
+            d['retrieval'] = ('OpenLawData 库内条文级文本（nbmgzh/govcn 通道，'
+                              '留证 provenance/%s）' % fn)
+            return
+
+
+for _d in docs:
+    _phase5_sha_backfill(_d)
+
 all_articles = []
 for d in docs:
     text = d.pop('_text')

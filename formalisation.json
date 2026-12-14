@@ -4593,7 +4593,8 @@
   {
    "url": "https://www.gov.cn/zhengce/2021-01/12/content_5713746.htm",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "2c6e79673a63cd3572f08b14c6f072f14d36d42e75af256a272bac8d283e932e",
+   "source_file": "provenance/govcn_5713746.json（台账留证照录）"
   },
   {
    "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
@@ -5173,137 +5174,164 @@
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_0b21c1f7edae42d1a1653a98d28ea99b.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "d7973577e6af2dc3a79d4028233eac772e82ec0d033321e33243b5d4142a8ce0",
+   "source_file": "incoming/nmpa/nbmgzh/8b13081c3b1db710.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_1f9a9f10dd9b43feb523e16edf4faa20.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "7bd033643a75e2d5a8494e0e08a93ed2a325bfa8c63ec6436c36593858b0a368",
+   "source_file": "incoming/nmpa/nbmgzh/a9eb93a79047a743.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_24dbff6e15494c9cb112ea15ed158001.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "be0a3d93b34bf36d354b3362e760e0a0666ba4527240f4f1c78dbb5cd559ecdb",
+   "source_file": "incoming/nmpa/nbmgzh/dcac62acccf92c37.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_2516c4771ace49d394f58d5619cba2ad.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "9a1d84b9edbe93bf96db414f6535634eb3324f883f5114babfdc05fb9a2e5a56",
+   "source_file": "incoming/nmpa/nbmgzh/f9e7e1a203631643.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_3b0de00d220846a8b6adf0ca2b053005.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "b5af4824377cff6fb8bfafe379cc8487605a9647e4aecd8010151f870dfac2e7",
+   "source_file": "incoming/nmpa/nbmgzh/420eaf67b1aeeba2.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_4b69cde387db4c4fa4465aad987157e0.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "e6012db39b163dcf136fef75fed6273cb1e214c6bc022d3626223370b39b60ff",
+   "source_file": "incoming/nmpa/nbmgzh/0bed1600656889be.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_4e72c349467b4ca188439b81cf12c555.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "4c96faa488262b43c47d74f73330cb386c5c28b361d2269be3438f258f1df35d",
+   "source_file": "incoming/nmpa/nbmgzh/68acffbed1f6e0a3.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_5ab2835958bc467a90271688a0a24897.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "45948593a95693898aa28d3d75ef39fcecd3dd224894c5bac1a99258d0d34f0d",
+   "source_file": "incoming/nmpa/nbmgzh/35820098dae225cd.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_79faa3ac924c4823970dba4e26fc82e7.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "83dad93597282a1f5c23e0fd6c56efa84968f164d0d58cdd15ef7018004aaf8d",
+   "source_file": "incoming/nmpa/nbmgzh/2bd3f355d15a4974.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_7dde931fd2fc4f3eb8699a0edc5d4ca9.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "9000f6b2f28a684170dd0a46d56eb0d804b72d6c230f13db2c00bc20848adef9",
+   "source_file": "incoming/nmpa/nbmgzh/b1e4e863c4d3e7c2.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_882f2ecb69e843d6bd22e01de88a7bf4.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "29fd2ddce05cb5f87a0c846bed63925db25047b0a8a723263187d36c99412504",
+   "source_file": "incoming/nmpa/nbmgzh/827b6e2ec3ef2ea2.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_a483907650dd4be490ef79214d2e46e9.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "c96e396f0aa0a03790f134225c1d1117ce6ce1df59d571bc2b3a2ae0b964f022",
+   "source_file": "incoming/nmpa/nbmgzh/18aeb9aa13e745cf.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_b1a64fa4b9314ecabadf3c6662b70c48.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "7337baa1cd7c450aa93c1b0dbffe7613531d15c8abf999742f0e3eccf267d518",
+   "source_file": "incoming/nmpa/nbmgzh/572d2b08ea4b3f6e.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_bc07ffdb7a1c4e46be371ac5a4a65f9c.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "97064b3af4b604cfd1135e7982958451f9a507f307eb0946d7de47cdf5de6bfb",
+   "source_file": "incoming/nmpa/nbmgzh/d612e0c0726f62d3.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d5e1dbaa8f284277a5f6c3e2fc840d00.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "b8ba475e38e3b64e6cabdd5f37fd384572d805498f71af6ab476f6b07a575eb4",
+   "source_file": "incoming/nmpa/nbmgzh/849442b3ec217845.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_dfb58457df06441ba422240b58b4a146.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "b4ae9e4640ac8fbd33034f1164429f4dae2ce5c9c98f496b1f26604576a7dd58",
+   "source_file": "incoming/nmpa/nbmgzh/31dae5406a51ebd9.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_eb5331517f7b4ed6b31b1bc5e816b88a.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "d92a953228a0baa6d61dc66078f29d2fb530533e9c850f8a378118bba3612ba5",
+   "source_file": "incoming/nmpa/nbmgzh/9b969069c983b422.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_27f2fba302ab48239dfde1a5b5095156.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "76742b404bf5dcc18981d1c535a439b48118e61261eed042cc0f1e856e668d1c",
+   "source_file": "incoming/nmpa/nbmgzh/3b2dd4fa7815a3e1.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_3275cb2a929d4c34ac8c0421b2a9c257.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "e67a5340b18e5aa10f553511e9b3a73107ea1c3d73029fae4b3f6ad0e38e3f7f",
+   "source_file": "incoming/nmpa/nbmgzh/64f22ae9da482bb6.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_51afc62ef3c84455b28b113a628f9e35.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "b1a161c6c3b0bae0229e2743566505127bfcf15a3289267bed07ce83d7ff33f3",
+   "source_file": "incoming/nmpa/nbmgzh/0a75859763e733e1.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_568880e3ee344c45b38d073bba1c53ad.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "93ac0e94485913471f415a7948bfe8ef9b3addea75e672082afbf9edfe8b8f2d",
+   "source_file": "incoming/nmpa/nbmgzh/d682843d35799613.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_5a6fb0527df94edfa7bbc8911bb5ac40.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "a234cc049a0e709e9afa4b5f7635020ff9b421d5406ec3c4b09608f449f158ff",
+   "source_file": "incoming/nmpa/nbmgzh/0ed179dc9ba1f309.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_65070d0ee03a4109ac831ee7b3cee51c.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "d09235767e34fd63bcc863bf0c3c1700ee324837b2d8560e931819587361e0be",
+   "source_file": "incoming/nmpa/nbmgzh/1528e392f5401014.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_a87eaa0612684228a20d4018338f9266.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "a16963038903b5853e86acc6c77230e128b1a56dc767462018c5d37c1624f3d1",
+   "source_file": "incoming/nmpa/nbmgzh/0e2f15a9da2e3bab.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_bb0c54e8c2374a5a9b4b0c8ddaf04e13.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "6af88b92ed83ca6252f441aae7a411a58a24520382018f21b0a017026fea52e7",
+   "source_file": "incoming/nmpa/nbmgzh/07851cef6dbf0bf0.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_db526cfcd7204874b8b23297fa3b02dc.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "50280ad2e4043f3aa85371e2a4e31e61ad04467caeb30fbc4d37c71b6a686c07",
+   "source_file": "incoming/nmpa/nbmgzh/5ed51048bf2e3bff.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_fc2666aec99f4b5d996faa13c4aed7a3.html",
    "retrieved": "2026-12-08/09（OpenLaw nbmgzh 通道 BrowserOS 实采）+ 2026-12-10 核对",
-   "sha256": null
+   "sha256": "681af8661f3fc02a6cded28c0e382bb210ca4b64a2811e9401f4b46dd8e3e604",
+   "source_file": "incoming/nmpa/nbmgzh/05faaaa77ab2a47b.html.gz（留证 gzip，sha256 按解压后源 html 复算）"
   },
   {
    "url": "https://www.shaanxi.gov.cn/zfxxgk/zcwjk/szfbm_14999/xzgfxwj_15008/202508/t20250829_3560012.html",
@@ -10171,12 +10199,12 @@
    "sha256": "f28a994a52fe1582e42bf58ebab8d2a3556b1b8fdc2e136037ad4ad6353ebd82"
   }
  ],
- "sources_note": "逐件映射自 documents.jsonl provenance 字段（source_url/retrieved_at/source_sha256）；305 件源文件 sha 缺失记 null，全文完整性另由 full_text_sha256 兜底；与 OpenLawData/provenance 台账的一次性对账见 checks/source-reconciliation.json。",
+ "sources_note": "逐件映射自 documents.jsonl provenance 字段（source_url/retrieved_at/source_sha256）；277 件源文件 sha 缺失记 null（阶段五item 110 补录 28 件后），兜底策略定案见checks/source-reconciliation.json fallback_policy；逐件留证回补台账OpenLawData/provenance/corpus/，对账见 checks/source-reconciliation.json。",
  "levels": [
   "structure",
   "references"
  ],
- "levels_note": "按实际：structure（条/款/目编号与条文结构）+ references（7,523 处交叉引用图 + 悬空/待采故障检出）已 Lean 化（1,971 分片 × 3 定理 by decide）；rules（罚则倍数/兜底口径等规则语义）已抽取建表但未经内核证明，不虚报。",
+ "levels_note": "按实际：structure（条/款/目编号与条文结构）+ references（7,523 处交叉引用图 + 悬空/待采故障检出）已 Lean 化（2,028 分片 × 3 定理 by decide）；rules（罚则倍数/兜底口径等规则语义）已抽取建表但未经内核证明，不虚报。",
  "prover": "lean 4.36.0",
  "results": "corpus/drug-reg-lean/results/",
  "licence": {

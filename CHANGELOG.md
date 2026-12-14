@@ -4,6 +4,21 @@
 
 ## Unreleased
 
+- feat(corpus): 阶段五缺口清理批（item 110，2026-12-14，分支 phase5-gaps）——
+  取源台账缺口 ①② 处置：部门规章 28 件源 sha256 补录（27 件留证 gzip 解压
+  复算 + 1 件台账留证照录并勘正 retrieval 指向）；1,936 件语料层留证回补
+  OpenLawData/provenance/corpus/（三件套 1,659 + 兜底 277，兜底策略四条定案
+  成文 `fallback_policy`）；缺口 0。条例 2002 条数差额销项：语料 80 条 vs
+  flk 官方 2019 合文本逐条核对全绿，2002 原文实测 86 条（旧记 84 勘正），
+  差额 6 条 = 2016 一次修订删条（版本间正常删条非语料缺口）。figureSlip 盲区
+  部分机械化：门禁第 8 段两检（raw 与目标条号一致检 + 并称量纲存在检，
+  6,335 处 0 违例），seeded seed-D 召回 0/1 → 1/1；纯语义盲区成文边界 +
+  人工抽样首轮 100/100 right（figureslip-sample.csv）。顺带：23 处法名裸引
+  归属改指复核实测 23/23 resolved 销项；资讯类 63 件不入库定案理由成文。
+  新脚本 backfill_phase5_gaps.py（幂等）；生成器 build_drug_corpus 组装段
+  同源对齐可复跑；CORRECTIONS C-014 / report-10；standards-alignment 缺口节
+  更新为已处置（①②④ 销项，③⑤⑥ 如实保留）。双推不开 PR。
+
 - feat(corpus): 阶段四规则类型化扩量批（item 101，2026-12-15）——item 94 新收
   57 法把 A 层扩到 89 件 6,540 条，补齐 1:1 类型化缺口 3,867 条（新收 38 法律
   + 16 行政法规 54 件）：模式无信号 871 条逐条 LLM 判读

@@ -349,13 +349,15 @@ def build_formalisation(docs, mapping):
         "as_of": AS_OF,
         "sources": sources,
         "sources_note": ("逐件映射自 documents.jsonl provenance 字段（source_url/"
-                         "retrieved_at/source_sha256）；305 件源文件 sha 缺失记 null，"
-                         "全文完整性另由 full_text_sha256 兜底；与 OpenLawData/provenance "
-                         "台账的一次性对账见 checks/source-reconciliation.json。"),
+                         "retrieved_at/source_sha256）；277 件源文件 sha 缺失记 null（阶段五"
+                         "item 110 补录 28 件后），兜底策略定案见"
+                         "checks/source-reconciliation.json fallback_policy；逐件留证回补台账"
+                         "OpenLawData/provenance/corpus/，对账见 "
+                         "checks/source-reconciliation.json。"),
         "levels": ["structure", "references"],
         "levels_note": ("按实际：structure（条/款/目编号与条文结构）+ references"
                         "（7,523 处交叉引用图 + 悬空/待采故障检出）已 Lean 化"
-                        "（1,971 分片 × 3 定理 by decide）；rules（罚则倍数/兜底口径"
+                        "（2,028 分片 × 3 定理 by decide）；rules（罚则倍数/兜底口径"
                         "等规则语义）已抽取建表但未经内核证明，不虚报。"),
         "prover": "lean 4.36.0",
         "results": "corpus/drug-reg-lean/results/",
