@@ -45,6 +45,11 @@ def main():
         'typing_phase4_rules', os.path.join(HERE, 'typing_phase4_rules.py'))
     tp = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tp)
+    # B 层模块（item 116 文体族复算用）
+    spec_b = importlib.util.spec_from_file_location(
+        'typing_phase4_rules_b', os.path.join(HERE, 'typing_phase4_rules_b.py'))
+    tpb = importlib.util.module_from_spec(spec_b)
+    spec_b.loader.exec_module(tpb)
 
     docs = {}
     for l in open(os.path.join(C, 'documents.jsonl'), encoding='utf-8'):
@@ -83,13 +88,15 @@ def main():
             if n != meta['records']:
                 err('%s 记录数不符' % name)
 
-    # 2. 覆盖度：1:1、唯一、悬空=0、类型合法
+    # 2. 覆盖度：1:1、唯一、悬空=0、类型合法（A 层口径；B 层行在 §8 另检，
+    #    item 116 后续写后本段限缩到 A 层 art 范围，A 口径零回归）
     rules_path = os.path.join(C, 'rules.jsonl')
     if not os.path.exists(rules_path):
         print('FAIL rules.jsonl 缺失'); sys.exit(1)
     rules = [json.loads(l) for l in open(rules_path, encoding='utf-8')]
+    arules = [r for r in rules if r['art_id'] in a_arts]
     seen_rid, seen_aid = set(), set()
-    for r in rules:
+    for r in arules:
         for f in ('rule_id', 'art_id', 'doc_id', 'article_no', 'type',
                   'excerpt', 'draft_source', 'draft_basis'):
             if not r.get(f):
@@ -115,21 +122,21 @@ def main():
         err('%d 条 A 层条文未类型化：%s' % (len(dangling), sorted(dangling)[:5]))
     if extra:
         err('%d 条规则越出 A 层' % len(extra))
-    if len(rules) != len(a_arts):
-        err('rules 数与 A 层条文数不符：%d vs %d' % (len(rules), len(a_arts)))
+    if len(arules) != len(a_arts):
+        err('A 层规则数与条文数不符：%d vs %d' % (len(arules), len(a_arts)))
 
     # 3. 覆盖度表复算
     cover = json.load(open(os.path.join(C, 'checks', 'typing-coverage.json'),
                            encoding='utf-8'))
     recomputed = collections.defaultdict(collections.Counter)
-    for r in rules:
+    for r in arules:
         recomputed[r['doc_id']][r['type']] += 1
     for did in sorted(a_docs):
         got = cover['per_doc'].get(did, {})
         want = dict(recomputed[did])
         if got != want:
             err('%s 覆盖度表不符：%s vs 实算 %s' % (did, got, want))
-    if cover['totals'] != dict(collections.Counter(r['type'] for r in rules)):
+    if cover['totals'] != dict(collections.Counter(r['type'] for r in arules)):
         err('覆盖度 totals 不符')
 
     # 4+5. 起草忠实 + 片段逐字
@@ -145,7 +152,7 @@ def main():
         err('checks/typing-llm-drafts.jsonl 缺失')
     no_signal = {aid for aid in a_arts
                  if tp.adjudicate(arts[aid])[0] == '非规则'}
-    for r in rules:
+    for r in arules:
         if r['art_id'] not in arts:
             continue
         text = arts[r['art_id']]['text']
@@ -247,11 +254,214 @@ def main():
             'basis_insufficient': sum(1 for v in sr
                                       if v.get('basis_sufficient') is False),
             'stop_loss': 'second_read %d 行 ≤ 手标 %d 行的一半（%d），未触发' % (
-                len(sample), len(rules), len(rules) // 2),
+                len(sample), len(arules), len(arules) // 2),
         }
         json.dump(res, open(os.path.join(C, 'checks',
                   'typing-second-read-result.json'), 'w', encoding='utf-8'),
                   ensure_ascii=False, indent=1)
+
+    # 8. B 层覆盖段（item 116）：文体族 1:1、模式复算、判读表 B、覆盖度表 B。
+    #    phase4_typing_b 在位即检（首批前缺失 = 尚未开工，跳过）；
+    #    未完成族不得有规则行，已完成族必须 1:1 无悬空。
+    fam_of_doc = tpb.b_docs(docs)
+    brules = [r for r in rules if r['doc_id'] in fam_of_doc]
+    b_arts_all = {k for k, a in arts.items() if a['doc_id'] in fam_of_doc}
+    p4b = mf.get('phase4_typing_b')
+    if brules and not p4b:
+        err('有 B 层规则但 manifest 缺 phase4_typing_b 段')
+    if p4b:
+        if '起草+二读' not in p4b.get('scope_statement', ''):
+            err('phase4_typing_b 缺范围声明')
+        completed = set(p4b.get('families_completed', []))
+        for name, imeta in p4b.get('files', {}).items():
+            p = os.path.join(C, name)
+            if not os.path.exists(p):
+                err('B 层 %s 缺失' % name); continue
+            raw = open(p, 'rb').read()
+            nrec = sum(1 for _ in open(p, encoding='utf-8'))
+            if sha256_bytes(raw) != imeta['sha256']:
+                err('B 层 %s sha256 不符' % name)
+            if len(raw) != imeta['bytes']:
+                err('B 层 %s 字节数不符' % name)
+            if nrec != imeta['records']:
+                err('B 层 %s 记录数不符' % name)
+        # 8.1 恒等式与 1:1、唯一、合法、族范围
+        seen_rid_b, seen_aid_b = set(), set()
+        for r in brules:
+            # B 层章节式条文 article_no 可为 null（如实显示缺失），
+            # 但键必须在；其余字段非空
+            for f in ('rule_id', 'art_id', 'doc_id', 'type', 'excerpt',
+                      'draft_source', 'draft_basis'):
+                if not r.get(f):
+                    err('B %s 缺字段 %s' % (r.get('rule_id', '?'), f))
+            if 'article_no' not in r:
+                err('B %s 缺字段 article_no' % r.get('rule_id', '?'))
+            if r['rule_id'] in seen_rid_b:
+                err('B rule_id 重复：%s' % r['rule_id'])
+            seen_rid_b.add(r['rule_id'])
+            fam = fam_of_doc[r['doc_id']]
+            if fam not in completed:
+                err('B %s 越出已完成族（%s 未完成）' % (r['art_id'], fam))
+            if r['art_id'] not in arts:
+                err('B 悬空 art_id：%s' % r['art_id']); continue
+            if r['art_id'] in seen_aid_b:
+                err('B art_id 重复（非 1:1）：%s' % r['art_id'])
+            seen_aid_b.add(r['art_id'])
+            if r['type'] not in TYPES:
+                err('B %s 非法类型：%s' % (r['art_id'], r['type']))
+            if arts[r['art_id']]['doc_id'] != r['doc_id']:
+                err('B %s doc_id 与条文不符' % r['art_id'])
+        for fam in sorted(completed):
+            fam_arts = {k for k in b_arts_all if fam_of_doc[arts[k]['doc_id']] == fam}
+            miss = fam_arts - seen_aid_b
+            if miss:
+                err('B 族 %s 有 %d 条未完成 1:1：%s' % (
+                    fam, len(miss), sorted(miss)[:5]))
+        # 8.2 起草忠实：族模式复算 + 判读表 B + 片段逐字
+        llm_b = {}
+        llm_b_path = os.path.join(C, 'checks', 'typing-llm-drafts-b.jsonl')
+        if os.path.exists(llm_b_path):
+            for l in open(llm_b_path, encoding='utf-8'):
+                row = json.loads(l)
+                if row['art_id'] in llm_b:
+                    err('LLM 判读表 B 重复：%s' % row['art_id'])
+                llm_b[row['art_id']] = row
+        else:
+            err('checks/typing-llm-drafts-b.jsonl 缺失')
+        for r in brules:
+            if r['art_id'] not in arts:
+                continue
+            fam = fam_of_doc[r['doc_id']]
+            text = arts[r['art_id']]['text']
+            if r['excerpt'] not in text:
+                err('B %s 片段非原文逐字子串' % r['art_id'])
+            typ, sig = tpb.adjudicate(arts[r['art_id']], fam)
+            if r['draft_source'] == 'rule-pattern':
+                if typ == '非规则':
+                    err('B %s 族模式无信号却记 rule-pattern' % r['art_id'])
+                elif r['type'] != typ:
+                    err('B %s 族模式复算 %s != 规则 %s' % (r['art_id'], typ, r['type']))
+            elif r['draft_source'] == 'llm-draft':
+                if typ != '非规则':
+                    err('B %s 族模式有信号却走 LLM 起草' % r['art_id'])
+                row = llm_b.get(r['art_id'])
+                if not row or row['decision'] != r['type']:
+                    err('B %s 与 LLM 判读表 B 不一致' % r['art_id'])
+            else:
+                err('B %s 未知 draft_source：%s' % (r['art_id'], r['draft_source']))
+        # 8.3 覆盖度表 B 复算
+        cov_b = json.load(open(os.path.join(C, 'checks', 'typing-coverage-b.json'),
+                               encoding='utf-8'))
+        rec_b = collections.defaultdict(collections.Counter)
+        for r in brules:
+            rec_b[r['doc_id']][r['type']] += 1
+        typed_docs = set(rec_b)
+        if typed_docs != set(cov_b['per_doc']):
+            err('B 覆盖度表 per_doc 件集合不符')
+        for did in sorted(typed_docs & set(cov_b['per_doc'])):
+            if cov_b['per_doc'][did] != dict(rec_b[did]):
+                err('B %s 覆盖度表不符' % did)
+        if cov_b['totals_typed'] != dict(collections.Counter(r['type'] for r in brules)):
+            err('B 覆盖度 totals_typed 不符')
+        if cov_b.get('articles_typed') != len(brules):
+            err('B 覆盖度 articles_typed 不符')
+
+        # 9. B 层独立二读（sample-b 交付后激活）：分族抽样 ≥140、
+        #    族内止损线、异上下文复核、report-10 分族错率
+        sb_meta_path = os.path.join(C, 'checks', 'typing-sample-b-meta.json')
+        if os.path.exists(sb_meta_path):
+            meta_b = json.load(open(sb_meta_path, encoding='utf-8'))
+            sample_b = [json.loads(l) for l in open(
+                os.path.join(C, 'checks', 'typing-sample-b.jsonl'), encoding='utf-8')]
+            if len(sample_b) != meta_b['n']:
+                err('B 样本数与 meta 不符')
+            if meta_b['n'] < 140:
+                err('B 二读合计不足 140 行（实 %d）' % meta_b['n'])
+            by_fam = collections.Counter(s['family'] for s in sample_b)
+            typed_per_fam = collections.Counter(
+                fam_of_doc[arts[k]['doc_id']] for k in seen_aid_b)
+            for fam in sorted(completed):
+                nf = by_fam.get(fam, 0)
+                if nf < 1:
+                    err('B 二读未覆盖族 %s' % fam)
+                if nf > meta_b['per_family'].get(fam, {}).get('typed', 0) // 2:
+                    err('B 族 %s 止损线触发：二读 %d 行 > 手标一半' % (fam, nf))
+            s_types_b = collections.Counter(s['machine_type'] for s in sample_b)
+            for t, floor in (('义务', 20), ('许可', 10), ('定义', 15),
+                             ('罚则', 15), ('非规则', 40)):
+                if s_types_b[t] < floor:
+                    err('B 样本 %s 行不足 %d（实 %d）' % (t, floor, s_types_b[t]))
+            if sum(1 for s in sample_b if s['draft_source'] == 'llm-draft') < 40:
+                err('B 样本 LLM 起草行不足 40')
+            rule_ids_b = {r['rule_id'] for r in brules}
+            for s in sample_b:
+                if s['rule_id'] not in rule_ids_b:
+                    err('B 样本行悬空：%s' % s['rule_id'])
+                if s['machine_excerpt'] not in s['article_text']:
+                    err('B %s 样本片段非原文子串' % s['rule_id'])
+            srb_path = os.path.join(C, 'checks', 'typing-second-read-b.jsonl')
+            if not os.path.exists(srb_path):
+                err('B 二读结论缺失：checks/typing-second-read-b.jsonl')
+            else:
+                srb = [json.loads(l) for l in open(srb_path, encoding='utf-8')]
+                if len(srb) != len(sample_b):
+                    err('B 二读行数 %d != 样本 %d' % (len(srb), len(sample_b)))
+                bad_fam = collections.Counter()
+                n_fam_rows = collections.Counter()
+                for i, (s, v) in enumerate(zip(sample_b, srb)):
+                    fam = s['family']
+                    n_fam_rows[fam] += 1
+                    if v.get('rule_id') != s['rule_id']:
+                        err('B 二读第 %d 行行序错位' % (i + 1)); continue
+                    bad = False
+                    if v.get('verdict') not in ('agree', 'disagree'):
+                        err('B %s verdict 非法' % s['rule_id']); bad = True
+                    if v['verdict'] == 'disagree':
+                        if v.get('reviewer_type') not in TYPES:
+                            err('B %s disagree 缺 reviewer_type' % s['rule_id'])
+                        if not v.get('comment'):
+                            err('B %s disagree 缺 comment' % s['rule_id'])
+                        bad = True
+                    if v.get('excerpt_faithful') is False and not v.get('comment'):
+                        err('B %s 片段判假缺 comment' % s['rule_id']); bad = True
+                    if v.get('basis_sufficient') is False and not v.get('comment'):
+                        err('B %s 依据判不足缺 comment' % s['rule_id']); bad = True
+                    if bad:
+                        bad_fam[fam] += 1
+                # 10. report-10：分族并排表 + 分族错率 + 范围声明
+                rp_b = os.path.join(C, 'checks', 'report-10.md')
+                if not os.path.exists(rp_b):
+                    err('checks/report-10.md 缺失')
+                else:
+                    rep_b = open(rp_b, encoding='utf-8').read()
+                    n_table_b = sum(1 for l in rep_b.splitlines()
+                                    if l.startswith('| R-'))
+                    if n_table_b < len(sample_b):
+                        err('report-10 并排表行数 %d < 样本 %d' % (
+                            n_table_b, len(sample_b)))
+                    for fam in sorted(n_fam_rows):
+                        rate_f = bad_fam.get(fam, 0) / n_fam_rows[fam] * 100
+                        if ('%.1f%%' % rate_f) not in rep_b:
+                            err('report-10 未含族 %s 实测错率 %.1f%%' % (
+                                fam, rate_f))
+                    if '起草+二读' not in rep_b or 'kernel 证明层' not in rep_b:
+                        err('report-10 缺范围声明')
+                json.dump({
+                    'sample_rows': len(sample_b),
+                    'bad_rows': sum(bad_fam.values()),
+                    'per_family': {f: {
+                        'sample_rows': n_fam_rows[f],
+                        'bad_rows': bad_fam.get(f, 0),
+                        'field_error_rate': '%.1f%%' % (
+                            bad_fam.get(f, 0) / n_fam_rows[f] * 100),
+                        'typed': meta_b['per_family'].get(f, {}).get('typed'),
+                        'stop_loss': '未触发' if n_fam_rows[f] <=
+                            meta_b['per_family'].get(f, {}).get('typed', 0) // 2
+                            else '触发',
+                    } for f in sorted(n_fam_rows)},
+                }, open(os.path.join(C, 'checks',
+                          'typing-second-read-result-b.json'), 'w',
+                          encoding='utf-8'), ensure_ascii=False, indent=1)
 
     if errors:
         print('FAIL %d 项：' % len(errors))
@@ -259,9 +469,15 @@ def main():
             print('  -', e)
         sys.exit(1)
     tot = collections.Counter(r['type'] for r in rules)
-    print('OK 类型化门禁全绿：%d 件 / %d 条 1:1 / 悬空 0 / 片段逐字 / '
+    print('OK 类型化门禁全绿：A 层 %d 件 / %d 条 1:1 / 悬空 0 / 片段逐字 / '
           '二读 %d 条并排（字段错率见 typing-second-read-result.json）' % (
-              len(a_docs), len(rules), len(sample)))
+              len(a_docs), len(arules), len(sample)))
+    fam_of_doc = tpb.b_docs(docs)
+    n_b = sum(1 for r in rules if r['doc_id'] in fam_of_doc)
+    p4b = mf.get('phase4_typing_b')
+    if p4b:
+        print('B 层：%s 条 / 已完成族 %s（错率见 typing-second-read-result-b.json）' % (
+            n_b, p4b.get('families_completed')))
     print('四类计数：%s' % dict(tot))
 
 
