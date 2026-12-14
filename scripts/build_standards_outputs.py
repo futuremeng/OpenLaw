@@ -322,9 +322,14 @@ def verify_row(r, arts_idx, xref_raw):
 
 # ---------------------------------------------------------------- formalisation.json
 
-def build_formalisation(docs, mapping):
+def build_formalisation(docs, mapping, hist_urls=frozenset()):
+    # 阶段五（item 112）：修法历史版本文档的源钉在 formalisation.history.sources，
+    # 主 sources 去重集排除 history 源 URL 命中的文档（第七段恒等口径，与
+    # check_drug_corpus 第七段同源；合并态 2026-12-16 补）。
     sources, seen = [], set()
     for d in docs:
+        if (d.get("source_url") or "") in hist_urls:
+            continue
         key = (d.get("source_url") or "", d.get("source_sha256") or "")
         if key in seen:
             continue
@@ -356,8 +361,8 @@ def build_formalisation(docs, mapping):
                          "checks/source-reconciliation.json。"),
         "levels": ["structure", "references"],
         "levels_note": ("按实际：structure（条/款/目编号与条文结构）+ references"
-                        "（7,523 处交叉引用图 + 悬空/待采故障检出）已 Lean 化"
-                        "（2,028 分片 × 3 定理 by decide）；rules（罚则倍数/兜底口径"
+                        "（7,581 处交叉引用图 + 悬空/待采故障检出）已 Lean 化"
+                        "（2,031 分片 × 3 定理 by decide）；rules（罚则倍数/兜底口径"
                         "等规则语义）已抽取建表但未经内核证明，不虚报。"),
         "prover": "lean 4.36.0",
         "results": "corpus/drug-reg-lean/results/",
@@ -501,8 +506,22 @@ def main():
             w.writerow(s)
 
     # formalisation.json（仓根）
-    form = build_formalisation(docs, mapping)
-    with open(os.path.join(R, "formalisation.json"), "w", encoding="utf-8") as f:
+    # 阶段五（item 112）：history 节由 build_law_history.py 挂入，生成器复跑
+    # 不得静默丢弃——在位则原样结转，且其源 URL 从主 sources 去重集排除
+    #（合并态 2026-12-16 补：三批统一合入后首跑发现本生成器会抹掉 history 节）。
+    form_path = os.path.join(R, "formalisation.json")
+    prev_history = None
+    if os.path.exists(form_path):
+        prev = json.load(open(form_path, encoding="utf-8"))
+        if prev.get("history"):
+            prev_history = prev["history"]
+    form = build_formalisation(
+        docs, mapping,
+        hist_urls=frozenset(s["url"] for s in
+                            (prev_history or {}).get("sources", [])))
+    if prev_history:
+        form["history"] = prev_history
+    with open(form_path, "w", encoding="utf-8") as f:
         json.dump(form, f, ensure_ascii=False, indent=1)
         f.write("\n")
 

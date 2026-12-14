@@ -431,6 +431,46 @@ def main():
     if not manifest.get('history'):
         err('manifest 缺 history 节（阶段五）')
 
+    # 10. 阶段五（item 111）：logic 族发现合法性——kind 必在映射表内 + 产出恒等 + 内置负控制
+    lfp = os.path.join(C, 'checks', 'logic-findings-01.jsonl')
+    lsp = os.path.join(C, 'checks', 'logic-check-stats.json')
+    for f in ['checks/report-10.md', 'checks/logic-kinds-criteria.md']:
+        if not os.path.exists(os.path.join(C, f)):
+            err('%s 缺失（阶段五 logic 族公开证据）' % f)
+    if not os.path.exists(lfp):
+        err('checks/logic-findings-01.jsonl 缺失（先跑 scripts/check_logic_family.py）')
+    elif os.path.exists(lsp):
+        lstats = json.load(open(lsp, encoding='utf-8'))
+
+        def logic_row_ok(r, logic_kinds):
+            """单行合法性（抽成函数供内置负控制复用）。"""
+            problems = []
+            if r.get('family') != 'logic':
+                problems.append('family≠logic：%s' % r.get('family'))
+            if r.get('kind') not in logic_kinds:
+                problems.append('kind 不属 logic 允许集合：%s' % r.get('kind'))
+            if r.get('basis') not in BASES:
+                problems.append('非法 basis：%s' % r.get('basis'))
+            if r.get('severity') not in ('强错误', 'slip'):
+                problems.append('非法 severity：%s' % r.get('severity'))
+            return problems
+
+        lfind = [json.loads(l) for l in open(lfp, encoding='utf-8')]
+        logic_kinds = set(fmap.get('families', {}).get('logic', []))
+        for r in lfind:
+            for p in logic_row_ok(r, logic_kinds):
+                err('logic 发现 %s：%s' % (r.get('id'), p))
+        if lstats.get('findings_total') != len(lfind):
+            err('logic-check-stats findings_total ≠ 发现行数：%s vs %d'
+                % (lstats.get('findings_total'), len(lfind)))
+        # 内置负控制：伪造一行非法 kind，验证器必须拒（检查本身有效，不是空转）
+        fake = {'id': 'LOG-NC-999', 'family': 'logic', 'kind': 'notAKind',
+                'basis': 'mechanical', 'severity': '强错误'}
+        if logic_row_ok(fake, logic_kinds):
+            pass   # 拒绝 → 门禁逻辑实作有效
+        else:
+            err('负控制失效：非法 kind 竟未拒（第十段空转）')
+
     if errors:
         print('FAIL %d 项：' % len(errors))
         for e in errors[:40]:

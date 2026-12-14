@@ -12,14 +12,14 @@
   "records": 1936,
   "index": "doc_id 直查（backfill_phase5_gaps.py 回补）"
  },
- "corpus_documents": 2028,
+ "corpus_documents": 2031,
  "method_counts": {
   "doc_id尾段": 27,
-  "source_sha256": 64,
+  "source_sha256": 67,
   "source_url": 1,
   "无台账记录": 1936
  },
- "ledger_hit": 92,
+ "ledger_hit": 95,
  "ledger_gap": 1936,
  "ledger_gap_by_level": {
   "办事指南/流程文件": 70,
@@ -18293,6 +18293,33 @@
    "ledger_file": "flk_940caf72d81a_20181229",
    "corpus_sha256": "da84f426160244c51e0ff3e0f42d5045170939b369d52cd55fb6f341ad03b8f3",
    "corpus_url": "https://flk.npc.gov.cn/detail2.html?bbbs=ff8080816f135f46016f212ea20a17f8",
+   "corpus_evidence": null
+  },
+  {
+   "doc_id": "ypfl-2015",
+   "level": "法律",
+   "method": "source_sha256",
+   "ledger_file": "flk_e8737680fab6_20150424",
+   "corpus_sha256": "a701aaaa1d68b7ba02d25dad3992be78bd22f5f3e3cc0be598d3ff35e6b6af6c",
+   "corpus_url": "https://flk.npc.gov.cn/detail2.html?bbbs=2c909fdd678bf17901678bf7d26b0825",
+   "corpus_evidence": null
+  },
+  {
+   "doc_id": "ypstl-2024",
+   "level": "行政法规",
+   "method": "source_sha256",
+   "ledger_file": "flk_be36947e4530_20241206",
+   "corpus_sha256": "efaeda80e04601721f5746bb4a126895c0a7b71bd6fa8cd159dc14daffce6ed1",
+   "corpus_url": "https://flk.npc.gov.cn/detail2.html?bbbs=ff8081819c230ff2019c2d0fcea9644a",
+   "corpus_evidence": null
+  },
+  {
+   "doc_id": "ypsd-2024",
+   "level": "行政法规",
+   "method": "source_sha256",
+   "ledger_file": "flk_11c2464fb7df_20241206",
+   "corpus_sha256": "cd6f0121afb2a73305350a6c31cfe2e171d7e29ae78b5923037dfc69de515ace",
+   "corpus_url": "https://flk.npc.gov.cn/detail2.html?bbbs=fa41bb10583c44488b6f4bbe75f4f179",
    "corpus_evidence": null
   }
  ]

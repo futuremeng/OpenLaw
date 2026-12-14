@@ -5,18 +5,18 @@
   "file": "checks/fault-family-mapping.json",
   "version": "1"
  },
- "rows_total": 1762,
+ "rows_total": 1784,
  "rows_by_route": {
-  "external": 1066,
+  "external": 1086,
   "internal": 224,
-  "doc": 460,
+  "doc": 462,
   "ledger": 12
  },
  "counts_by_family": {
   "(未映射)": 5,
   "numbering": 315,
-  "outdated": 147,
-  "reference": 1294,
+  "outdated": 149,
+  "reference": 1314,
   "wording": 1
  },
  "counts_by_kind": {
@@ -25,16 +25,16 @@
   "S-007": 1,
   "S-009": 1,
   "S-010": 1,
-  "danglingRef": 1293,
+  "danglingRef": 1313,
   "designationGap": 1,
   "draftStatus": 146,
   "duplicateDesignation": 314,
-  "expired": 1,
+  "expired": 3,
   "missingWord": 1,
   "wrongReference": 1
  },
  "counts_by_basis": {
-  "mechanical": 1224,
+  "mechanical": 1246,
   "proved": 537,
   "reading": 1
  },
@@ -42,8 +42,8 @@
   "(未映射)×mechanical": 5,
   "numbering×mechanical": 2,
   "numbering×proved": 313,
-  "outdated×mechanical": 147,
-  "reference×mechanical": 1070,
+  "outdated×mechanical": 149,
+  "reference×mechanical": 1090,
   "reference×proved": 224,
   "wording×reading": 1
  },
@@ -51,11 +51,11 @@
   "DRAFT": 145,
   "DUP": 313,
   "ERR": 12,
-  "EXPIRED": 1,
+  "EXPIRED": 3,
   "GAP": 1,
   "S001": 16,
   "S002": 217,
-  "S004": 1057
+  "S004": 1077
  },
  "ledger": {
   "mapped": [
@@ -79,11 +79,11 @@
   "seed": 97,
   "per_stratum": 100,
   "strata_sizes": {
-   "('reference', 'mechanical')": 1070,
+   "('reference', 'mechanical')": 1090,
    "('reference', 'proved')": 224,
    "('numbering', 'proved')": 313,
    "('numbering', 'mechanical')": 2,
-   "('outdated', 'mechanical')": 147,
+   "('outdated', 'mechanical')": 149,
    "('wording', 'reading')": 1
   },
   "checked": 403,

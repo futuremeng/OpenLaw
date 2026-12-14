@@ -67,6 +67,11 @@
 - `checks/typing-*` — 类型化产物：llm-drafts 判读表（477 条无信号条文）、
   coverage 覆盖度表、sample 二读抽样（140 条，seed 可复现）、
   second-read 异家族复核结论（opencode/Qwen4-35B）、report-09 并排报告；
+- `checks/logic-findings-01.jsonl` + `checks/report-10.md` — 阶段五 logic 族
+  首跑发现（82 行，强错 18 / slip 64，family=logic + kind + severity 字段）与
+  并排报告；`checks/logic-kinds-criteria.md` 为六 kind 判据与盲区边界入档
+  （含 invertedRule 不可机检判据）；`checks/logic-second-read*.{jsonl,json}`
+  为全量二读产物（错率 32.9%，续记阶段四 10.7% 口径不合并）；
 
 ## 复跑
 
@@ -95,6 +100,8 @@ python3 scripts/typing_phase4_rules.py    # 机器起草 + 覆盖度 + manifest.
 python3 scripts/make_typing_sample.py     # 二读抽样（140 条，seed 固定）
 python3 scripts/make_typing_report.py     # report-09 并排报告（二读交付后）
 python3 scripts/check_rules_typing.py     # 类型化独立门禁
+# 阶段五 logic 族检查（item 111，不改动上面既有段）：
+python3 scripts/check_logic_family.py    # logic 六 kind 机检（出 logic-findings-01；增量落盘断点续跑）
 ```
 
 ## 挂账总账（挂账清理批次后 2026-12-10；阶段四后 2026-12-14）

@@ -12,8 +12,9 @@
 
 ```sh
 python3 scripts/build_standards_outputs.py     # formalisation.json + results/*
-python3 scripts/test_recall_seeded.py          # 埋错召回率 + 负控制
-python3 scripts/check_drug_corpus.py           # 门禁（含第七段对齐校验 + 第八段 figureSlip 两检）
+python3 scripts/check_logic_family.py          # 阶段五 logic 族六 kind 机检（→ checks/logic-findings-01.jsonl）
+python3 scripts/test_recall_seeded.py          # 埋错召回率 + 负控制（含阶段五 seed-L1…L4）
+python3 scripts/check_drug_corpus.py           # 门禁（含第七段对齐校验 + 第八段 figureSlip 两检 + 第九段修法历史 + 第十段 logic 合法性）
 # 取源对账（阶段五后含语料留证分档；回补脚本幂等）：
 OPENLAW_DATA=/path/to/OpenLawData python3 scripts/backfill_phase5_gaps.py
 OPENLAW_DATA=/path/to/OpenLawData python3 scripts/reconcile_sources.py
@@ -48,8 +49,8 @@ OPENLAW_DATA=/path/to/OpenLawData python3 scripts/reconcile_sources.py
 | S-008 并称省写法名 | wording / missingWord | **reading** | 缺词义仍清晰，人工复读发现（reading 永不 proved 的活例） |
 
 标准 kind 未用到的：refToInactive（悬空目标均为「编号错位/缺采」非「废止迁移」话术）、
-wrongWord/extraWord/punctuation、logic 族全部（contradiction 等未开检——见缺口）、
-staleName/heldUnconstitutional。
+wrongWord/extraWord/punctuation、staleName/heldUnconstitutional。
+（logic 族六 kind 已于阶段五 item 111 开检，见下文缺口 ③ 销项。)
 
 ### family×basis 计数（results/summary.json 同源）
 
@@ -61,7 +62,7 @@ staleName/heldUnconstitutional。
 | numbering × mechanical | 2 | designationGap 1（条例 2002 差额）+ 台账 S-003 行 |
 | outdated × mechanical | 147 | 草案状态 145 + expired 1（条例 2002 被替代）+ 台账 1 行 |
 | wording × reading | 1 | 台账 S-008 行 |
-| logic × any | 0 | 未开检（缺口 ③） |
+| logic × any | 0 | results/faults.jsonl 未入行；阶段五首跑发现在 `checks/logic-findings-01.jsonl`（82 行，basis 全 mechanical），并入 faults 待下批生成器批次 |
 | （未映射）× mechanical | 5 | 未映射台账行 |
 
 ## 二、未映射（单列）
@@ -78,7 +79,7 @@ staleName/heldUnconstitutional。
 登记，留台账与 CORRECTIONS。未映射行在 faults.jsonl 中 family 留空、门禁按
 映射表 unmapped 名单放行。
 
-## 三、缺口（阶段五 item 110 处置后；①②④ 已处置，③⑤⑥ 如实保留）
+## 三、缺口（阶段五三批统一合入后；①②④ 已处置（110），③ 已开检销项（111），⑤ 如实保留，⑥ 底座已建（112）、剩余待圈挂账）
 
 1. ~~**取源对账缺口**（第 7 条）~~ **已处置（阶段五，C-014 / report-10 第一二节）**：
    原 1,936 件无台账逐件留证——处置后分档：台账三法命中 92 件（含部门规章
@@ -95,9 +96,14 @@ staleName/heldUnconstitutional。
    raw 与目标自洽但义项非原指的语义错引（需 rules 层，与 ③ 同待开检）；
    人工抽样口径：每批次分层随机 100 处复读「语境 ↔ 目标条号义项」，首轮
    100/100 right（`checks/figureslip-sample.csv`，seed=110）。
-3. **logic 族未开检**（如实保留）：contradiction/gap/circular 等需规则语义
-   形式化（罚则倍数、兜底口径、期限计算），当前 levels 只到 structure+references；
-   figureSlip 纯语义盲区与之同路。
+3. ~~**logic 族未开检**~~ **已开检销项（阶段五，item 111 / report-10）**：四优先 kind
+   （circular/contradiction/conflictingDefinition/gap）+ impossibleRule 机检子集
+   已落 `scripts/check_logic_family.py`，首跑 82 发现按强错/slip 分级出
+   `checks/report-10.md`（强错 18 / slip 64），二读错率 32.9%（续记
+   阶段四 10.7% 口径，不合并）；判据与盲区边界入档
+   `checks/logic-kinds-criteria.md`。残留：contradiction/impossibleRule
+   两通道语义盲区（主语归属/表格并段）精度 0 并排在案，invertedRule
+   不可机检判据已入档，均待 rules 层语义形式化后重跑。
 4. ~~**条例 2002 条数差额**~~ **已销项（阶段五，report-10 第三节 / C-014）**：
    语料 80 条 vs flk 官方 2019 合文本 80 条逐条核对全绿；2002 原文实测 86 条
    （xzfg 历史版本，旧挂账「84 条」勘正），差额 6 条 = 2016 一次修订删去
@@ -106,9 +112,12 @@ staleName/heldUnconstitutional。
 5. **公示稿 272 件未入 DRAFT 登记**（如实保留）：浙江炮制规范公示批
    （validity=公示稿）按批次口径管理，未套草案状态标记——如按 S-006 口径
    扩登记，改生成器过滤集即可。
-6. **predictive power 未做**（第 5 条第三法，如实保留）：需 global-law 式
-   「每修法一提交」历史底座，本仓 git 历史刚起步，暂以 CORRECTIONS 双版本
-   并排代偿。
+6. ~~**predictive power 未做**~~ **底座已建（阶段五，item 112 / C-015 /
+   `docs/predictive-power.md`）**：global-law 式「每修法一提交」历史底座
+   落地（documents 版次链 + formalisation history 节，门禁第九段验恒等），
+   复算样板三流转跑通（实施条例 10 年命中 0.1304 实信号）。**剩余待圈
+   范围挂账**（ypfl 1984/2001/2013 本文、ypstl 2002/2016 本、部门规章
+   修改决定 flk 无档）。
 
 **阶段五顺带销项**：条例 23 处法名裸引归属改指 tz-ydc-222 转载版——核实
 已执行（C-014：23/23 resolved 且 raw 照录，C-010 归属定案/C-013 核验成立）；

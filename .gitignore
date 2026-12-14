@@ -44,3 +44,4 @@ desktop/data/
 # Python 字节码缓存（scripts/ 复跑产物，不入库）
 __pycache__/
 *.pyc
+corpus/drug-reg-lean/checks/logic-check-checkpoint.json

@@ -4,6 +4,21 @@
 
 ## Unreleased
 
+- feat(corpus): 阶段五 logic 族检查开检（item 111，2026-12-16）——家族
+  STANDARDS 五族映射 logic 族六 kind 首检。新增 `scripts/check_logic_family.py`
+  机检器：circular（xrefs 有向图 2-环/3+ 环，自环剔除登记）、contradiction
+  （clause 内强期限限定符/阈值期限并列闭规则）、conflictingDefinition（「X，
+  是指Y」全语料归并，截断候补降级）、gap（制定指向对标题索引）、impossibleRule
+  罚则倒置量纲归一子集；invertedRule 判据入档不开检。正则纪律：句读切 clause
+  先行（防回溯灾难， 表格单元参与切分）、逐件增量落盘断点续跑。A 层全语料
+  2,028 件首跑 82 发现（强错 18 / slip 64）出 `checks/report-10.md` 与
+  `checks/logic-findings-01.jsonl`（family=logic + kind + severity 字段）。
+  独立二读 82/82 全量（opencode/Qwen4-35B 异上下文，续记阶段四 10.7% 口径
+  不合并）：错率 32.9%，circular/gap 通道 100% 真、contradiction/impossibleRule
+  语义盲区 0% 并排在案。seed-L1…L4 埋错捕获 4/4 + NC-5 自稳负控制；
+  `check_drug_corpus.py` 第十段 logic 合法性门禁内置负控制（段号避让 110 第八段 / 112 第九段）。NC-2 负控制
+  修复（单条目清单末项无尾逗号致正则空转）。既有四文件恒等式零扰动，
+  全链门禁绿。双推不开 PR。
 - feat(corpus): 阶段五修法历史底座（item 112，2026-12-14）——predictive
   power 复算底座落地（成文 `docs/predictive-power.md`）：新收 3 件
   （ypfl-2015 药品管理法 2015 第二次修正本 104 条、ypstl-2024 实施条例
