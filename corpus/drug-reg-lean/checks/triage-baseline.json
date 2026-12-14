@@ -49,24 +49,24 @@
   },
   "lean_faults": {
     "E001": 23,
-    "S001": 107,
-    "S002": 23
+    "S001": 1359,
+    "S002": 776
   },
   "lean_pending": {
     "S002": 9,
-    "S004": 360
+    "S004": 903
   },
   "lean_refs": {
-    "internal": 3562,
-    "external": 369,
-    "total": 3931
+    "internal": 6236,
+    "external": 912,
+    "total": 7148
   },
-  "lean_pending_index_entries": 200,
+  "lean_pending_index_entries": 441,
   "lean_build": {
     "generator": "scripts/gen_lean_corpus.py",
     "generator_version": "1",
     "toolchain": "leanprover/lean4:v4.36.0",
-    "shards": 469,
+    "shards": 706,
     "theorems_per_shard": 3,
     "theorem_names": [
       "danglingInternal",
@@ -74,12 +74,19 @@
       "designationsUnique"
     ],
     "gate": "scripts/check_drug_lean.py",
-    "shards_prev": {
-      "value": 72,
-      "as_of": "阶段三冻结",
-      "superseded_by": "C-008"
-    },
-    "revision": "C-008（2026-12-10 阶段二挂账清理批次：469 件语料重算，新旧并排见 *_prev 节）"
+    "shards_prev": [
+      {
+        "value": 72,
+        "as_of": "阶段三冻结",
+        "superseded_by": "C-008"
+      },
+      {
+        "value": 469,
+        "as_of": "2026-12-10（C-008 挂账清理批次后基线）",
+        "superseded_by": "C-009"
+      }
+    ],
+    "revision": "C-009（2026-12-14 阶段四 item 88 补量批次：706 件语料重算，新旧并排见 *_prev 轮次数组）"
   },
   "disposals_stage2": [
     "E001",
@@ -109,34 +116,74 @@
     "S007": "压缩包未展开，按需展开",
     "S008": "并称校对建议，句法已可解析（无故障），文本校对兜底"
   },
-  "lean_faults_prev": {
-    "value": {
-      "E001": 23,
-      "S001": 24
+  "lean_faults_prev": [
+    {
+      "value": {
+        "E001": 23,
+        "S001": 24
+      },
+      "as_of": "阶段三冻结（triage-baseline 创建）",
+      "superseded_by": "阶段二挂账清理批次（C-008）"
     },
-    "as_of": "阶段三冻结（triage-baseline 创建）",
-    "superseded_by": "阶段二挂账清理批次（C-008）"
-  },
-  "lean_pending_prev": {
-    "value": {
-      "S002": 7,
-      "S004": 191
+    {
+      "value": {
+        "E001": 23,
+        "S001": 107,
+        "S002": 23
+      },
+      "as_of": "2026-12-10（C-008 挂账清理批次后基线）",
+      "superseded_by": "C-009"
+    }
+  ],
+  "lean_pending_prev": [
+    {
+      "value": {
+        "S002": 7,
+        "S004": 191
+      },
+      "as_of": "阶段三冻结（triage-baseline 创建）",
+      "superseded_by": "阶段二挂账清理批次（C-008）"
     },
-    "as_of": "阶段三冻结（triage-baseline 创建）",
-    "superseded_by": "阶段二挂账清理批次（C-008）"
-  },
-  "lean_refs_prev": {
-    "value": {
-      "internal": 657,
-      "external": 198,
-      "total": 855
+    {
+      "value": {
+        "S002": 9,
+        "S004": 360
+      },
+      "as_of": "2026-12-10（C-008 挂账清理批次后基线）",
+      "superseded_by": "C-009"
+    }
+  ],
+  "lean_refs_prev": [
+    {
+      "value": {
+        "internal": 657,
+        "external": 198,
+        "total": 855
+      },
+      "as_of": "阶段三冻结",
+      "superseded_by": "C-008"
     },
-    "as_of": "阶段三冻结",
-    "superseded_by": "C-008"
-  },
-  "lean_pending_index_entries_prev": {
-    "value": 154,
-    "as_of": "阶段三冻结",
-    "superseded_by": "C-008"
-  }
+    {
+      "value": {
+        "internal": 3562,
+        "external": 369,
+        "total": 3931
+      },
+      "as_of": "2026-12-10（C-008 挂账清理批次后基线）",
+      "superseded_by": "C-009"
+    }
+  ],
+  "lean_pending_index_entries_prev": [
+    {
+      "value": 154,
+      "as_of": "阶段三冻结",
+      "superseded_by": "C-008"
+    },
+    {
+      "value": 200,
+      "as_of": "2026-12-10（C-008 挂账清理批次后基线）",
+      "superseded_by": "C-009"
+    }
+  ],
+  "revision_note": "C-009：*_prev 由单对象改为轮次数组，历史轮次不覆盖（C-008 及更早原样保留）"
 }

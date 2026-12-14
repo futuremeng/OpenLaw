@@ -10,6 +10,12 @@ ALLOWED_XREF_STATUS = {
     'intra-resolved', 'intra-dangling', 'resolved', 'resolved-alias',
     'external', 'external-named', 'unresolved-thislaw',
 }
+# 阶段四（item 88 ②）：程序性文件新档「办事指南/流程文件」入允许集合——
+# 档位扩展必须同步这里，新增 level 先改本集合再入库。
+ALLOWED_DOC_LEVELS = {
+    '法律', '行政法规', '部门规章', '指导原则', '直属单位文件',
+    '省级文件', '办事指南/流程文件',
+}
 REQUIRED_DOC_FIELDS = [
     'doc_id', 'title', 'level', 'issuer', 'publish_date', 'effective_date',
     'validity', 'source_url', 'retrieved_at', 'retrieval', 'full_text_sha256',
@@ -55,6 +61,8 @@ def main():
         if d['doc_id'] in doc_ids:
             err('doc_id 重复：%s' % d['doc_id'])
         doc_ids.add(d['doc_id'])
+        if d['level'] not in ALLOWED_DOC_LEVELS:
+            err('%s 未知 level：%s（档位扩展须同步 ALLOWED_DOC_LEVELS）' % (d['doc_id'], d['level']))
         if len(d['full_text']) != d['text_chars']:
             err('%s text_chars 不符' % d['doc_id'])
         h = sha256_bytes(d['full_text'].encode('utf-8'))
@@ -114,7 +122,8 @@ def main():
 
     # 5. 检查文件在位（阶段二：report-02 与 CORRECTIONS 公开修正台账）
     for f in ['checks/errors-01.jsonl', 'checks/report-01.md',
-              'checks/report-02.md', 'checks/report-03.md', 'checks/report-04.md', 'checks/report-05.md', 'checks/report-06.md', 'CORRECTIONS.md']:
+              'checks/report-02.md', 'checks/report-03.md', 'checks/report-04.md', 'checks/report-05.md', 'checks/report-06.md',
+              'checks/report-07.md', 'CORRECTIONS.md']:
         if not os.path.exists(os.path.join(C, f)):
             err('%s 缺失' % f)
     # 阶段二 ①d：炮制品种批完整性（批内序号连续、件数与批次相符）

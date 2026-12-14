@@ -675,6 +675,42 @@ if os.path.isdir(U3):
             'source_sha256': None, 'note': None, '_text': body,
         })
 
+# ================= 4e. item 88 阶段四：31 省补量 + 直属缺口 + 办事流程级 =================
+# 主人 2026-12-14 拍板两步：①全国各省覆盖（甘肃补采 + 每省扩量 ≥10 或全量 + 直属缺口）
+# ②办事流程级扩展（受理指南/服务指南/抽检公告等程序性文件，level 新档「办事指南/流程文件」）。
+# 工件：/tmp/drug3/batch/prov88.json（26 省 curl 实采 + 甘津疆川 neo 通道，parse88.py 解析）
+#       /tmp/drug3/batch/neo88.json（3 区域分中心 + 11 家直属单位，含药学会 2 件）
+P4 = '/tmp/drug3/batch'
+FETCH_DATE4 = '2026-12-14'
+P4_NOTE_MAP = {}   # doc_id → note 累积（日期推定说明等）
+if os.path.exists(os.path.join(P4, 'prov88.json')):
+    for e in json.load(open(os.path.join(P4, 'prov88.json'), encoding='utf-8')):
+        doc_id = 'sj-%s-%02d' % (e['doc_code'], e['n'])
+        note = []
+        if e.get('date_note'): note.append(e['date_note'])
+        prov.append({
+            'doc_id': doc_id, 'title': e['title'], 'doc_no': None,
+            'level': e['level'], 'issuer': e['issuer'],
+            'publish_date': e['date'], 'effective_date': None, 'expire_date': None,
+            'validity': e['validity'],
+            'source_url': e['url'], 'retrieved_at': FETCH_DATE4,
+            'retrieval': e['retrieval'], 'source_sha256': e.get('sha256'),
+            'note': '；'.join(note) or None, '_text': e['text'],
+        })
+if os.path.exists(os.path.join(P4, 'neo88.json')):
+    for e in json.load(open(os.path.join(P4, 'neo88.json'), encoding='utf-8')):
+        note = []
+        if e.get('date_note'): note.append(e['date_note'])
+        prov.append({
+            'doc_id': e['doc_id'], 'title': e['title'], 'doc_no': None,
+            'level': e['level'], 'issuer': e['issuer'],
+            'publish_date': e['date'], 'effective_date': None, 'expire_date': None,
+            'validity': e['validity'], 'version_chain': e.get('version_chain'),
+            'source_url': e['url'], 'retrieved_at': FETCH_DATE4,
+            'retrieval': e['retrieval'], 'source_sha256': e.get('sha256'),
+            'note': '；'.join(note) or None, '_text': e['text'],
+        })
+
 # ================= 组装 =================
 os.makedirs(os.path.join(OUT, 'checks'), exist_ok=True)
 docs = laws + rules + cde + prov + pzhz
@@ -1013,6 +1049,8 @@ manifest = {
         'nmpa': 'NMPA 官网规章栏目 + samr 外链（部门规章，经 OpenLaw nbmgzh 通道）',
         'cde': 'https://www.cde.org.cn 指导原则专栏（阶段二 ①c：2 件扫描版经 mineru OCR，dual3090 解析）',
         'provincial': '江苏 da.jiangsu.gov.cn / 广东 mpa.gd.gov.cn / 山东 mpa.shandong.gov.cn / 四川 yjj.sc.gov.cn / 浙江 mpa.zj.gov.cn（阶段二 ①d：浙江炮制 272 品种 docx 展开）',
+        'provincial_phase4': '阶段四（item 88）：29 省局官网（curl 实采为主；甘肃 yjj.gansu.gov.cn 412 / 天津 scjg.tj.gov.cn JS 清单 / 新疆 mpa.xinjiang.gov.cn 403 / 四川 yjj.sc.gov.cn 清单 403 走 BrowserOS neo 渲染）+ 中国药学会 cpa.org.cn（curl）',
+        'zhishu_phase4': '阶段四（item 88）：NMPA 官网直属单位栏（BrowserOS neo 渲染，www.nmpa.gov.cn 412 反爬）+ 中国药学会官网；无独立发文栏目/检索无果的 4 家记「无公开发文」（checks/report-07.md）',
     },
     'counts': {
         'documents': len(docs),
@@ -1022,6 +1060,7 @@ manifest = {
         'article_docs': sum(1 for d in docs if d['level'] in ('法律','行政法规','部门规章')),
         'guideline_docs': sum(1 for d in docs if d['level']=='指导原则'),
         'provincial_docs': sum(1 for d in docs if d['level']=='省级文件'),
+        'procedure_docs': sum(1 for d in docs if d['level']=='办事指南/流程文件'),
     },
     'files': files,
     'numbering': {
@@ -1029,6 +1068,12 @@ manifest = {
         'paragraph': '款无编号，p_index 为位置序号（1 起）',
         'item': '项/目按原文标记（（一）/1.），item_index 为出现序号',
         'section': '指导原则与省级文件无条结构，按 一、二、… 节切分（art_id 后缀 S；炮制品种另按【】标题切节）',
+    },
+    'phase4': {
+        'provinces': '阶段四（item 88 ①）：31 省覆盖收口——甘肃 10 件补采（唯一零覆盖省）；26 省扩量（每省 ≥10 件或该省该类全量）；甘/津/疆/川走 BrowserOS neo 反爬通道；浙江 276 件不重复采',
+        'zhishu': '阶段四（item 88 ①）：直属缺口处置——京津冀/华中/西南 3 分中心 + 受理/机关服务/研修/执业药师/健康传媒/南方所/器械大湾区/药学会 入库；信息/新闻宣传/特药/国际交流 4 家记「无公开发文」（checks/report-07.md 台账）',
+        'procedure': '阶段四（item 88 ②）：程序性文件新档「办事指南/流程文件」入库（受理指南/服务指南/办事流程/抽检公告等），check_drug_corpus 允许集合同步',
+        'scope_note': 'Lean 只保证参照图自洽，不保证抽取忠实；忠实性由 provenance 台账承担',
     },
     'phase2': {
         'attrib': '阶段二 ①a：26 处悬空引用经回溯归属（backscan，回看 220 字内最近法名/序号自指）全部处置',
@@ -1046,5 +1091,7 @@ print('documents:', len(docs), '| articles:', len(all_articles), '| xrefs:', len
 print('levels:', levels)
 low = [(d['doc_id'], d['title'][:30], d['article_count'], d['text_chars']) for d in docs if d['level'] in ('法律','行政法规','部门规章') and (d['article_count'] or 0) < 15]
 for x in low: print('LOW-ARTICLE:', x)
+p4_levels = {d['level'] for d in docs if d.get('retrieved_at') == FETCH_DATE4}
+print('phase4 levels:', sorted(p4_levels))
 partial = [d['doc_id'] for d in docs if d.get('note')]
 print('noted:', partial)

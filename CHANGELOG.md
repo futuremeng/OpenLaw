@@ -4,6 +4,17 @@
 
 ## Unreleased
 
+- feat(corpus): 药监法规补量阶段四——item 88 两步（2026-12-14）——
+  ① 31 省覆盖收口：甘肃 10 件补采（唯一零覆盖省）+ 26 省扩量每省 ≥10 件
+  （甘/津/疆/川 4 省清单反爬走 BrowserOS neo）+ 直属缺口 24 家逐项处置
+  （三分中心 + 8 家单位新收 12 件，4 家记「无公开发文」）；② 办事流程级
+  扩展：程序性文件新 level 档「办事指南/流程文件」70 件入库，
+  check_drug_corpus 新增 ALLOWED_DOC_LEVELS 允许集合。语料 469→706 件 /
+  9,831 条 / 7,148 xrefs；回归门基线重算（*_prev 改轮次数组，历史不覆盖，
+  见 CORRECTIONS C-009 与 triage-baseline.json）；新增 checks/report-07.md
+  台账（门禁第 5 段）；Lean 706 分片 × 3 定理全证；挂账 46 处如实。
+  分支 phase2-supplement-volume，main 不动。
+
 - docs(corpus): 药监法规 Lean 化·阶段三 3-3 精度重验过关（2026-12-11）——
   `checks/sampling-report-3-3-reverify.json`：操作者修完五族后异上下文重验，
   同 seed 同分层换批重抽 129 条，两轴精度 **100% ≥ 95% 过关**（raw 照录轴
