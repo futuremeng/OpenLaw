@@ -50,10 +50,15 @@ def main():
     for l in open(os.path.join(C, 'documents.jsonl'), encoding='utf-8'):
         d = json.loads(l)
         docs[d['doc_id']] = d
+    PHASE5_VERSION_DOCS = ('ypfl-2015', 'ypstl-2024', 'ypsd-2024')
     a_docs = {k for k, d in docs.items()
-              if d['level'] in ('法律', '行政法规', '部门规章')}
+              if d['level'] in ('法律', '行政法规', '部门规章')
+              and k not in PHASE5_VERSION_DOCS}
+    # 阶段五（item 112）：修法历史新版本文档不入 A 层类型化圈定——它们是
+    # 历史版本而非新立法；既有四件版本文档（ypfl-2019 等）本就在 89 件内，
+    # 只排除本批新入库的三件。
     if len(a_docs) != 89:
-        err('A 层应为 89 件（item 94 扩量后），实为 %d' % len(a_docs))
+        err('A 层应为 89 件（item 94 扩量后，阶段五版本文档另册），实为 %d' % len(a_docs))
 
     arts = {}
     for l in open(os.path.join(C, 'articles.jsonl'), encoding='utf-8'):

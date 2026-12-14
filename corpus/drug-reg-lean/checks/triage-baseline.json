@@ -53,19 +53,19 @@
  },
  "lean_pending": {
   "S002": 9,
-  "S004": 1057
+  "S004": 1077
  },
  "lean_refs": {
-  "internal": 6457,
-  "external": 1066,
-  "total": 7523
+  "internal": 6495,
+  "external": 1086,
+  "total": 7581
  },
- "lean_pending_index_entries": 342,
+ "lean_pending_index_entries": 359,
  "lean_build": {
   "generator": "scripts/gen_lean_corpus.py",
   "generator_version": "1",
   "toolchain": "leanprover/lean4:v4.36.0",
-  "shards": 2028,
+  "shards": 2031,
   "theorems_per_shard": 3,
   "theorem_names": [
    "danglingInternal",
@@ -93,9 +93,14 @@
     "value": 1971,
     "as_of": "2026-12-14（C-010 分中心全量批次后基线）",
     "superseded_by": "C-012"
+   },
+   {
+    "value": 2028,
+    "as_of": "2026-12-14（C-013 后基线）",
+    "superseded_by": "C-014"
    }
   ],
-  "revision": "C-012（2026-12-14 item 94 待采补采批：2,028 件语料重算；待采 2,784→1,057 处为 57 法补采闭合 + 20 法语料内同名闭合，剩余 169 法如实挂账）"
+  "revision": "C-014（2026-12-14 item 112 修法历史底座：3 件新语料 2,031 分片；版本文档 xrefs 展开新增待采 20 处 342→359；faults 恒等 224）"
  },
  "disposals_stage2": [
   "E001",
@@ -167,6 +172,14 @@
    },
    "as_of": "2026-12-14（C-011 归属修正批后基线）",
    "superseded_by": "C-012"
+  },
+  {
+   "value": {
+    "S001": 16,
+    "S002": 208
+   },
+   "as_of": "2026-12-14（C-013 小挂账销项批后基线）",
+   "superseded_by": "C-014"
   }
  ],
  "lean_pending_prev": [
@@ -209,6 +222,14 @@
    },
    "as_of": "2026-12-14（C-011 归属修正批后基线）",
    "superseded_by": "C-012"
+  },
+  {
+   "value": {
+    "S002": 9,
+    "S004": 1057
+   },
+   "as_of": "2026-12-14（C-013 小挂账销项批后基线）",
+   "superseded_by": "C-014"
   }
  ],
  "lean_refs_prev": [
@@ -256,6 +277,15 @@
    },
    "as_of": "2026-12-14（C-011 归属修正批后基线）",
    "superseded_by": "C-012"
+  },
+  {
+   "value": {
+    "internal": 6457,
+    "external": 1066,
+    "total": 7523
+   },
+   "as_of": "2026-12-14（C-013 小挂账销项批后基线）",
+   "superseded_by": "C-014"
   }
  ],
  "lean_pending_index_entries_prev": [
@@ -283,7 +313,12 @@
    "value": 621,
    "as_of": "2026-12-14（C-011 归属修正批后基线）",
    "superseded_by": "C-012"
+  },
+  {
+   "value": 342,
+   "as_of": "2026-12-14（C-013 小挂账销项批后基线）",
+   "superseded_by": "C-014"
   }
  ],
- "revision_note": "C-012 待采补采批（collect_item94_laws.py）：待采面 246 法 → 补采 57 法（flk 官方 docx 通道）+ 语料内同名闭合 20 法；S002 192→208 为闭合后悬空默认标签族重分档；待采索引 621→342；shards 1971→2028。挂账 169 法（部门规章/短形无专名/官网未达）如实记台账。"
+ "revision_note": "C-012 待采补采批（collect_item94_laws.py）：待采面 246 法 → 补采 57 法（flk 官方 docx 通道）+ 语料内同名闭合 20 法；S002 192→208 为闭合后悬空默认标签族重分档；待采索引 621→342；shards 1971→2028。挂账 169 法（部门规章/短形无专名/官网未达）如实记台账。 C-014 修法历史底座（build_law_history.py / predictive_power.py）：ypfl-2015、ypstl-2024、ypsd-2024 入库；待采面 +20 处为历史版本文档 20 处语料外 named 目标（地震监测/互联网上网服务/收养登记等条例办法，flk 无档如实挂账）。"
 }
