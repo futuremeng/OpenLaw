@@ -84,9 +84,12 @@ def find_module(lean_dir, need_internal_faults=False, need_external_index=False)
         src = open(os.path.join(d, f), encoding='utf-8').read()
         m = re.search(r'def internalFaultsDeclared : List Fault := \[(.+?)\]', src)
         e = re.search(r'def externalIndexDeclared : List PendingEntry := \[(.+?)\]', src)
-        if need_internal_faults and m:
+        # 阶段五（item 110）修：声明清单必须非空才可选——item 94 新增 Bcfl 码系
+        # 分片按字母序在前且待采索引为空，旧逻辑选中后 drop_entry 正则无可改，
+        # 负控制变恒绿失效（NC-2 实测捕获）。
+        if need_internal_faults and m and m.group(1).strip():
             return os.path.join(d, f), 'internal', m
-        if need_external_index and e:
+        if need_external_index and e and e.group(1).strip():
             return os.path.join(d, f), 'external', e
     return None, None, None
 
@@ -207,12 +210,14 @@ def main():
                     results.append((nc_id, 'negative', None, '找不到含声明清单的模块'))
                     continue
                 src = open(fp, encoding='utf-8').read()
+                # 阶段五（item 110）修：删除单条后列表可空（无尾逗号），
+                # 旧正则强制要求 `},` 在单条模块上无可改 → 负控制恒绿失效。
                 if mutate == 'drop_fault':
-                    src = re.sub(r'\{ source := [^\n]*?\},\s*', '', src, count=1)
+                    src = re.sub(r'\{ source := [^\n]*?\},?[ \t]*', '', src, count=1)
                 elif mutate == 'corrupt_tag':
                     src = re.sub(r'tag := "[A-Z0-9]+"', 'tag := "X999"', src, count=1)
                 else:  # drop_entry
-                    src = re.sub(r'\{ title := [^\n]*?\},\s*', '', src, count=1)
+                    src = re.sub(r'\{ title := [^\n]*?\},?[ \t]*', '', src, count=1)
                 rel = os.path.relpath(fp, lean_src_dir)
                 # 改的是 tmp 里的副本：按同相对路径覆盖
                 tmp_fp = os.path.join(tmp, 'lean', 'DrugReg', os.path.basename(fp))
