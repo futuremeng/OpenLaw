@@ -57,6 +57,14 @@
   × 台账，缺口如实列出）；
 - `results/faults.{csv,jsonl}` + `summary.json` + `checked-sample.csv` — STANDARDS §4/§5
   统一产出（故障登记 / family×basis 计数 / 分层抽样核对单）。
+- `rules.jsonl` — 阶段四规则类型化（item 95）：A 层 35 件逐条 1:1 四类
+  规则层（rule_id / type / 来源 art_id / 原文片段 / 起草依据；义务/许可/
+  定义/罚则 + 如实登记的非规则）；既有四文件语义零改动，恒等式走
+  manifest.phase4_typing 新增段；范围声明：类型化是「起草+二读」的判断层，
+  不是 kernel 证明层；
+- `checks/typing-*` — 类型化产物：llm-drafts 判读表（477 条无信号条文）、
+  coverage 覆盖度表、sample 二读抽样（140 条，seed 可复现）、
+  second-read 异家族复核结论（opencode/Qwen4-35B）、report-09 并排报告；
 
 ## 复跑
 
@@ -76,6 +84,13 @@ OPENLAW_DATA=/path/to/OpenLawData python3 scripts/reconcile_sources.py  # 取源
 # item 94 挂账清零与待采闭环入口：
 python3 scripts/close_item94_xrefs.py   # item 94 归属修正批（干跑 --dry-run / 实跑）
 python3 scripts/collect_item94_laws.py  # item 94 待采补采批（flk 通道，按件数序）
+
+# 阶段四规则类型化（item 95，独立门禁脚本，不改动上面既有段）：
+python3 scripts/gen_typing_llm_drafts.py  # LLM 判读表（477 条无信号条文）
+python3 scripts/typing_phase4_rules.py    # 机器起草 + 覆盖度 + manifest.phase4_typing
+python3 scripts/make_typing_sample.py     # 二读抽样（140 条，seed 固定）
+python3 scripts/make_typing_report.py     # report-09 并排报告（二读交付后）
+python3 scripts/check_rules_typing.py     # 类型化独立门禁
 ```
 
 ## 挂账总账（挂账清理批次后 2026-12-10；阶段四后 2026-12-14）
