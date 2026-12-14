@@ -54,8 +54,10 @@ def articleRows : List ArticleRow := [{ artId := "sj-sd-15#S001", articleNo := "
 def ownTable : Array String := #["", "", ""]
 
 /-- 语料内被引文档的条序表（只嵌实际被引的文档——体积控制）。-/
+def table_Bcfl11 : Array String := #["第一条", "第二条", "第三条", "第四条", "第五条", "第六条", "第七条", "第八条", "第九条", "第十条", "第十一条", "第十二条", "第十三条", "第十四条", "第十五条", "第十六条", "第十七条", "第十八条", "第十九条", "第二十条", "第二十一条", "第二十二条", "第二十三条", "第二十四条", "第二十五条", "第二十六条", "第二十七条", "第二十八条", "第二十九条", "第三十条", "第三十一条", "第三十二条", "第三十三条", "第三十四条", "第三十五条", "第三十六条", "第三十七条", "第三十八条", "第三十九条", "第四十条", "第四十一条", "第四十二条", "第四十三条", "第四十四条", "第四十五条", "第四十六条", "第四十七条", "第四十八条", "第四十九条", "第五十条", "第五十一条", "第五十二条", "第五十三条", "第五十四条", "第五十五条", "第五十六条"]
 def table_Sjsd15 : Array String := #["", "", ""]
 def tableOf : String → Option (Array String)
+  | "bcfl-11" => some table_Bcfl11
   | "sj-sd-15" => some ownTable
   | _ => none
 
@@ -67,8 +69,8 @@ structure InternalRefCtor where
   targetPos : Option Nat
   origin : String
 
-/-- 语料内引用（target_doc 非空的全部 855 中之 0 处）。-/
-def internalRefs : List InternalRef := []
+/-- 语料内引用（target_doc 非空的全部 855 中之 1 处）。-/
+def internalRefs : List InternalRef := [{ sourceArt := "sj-sd-15#S003", sourceDoc := "sj-sd-15", targetDoc := "bcfl-11", targetNo := "第三十七条", targetPos := some 36, origin := "resolved-alias" }]
 
 /-- E001 闭规则：2002 条例按 2001 法编号行文，指向 2019 法的引用语义错位。-/
 def versionAligned (r : InternalRef) : Bool :=
@@ -123,8 +125,8 @@ def sameFaults (a b : List Fault) : Bool :=
 
 theorem danglingInternal : sameFaults internalFaultsComputed internalFaultsDeclared = true := by decide
 
-/-- 语料外参照（target_doc 为空的全部 1 处）。-/
-def externalRefs : List ExternalRef := [{ sourceArt := "sj-sd-15#S003", sourceDoc := "sj-sd-15", titleCanon := "中华人民共和国政府信息公开条例", targetNo := "第三十七条", origin := "external-named" }]
+/-- 语料外参照（target_doc 为空的全部 0 处）。-/
+def externalRefs : List ExternalRef := []
 
 def pendingTag (r : ExternalRef) : String :=
   if r.origin == "unresolved-thislaw" then "S002" else "S004"
@@ -144,7 +146,7 @@ def externalComputedAux : List ExternalRef → List PendingEntry → List Pendin
 
 def externalComputed : List PendingEntry := externalComputedAux externalRefs []
 
-def externalIndexDeclared : List PendingEntry := [{ title := "中华人民共和国政府信息公开条例", articleNo := "第三十七条", tag := "S004" }]
+def externalIndexDeclared : List PendingEntry := []
 
 def pendingEq (x y : PendingEntry) : Bool :=
   x.title == y.title && x.articleNo == y.articleNo && x.tag == y.tag

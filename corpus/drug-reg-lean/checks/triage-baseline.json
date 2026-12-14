@@ -49,23 +49,23 @@
  },
  "lean_faults": {
   "S001": 16,
-  "S002": 192
+  "S002": 208
  },
  "lean_pending": {
   "S002": 9,
-  "S004": 2784
+  "S004": 1057
  },
  "lean_refs": {
-  "internal": 4730,
-  "external": 2793,
+  "internal": 6457,
+  "external": 1066,
   "total": 7523
  },
- "lean_pending_index_entries": 621,
+ "lean_pending_index_entries": 342,
  "lean_build": {
   "generator": "scripts/gen_lean_corpus.py",
   "generator_version": "1",
   "toolchain": "leanprover/lean4:v4.36.0",
-  "shards": 1971,
+  "shards": 2028,
   "theorems_per_shard": 3,
   "theorem_names": [
    "danglingInternal",
@@ -88,9 +88,14 @@
     "value": 706,
     "as_of": "2026-12-14（C-009 阶段四 item 88 补量批次后基线）",
     "superseded_by": "C-010"
+   },
+   {
+    "value": 1971,
+    "as_of": "2026-12-14（C-010 分中心全量批次后基线）",
+    "superseded_by": "C-012"
    }
   ],
-  "revision": "C-011（2026-12-14 item 94 挂账清零归属修正批：1,346 处 intra-dangling 分族处置后 1,971 件语料重算；S001 1355→16 为归属修正闭合，非销项注记见 CORRECTIONS C-011）"
+  "revision": "C-012（2026-12-14 item 94 待采补采批：2,028 件语料重算；待采 2,784→1,057 处为 57 法补采闭合 + 20 法语料内同名闭合，剩余 169 法如实挂账）"
  },
  "disposals_stage2": [
   "E001",
@@ -154,6 +159,14 @@
    },
    "as_of": "2026-12-14（C-010 分中心全量批次后基线）",
    "superseded_by": "C-011"
+  },
+  {
+   "value": {
+    "S001": 16,
+    "S002": 192
+   },
+   "as_of": "2026-12-14（C-011 归属修正批后基线）",
+   "superseded_by": "C-012"
   }
  ],
  "lean_pending_prev": [
@@ -188,6 +201,14 @@
    },
    "as_of": "2026-12-14（C-010 分中心全量批次后基线）",
    "superseded_by": "C-011"
+  },
+  {
+   "value": {
+    "S002": 9,
+    "S004": 2784
+   },
+   "as_of": "2026-12-14（C-011 归属修正批后基线）",
+   "superseded_by": "C-012"
   }
  ],
  "lean_refs_prev": [
@@ -226,6 +247,15 @@
    },
    "as_of": "2026-12-14（C-010 分中心全量批次后基线）",
    "superseded_by": "C-011"
+  },
+  {
+   "value": {
+    "internal": 4730,
+    "external": 2793,
+    "total": 7523
+   },
+   "as_of": "2026-12-14（C-011 归属修正批后基线）",
+   "superseded_by": "C-012"
   }
  ],
  "lean_pending_index_entries_prev": [
@@ -248,7 +278,12 @@
    "value": 468,
    "as_of": "2026-12-14（C-010 分中心全量批次后基线）",
    "superseded_by": "C-011"
+  },
+  {
+   "value": 621,
+   "as_of": "2026-12-14（C-011 归属修正批后基线）",
+   "superseded_by": "C-012"
   }
  ],
- "revision_note": "C-011 归属修正批（close_item94_xrefs.py）：S001 1355→16 = 陕西清单/裁量表/细则 1,204+ 处裸条号按发文语境归属修正 + 105 处序号指涉销项 + 15 处如实挂账；S002 796→192 为悬空默认标签族重分档；S004 933→2784 为 776 处通用名目标实名化后进入待采（真实待采面如实扩大，非退化）。"
+ "revision_note": "C-012 待采补采批（collect_item94_laws.py）：待采面 246 法 → 补采 57 法（flk 官方 docx 通道）+ 语料内同名闭合 20 法；S002 192→208 为闭合后悬空默认标签族重分档；待采索引 621→342；shards 1971→2028。挂账 169 法（部门规章/短形无专名/官网未达）如实记台账。"
 }
