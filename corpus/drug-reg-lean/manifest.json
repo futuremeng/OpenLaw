@@ -76,9 +76,9 @@
   "articles_typed": 6540,
   "files": {
    "rules.jsonl": {
-    "sha256": "4bcef4d348ecb9272b888afc82e2e2e48469cc85f9a2cecd5649e58b05f101be",
-    "bytes": 8867304,
-    "records": 15536
+    "sha256": "55379f2d92c20d2855fce7e29a46fa81dd1528dd3105150a1e54a33731054ccd",
+    "bytes": 11277142,
+    "records": 19342
    },
    "checks/typing-coverage.json": {
     "sha256": "771bad750463000c66fd5ca34f4114434c5d8f4bfc9fc80b9a6a8e8adb2098ce",
@@ -101,37 +101,38 @@
  },
  "phase4_typing_b": {
   "scope_statement": "B 层类型化沿 A 层「起草+二读」判断层口径；证明只覆盖 art_id 实在与恒等式",
-  "articles_typed": 8996,
+  "articles_typed": 12802,
   "articles_total": 12802,
   "families_completed": [
    "B1",
    "B2",
    "B3",
+   "B4",
    "B5",
    "B6"
   ],
   "type_totals": {
-   "非规则": 5594,
-   "义务": 2487,
+   "非规则": 6839,
+   "义务": 4152,
    "许可": 115,
-   "罚则": 211,
-   "定义": 589
+   "罚则": 1008,
+   "定义": 688
   },
   "files": {
    "checks/typing-coverage-b.json": {
-    "sha256": "4157e043d7102c112de6fc94152fee66e2071a6cf40da0853baac4b2ef6c4933",
-    "bytes": 90110,
-    "records": 6263
+    "sha256": "58b0fc3bd88b37cb9f32646e393d467f171fe52b9e1ec1847555fa40ccd5861c",
+    "bytes": 104402,
+    "records": 7316
    },
    "checks/typing-llm-drafts-b.jsonl": {
-    "sha256": "2e99466273038316d412fc509aab71d3e1a9315644586e96c373a7dfef82c6c3",
-    "bytes": 753246,
-    "records": 6785
+    "sha256": "f00654b3f793fed28ee00e780b252623aff50d8a60adcff2327e9ea3a68cfe69",
+    "bytes": 760898,
+    "records": 6849
    },
    "rules.jsonl": {
-    "sha256": "4bcef4d348ecb9272b888afc82e2e2e48469cc85f9a2cecd5649e58b05f101be",
-    "bytes": 8867304,
-    "records": 15536
+    "sha256": "55379f2d92c20d2855fce7e29a46fa81dd1528dd3105150a1e54a33731054ccd",
+    "bytes": 11277142,
+    "records": 19342
    }
   }
  }
