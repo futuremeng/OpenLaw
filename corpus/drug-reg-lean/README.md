@@ -49,6 +49,14 @@
 - `checks/report-05.md` — 阶段二 ④ lint 首跑（四检 + 归属修正 20 处）；
 - `checks/report-06.md` — 挂账清理批次（阶段三合入后，5 件补收 / 17 件挂账，见 CORRECTIONS C-008）；
 - `checks/report-07.md` — 阶段四（item 88：31 省补量 + 直属缺口 24 家逐项处置 + 办事流程级 70 件，见 CORRECTIONS C-009）；
+- `rules.jsonl` — 阶段四规则类型化（item 95）：A 层 35 件逐条 1:1 四类
+  规则层（rule_id / type / 来源 art_id / 原文片段 / 起草依据；义务/许可/
+  定义/罚则 + 如实登记的非规则）；既有四文件语义零改动，恒等式走
+  manifest.phase4_typing 新增段；范围声明：类型化是「起草+二读」的判断层，
+  不是 kernel 证明层；
+- `checks/typing-*` — 类型化产物：llm-drafts 判读表（477 条无信号条文）、
+  coverage 覆盖度表、sample 二读抽样（140 条，seed 可复现）、
+  second-read 异家族复核结论（opencode/Qwen4-35B）、report-08 并排报告；
 - `manifest.json` — 恒等式（sha256/字节/记录数）+ 编号口径 + 来源通道。
 
 ## 复跑
@@ -62,6 +70,12 @@ python3 scripts/check_drug_corpus.py    # 校验门禁（manifest 恒等式/唯�
 python3 scripts/gen_lean_corpus.py      # 语料→Lean 生成器（重算 fault 统计）
 python3 scripts/check_drug_lean.py      # Lean 层独立门禁（台账/回归门/lake build）
 python3 scripts/test_seeded_faults.py   # seeded 埋错测试（删条→回归门红等 3 例）
+# 阶段四规则类型化（item 95，独立门禁脚本，不改动上面既有段）：
+python3 scripts/gen_typing_llm_drafts.py  # LLM 判读表（477 条无信号条文）
+python3 scripts/typing_phase4_rules.py    # 机器起草 + 覆盖度 + manifest.phase4_typing
+python3 scripts/make_typing_sample.py     # 二读抽样（140 条，seed 固定）
+python3 scripts/make_typing_report.py     # report-08 并排报告（二读交付后）
+python3 scripts/check_rules_typing.py     # 类型化独立门禁
 ```
 
 ## 挂账总账（挂账清理批次后 2026-12-10；阶段四后 2026-12-14）

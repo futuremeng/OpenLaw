@@ -1,0 +1,23 @@
+{
+ "n": 140,
+ "seed": 20261214,
+ "universe": 2673,
+ "strata": 159,
+ "by_type": {
+  "罚则": 18,
+  "非规则": 34,
+  "定义": 10,
+  "许可": 11,
+  "义务": 67
+ },
+ "draft_source": {
+  "rule-pattern": 100,
+  "llm-draft": 40
+ },
+ "docs_covered": 35,
+ "stop_loss_basis": {
+  "manual_label_rows": 2673,
+  "half_manual": 1336,
+  "second_read_rows": 140
+ }
+}

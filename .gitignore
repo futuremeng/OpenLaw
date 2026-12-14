@@ -40,3 +40,7 @@ desktop/data/
 .impeccable/hook.cache.json
 .impeccable/hook.pending.json
 .hallmark/
+
+# Python 脚本缓存（阶段四类型化脚本引入）
+__pycache__/
+*.pyc

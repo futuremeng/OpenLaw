@@ -1,0 +1,9 @@
+{
+ "sample_rows": 140,
+ "bad_rows": 13,
+ "field_error_rate": "9.3%",
+ "type_disagree": 4,
+ "excerpt_unfaithful": 11,
+ "basis_insufficient": 3,
+ "stop_loss": "second_read 140 行 ≤ 手标 2673 行的一半（1336），未触发"
+}
