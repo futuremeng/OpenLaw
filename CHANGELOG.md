@@ -4,6 +4,22 @@
 
 ## Unreleased
 
+- feat(corpus): 阶段五 logic 族检查开检（item 111，2026-12-16）——家族
+  STANDARDS 五族映射 logic 族六 kind 首检。新增 `scripts/check_logic_family.py`
+  机检器：circular（xrefs 有向图 2-环/3+ 环，自环剔除登记）、contradiction
+  （clause 内强期限限定符/阈值期限并列闭规则）、conflictingDefinition（「X，
+  是指Y」全语料归并，截断候补降级）、gap（制定指向对标题索引）、impossibleRule
+  罚则倒置量纲归一子集；invertedRule 判据入档不开检。正则纪律：句读切 clause
+  先行（防回溯灾难， 表格单元参与切分）、逐件增量落盘断点续跑。A 层全语料
+  2,028 件首跑 82 发现（强错 18 / slip 64）出 `checks/report-10.md` 与
+  `checks/logic-findings-01.jsonl`（family=logic + kind + severity 字段）。
+  独立二读 82/82 全量（opencode/Qwen4-35B 异上下文，续记阶段四 10.7% 口径
+  不合并）：错率 32.9%，circular/gap 通道 100% 真、contradiction/impossibleRule
+  语义盲区 0% 并排在案。seed-L1…L4 埋错捕获 4/4 + NC-5 自稳负控制；
+  `check_drug_corpus.py` 第八段 logic 合法性门禁内置负控制。NC-2 负控制
+  修复（单条目清单末项无尾逗号致正则空转）。既有四文件恒等式零扰动，
+  全链门禁绿。双推不开 PR。
+
 - feat(corpus): 阶段四规则类型化扩量批（item 101，2026-12-15）——item 94 新收
   57 法把 A 层扩到 89 件 6,540 条，补齐 1:1 类型化缺口 3,867 条（新收 38 法律
   + 16 行政法规 54 件）：模式无信号 871 条逐条 LLM 判读

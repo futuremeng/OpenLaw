@@ -1325,6 +1325,18 @@ P3（发布闸口，design §7/§10）：
   全入库（5 新增 + 38 同题异键），8 件真缺 8/8 闭合，台账 251,211；
   4 件渲染抢跑删留证重采即中（§7.4）。遗留：38 行同题异键待版本链收口。
 
+- 阶段五·logic 族检查开检（2026-12-16，item 111）：五族映射 logic 族六
+  kind 首检——`scripts/check_logic_family.py` 机检器（clause 切分先行 +
+  增量落盘断点续跑），A 层全语料 2,028 件跑通；首跑 82 发现按强错/slip
+  分级（强错 18 / slip 64）出 `checks/report-10.md` +
+  `checks/logic-findings-01.jsonl`；circular 2 例、gap 6 例全真，
+  conflictingDefinition 59 例（4 强错全真），contradiction/impossibleRule
+  两通道语义盲区（主语归属/表格并段）首跑精度 0 并排在案，invertedRule
+  判据入档不开检（`checks/logic-kinds-criteria.md`）。二读 82/82 全量
+  错率 32.9%（续记阶段四 10.7% 口径不合并）。seed-L1…L4 埋错捕获 4/4，
+  门禁第八段 logic 合法性 + 内置负控制。docs/standards-alignment.md
+  缺口 ③ 销项。双推 phase-logic-family 不开 PR。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。

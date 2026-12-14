@@ -12,8 +12,9 @@
 
 ```sh
 python3 scripts/build_standards_outputs.py     # formalisation.json + results/*
-python3 scripts/test_recall_seeded.py          # 埋错召回率 + 负控制
-python3 scripts/check_drug_corpus.py           # 门禁（含第七段对齐校验）
+python3 scripts/check_logic_family.py          # 阶段五 logic 族六 kind 机检（→ checks/logic-findings-01.jsonl）
+python3 scripts/test_recall_seeded.py          # 埋错召回率 + 负控制（含阶段五 seed-L1…L4）
+python3 scripts/check_drug_corpus.py           # 门禁（含第七段对齐校验与第八段 logic 合法性）
 # 取源对账（一次性，需台账在位）：
 OPENLAW_DATA=/path/to/OpenLawData python3 scripts/reconcile_sources.py
 ```
@@ -47,8 +48,8 @@ OPENLAW_DATA=/path/to/OpenLawData python3 scripts/reconcile_sources.py
 | S-008 并称省写法名 | wording / missingWord | **reading** | 缺词义仍清晰，人工复读发现（reading 永不 proved 的活例） |
 
 标准 kind 未用到的：refToInactive（悬空目标均为「编号错位/缺采」非「废止迁移」话术）、
-wrongWord/extraWord/punctuation、logic 族全部（contradiction 等未开检——见缺口）、
-staleName/heldUnconstitutional。
+wrongWord/extraWord/punctuation、staleName/heldUnconstitutional。
+（logic 族六 kind 已于阶段五 item 111 开检，见下文缺口 ③ 销项。)
 
 ### family×basis 计数（results/summary.json 同源）
 
@@ -60,7 +61,7 @@ staleName/heldUnconstitutional。
 | numbering × mechanical | 2 | designationGap 1（条例 2002 差额）+ 台账 S-003 行 |
 | outdated × mechanical | 147 | 草案状态 145 + expired 1（条例 2002 被替代）+ 台账 1 行 |
 | wording × reading | 1 | 台账 S-008 行 |
-| logic × any | 0 | 未开检（缺口 ③） |
+| logic × any | 0 | results/faults.jsonl 未入行；阶段五首跑发现在 `checks/logic-findings-01.jsonl`（82 行，basis 全 mechanical），并入 faults 待下批生成器批次 |
 | （未映射）× mechanical | 5 | 未映射台账行 |
 
 ## 二、未映射（单列）
@@ -89,8 +90,14 @@ staleName/heldUnconstitutional。
 2. **figureSlip 语义盲区**（第 5 条）：已解析引用改指另一存在条号，参照图计数
    不变，检查漏检（seeded 埋错 0/1 捕获）。悬空→存在的改指能抓（S001 计数
    下降）；「存在但非原指」需 rules 层语义比对，与 logic 族同待开检。
-3. **logic 族未开检**：contradiction/gap/circular 等需规则语义形式化
-   （罚则倍数、兜底口径、期限计算），当前 levels 只到 structure+references。
+3. **logic 族未开检**（**阶段五 item 111 已开检，销项**）：四优先 kind
+   （circular/contradiction/conflictingDefinition/gap）+ impossibleRule 机检子集
+   已落 `scripts/check_logic_family.py`，首跑 82 发现按强错/slip 分级出
+   `checks/report-10.md`（强错 18 / slip 64），二读错率 32.9%（续记
+   阶段四 10.7% 口径，不合并）；判据与盲区边界入档
+   `checks/logic-kinds-criteria.md`。残留：contradiction/impossibleRule
+   两通道语义盲区（主语归属/表格并段）精度 0 并排在案，invertedRule
+   不可机检判据已入档，均待 rules 层语义形式化后重跑。
 4. **条例 2002 条数差额**：语料 80 条 vs 施行文本 84 条，4 条差额待核
    （CORRECTIONS #2，已登记 designationGap 行）。
 5. **公示稿 272 件未入 DRAFT 登记**：浙江炮制规范公示批（validity=公示稿）

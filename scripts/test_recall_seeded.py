@@ -165,6 +165,157 @@ def main():
         results.append(('seed-D 已解析改指异条（figureSlip 盲区）', 'figureSlip',
                         caught, '参照图计数不变则漏检（盲区如实报）'))
 
+    # ---- 阶段五（item 111）：logic 族四 kind 埋错（纯 Python 通道，不需 lean）
+    # 捕获口径：语料副本上跑 check_logic_family.py，对应 kind 发现数 > 基线即捕获。
+    logic_stats_base = {}
+    lsp = os.path.join(C, 'checks', 'logic-check-stats.json')
+    if os.path.exists(lsp):
+        logic_stats_base = json.load(open(lsp, encoding='utf-8')).get(
+            'by_kind', {})
+
+    def run_logic(corpus_dir):
+        # 副本布局与真语料一致：jsonl 在 corpus/ 下、产物在 corpus/checks/ 下
+        os.makedirs(os.path.join(corpus_dir, 'checks'), exist_ok=True)
+        r = subprocess.run([sys.executable,
+                            os.path.join(HERE, 'check_logic_family.py'),
+                            '--corpus', corpus_dir, '--fresh', '--quiet'],
+                           capture_output=True, text=True, timeout=600)
+        assert r.returncode == 0, 'logic 检查跑失败：%s' % r.stderr[:300]
+        sp = os.path.join(corpus_dir, 'checks', 'logic-check-stats.json')
+        return json.load(open(sp, encoding='utf-8'))
+
+    # seed-L1 造互引环：给一条已解析 intra 引用补反向边 → circular 捕获
+    art_lookup, no_by_art = {}, {}
+    for a in [json.loads(l) for l in
+              read_lines(os.path.join(C, 'articles.jsonl'))]:
+        if a.get('article_no'):
+            art_lookup.setdefault((a['doc_id'], a['article_no']), a['art_id'])
+            no_by_art[a['art_id']] = a['article_no']
+    with tempfile.TemporaryDirectory() as tmp:
+        cp = fresh_corpus(C, tmp)
+        added = 0
+        out = []
+        for l in read_lines(os.path.join(cp, 'xrefs.jsonl')):
+            x = json.loads(l)
+            out.append(l)
+            if not added and x['status'] == 'intra-resolved' and x.get('target_article_no'):
+                # 反向边：目标条的真实 art_id 回指源条（节点命名须与源侧一致）
+                t_art = art_lookup.get((x['target_doc'], x['target_article_no']))
+                s_no = no_by_art.get(x['source_art'])
+                if t_art and s_no and t_art != x['source_art']:
+                    rev = {'source_art': t_art, 'doc_id': x['target_doc'],
+                           'article_no': no_by_art.get(t_art),
+                           'raw': s_no,
+                           'target_title': None, 'target_doc': x['source_doc'],
+                           'target_article_no': s_no,
+                           'status': 'intra-resolved', 'target_exists': True}
+                    out.append(json.dumps(rev, ensure_ascii=False) + '\n')
+                    added = 1
+        assert added, 'seed-L1 前置：应存在 intra-resolved 引用'
+        write_lines(os.path.join(cp, 'xrefs.jsonl'), out)
+        st = run_logic(cp)
+        caught = st.get('by_kind', {}).get('circular', 0) > logic_stats_base.get('circular', 0)
+        results.append(('seed-L1 造互引环', 'circular', caught,
+                        'circular %s vs 基线 %s' % (st.get('by_kind', {}).get('circular'),
+                                                    logic_stats_base.get('circular'))))
+
+    # seed-L2 期限冲突：单条强期限限定符并列两个数值 → contradiction 捕获
+    with tempfile.TemporaryDirectory() as tmp:
+        cp = fresh_corpus(C, tmp)
+        done = 0
+        out = []
+        for l in read_lines(os.path.join(cp, 'articles.jsonl')):
+            a = json.loads(l)
+            if not done and re.search(r'(三十|七|十)日内', a['text']):
+                a['text'] = a['text'] + '应当在三十日内、十五日内完成核验。'
+                l = json.dumps(a, ensure_ascii=False) + '\n'
+                done = 1
+            out.append(l)
+        assert done, 'seed-L2 前置：应存在含强期限限定符的条文'
+        write_lines(os.path.join(cp, 'articles.jsonl'), out)
+        st = run_logic(cp)
+        caught = st.get('by_kind', {}).get('contradiction', 0) > logic_stats_base.get('contradiction', 0)
+        results.append(('seed-L2 期限并列冲突', 'contradiction', caught,
+                        'contradiction %s vs 基线 %s' % (st.get('by_kind', {}).get('contradiction'),
+                                                         logic_stats_base.get('contradiction'))))
+
+    # seed-L3 定义冲突：同一定语两处定义其一改字面 → conflictingDefinition 捕获
+    with tempfile.TemporaryDirectory() as tmp:
+        cp = fresh_corpus(C, tmp)
+        done = 0
+        arts = [json.loads(l) for l in read_lines(os.path.join(cp, 'articles.jsonl'))]
+        term_hits = {}
+        for a in arts:
+            m = re.search(r'([\u4e00-\u9fffA-Za-z0-9·]{2,20})[，,]\s*(?:是指|系指)', a['text'])
+            if m:
+                term_hits.setdefault(m.group(1), []).append(a['art_id'])
+        two = next((t for t, ids in term_hits.items() if len(ids) >= 2), None)
+        out = []
+        if two:
+            target_ids = term_hits[two]
+            for l in read_lines(os.path.join(cp, 'articles.jsonl')):
+                a = json.loads(l)
+                if a['art_id'] == target_ids[-1] and not done:
+                    # 同一定语追加第三种定义字面 → 冲突簇成立
+                    a['text'] = a['text'] + '%s，是指种子第二定义文本完全不同。' % two
+                    l = json.dumps(a, ensure_ascii=False) + '\n'
+                    done = 1
+                out.append(l)
+        else:
+            # 语料无既有双定义：给两条文各追加同一定语不同定义
+            ids = [a['art_id'] for a in arts if re.search(r'是指|系指', a['text'])][:1]
+            for a in arts:
+                if a['art_id'] == ids[0]:
+                    a['text'] += '测试术语，是指定义文本甲。'
+                    done += 1
+                elif done and '测试术语' not in a['text'] and a['art_index'] < 50:
+                    a['text'] += '测试术语，是指定义文本乙完全不同。'
+                    done += 1
+                    break
+                l = json.dumps(a, ensure_ascii=False) + '\n'
+                out.append(l)
+            else:
+                pass
+            out = [json.dumps(json.loads(l), ensure_ascii=False) + '\n'
+                   for l in out]
+        assert done >= 1, 'seed-L3 前置：应能构造双定义'
+        write_lines(os.path.join(cp, 'articles.jsonl'), out)
+        st = run_logic(cp)
+        caught = st.get('by_kind', {}).get('conflictingDefinition', 0) > logic_stats_base.get('conflictingDefinition', 0)
+        results.append(('seed-L3 定义字面冲突', 'conflictingDefinition', caught,
+                        'conflictingDefinition %s vs 基线 %s' % (
+                            st.get('by_kind', {}).get('conflictingDefinition'),
+                            logic_stats_base.get('conflictingDefinition'))))
+
+    # seed-L4 gap 指向不存在的实施办法 → gap 捕获
+    with tempfile.TemporaryDirectory() as tmp:
+        cp = fresh_corpus(C, tmp)
+        done = 0
+        out = []
+        for l in read_lines(os.path.join(cp, 'articles.jsonl')):
+            a = json.loads(l)
+            if not done and a.get('article_no') and a['art_index'] < 20:
+                a['text'] = a['text'] + '具体产品名录由本部门制定、调整并公布。'
+                l = json.dumps(a, ensure_ascii=False) + '\n'
+                done = 1
+            out.append(l)
+        write_lines(os.path.join(cp, 'articles.jsonl'), out)
+        st = run_logic(cp)
+        caught = st.get('by_kind', {}).get('gap', 0) > logic_stats_base.get('gap', 0)
+        results.append(('seed-L4 指向缺采实施办法', 'gap', caught,
+                        'gap %s vs 基线 %s' % (st.get('by_kind', {}).get('gap'),
+                                                logic_stats_base.get('gap'))))
+
+    # NC-5 负控制：未改动语料副本重跑，发现数必须恒等于基线（检查器自稳，无误报漂移）
+    with tempfile.TemporaryDirectory() as tmp:
+        cp = fresh_corpus(C, tmp)
+        st = run_logic(cp)
+        same = st.get('findings_total') == json.load(
+            open(os.path.join(C, 'checks', 'logic-check-stats.json'),
+                 encoding='utf-8')).get('findings_total')
+        results.append(('NC-5 未改语料重跑恒等', 'negative', same,
+                        'findings_total %s' % st.get('findings_total')))
+
     # ---- seed-B / NC-4 去后缀 → designationsUnique 定理红（需 lean）
     if lean_tool is None:
         results.append(('seed-B 去后缀', 'duplicateDesignation', None, 'lean 缺失，未跑'))
@@ -212,7 +363,7 @@ def main():
                 elif mutate == 'corrupt_tag':
                     src = re.sub(r'tag := "[A-Z0-9]+"', 'tag := "X999"', src, count=1)
                 else:  # drop_entry
-                    src = re.sub(r'\{ title := [^\n]*?\},\s*', '', src, count=1)
+                    src = re.sub(r'\{ title := [^\n]*?\}(,\s*)?', '', src, count=1)
                 rel = os.path.relpath(fp, lean_src_dir)
                 # 改的是 tmp 里的副本：按同相对路径覆盖
                 tmp_fp = os.path.join(tmp, 'lean', 'DrugReg', os.path.basename(fp))
@@ -236,7 +387,8 @@ def main():
             ok = False
     capture = {}
     for name, kind, caught, detail in results:
-        if kind in ('danglingRef', 'duplicateDesignation', 'figureSlip'):
+        if kind in ('danglingRef', 'duplicateDesignation', 'figureSlip',
+                    'circular', 'contradiction', 'conflictingDefinition', 'gap'):
             capture.setdefault(kind, []).append(bool(caught))
     report = {
         'capture_rate_by_kind': {
