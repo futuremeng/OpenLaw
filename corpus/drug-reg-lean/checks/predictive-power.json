@@ -1,0 +1,560 @@
+{
+ "as_of": "2026-12-14",
+ "item": 112,
+ "method": "docs/predictive-power.md",
+ "horizons_years": [
+  1,
+  5,
+  10
+ ],
+ "families": {
+  "中华人民共和国药品管理法": {
+   "versions": [
+    "ypfl-2015",
+    "ypfl-2019"
+   ],
+   "gaps": [
+    "1984 制定本 / 2001 修订本 / 2013 第一次修正本：flk 历史文件通道（lsyg）无档，待 gov.cn 历史库或下一轮 neo 取证",
+    "2013《关于修改〈中华人民共和国海洋环境保护法〉等七部法律的决定》、2015《关于修改〈中华人民共和国药品管理法〉的决定》独立文本：flk 无单件档"
+   ],
+   "transitions": [
+    {
+     "from": "ypfl-2015",
+     "to": "ypfl-2019",
+     "stage": "修订（现行）",
+     "from_effective": "2015-04-24",
+     "to_effective": "2019-12-01",
+     "gap_years": 4.61,
+     "diff": {
+      "modified": [
+       "第一条",
+       "第一百条",
+       "第一百零一条",
+       "第一百零三条",
+       "第一百零二条",
+       "第一百零四条",
+       "第七十一条",
+       "第七十七条",
+       "第七十三条",
+       "第七十九条",
+       "第七十二条",
+       "第七十五条",
+       "第七十八条",
+       "第七十六条",
+       "第七十四条",
+       "第七十条",
+       "第七条",
+       "第三十一条",
+       "第三十七条",
+       "第三十三条",
+       "第三十九条",
+       "第三十二条",
+       "第三十五条",
+       "第三十八条",
+       "第三十六条",
+       "第三十四条",
+       "第三十条",
+       "第三条",
+       "第九十一条",
+       "第九十七条",
+       "第九十三条",
+       "第九十九条",
+       "第九十二条",
+       "第九十五条",
+       "第九十八条",
+       "第九十六条",
+       "第九十四条",
+       "第九十条",
+       "第九条",
+       "第二十一条",
+       "第二十七条",
+       "第二十三条",
+       "第二十九条",
+       "第二十二条",
+       "第二十五条",
+       "第二十八条",
+       "第二十六条",
+       "第二十四条",
+       "第二十条",
+       "第二条",
+       "第五十一条",
+       "第五十七条",
+       "第五十三条",
+       "第五十九条",
+       "第五十二条",
+       "第五十五条",
+       "第五十八条",
+       "第五十六条",
+       "第五十四条",
+       "第五十条",
+       "第五条",
+       "第八十一条",
+       "第八十七条",
+       "第八十三条",
+       "第八十九条",
+       "第八十二条",
+       "第八十五条",
+       "第八十八条",
+       "第八十六条",
+       "第八十四条",
+       "第八十条",
+       "第八条",
+       "第六十一条",
+       "第六十七条",
+       "第六十三条",
+       "第六十九条",
+       "第六十二条",
+       "第六十五条",
+       "第六十八条",
+       "第六十六条",
+       "第六十四条",
+       "第六十条",
+       "第六条",
+       "第十一条",
+       "第十七条",
+       "第十三条",
+       "第十九条",
+       "第十二条",
+       "第十五条",
+       "第十八条",
+       "第十六条",
+       "第十四条",
+       "第十条",
+       "第四十一条",
+       "第四十七条",
+       "第四十三条",
+       "第四十九条",
+       "第四十二条",
+       "第四十五条",
+       "第四十八条",
+       "第四十六条",
+       "第四十四条",
+       "第四十条",
+       "第四条"
+      ],
+      "added": [
+       "第一百一十一条",
+       "第一百一十七条",
+       "第一百一十三条",
+       "第一百一十九条",
+       "第一百一十二条",
+       "第一百一十五条",
+       "第一百一十八条",
+       "第一百一十六条",
+       "第一百一十四条",
+       "第一百一十条",
+       "第一百三十一条",
+       "第一百三十七条",
+       "第一百三十三条",
+       "第一百三十九条",
+       "第一百三十二条",
+       "第一百三十五条",
+       "第一百三十八条",
+       "第一百三十六条",
+       "第一百三十四条",
+       "第一百三十条",
+       "第一百二十一条",
+       "第一百二十七条",
+       "第一百二十三条",
+       "第一百二十九条",
+       "第一百二十二条",
+       "第一百二十五条",
+       "第一百二十八条",
+       "第一百二十六条",
+       "第一百二十四条",
+       "第一百二十条",
+       "第一百五十一条",
+       "第一百五十三条",
+       "第一百五十二条",
+       "第一百五十五条",
+       "第一百五十四条",
+       "第一百五十条",
+       "第一百四十一条",
+       "第一百四十七条",
+       "第一百四十三条",
+       "第一百四十九条",
+       "第一百四十二条",
+       "第一百四十五条",
+       "第一百四十八条",
+       "第一百四十六条",
+       "第一百四十四条",
+       "第一百四十条",
+       "第一百零七条",
+       "第一百零九条",
+       "第一百零五条",
+       "第一百零八条",
+       "第一百零六条"
+      ],
+      "removed": [],
+      "modified_count": 104,
+      "added_count": 51,
+      "removed_count": 0
+     },
+     "defects": [],
+     "defect_count": 0,
+     "hits": {
+      "1y": {
+       "hits": 0,
+       "defects": 0,
+       "rate": null
+      },
+      "5y": {
+       "hits": 0,
+       "defects": 0,
+       "rate": null
+      },
+      "10y": {
+       "hits": 0,
+       "defects": 0,
+       "rate": null
+      }
+     },
+     "defect_free": true
+    }
+   ]
+  },
+  "中华人民共和国疫苗管理法": {
+   "versions": [
+    "ypmfl-2019"
+   ],
+   "gaps": [
+    "截至 2026-12-14 flk 在档唯 2019 制定本（sxx=3 现行有效），无后续修正——predictive power 复算按基线报「无后续修正」"
+   ],
+   "transitions": [],
+   "baseline": {
+    "doc_id": "ypmfl-2019",
+    "note": "在档唯一起始版本，无后续修正——复算报「无后续修正可对照」，命中率分母 0 如实记（参照 lexifina 基线语义）"
+   }
+  },
+  "中华人民共和国药品管理法实施条例": {
+   "versions": [
+    "ypstl-2002",
+    "ypstl-2024",
+    "ypstl-2026"
+   ],
+   "gaps": [
+    "2002 制定本 / 2016 第一次修订本：flk lsyg 无档（flk 行政法规历史文件仅收 2019 起）",
+    "2016/2019《国务院关于修改部分行政法规的决定》独立文本：flk 无单件档（2024 决定已采，见 ypsd-2024）"
+   ],
+   "transitions": [
+    {
+     "from": "ypstl-2002",
+     "to": "ypstl-2024",
+     "stage": "第三次修改",
+     "from_effective": "2019-03-02",
+     "to_effective": "2025-01-20",
+     "gap_years": 5.89,
+     "diff": {
+      "modified": [
+       "第一条",
+       "第七十三条",
+       "第七十六条",
+       "第三十四条",
+       "第五十一条",
+       "第五十八条",
+       "第十一条",
+       "第十二条",
+       "第十八条"
+      ],
+      "added": [],
+      "removed": [],
+      "modified_count": 9,
+      "added_count": 0,
+      "removed_count": 0
+     },
+     "defects": [
+      {
+       "source_art": "ypstl-2002#A003",
+       "source_article": "第八条",
+       "target_article": "第八条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A010",
+       "source_article": "第十三条",
+       "target_article": "第十三条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A011",
+       "source_article": "第十五条",
+       "target_article": "第十五条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A012",
+       "source_article": "第十五条",
+       "target_article": "第十五条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A030",
+       "source_article": "第二十九条",
+       "target_article": "第二十九条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A037",
+       "source_article": "第四十一条",
+       "target_article": "第四十一条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A045",
+       "source_article": "第五十四条",
+       "target_article": "第五十四条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A058",
+       "source_article": "第七十九条",
+       "target_article": "第七十九条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A059",
+       "source_article": "第十三条",
+       "target_article": "第十三条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A059",
+       "source_article": "第七十四条",
+       "target_article": "第七十四条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A060",
+       "source_article": "第七十三条",
+       "target_article": "第七十三条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A061",
+       "source_article": "第八十条",
+       "target_article": "第八十条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A062",
+       "source_article": "第七十三条",
+       "target_article": "第七十三条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A063",
+       "source_article": "第七十四条",
+       "target_article": "第七十四条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A063",
+       "source_article": "第七十五条",
+       "target_article": "第七十五条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A064",
+       "source_article": "第二十九条",
+       "target_article": "第二十九条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A064",
+       "source_article": "第七十九条",
+       "target_article": "第七十九条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A066",
+       "source_article": "第七十五条",
+       "target_article": "第七十五条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A068",
+       "source_article": "第八十六条",
+       "target_article": "第八十六条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A069",
+       "source_article": "第七十三条",
+       "target_article": "第七十三条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A070",
+       "source_article": "第九十二条",
+       "target_article": "第九十二条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A078",
+       "source_article": "第四十一条",
+       "target_article": "第四十一条",
+       "kind": "misattributed-target"
+      },
+      {
+       "source_art": "ypstl-2002#A079",
+       "source_article": "第五十九条",
+       "target_article": "第五十九条",
+       "kind": "misattributed-target"
+      }
+     ],
+     "defect_count": 23,
+     "hits": {
+      "1y": {
+       "hits": 0,
+       "defects": 23,
+       "rate": 0.0
+      },
+      "5y": {
+       "hits": 0,
+       "defects": 23,
+       "rate": 0.0
+      },
+      "10y": {
+       "hits": 3,
+       "defects": 23,
+       "rate": 0.1304
+      }
+     },
+     "defect_free": false
+    },
+    {
+     "from": "ypstl-2024",
+     "to": "ypstl-2026",
+     "stage": "修订（现行）",
+     "from_effective": "2025-01-20",
+     "to_effective": "2026-05-15",
+     "gap_years": 1.31,
+     "diff": {
+      "modified": [
+       "第一条",
+       "第七十一条",
+       "第七十七条",
+       "第七十三条",
+       "第七十九条",
+       "第七十二条",
+       "第七十五条",
+       "第七十八条",
+       "第七十六条",
+       "第七十四条",
+       "第七十条",
+       "第七条",
+       "第三十一条",
+       "第三十七条",
+       "第三十三条",
+       "第三十九条",
+       "第三十二条",
+       "第三十五条",
+       "第三十八条",
+       "第三十六条",
+       "第三十四条",
+       "第三十条",
+       "第三条",
+       "第九条",
+       "第二十一条",
+       "第二十七条",
+       "第二十三条",
+       "第二十九条",
+       "第二十二条",
+       "第二十五条",
+       "第二十八条",
+       "第二十六条",
+       "第二十四条",
+       "第二十条",
+       "第二条",
+       "第五十一条",
+       "第五十七条",
+       "第五十三条",
+       "第五十九条",
+       "第五十二条",
+       "第五十五条",
+       "第五十八条",
+       "第五十六条",
+       "第五十四条",
+       "第五十条",
+       "第五条",
+       "第八十条",
+       "第八条",
+       "第六十一条",
+       "第六十七条",
+       "第六十三条",
+       "第六十九条",
+       "第六十二条",
+       "第六十五条",
+       "第六十八条",
+       "第六十六条",
+       "第六十四条",
+       "第六十条",
+       "第六条",
+       "第十一条",
+       "第十七条",
+       "第十三条",
+       "第十九条",
+       "第十二条",
+       "第十五条",
+       "第十八条",
+       "第十六条",
+       "第十四条",
+       "第十条",
+       "第四十一条",
+       "第四十七条",
+       "第四十三条",
+       "第四十九条",
+       "第四十二条",
+       "第四十五条",
+       "第四十八条",
+       "第四十六条",
+       "第四十四条",
+       "第四十条",
+       "第四条"
+      ],
+      "added": [
+       "第八十一条",
+       "第八十七条",
+       "第八十三条",
+       "第八十九条",
+       "第八十二条",
+       "第八十五条",
+       "第八十八条",
+       "第八十六条",
+       "第八十四条"
+      ],
+      "removed": [],
+      "modified_count": 80,
+      "added_count": 9,
+      "removed_count": 0
+     },
+     "defects": [],
+     "defect_count": 0,
+     "hits": {
+      "1y": {
+       "hits": 0,
+       "defects": 0,
+       "rate": null
+      },
+      "5y": {
+       "hits": 0,
+       "defects": 0,
+       "rate": null
+      },
+      "10y": {
+       "hits": 0,
+       "defects": 0,
+       "rate": null
+      }
+     },
+     "defect_free": true
+    }
+   ]
+  }
+ },
+ "out_of_scope": [
+  "部门规章历次修改决定（药品注册管理办法 2017 修改决定等）：flk 无档，NMPA 官网 412 反爬待 neo 通道，未入库",
+  "ypfl 1984/2001/2013 本文与 2013/2015 修正案独立文本：flk lsyg 无档",
+  "ypstl 2002 原本 / 2016 修订本与 2016/2019 修正案独立文本：flk lsyg 无档"
+ ]
+}

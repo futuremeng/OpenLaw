@@ -1,9 +1,9 @@
 {
  "dataset": "drug-reg-lean-corpus",
  "title": "中国药监法规 Lean 化·语料层（阶段二增量）",
- "version": "2",
- "phase": 2,
- "generated_at": "2026-12-14T07:07:03Z",
+ "version": "3",
+ "phase": 5,
+ "generated_at": "2026-12-14T11:36:36Z",
  "generator": "/tmp/drug/build_corpus.py（本仓 scripts/build_drug_corpus.py 可复跑）",
  "scope": "public",
  "source": {
@@ -15,12 +15,12 @@
   "zhishu_phase4": "阶段四（item 88）：NMPA 官网直属单位栏（BrowserOS neo 渲染，www.nmpa.gov.cn 412 反爬）+ 中国药学会官网；无独立发文栏目/检索无果的 4 家记「无公开发文」（checks/report-07.md）"
  },
  "counts": {
-  "documents": 2028,
-  "articles": 19342,
-  "xrefs": 7523,
+  "documents": 2031,
+  "articles": 19527,
+  "xrefs": 7581,
   "levels": {
-   "法律": 40,
-   "行政法规": 21,
+   "法律": 41,
+   "行政法规": 23,
    "部门规章": 28,
    "指导原则": 690,
    "省级文件": 552,
@@ -34,19 +34,19 @@
  },
  "files": {
   "documents.jsonl": {
-   "sha256": "0a8554b7505fe051481c4de4b44eb1f3f69f29ebc0e5d1c074f4c9d4d8ec46b7",
-   "bytes": 30748836,
-   "records": 2028
+   "sha256": "7653a736df58b93ffa1566ba4778a198b906fe8fabc96be3738bc5dab90a6ac6",
+   "bytes": 30867594,
+   "records": 2031
   },
   "articles.jsonl": {
-   "sha256": "635dc7e607d06dcc6661ff58baa5e198382b72c9bcc2f1fef2b7607145e34409",
-   "bytes": 62820322,
-   "records": 19342
+   "sha256": "3d1c20f5db7ddfcf639d6cd7ed983b55aea4209a0ab08aa72f8a92ccda6e39f9",
+   "bytes": 63078865,
+   "records": 19527
   },
   "xrefs.jsonl": {
-   "sha256": "380c254d10c695e85a2aa350604c8790853d722146c22294d09617b2dc311d00",
-   "bytes": 2179458,
-   "records": 7523
+   "sha256": "ba07fe73cbfc417dca8a3d3f7a918b41ad96ff48dd8dcfeae247bf118e5b68b2",
+   "bytes": 2195574,
+   "records": 7581
   }
  },
  "numbering": {
@@ -103,5 +103,87 @@
   "sha_backfill": "阶段五（item 110）：部门规章 28 件源 sha256 补录（27 件留证 gzip 解压复算 + 1 件台账留证照录）；余 277 件 full_text_sha256 兜底定案（docs/standards-alignment.md 缺口节）",
   "evidence_backfill": "阶段五（item 110）：1,936 件语料层留证回补台账 provenance/corpus/（三件套 1,659 + 兜底 277），脚本 scripts/backfill_phase5_gaps.py",
   "backfilled_at": "2026-12-14"
+ },
+ "history": {
+  "as_of": "2026-12-14",
+  "item": 112,
+  "method": "lexifina/global-law 版次链本地化：每修法一版本记录，doc_id+version_no+生效日+修正案来源，provenance sha256 钉死",
+  "amendment_sources": [
+   "ypsd-2024"
+  ],
+  "families": {
+   "中华人民共和国药品管理法": {
+    "versions": [
+     {
+      "doc_id": "ypfl-2015",
+      "version_no": "2015-04-24",
+      "effective_date": "2015-04-24",
+      "expire_date": "2019-12-01",
+      "stage": "第二次修正",
+      "in_corpus": "new"
+     },
+     {
+      "doc_id": "ypfl-2019",
+      "version_no": "2019-08-26",
+      "effective_date": "2019-12-01",
+      "expire_date": null,
+      "stage": "修订（现行）",
+      "in_corpus": "existing"
+     }
+    ],
+    "gaps": [
+     "1984 制定本 / 2001 修订本 / 2013 第一次修正本：flk 历史文件通道（lsyg）无档，待 gov.cn 历史库或下一轮 neo 取证",
+     "2013《关于修改〈中华人民共和国海洋环境保护法〉等七部法律的决定》、2015《关于修改〈中华人民共和国药品管理法〉的决定》独立文本：flk 无单件档"
+    ]
+   },
+   "中华人民共和国疫苗管理法": {
+    "versions": [
+     {
+      "doc_id": "ypmfl-2019",
+      "version_no": "2019-06-29",
+      "effective_date": "2019-12-01",
+      "expire_date": null,
+      "stage": "制定（现行）",
+      "in_corpus": "existing"
+     }
+    ],
+    "gaps": [
+     "截至 2026-12-14 flk 在档唯 2019 制定本（sxx=3 现行有效），无后续修正——predictive power 复算按基线报「无后续修正」"
+    ]
+   },
+   "中华人民共和国药品管理法实施条例": {
+    "versions": [
+     {
+      "doc_id": "ypstl-2002",
+      "version_no": "2019-03-02",
+      "effective_date": "2019-03-02",
+      "expire_date": "2025-01-20",
+      "stage": "第二次修改（doc_id 沿用制定年码，文为 2019-03-02 修改本，见 C-015）",
+      "in_corpus": "existing"
+     },
+     {
+      "doc_id": "ypstl-2024",
+      "version_no": "2024-12-06",
+      "effective_date": "2025-01-20",
+      "expire_date": "2026-05-15",
+      "stage": "第三次修改",
+      "in_corpus": "new"
+     },
+     {
+      "doc_id": "ypstl-2026",
+      "version_no": "2026-01-16",
+      "effective_date": "2026-05-15",
+      "expire_date": null,
+      "stage": "修订（现行）",
+      "in_corpus": "existing"
+     }
+    ],
+    "gaps": [
+     "2002 制定本 / 2016 第一次修订本：flk lsyg 无档（flk 行政法规历史文件仅收 2019 起）",
+     "2016/2019《国务院关于修改部分行政法规的决定》独立文本：flk 无单件档（2024 决定已采，见 ypsd-2024）"
+    ]
+   }
+  },
+  "gaps_note": "缺口与待圈范围见 docs/predictive-power.md 第四节与 checks/predictive-power-report.md"
  }
 }

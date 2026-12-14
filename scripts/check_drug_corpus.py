@@ -302,9 +302,15 @@ def main():
             rel = form.get('results', '')
             if rel and not os.path.isdir(os.path.join(root, rel.rstrip('/'))):
                 err('formalisation results 指向目录不存在：%s' % rel)
-            # sources 钉死恒等：逐件映射自 documents.jsonl（去重后条数一致）
+            # sources 钉死恒等：逐件映射自 documents.jsonl（去重后条数一致）。
+            # 阶段五（item 112）：修法历史底座的新增版本文档源挂
+            # formalisation.history.sources（现有 sources 不动），故去重集
+            # 排除 history 源 URL 命中的文档，另在第九段单独验。
+            hist_urls = {s['url'] for s in form.get('history', {}).get('sources', [])}
             seen = set()
             for d in docs:
+                if (d.get('source_url') or '') in hist_urls:
+                    continue
                 seen.add((d.get('source_url') or '', d.get('source_sha256') or ''))
             if len(form.get('sources', [])) != len(seen):
                 err('formalisation sources 条数 %d != documents 去重源 %d'
@@ -333,6 +339,98 @@ def main():
     # _figureslip_check 文档；盲区边界与人工抽样口径成文在 report-10 与
     # docs/standards-alignment.md 缺口节。
     _figureslip_check(docs, arts, xr, err)
+    # 9. 阶段五修法历史底座（item 112）：版次链恒等 + history 源 + 复算样板在位
+    hist_docs = [d for d in docs if d.get('version_of')]
+    if not hist_docs:
+        err('修法历史底座：无任何 version_of 版次文档（先跑 build_law_history.py）')
+    else:
+        HF = ['version_no', 'version_kind', 'version_stage']
+        for d in hist_docs:
+            for f in HF:
+                if f not in d:
+                    err('%s 版次记录缺字段 %s' % (d['doc_id'], f))
+            if d['version_kind'] not in ('history', 'baseline'):
+                err('%s 非法 version_kind：%s' % (d['doc_id'], d['version_kind']))
+        # 版次链恒等：同 version_of 家族按生效日排序，前版 expire 必须等于
+        # 后版 effective（lexifina 版次链本地化：区间无缝不重叠）
+        fam_groups = collections.defaultdict(list)
+        for d in hist_docs:
+            fam_groups[d['version_of']].append(d)
+        for fam, members in fam_groups.items():
+            ms = sorted(members, key=lambda x: x['effective_date'])
+            ids = [m['doc_id'] for m in ms]
+            if len(set(ids)) != len(ids):
+                err('版次链 %s 版本重复' % fam)
+            for a, b in zip(ms, ms[1:]):
+                if a.get('expire_date') != b['effective_date']:
+                    err('版次链 %s：%s expire %s != %s effective %s'
+                        % (fam, a['doc_id'], a.get('expire_date'), b['doc_id'],
+                           b['effective_date']))
+        # formalisation.history 节：在位 + 新增版本文档源逐件钉死
+        form_path = os.path.join(os.path.abspath(os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), '..')), 'formalisation.json')
+        form2 = json.load(open(form_path, encoding='utf-8')) if os.path.exists(form_path) else {}
+        hist = form2.get('history')
+        if not hist:
+            err('formalisation.json 缺 history 节（阶段五）')
+        else:
+            hs = {(s['url'], s['sha256']) for s in hist.get('sources', [])}
+            new_hist = [d for d in docs if d['doc_id'] in
+                        ('ypfl-2015', 'ypstl-2024', 'ypsd-2024')]
+            for d in new_hist:
+                if (d.get('source_url'), d.get('source_sha256')) not in hs:
+                    err('%s 源未钉入 formalisation.history.sources' % d['doc_id'])
+            # 法族台账与语料同源（版本 doc_id 实存）
+            for fam, meta in hist.get('families', {}).items():
+                for v in meta.get('versions', []):
+                    if v['doc_id'] not in {d['doc_id'] for d in docs}:
+                        err('manifest/formalisation 法族 %s 版本 %s 文档缺位'
+                            % (fam, v['doc_id']))
+    # 复算样板在位且自洽（predictive-power 两段产物）
+    pp_path = os.path.join(C, 'checks', 'predictive-power.json')
+    pp_report = os.path.join(C, 'checks', 'predictive-power-report.md')
+    docs_pp_md = os.path.join(os.path.abspath(os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), '..')),
+        'docs', 'predictive-power.md')
+    for p in (pp_path, pp_report, docs_pp_md):
+        if not os.path.exists(p):
+            err('复算样板缺失：%s（先跑 predictive_power.py / 成文 docs/predictive-power.md）'
+                % os.path.basename(p))
+    if os.path.exists(pp_path) and os.path.exists(pp_report):
+        pp = json.load(open(pp_path, encoding='utf-8'))
+        if pp.get('horizons_years') != [1, 5, 10]:
+            err('predictive-power 视界口径 != 1/5/10 年')
+        n_tr = 0
+        for fam, fo in pp.get('families', {}).items():
+            for v in fo.get('versions', []):
+                if v not in doc_ids:
+                    err('predictive-power 法族 %s 版本 %s 文档缺位' % (fam, v))
+            for t in fo.get('transitions', []):
+                n_tr += 1
+                if t['from'] not in doc_ids or t['to'] not in doc_ids:
+                    err('流转 %s→%s 文档缺位' % (t['from'], t['to']))
+                if t['from_effective'] >= t['to_effective']:
+                    err('流转 %s→%s 生效日倒退' % (t['from'], t['to']))
+                for hk in ('1y', '5y', '10y'):
+                    cell = t['hits'][hk]
+                    if cell['defects'] != t['defect_count']:
+                        err('流转 %s→%s 命中分母 != 缺陷数' % (t['from'], t['to']))
+                    if t['defect_free'] and t['defect_count'] != 0:
+                        err('流转 %s→%s defect_free 但缺陷非 0' % (t['from'], t['to']))
+        if n_tr < 3:
+            err('复算样板流转不足 3 条（两法一条例至少各 1 条）')
+        md_txt = open(pp_report, encoding='utf-8').read()
+        if '命中率' not in md_txt or '剩余待圈' not in md_txt:
+            err('predictive-power-report.md 缺命中率/待圈范围节')
+    if os.path.exists(docs_pp_md):
+        md2 = open(docs_pp_md, encoding='utf-8').read()
+        for kw in ('1/5/10', '复算步骤', '剩余待圈范围'):
+            if kw not in md2:
+                err('docs/predictive-power.md 缺关键节「%s」' % kw)
+    # manifest 历史节在位
+    if not manifest.get('history'):
+        err('manifest 缺 history 节（阶段五）')
+
     if errors:
         print('FAIL %d 项：' % len(errors))
         for e in errors[:40]:

@@ -10,7 +10,7 @@ spec：checks/lint-spec-regulation-draft-2022-05-09.json（版本锚；文本 sh
 - 强错误 0，slips 2；verdict PASS
 - 草案 181 条（10 章 5 节），条号 1..181 连续无缺无重、全部带【tag】
 - 引法验实 36 处（药品管理法 33 + 疫苗管理法 2）100%命中目标条
-- 目标现行法《中华人民共和国药品管理法实施条例》80 条锚点 100%存在，有效性「已修改（2026-01-16 修订版施行）」与草案修订预期一致
+- 目标现行法《中华人民共和国药品管理法实施条例》80 条锚点 100%存在，有效性「已修改（2025-01-20 第三次修改决定施行）」与草案修订预期一致
 - 沿革处置：草案（2022-05 征求意见，181 条）未施行；2026-01-16 国务院令第 828 号第四次修订（89 条，保号式）在其后施行，草案被沿革取代
 
 ## 十缺口清单
@@ -23,7 +23,7 @@ spec：checks/lint-spec-regulation-draft-2022-05-09.json（版本锚；文本 sh
 | 4 | G4-引法有效性 | 绿 | targets={'药品管理法': '现行有效', '疫苗管理法': '现行有效'} |
 | 5 | G5-内部引用 | 绿 | refs=0; dangling=0 |
 | 6 | G6-裸条号 | slips | count=1; items=[{'article_no': '第一百二十四条', 'index': 124, 'context': '受赠的药品不得销售。⏎⏎第八章  监督管理⏎第一百二十八条【第一百二十四条细化】  《药品管理法》第一百二十四条第四项所称检验，是指《药品管'}] |
-| 7 | G7-目标现行法锚点 | 绿 | doc_id=ypstl-2002; articles=80; missing=[]; validity=已修改（2026-01-16 修订版施行）; consistent_with_draft=True |
+| 7 | G7-目标现行法锚点 | 绿 | doc_id=ypstl-2002; articles=80; missing=[]; validity=已修改（2025-01-20 第三次修改决定施行）; consistent_with_draft=True |
 | 8 | G8-置换追加删除对账 | slips | from_target=80; to_draft=181; deleted_in_bridge=[]; swap_mapping=未处置-人工：80 条 中华人民共和国药品管理法实施条例→草案置换对应待抽样 |
 | 9 | G9-新旧冲突 | 绿 | draft_count=181; enacted_count=89; validity_enacted=现行有效; disposition=草案（2022-05 征求意见，181 条）未施行；2026-01-16 国务院令第 828 号第四次修订（89 条，保号式）在其后施行，草案被沿革取代 |
 | 10 | G10-台账族处置 | 绿 | code=E001; family=23; expected=23; unresolved_in_family=0; ledger_ok=True; disposition=E001 23→0 记法变化非销项（CORRECTIONS C-010）：tz-ydc-222 转载版入语料后，条例 2002 的 23 处法名裸引归属改指该转载版，target 存在 resolved；2001→2019 语义错位仍在，双版本证据保留 |

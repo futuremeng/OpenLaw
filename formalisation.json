@@ -10210,5 +10210,28 @@
  "licence": {
   "code": "Apache-2.0",
   "data": "CC-BY-4.0（汇编产物；官方文本公有领域，见 DATA-LICENSE.md）"
+ },
+ "history": {
+  "as_of": "2026-12-14",
+  "item": 112,
+  "method": "修法历史底座：历史版本条文进同一 articles/xrefs 体系，predictive power 复算方法见 docs/predictive-power.md",
+  "sources": [
+   {
+    "url": "https://flk.npc.gov.cn/detail2.html?bbbs=2c909fdd678bf17901678bf7d26b0825",
+    "retrieved": "2026-12-14",
+    "sha256": "a701aaaa1d68b7ba02d25dad3992be78bd22f5f3e3cc0be598d3ff35e6b6af6c"
+   },
+   {
+    "url": "https://flk.npc.gov.cn/detail2.html?bbbs=ff8081819c230ff2019c2d0fcea9644a",
+    "retrieved": "2026-12-14",
+    "sha256": "efaeda80e04601721f5746bb4a126895c0a7b71bd6fa8cd159dc14daffce6ed1"
+   },
+   {
+    "url": "https://flk.npc.gov.cn/detail2.html?bbbs=fa41bb10583c44488b6f4bbe75f4f179",
+    "retrieved": "2026-12-14",
+    "sha256": "cd6f0121afb2a73305350a6c31cfe2e171d7e29ae78b5923037dfc69de515ace"
+   }
+  ],
+  "gaps": "ypfl 1984/2001/2013 本文与 2013/2015 修正案独立文本、ypstl 2002 原本与 2016 修订本及 2016/2019 修正案文本、部门规章历次修改决定——flk 无档/待 NMPA，如实挂账"
  }
 }

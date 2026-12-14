@@ -1325,6 +1325,16 @@ P3（发布闸口，design §7/§10）：
   全入库（5 新增 + 38 同题异键），8 件真缺 8/8 闭合，台账 251,211；
   4 件渲染抢跑删留证重采即中（§7.4）。遗留：38 行同题异键待版本链收口。
 
+## 阶段进展 · 阶段五修法历史底座（2026-12-14，item 112）
+
+- predictive power 复算底座落地（成文 docs/predictive-power.md）：新收
+  3 件（ypfl-2015 / ypstl-2024 / ypsd-2024），语料 2,031 件 19,527 条
+  7,581 xrefs；documents 加法式版次字段 + formalisation history 节
+  （现有 sources 不动）；check_drug_corpus 新增第九段（段号避让 110 第八段 figureSlip 两检）；复算样板三流转
+  跑通（含实施条例 10 年命中 0.1304 实信号）。缺口（ypfl 1984/2001/
+  2013 本文、ypstl 2002/2016 本、部门规章修改决定）如实挂账。
+  脚本：scripts/build_law_history.py、scripts/predictive_power.py。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。
