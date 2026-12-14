@@ -67,8 +67,8 @@ structure InternalRefCtor where
   targetPos : Option Nat
   origin : String
 
-/-- 语料内引用（target_doc 非空的全部 855 中之 0 处）。-/
-def internalRefs : List InternalRef := []
+/-- 语料内引用（target_doc 非空的全部 855 中之 3 处）。-/
+def internalRefs : List InternalRef := [{ sourceArt := "sj-tj-23#A027", sourceDoc := "sj-tj-23", targetDoc := "sj-tj-23", targetNo := "第二十五条", targetPos := some 24, origin := "intra-resolved" }, { sourceArt := "sj-tj-23#A029", sourceDoc := "sj-tj-23", targetDoc := "sj-tj-23", targetNo := "第二十八条", targetPos := some 27, origin := "intra-resolved" }, { sourceArt := "sj-tj-23#A060", sourceDoc := "sj-tj-23", targetDoc := "sj-tj-23", targetNo := "第三十条", targetPos := some 29, origin := "intra-resolved" }]
 
 /-- E001 闭规则：2002 条例按 2001 法编号行文，指向 2019 法的引用语义错位。-/
 def versionAligned (r : InternalRef) : Bool :=
@@ -123,8 +123,8 @@ def sameFaults (a b : List Fault) : Bool :=
 
 theorem danglingInternal : sameFaults internalFaultsComputed internalFaultsDeclared = true := by decide
 
-/-- 语料外参照（target_doc 为空的全部 3 处）。-/
-def externalRefs : List ExternalRef := [{ sourceArt := "sj-tj-23#A027", sourceDoc := "sj-tj-23", titleCanon := "细则", targetNo := "第二十五条", origin := "external" }, { sourceArt := "sj-tj-23#A029", sourceDoc := "sj-tj-23", titleCanon := "细则", targetNo := "第二十八条", origin := "external" }, { sourceArt := "sj-tj-23#A060", sourceDoc := "sj-tj-23", titleCanon := "细则", targetNo := "第三十条", origin := "external" }]
+/-- 语料外参照（target_doc 为空的全部 0 处）。-/
+def externalRefs : List ExternalRef := []
 
 def pendingTag (r : ExternalRef) : String :=
   if r.origin == "unresolved-thislaw" then "S002" else "S004"
@@ -144,7 +144,7 @@ def externalComputedAux : List ExternalRef → List PendingEntry → List Pendin
 
 def externalComputed : List PendingEntry := externalComputedAux externalRefs []
 
-def externalIndexDeclared : List PendingEntry := [{ title := "细则", articleNo := "第二十五条", tag := "S004" }, { title := "细则", articleNo := "第二十八条", tag := "S004" }, { title := "细则", articleNo := "第三十条", tag := "S004" }]
+def externalIndexDeclared : List PendingEntry := []
 
 def pendingEq (x y : PendingEntry) : Bool :=
   x.title == y.title && x.articleNo == y.articleNo && x.tag == y.tag

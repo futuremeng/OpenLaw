@@ -124,7 +124,7 @@ def sameFaults (a b : List Fault) : Bool :=
 theorem danglingInternal : sameFaults internalFaultsComputed internalFaultsDeclared = true := by decide
 
 /-- 语料外参照（target_doc 为空的全部 2 处）。-/
-def externalRefs : List ExternalRef := [{ sourceArt := "sj-nx-13#S004", sourceDoc := "sj-nx-13", titleCanon := "条例", targetNo := "第三十三条", origin := "external" }, { sourceArt := "sj-nx-13#S004", sourceDoc := "sj-nx-13", titleCanon := "条例", targetNo := "第三十七条", origin := "external" }]
+def externalRefs : List ExternalRef := [{ sourceArt := "sj-nx-13#S004", sourceDoc := "sj-nx-13", titleCanon := "中华人民共和国政府信息公开条例", targetNo := "第三十三条", origin := "external-named" }, { sourceArt := "sj-nx-13#S004", sourceDoc := "sj-nx-13", titleCanon := "中华人民共和国政府信息公开条例", targetNo := "第三十七条", origin := "external-named" }]
 
 def pendingTag (r : ExternalRef) : String :=
   if r.origin == "unresolved-thislaw" then "S002" else "S004"
@@ -144,7 +144,7 @@ def externalComputedAux : List ExternalRef → List PendingEntry → List Pendin
 
 def externalComputed : List PendingEntry := externalComputedAux externalRefs []
 
-def externalIndexDeclared : List PendingEntry := [{ title := "条例", articleNo := "第三十三条", tag := "S004" }, { title := "条例", articleNo := "第三十七条", tag := "S004" }]
+def externalIndexDeclared : List PendingEntry := [{ title := "中华人民共和国政府信息公开条例", articleNo := "第三十三条", tag := "S004" }, { title := "中华人民共和国政府信息公开条例", articleNo := "第三十七条", tag := "S004" }]
 
 def pendingEq (x y : PendingEntry) : Bool :=
   x.title == y.title && x.articleNo == y.articleNo && x.tag == y.tag

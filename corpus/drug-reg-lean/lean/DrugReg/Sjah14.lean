@@ -55,10 +55,8 @@ def ownTable : Array String := #["", "", "", "", "", "", "", "", "", "", "", "",
 
 /-- 语料内被引文档的条序表（只嵌实际被引的文档——体积控制）。-/
 def table_Sjah14 : Array String := #["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
-def table_Sjsh17 : Array String := #[""]
 def tableOf : String → Option (Array String)
   | "sj-ah-14" => some ownTable
-  | "sj-sh-17" => some table_Sjsh17
   | _ => none
 
 structure InternalRefCtor where
@@ -70,7 +68,7 @@ structure InternalRefCtor where
   origin : String
 
 /-- 语料内引用（target_doc 非空的全部 855 中之 5 处）。-/
-def internalRefs : List InternalRef := [{ sourceArt := "sj-ah-14#S010", sourceDoc := "sj-ah-14", targetDoc := "sj-sh-17", targetNo := "第二十条", targetPos := none, origin := "external-named" }, { sourceArt := "sj-ah-14#S010", sourceDoc := "sj-ah-14", targetDoc := "sj-sh-17", targetNo := "第二十条", targetPos := none, origin := "external-named" }, { sourceArt := "sj-ah-14#S010", sourceDoc := "sj-ah-14", targetDoc := "sj-sh-17", targetNo := "第二十条", targetPos := none, origin := "external-named" }, { sourceArt := "sj-ah-14#S010", sourceDoc := "sj-ah-14", targetDoc := "sj-sh-17", targetNo := "第二十条", targetPos := none, origin := "external-named" }, { sourceArt := "sj-ah-14#S010", sourceDoc := "sj-ah-14", targetDoc := "sj-sh-17", targetNo := "第二十条", targetPos := none, origin := "external-named" }]
+def internalRefs : List InternalRef := [{ sourceArt := "sj-ah-14#S010", sourceDoc := "sj-ah-14", targetDoc := "sj-ah-14", targetNo := "第二十条", targetPos := none, origin := "intra-resolved" }, { sourceArt := "sj-ah-14#S010", sourceDoc := "sj-ah-14", targetDoc := "sj-ah-14", targetNo := "第二十条", targetPos := none, origin := "intra-resolved" }, { sourceArt := "sj-ah-14#S010", sourceDoc := "sj-ah-14", targetDoc := "sj-ah-14", targetNo := "第二十条", targetPos := none, origin := "intra-resolved" }, { sourceArt := "sj-ah-14#S010", sourceDoc := "sj-ah-14", targetDoc := "sj-ah-14", targetNo := "第二十条", targetPos := none, origin := "intra-resolved" }, { sourceArt := "sj-ah-14#S010", sourceDoc := "sj-ah-14", targetDoc := "sj-ah-14", targetNo := "第二十条", targetPos := none, origin := "intra-resolved" }]
 
 /-- E001 闭规则：2002 条例按 2001 法编号行文，指向 2019 法的引用语义错位。-/
 def versionAligned (r : InternalRef) : Bool :=

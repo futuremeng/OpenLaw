@@ -49,6 +49,7 @@
 - `checks/report-05.md` — 阶段二 ④ lint 首跑（四检 + 归属修正 20 处）；
 - `checks/report-06.md` — 挂账清理批次（阶段三合入后，5 件补收 / 17 件挂账，见 CORRECTIONS C-008）；
 - `checks/report-07.md` — 阶段四（item 88：31 省补量 + 直属缺口 24 家逐项处置 + 办事流程级 70 件，见 CORRECTIONS C-009）；
+- `checks/report-08.md` — 挂账清零 + 待采闭环（item 94：intra-dangling 1,346 分族处置 + 待采闭环 + 小挂账逐项，见 CORRECTIONS C-011/C-012）；
 - `manifest.json` — 恒等式（sha256/字节/记录数）+ 编号口径 + 来源通道。
 
 ## 复跑
@@ -62,6 +63,7 @@ python3 scripts/check_drug_corpus.py    # 校验门禁（manifest 恒等式/唯�
 python3 scripts/gen_lean_corpus.py      # 语料→Lean 生成器（重算 fault 统计）
 python3 scripts/check_drug_lean.py      # Lean 层独立门禁（台账/回归门/lake build）
 python3 scripts/test_seeded_faults.py   # seeded 埋错测试（删条→回归门红等 3 例）
+python3 scripts/close_item94_xrefs.py   # item 94 归属修正批（干跑 --dry-run / 实跑）
 ```
 
 ## 挂账总账（挂账清理批次后 2026-12-10；阶段四后 2026-12-14）
@@ -79,6 +81,10 @@ python3 scripts/test_seeded_faults.py   # seeded 埋错测试（删条→回归�
   另有器审长三角审评资讯 63 件为资讯类非发文未入（见 report-07 分中心栏）；
 - 归属遗留 130 处 slips 级（含挂账清理批次新增 2 处悬空）：裁量表/附件表
   「本法第X条」近邻无法名，随 lint 批处（report-03/05/06）；
+- **item 94 归属修正批后（2026-12-14）**：intra-dangling 1,346→7（分族
+  处置 2,194 条，见 report-08 第一节 / CORRECTIONS C-011）；余 7 处 +
+  通用名族 15 处 如实挂账（裸条号无发文语境可归）；待采面实名化后
+  2,874 处 / 265 目标，按件数优先补采见 report-08 第二节；
 - 强错误 E-001（条例 2002 按 2001 法编号）保留为双版本历史证据，错位面已
   由 ④ C 层并排覆盖。
 

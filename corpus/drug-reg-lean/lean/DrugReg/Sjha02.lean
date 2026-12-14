@@ -71,8 +71,8 @@ structure InternalRefCtor where
   targetPos : Option Nat
   origin : String
 
-/-- 语料内引用（target_doc 非空的全部 855 中之 4 处）。-/
-def internalRefs : List InternalRef := [{ sourceArt := "sj-ha-02#S002", sourceDoc := "sj-ha-02", targetDoc := "sj-bj-17", targetNo := "第二条", targetPos := none, origin := "resolved" }, { sourceArt := "sj-ha-02#S004", sourceDoc := "sj-ha-02", targetDoc := "sj-bj-17", targetNo := "第八条", targetPos := none, origin := "resolved" }, { sourceArt := "sj-ha-02#S004", sourceDoc := "sj-ha-02", targetDoc := "sj-bj-17", targetNo := "第九条", targetPos := none, origin := "resolved" }, { sourceArt := "sj-ha-02#S004", sourceDoc := "sj-ha-02", targetDoc := "gz-5ed51048bf2e", targetNo := "第四十六条", targetPos := some 45, origin := "resolved" }]
+/-- 语料内引用（target_doc 非空的全部 855 中之 12 处）。-/
+def internalRefs : List InternalRef := [{ sourceArt := "sj-ha-02#S002", sourceDoc := "sj-ha-02", targetDoc := "gz-5ed51048bf2e", targetNo := "第八条", targetPos := some 7, origin := "resolved" }, { sourceArt := "sj-ha-02#S002", sourceDoc := "sj-ha-02", targetDoc := "gz-5ed51048bf2e", targetNo := "第九条", targetPos := some 8, origin := "resolved" }, { sourceArt := "sj-ha-02#S002", sourceDoc := "sj-ha-02", targetDoc := "gz-5ed51048bf2e", targetNo := "第十条", targetPos := some 9, origin := "resolved" }, { sourceArt := "sj-ha-02#S002", sourceDoc := "sj-ha-02", targetDoc := "sj-bj-17", targetNo := "第二条", targetPos := none, origin := "resolved" }, { sourceArt := "sj-ha-02#S003", sourceDoc := "sj-ha-02", targetDoc := "gz-5ed51048bf2e", targetNo := "第二十条", targetPos := some 19, origin := "resolved" }, { sourceArt := "sj-ha-02#S003", sourceDoc := "sj-ha-02", targetDoc := "gz-5ed51048bf2e", targetNo := "第二十一条", targetPos := some 20, origin := "resolved" }, { sourceArt := "sj-ha-02#S004", sourceDoc := "sj-ha-02", targetDoc := "gz-5ed51048bf2e", targetNo := "第四十五条", targetPos := some 44, origin := "resolved" }, { sourceArt := "sj-ha-02#S004", sourceDoc := "sj-ha-02", targetDoc := "gz-5ed51048bf2e", targetNo := "第四十六条", targetPos := some 45, origin := "resolved" }, { sourceArt := "sj-ha-02#S004", sourceDoc := "sj-ha-02", targetDoc := "sj-bj-17", targetNo := "第八条", targetPos := none, origin := "resolved" }, { sourceArt := "sj-ha-02#S004", sourceDoc := "sj-ha-02", targetDoc := "gz-5ed51048bf2e", targetNo := "第四十八条", targetPos := some 47, origin := "resolved" }, { sourceArt := "sj-ha-02#S004", sourceDoc := "sj-ha-02", targetDoc := "sj-bj-17", targetNo := "第九条", targetPos := none, origin := "resolved" }, { sourceArt := "sj-ha-02#S004", sourceDoc := "sj-ha-02", targetDoc := "gz-5ed51048bf2e", targetNo := "第四十六条", targetPos := some 45, origin := "resolved" }]
 
 /-- E001 闭规则：2002 条例按 2001 法编号行文，指向 2019 法的引用语义错位。-/
 def versionAligned (r : InternalRef) : Bool :=
@@ -127,8 +127,8 @@ def sameFaults (a b : List Fault) : Bool :=
 
 theorem danglingInternal : sameFaults internalFaultsComputed internalFaultsDeclared = true := by decide
 
-/-- 语料外参照（target_doc 为空的全部 8 处）。-/
-def externalRefs : List ExternalRef := [{ sourceArt := "sj-ha-02#S002", sourceDoc := "sj-ha-02", titleCanon := "办法", targetNo := "第八条", origin := "external" }, { sourceArt := "sj-ha-02#S002", sourceDoc := "sj-ha-02", titleCanon := "办法", targetNo := "第九条", origin := "external" }, { sourceArt := "sj-ha-02#S002", sourceDoc := "sj-ha-02", titleCanon := "办法", targetNo := "第十条", origin := "external" }, { sourceArt := "sj-ha-02#S003", sourceDoc := "sj-ha-02", titleCanon := "办法", targetNo := "第二十条", origin := "external" }, { sourceArt := "sj-ha-02#S003", sourceDoc := "sj-ha-02", titleCanon := "办法", targetNo := "第二十一条", origin := "external" }, { sourceArt := "sj-ha-02#S004", sourceDoc := "sj-ha-02", titleCanon := "办法", targetNo := "第四十五条", origin := "external" }, { sourceArt := "sj-ha-02#S004", sourceDoc := "sj-ha-02", titleCanon := "办法", targetNo := "第四十六条", origin := "external" }, { sourceArt := "sj-ha-02#S004", sourceDoc := "sj-ha-02", titleCanon := "办法", targetNo := "第四十八条", origin := "external" }]
+/-- 语料外参照（target_doc 为空的全部 0 处）。-/
+def externalRefs : List ExternalRef := []
 
 def pendingTag (r : ExternalRef) : String :=
   if r.origin == "unresolved-thislaw" then "S002" else "S004"
@@ -148,7 +148,7 @@ def externalComputedAux : List ExternalRef → List PendingEntry → List Pendin
 
 def externalComputed : List PendingEntry := externalComputedAux externalRefs []
 
-def externalIndexDeclared : List PendingEntry := [{ title := "办法", articleNo := "第八条", tag := "S004" }, { title := "办法", articleNo := "第九条", tag := "S004" }, { title := "办法", articleNo := "第十条", tag := "S004" }, { title := "办法", articleNo := "第二十条", tag := "S004" }, { title := "办法", articleNo := "第二十一条", tag := "S004" }, { title := "办法", articleNo := "第四十五条", tag := "S004" }, { title := "办法", articleNo := "第四十六条", tag := "S004" }, { title := "办法", articleNo := "第四十八条", tag := "S004" }]
+def externalIndexDeclared : List PendingEntry := []
 
 def pendingEq (x y : PendingEntry) : Bool :=
   x.title == y.title && x.articleNo == y.articleNo && x.tag == y.tag
