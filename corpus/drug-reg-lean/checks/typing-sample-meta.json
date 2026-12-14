@@ -1,23 +1,23 @@
 {
  "n": 140,
  "seed": 20261214,
- "universe": 2673,
- "strata": 159,
+ "universe": 6540,
+ "strata": 415,
  "by_type": {
-  "罚则": 18,
-  "非规则": 34,
-  "定义": 10,
+  "非规则": 29,
   "许可": 11,
-  "义务": 67
+  "义务": 77,
+  "定义": 10,
+  "罚则": 13
  },
  "draft_source": {
-  "rule-pattern": 100,
-  "llm-draft": 40
+  "llm-draft": 40,
+  "rule-pattern": 100
  },
- "docs_covered": 35,
+ "docs_covered": 89,
  "stop_loss_basis": {
-  "manual_label_rows": 2673,
-  "half_manual": 1336,
+  "manual_label_rows": 6540,
+  "half_manual": 3270,
   "second_read_rows": 140
  }
 }

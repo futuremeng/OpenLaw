@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""阶段四·规则类型化：A 层 35 件（2 法律 + 5 行政法规 + 28 部门规章）逐条
+"""阶段四·规则类型化：A 层 89 件（40 法律 + 21 行政法规 + 28 部门规章）逐条
 机器起草四类规则（义务 / 许可 / 定义 / 罚则），产出 rules.jsonl 规则层。
 
 路线（照 lean-canadian-law 规则层：机器起草 + 独立二读）：
@@ -111,7 +111,7 @@ def main():
         docs[d['doc_id']] = d
     A_IDS = sorted(k for k, d in docs.items()
                    if d['level'] in ('法律', '行政法规', '部门规章'))
-    assert len(A_IDS) == 35, 'A 层应为 35 件，实为 %d' % len(A_IDS)
+    assert len(A_IDS) == 89, 'A 层应为 89 件（item 94 扩量后），实为 %d' % len(A_IDS)
 
     arts = [json.loads(l) for l in open(os.path.join(C, 'articles.jsonl'), encoding='utf-8')]
     arts = [a for a in arts if a['doc_id'] in A_IDS]
@@ -196,7 +196,7 @@ def main():
     for r in rules:
         cover[r['doc_id']][r['type']] += 1
     coverage = {
-        'scope': 'A 层 35 件（2 法律 + 5 行政法规 + 28 部门规章），逐条 %d 条' % len(arts),
+        'scope': 'A 层 89 件（40 法律 + 21 行政法规 + 28 部门规章），逐条 %d 条' % len(arts),
         'per_doc': {d: dict(cover[d]) for d in A_IDS},
         'totals': dict(collections.Counter(r['type'] for r in rules)),
         'draft_source': dict(collections.Counter(r['draft_source'] for r in rules)),

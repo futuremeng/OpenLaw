@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""生成 checks/typing-llm-drafts.jsonl：477 条无信号条文的逐条 LLM 判读表。
-判读者=起草会话（与本仓 worker 会话一致），理由分类键见 REASONS。
+"""生成 checks/typing-llm-drafts.jsonl：无信号条文的逐条 LLM 判读表。
+item 95 首批 477 条 + item 101 扩量批 871 条（item 94 新收 54 件）。
+判读者=起草会话（与本仓 worker 会话一致），理由分类键见 REASONS
+（item 101 新增 QS 权属键，见 typing_llm_decisions_item101）。
 校验：判读表必须恰好覆盖 typing-untyped-dump.jsonl 的全部 art_id。"""
 import json, os, sys
+from typing_llm_decisions_item101 import DEC as DEC_ITEM101, REASON_NEW as REASON_NEW_ITEM101
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 C = os.path.join(HERE, '..', 'corpus', 'drug-reg-lean')
@@ -309,6 +312,7 @@ def main():
     dump_path = os.path.join(C, 'checks', 'typing-untyped-dump.jsonl')
     dump_ids = [json.loads(l)['art_id'] for l in open(dump_path, encoding='utf-8')]
 
+    REASONS.update(REASON_NEW_ITEM101)
     rows = {}
     for key, ids in NONRULE.items():
         assert key in REASONS
@@ -318,6 +322,16 @@ def main():
     for a, dec, reason in TYPED:
         assert a not in rows, '重复登记 %s' % a
         rows[a] = (dec, reason)
+    # item 101 扩量批：新收 54 件的 871 条无信号判读（按件×尾号登记）
+    for did, table in DEC_ITEM101.items():
+        for suf, val in table.items():
+            a = '%s#%s' % (did, suf)
+            assert a not in rows, '重复登记 %s' % a
+            if isinstance(val, tuple):
+                rows[a] = val
+            else:
+                assert val in REASONS, '%s 未知理由键 %s' % (a, val)
+                rows[a] = ('非规则', REASONS[val])
 
     missing = [a for a in dump_ids if a not in rows]
     extra = [a for a in rows if a not in set(dump_ids)]

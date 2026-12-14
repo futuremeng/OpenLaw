@@ -45,12 +45,14 @@ def main():
     n_target = min(args.n, n_total)
     exact = {k: len(strata[k]) * n_target / n_total for k in strata}
     quota = {k: int(exact[k]) for k in exact}
-    # 每件保底 2 条（取该件规模最大的两层的配额各抬到 1），剩余按小数轮询
+    # 每件保底 1 条（取该件规模最大的层的配额抬到 1），剩余按小数轮询。
+    # item 101 扩量后 A 层 89 件（每件保底 2 条需 178 行 > n=140，改每件 1 条，
+    # 89 件全覆盖仍成立）。
     per_doc = collections.defaultdict(list)
     for k in keys:
         per_doc[k[0]].append(k)
     for did in sorted(per_doc):
-        for k in sorted(per_doc[did], key=lambda k: -len(strata[k]))[:2]:
+        for k in sorted(per_doc[did], key=lambda k: -len(strata[k]))[:1]:
             if quota[k] < 1:
                 quota[k] = 1
     rem = args.n - sum(quota.values())
@@ -104,30 +106,46 @@ def main():
             })
     rng.shuffle(sample)
 
+    # LLM 起草行占比不足则从池内补换。item 101 修复：原结构把 else 挂在
+    # 「候选已在样本内」分支上，抽中在样本内的候选即放弃补换（新宇宙下
+    # 首发抽中即卡在 21 行）；改为抽中重抽＋尝试上限，并在补换不够时
+    # 如实报错退出。
     llm_rows = sum(1 for s in sample if s['draft_source'] == 'llm-draft')
-    while llm_rows < 40:  # LLM 起草行占比不足则从池内补换
+    attempts = 0
+    while llm_rows < 40 and attempts < 5000:
+        attempts += 1
         pool = [r for r in rules if r['draft_source'] == 'llm-draft']
         cand = rng.choice(pool)
-        if not any(s['rule_id'] == cand['rule_id'] for s in sample):
-            # 找一条非 llm 行替换
-            for j, s in enumerate(sample):
-                # 只换义务/非规则行，保住类型保底配额
-                if s['draft_source'] != 'llm-draft' and s['machine_type'] in ('义务', '非规则'):
-                    a = arts[cand['art_id']]
-                    sample[j] = {
-                        'rule_id': cand['rule_id'], 'art_id': cand['art_id'],
-                        'doc': docs[cand['doc_id']]['title'],
-                        'article_no': cand['article_no'],
-                        'machine_type': cand['type'],
-                        'machine_excerpt': cand['excerpt'],
-                        'draft_source': cand['draft_source'],
-                        'draft_basis': cand['draft_basis'],
-                        'article_text': a['text'],
-                    }
-                    llm_rows += 1
-                    break
-        else:
-            break
+        if any(s['rule_id'] == cand['rule_id'] for s in sample):
+            continue  # 候选已在样本内：重抽
+        # 找一条非 llm 行替换（保类型保底配额；item 101 加护：被换行
+        # 所在件仍须有其余样本行、被换类型仍 ≥ 11，防补换打掉 89 件
+        # 覆盖或类型保底）
+        doc_cnt = collections.Counter(
+            s['art_id'].split('#')[0] for s in sample)
+        typ_cnt = collections.Counter(s['machine_type'] for s in sample)
+        for j, s in enumerate(sample):
+            if (s['draft_source'] != 'llm-draft'
+                    and s['machine_type'] in ('义务', '非规则')
+                    and doc_cnt[s['art_id'].split('#')[0]] > 1
+                    and typ_cnt[s['machine_type']] > 10):
+                a = arts[cand['art_id']]
+                sample[j] = {
+                    'rule_id': cand['rule_id'], 'art_id': cand['art_id'],
+                    'doc': docs[cand['doc_id']]['title'],
+                    'article_no': cand['article_no'],
+                    'machine_type': cand['type'],
+                    'machine_excerpt': cand['excerpt'],
+                    'draft_source': cand['draft_source'],
+                    'draft_basis': cand['draft_basis'],
+                    'article_text': a['text'],
+                }
+                llm_rows += 1
+                break
+    if llm_rows < 40:
+        import sys
+        print('FAIL：LLM 起草行只补到 %d（可换行不足）' % llm_rows)
+        sys.exit(1)
 
     out = os.path.join(C, 'checks', 'typing-sample.jsonl')
     with open(out, 'w', encoding='utf-8') as f:

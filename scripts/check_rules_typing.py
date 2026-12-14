@@ -8,7 +8,7 @@
 
 检查内容：
 1. rules.jsonl 在位且 manifest.phase4_typing 恒等式成立（sha256/字节/记录数）；
-2. 覆盖度：A 层 35 件逐条 1:1 类型化——每条 A 层条文恰有一条规则，
+2. 覆盖度：A 层 89 件逐条 1:1 类型化——每条 A 层条文恰有一条规则，
    rule_id 唯一，悬空 art_id = 0，类型 ∈ {义务,许可,定义,罚则,非规则}；
 3. 类型覆盖度表复算：checks/typing-coverage.json 与实算 每件×类型 计数一致；
 4. 起草忠实：draft_source=rule-pattern 的行必须与规则模式裁决一致，
@@ -52,8 +52,8 @@ def main():
         docs[d['doc_id']] = d
     a_docs = {k for k, d in docs.items()
               if d['level'] in ('法律', '行政法规', '部门规章')}
-    if len(a_docs) != 35:
-        err('A 层应为 35 件，实为 %d' % len(a_docs))
+    if len(a_docs) != 89:
+        err('A 层应为 89 件（item 94 扩量后），实为 %d' % len(a_docs))
 
     arts = {}
     for l in open(os.path.join(C, 'articles.jsonl'), encoding='utf-8'):
@@ -106,7 +106,7 @@ def main():
         if r['type'] not in TYPES:
             err('%s 非法类型：%s' % (r['art_id'], r['type']))
         if r['doc_id'] not in a_docs:
-            err('%s 越出 A 层 35 件' % r['art_id'])
+            err('%s 越出 A 层 89 件' % r['art_id'])
         if arts[r['art_id']]['doc_id'] != r['doc_id']:
             err('%s doc_id 与条文不符' % r['art_id'])
     dangling = a_arts - seen_aid
@@ -176,8 +176,8 @@ def main():
     if meta['stop_loss_basis']['second_read_rows'] > meta['stop_loss_basis']['half_manual']:
         err('止损线触发：二读行数超过手标一半')
     s_docs = {s['art_id'].split('#')[0] for s in sample}
-    if len(s_docs) != 35:
-        err('样本未覆盖 35 件（实 %d）' % len(s_docs))
+    if len(s_docs) != 89:
+        err('样本未覆盖 89 件（实 %d）' % len(s_docs))
     s_types = collections.Counter(s['machine_type'] for s in sample)
     for t in ('义务', '许可', '定义', '罚则', '非规则'):
         if s_types[t] < 10:

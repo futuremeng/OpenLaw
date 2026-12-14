@@ -72,31 +72,31 @@
  },
  "phase4_typing": {
   "scope_statement": "类型化是「起草+二读」的判断层，不是 kernel 证明层；证明只覆盖 art_id 实在与恒等式",
-  "docs": 35,
-  "articles_typed": 2673,
+  "docs": 89,
+  "articles_typed": 6540,
   "files": {
    "rules.jsonl": {
-    "sha256": "2a555030d350ed65a956fc4a786111ea21ad250e7d8af21bed1787382ab530fd",
-    "bytes": 1624777,
-    "records": 2673
+    "sha256": "a287587245798206036fe55461dc07566901492b653fba13c64c9d571c0520c9",
+    "bytes": 3883825,
+    "records": 6540
    },
    "checks/typing-coverage.json": {
-    "sha256": "97644c9cfbf3f4dc75a79e6a49bf12fa47ba073efda806ae84717a8a98e86c29",
-    "bytes": 3901,
-    "records": 245
+    "sha256": "771bad750463000c66fd5ca34f4114434c5d8f4bfc9fc80b9a6a8e8adb2098ce",
+    "bytes": 9314,
+    "records": 609
    },
    "checks/typing-llm-drafts.jsonl": {
-    "sha256": "4b501b16f06528dc8927ae4bba1fadcbd542be344e2aae23bd728dc441811539",
-    "bytes": 196069,
-    "records": 477
+    "sha256": "2f8a05ee78b8f522d613d4380d35ef6200ff01791f936c1e62157dcd80595aa3",
+    "bytes": 507971,
+    "records": 1348
    }
   },
   "type_totals": {
-   "非规则": 368,
-   "义务": 1847,
-   "许可": 146,
-   "罚则": 252,
-   "定义": 60
+   "非规则": 1010,
+   "义务": 4132,
+   "许可": 364,
+   "罚则": 902,
+   "定义": 132
   }
  }
 }

@@ -4,6 +4,22 @@
 
 ## Unreleased
 
+- feat(corpus): 阶段四规则类型化扩量批（item 101，2026-12-15）——item 94 新收
+  57 法把 A 层扩到 89 件 6,540 条，补齐 1:1 类型化缺口 3,867 条（新收 38 法律
+  + 16 行政法规 54 件）：模式无信号 871 条逐条 LLM 判读
+  （`scripts/typing_llm_decisions_item101.py` 登记，新增 QS 权属理由键；判读表
+  477 → 1,348 条），其余走规则模式，四类计数 义务 4,132 / 许可 364 / 定义 132 /
+  罚则 902 / 非规则 1,010；`check_rules_typing` 合并态全绿（悬空 0、片段逐字）。
+  二读照批纪律：同一复核人（opencode/Qwen4-35B）异上下文 140 条分层抽样
+  （89 件全覆盖、seed 20261214、宇宙 6,540 留档 meta），行级错率实测 10.7%
+  （首批 9.3%，差异主要来自新收法律混合条文首段主导读法分歧），止损线未触发；
+  续记 report-09。销两件遗留议题：首批 4 行类型翻判 + 16 行混合条文疑点按
+  「机器稿保留、复核并排」入 report-09 专节。脚本修复：抽样器 LLM 补换循环
+  误把 else 挂在抽中重抽分支上（新宇宙下首发即卡 21 行）改为重抽+尝试上限；
+  每件保底 2 条→ 1 条（89 件×2=178 > n=140）。既有四文件与 2,028 件恒等式
+  零扰动（diff 仅 rules/typing-*/manifest.phase4_typing），check_drug_corpus /
+  check_drug_lean 全绿。双推不开 PR。
+
 - feat(corpus): 语料对齐家族 STANDARDS 0.1（item 97，2026-12-14）——仓根新增
   `formalisation.json`（jurisdiction CN，scope statutes/regulations 按实际，
   sources 1,970 件逐件映射自 documents.jsonl provenance 字段，levels
