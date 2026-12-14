@@ -54,10 +54,10 @@ def articleRows : List ArticleRow := [{ artId := "tz-ylcsj-816#S001", articleNo 
 def ownTable : Array String := #[""]
 
 /-- 语料内被引文档的条序表（只嵌实际被引的文档——体积控制）。-/
-def table_Sjbj17 : Array String := #[""]
+def table_Jlqx2024 : Array String := #["第一条", "第二条", "第三条", "第四条", "第五条", "第六条", "第七条", "第八条", "第九条", "第十条", "第十一条", "第十二条", "第十三条", "第十四条", "第十五条", "第十六条", "第十七条", "第十八条", "第十九条", "第二十条", "第二十一条", "第二十二条", "第二十三条", "第二十四条", "第二十五条", "第二十六条", "第二十七条", "第二十八条", "第二十九条", "第三十条", "第三十一条", "第三十二条", "第三十三条", "第三十四条", "第三十五条", "第三十六条", "第三十七条", "第三十八条", "第三十九条", "第四十条", "第四十一条", "第四十二条", "第四十三条", "第四十四条", "第四十五条", "第四十六条", "第四十七条", "第四十八条", "第四十九条", "第五十条", "第五十一条", "第五十二条", "第五十三条", "第五十四条", "第五十五条", "第五十六条", "第五十七条", "第五十八条", "第五十九条", "第六十条", "第六十一条", "第六十二条", "第六十三条", "第六十四条", "第六十五条", "第六十六条", "第六十七条", "第六十八条", "第六十九条", "第七十条", "第七十一条", "第七十二条", "第七十三条", "第七十四条", "第七十五条", "第七十六条", "第七十七条", "第七十八条", "第七十九条", "第八十条", "第八十一条", "第八十二条", "第八十三条", "第八十四条", "第八十五条", "第八十六条", "第八十七条", "第八十八条", "第八十九条", "第九十条", "第九十一条", "第九十二条", "第九十三条", "第九十四条", "第九十五条", "第九十六条", "第九十七条", "第九十八条", "第九十九条", "第一百条", "第一百零一条", "第一百零二条", "第一百零三条", "第一百零四条", "第一百零五条", "第一百零六条", "第一百零七条"]
 def table_Tzylcsj816 : Array String := #[""]
 def tableOf : String → Option (Array String)
-  | "sj-bj-17" => some table_Sjbj17
+  | "jlqx-2024" => some table_Jlqx2024
   | "tz-ylcsj-816" => some ownTable
   | _ => none
 
@@ -70,7 +70,7 @@ structure InternalRefCtor where
   origin : String
 
 /-- 语料内引用（target_doc 非空的全部 855 中之 2 处）。-/
-def internalRefs : List InternalRef := [{ sourceArt := "tz-ylcsj-816#S001", sourceDoc := "tz-ylcsj-816", targetDoc := "sj-bj-17", targetNo := "第一条", targetPos := none, origin := "external-named" }, { sourceArt := "tz-ylcsj-816#S001", sourceDoc := "tz-ylcsj-816", targetDoc := "sj-bj-17", targetNo := "第一条", targetPos := none, origin := "external-named" }]
+def internalRefs : List InternalRef := [{ sourceArt := "tz-ylcsj-816#S001", sourceDoc := "tz-ylcsj-816", targetDoc := "jlqx-2024", targetNo := "第一条", targetPos := some 0, origin := "resolved" }, { sourceArt := "tz-ylcsj-816#S001", sourceDoc := "tz-ylcsj-816", targetDoc := "jlqx-2024", targetNo := "第一条", targetPos := some 0, origin := "resolved" }]
 
 /-- E001 闭规则：2002 条例按 2001 法编号行文，指向 2019 法的引用语义错位。-/
 def versionAligned (r : InternalRef) : Bool :=
@@ -112,7 +112,7 @@ def isFault (r : InternalRef) : Bool := dangling r || versionAligned r
 def internalFaultsComputed : List Fault :=
   internalRefs.filterMap fun r => if isFault r then some (mkFault r) else none
 
-def internalFaultsDeclared : List Fault := [{ source := "tz-ylcsj-816#S001", target := "第一条", tag := "S002" }, { source := "tz-ylcsj-816#S001", target := "第一条", tag := "S002" }]
+def internalFaultsDeclared : List Fault := []
 
 def faultEq (x y : Fault) : Bool :=
   x.source == y.source && x.target == y.target && x.tag == y.tag

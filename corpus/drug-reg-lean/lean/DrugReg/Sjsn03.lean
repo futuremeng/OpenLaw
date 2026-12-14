@@ -162,7 +162,7 @@ def sameFaults (a b : List Fault) : Bool :=
 theorem danglingInternal : sameFaults internalFaultsComputed internalFaultsDeclared = true := by decide
 
 /-- 语料外参照（target_doc 为空的全部 5 处）。-/
-def externalRefs : List ExternalRef := [{ sourceArt := "sj-sn-03#A003", sourceDoc := "sj-sn-03", titleCanon := "规则", targetNo := "第九条", origin := "external" }, { sourceArt := "sj-sn-03#A004", sourceDoc := "sj-sn-03", titleCanon := "规则", targetNo := "第十条", origin := "external" }, { sourceArt := "sj-sn-03#A005", sourceDoc := "sj-sn-03", titleCanon := "规则", targetNo := "第十条", origin := "external" }, { sourceArt := "sj-sn-03#A006", sourceDoc := "sj-sn-03", titleCanon := "规则", targetNo := "第十一条", origin := "external" }, { sourceArt := "sj-sn-03#A007", sourceDoc := "sj-sn-03", titleCanon := "规则", targetNo := "第十一条", origin := "external" }]
+def externalRefs : List ExternalRef := [{ sourceArt := "sj-sn-03#A003", sourceDoc := "sj-sn-03", titleCanon := "药品监督管理行政处罚裁量适用规则", targetNo := "第九条", origin := "external-named" }, { sourceArt := "sj-sn-03#A004", sourceDoc := "sj-sn-03", titleCanon := "药品监督管理行政处罚裁量适用规则", targetNo := "第十条", origin := "external-named" }, { sourceArt := "sj-sn-03#A005", sourceDoc := "sj-sn-03", titleCanon := "药品监督管理行政处罚裁量适用规则", targetNo := "第十条", origin := "external-named" }, { sourceArt := "sj-sn-03#A006", sourceDoc := "sj-sn-03", titleCanon := "药品监督管理行政处罚裁量适用规则", targetNo := "第十一条", origin := "external-named" }, { sourceArt := "sj-sn-03#A007", sourceDoc := "sj-sn-03", titleCanon := "药品监督管理行政处罚裁量适用规则", targetNo := "第十一条", origin := "external-named" }]
 
 def pendingTag (r : ExternalRef) : String :=
   if r.origin == "unresolved-thislaw" then "S002" else "S004"
@@ -182,7 +182,7 @@ def externalComputedAux : List ExternalRef → List PendingEntry → List Pendin
 
 def externalComputed : List PendingEntry := externalComputedAux externalRefs []
 
-def externalIndexDeclared : List PendingEntry := [{ title := "规则", articleNo := "第九条", tag := "S004" }, { title := "规则", articleNo := "第十条", tag := "S004" }, { title := "规则", articleNo := "第十一条", tag := "S004" }]
+def externalIndexDeclared : List PendingEntry := [{ title := "药品监督管理行政处罚裁量适用规则", articleNo := "第九条", tag := "S004" }, { title := "药品监督管理行政处罚裁量适用规则", articleNo := "第十条", tag := "S004" }, { title := "药品监督管理行政处罚裁量适用规则", articleNo := "第十一条", tag := "S004" }]
 
 def pendingEq (x y : PendingEntry) : Bool :=
   x.title == y.title && x.articleNo == y.articleNo && x.tag == y.tag

@@ -71,8 +71,8 @@ structure InternalRefCtor where
   targetPos : Option Nat
   origin : String
 
-/-- 语料内引用（target_doc 非空的全部 855 中之 5 处）。-/
-def internalRefs : List InternalRef := [{ sourceArt := "sj-ln-01#A022", sourceDoc := "sj-ln-01", targetDoc := "sj-ln-01", targetNo := "第三十九条", targetPos := none, origin := "intra-dangling" }, { sourceArt := "sj-ln-01#A026", sourceDoc := "sj-ln-01", targetDoc := "gz-1528e392f540", targetNo := "第六条", targetPos := some 5, origin := "resolved" }, { sourceArt := "sj-ln-01#A034", sourceDoc := "sj-ln-01", targetDoc := "tz-ydc-222", targetNo := "第九十九条", targetPos := some 98, origin := "resolved" }, { sourceArt := "sj-ln-01#A034", sourceDoc := "sj-ln-01", targetDoc := "gz-1528e392f540", targetNo := "第五十九条", targetPos := some 58, origin := "resolved" }, { sourceArt := "sj-ln-01#A034", sourceDoc := "sj-ln-01", targetDoc := "tz-ydc-222", targetNo := "第一百二十六条", targetPos := some 125, origin := "resolved" }]
+/-- 语料内引用（target_doc 非空的全部 855 中之 4 处）。-/
+def internalRefs : List InternalRef := [{ sourceArt := "sj-ln-01#A026", sourceDoc := "sj-ln-01", targetDoc := "gz-1528e392f540", targetNo := "第六条", targetPos := some 5, origin := "resolved" }, { sourceArt := "sj-ln-01#A034", sourceDoc := "sj-ln-01", targetDoc := "tz-ydc-222", targetNo := "第九十九条", targetPos := some 98, origin := "resolved" }, { sourceArt := "sj-ln-01#A034", sourceDoc := "sj-ln-01", targetDoc := "gz-1528e392f540", targetNo := "第五十九条", targetPos := some 58, origin := "resolved" }, { sourceArt := "sj-ln-01#A034", sourceDoc := "sj-ln-01", targetDoc := "tz-ydc-222", targetNo := "第一百二十六条", targetPos := some 125, origin := "resolved" }]
 
 /-- E001 闭规则：2002 条例按 2001 法编号行文，指向 2019 法的引用语义错位。-/
 def versionAligned (r : InternalRef) : Bool :=
@@ -114,7 +114,7 @@ def isFault (r : InternalRef) : Bool := dangling r || versionAligned r
 def internalFaultsComputed : List Fault :=
   internalRefs.filterMap fun r => if isFault r then some (mkFault r) else none
 
-def internalFaultsDeclared : List Fault := [{ source := "sj-ln-01#A022", target := "第三十九条", tag := "S001" }]
+def internalFaultsDeclared : List Fault := []
 
 def faultEq (x y : Fault) : Bool :=
   x.source == y.source && x.target == y.target && x.tag == y.tag
@@ -127,8 +127,8 @@ def sameFaults (a b : List Fault) : Bool :=
 
 theorem danglingInternal : sameFaults internalFaultsComputed internalFaultsDeclared = true := by decide
 
-/-- 语料外参照（target_doc 为空的全部 0 处）。-/
-def externalRefs : List ExternalRef := []
+/-- 语料外参照（target_doc 为空的全部 1 处）。-/
+def externalRefs : List ExternalRef := [{ sourceArt := "sj-ln-01#A022", sourceDoc := "sj-ln-01", titleCanon := "药品生产现场检查问题反馈表", targetNo := "第三十九条", origin := "external-named" }]
 
 def pendingTag (r : ExternalRef) : String :=
   if r.origin == "unresolved-thislaw" then "S002" else "S004"
@@ -148,7 +148,7 @@ def externalComputedAux : List ExternalRef → List PendingEntry → List Pendin
 
 def externalComputed : List PendingEntry := externalComputedAux externalRefs []
 
-def externalIndexDeclared : List PendingEntry := []
+def externalIndexDeclared : List PendingEntry := [{ title := "药品生产现场检查问题反馈表", articleNo := "第三十九条", tag := "S004" }]
 
 def pendingEq (x y : PendingEntry) : Bool :=
   x.title == y.title && x.articleNo == y.articleNo && x.tag == y.tag

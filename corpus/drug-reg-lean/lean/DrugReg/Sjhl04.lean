@@ -54,10 +54,8 @@ def articleRows : List ArticleRow := [{ artId := "sj-hl-04#S001", articleNo := "
 def ownTable : Array String := #["", "", "", ""]
 
 /-- 语料内被引文档的条序表（只嵌实际被引的文档——体积控制）。-/
-def table_Sjbj17 : Array String := #[""]
 def table_Sjhl04 : Array String := #["", "", "", ""]
 def tableOf : String → Option (Array String)
-  | "sj-bj-17" => some table_Sjbj17
   | "sj-hl-04" => some ownTable
   | _ => none
 
@@ -69,8 +67,8 @@ structure InternalRefCtor where
   targetPos : Option Nat
   origin : String
 
-/-- 语料内引用（target_doc 非空的全部 855 中之 5 处）。-/
-def internalRefs : List InternalRef := [{ sourceArt := "sj-hl-04#S002", sourceDoc := "sj-hl-04", targetDoc := "sj-bj-17", targetNo := "第六条", targetPos := none, origin := "external-named" }, { sourceArt := "sj-hl-04#S003", sourceDoc := "sj-hl-04", targetDoc := "sj-hl-04", targetNo := "第六条", targetPos := none, origin := "intra-dangling" }, { sourceArt := "sj-hl-04#S003", sourceDoc := "sj-hl-04", targetDoc := "sj-hl-04", targetNo := "第七条", targetPos := none, origin := "intra-dangling" }, { sourceArt := "sj-hl-04#S004", sourceDoc := "sj-hl-04", targetDoc := "sj-bj-17", targetNo := "第七条", targetPos := none, origin := "external-named" }, { sourceArt := "sj-hl-04#S004", sourceDoc := "sj-hl-04", targetDoc := "sj-bj-17", targetNo := "第八条", targetPos := none, origin := "external-named" }]
+/-- 语料内引用（target_doc 非空的全部 855 中之 2 处）。-/
+def internalRefs : List InternalRef := [{ sourceArt := "sj-hl-04#S003", sourceDoc := "sj-hl-04", targetDoc := "sj-hl-04", targetNo := "第六条", targetPos := none, origin := "intra-dangling" }, { sourceArt := "sj-hl-04#S003", sourceDoc := "sj-hl-04", targetDoc := "sj-hl-04", targetNo := "第七条", targetPos := none, origin := "intra-dangling" }]
 
 /-- E001 闭规则：2002 条例按 2001 法编号行文，指向 2019 法的引用语义错位。-/
 def versionAligned (r : InternalRef) : Bool :=
@@ -112,7 +110,7 @@ def isFault (r : InternalRef) : Bool := dangling r || versionAligned r
 def internalFaultsComputed : List Fault :=
   internalRefs.filterMap fun r => if isFault r then some (mkFault r) else none
 
-def internalFaultsDeclared : List Fault := [{ source := "sj-hl-04#S002", target := "第六条", tag := "S002" }, { source := "sj-hl-04#S003", target := "第六条", tag := "S001" }, { source := "sj-hl-04#S003", target := "第七条", tag := "S001" }, { source := "sj-hl-04#S004", target := "第七条", tag := "S002" }, { source := "sj-hl-04#S004", target := "第八条", tag := "S002" }]
+def internalFaultsDeclared : List Fault := [{ source := "sj-hl-04#S003", target := "第六条", tag := "S001" }, { source := "sj-hl-04#S003", target := "第七条", tag := "S001" }]
 
 def faultEq (x y : Fault) : Bool :=
   x.source == y.source && x.target == y.target && x.tag == y.tag
@@ -125,8 +123,8 @@ def sameFaults (a b : List Fault) : Bool :=
 
 theorem danglingInternal : sameFaults internalFaultsComputed internalFaultsDeclared = true := by decide
 
-/-- 语料外参照（target_doc 为空的全部 0 处）。-/
-def externalRefs : List ExternalRef := []
+/-- 语料外参照（target_doc 为空的全部 3 处）。-/
+def externalRefs : List ExternalRef := [{ sourceArt := "sj-hl-04#S002", sourceDoc := "sj-hl-04", titleCanon := "药品经营许可证", targetNo := "第六条", origin := "external-named" }, { sourceArt := "sj-hl-04#S004", sourceDoc := "sj-hl-04", titleCanon := "药品经营许可证", targetNo := "第七条", origin := "external-named" }, { sourceArt := "sj-hl-04#S004", sourceDoc := "sj-hl-04", titleCanon := "药品经营许可证", targetNo := "第八条", origin := "external-named" }]
 
 def pendingTag (r : ExternalRef) : String :=
   if r.origin == "unresolved-thislaw" then "S002" else "S004"
@@ -146,7 +144,7 @@ def externalComputedAux : List ExternalRef → List PendingEntry → List Pendin
 
 def externalComputed : List PendingEntry := externalComputedAux externalRefs []
 
-def externalIndexDeclared : List PendingEntry := []
+def externalIndexDeclared : List PendingEntry := [{ title := "药品经营许可证", articleNo := "第六条", tag := "S004" }, { title := "药品经营许可证", articleNo := "第七条", tag := "S004" }, { title := "药品经营许可证", articleNo := "第八条", tag := "S004" }]
 
 def pendingEq (x y : PendingEntry) : Bool :=
   x.title == y.title && x.articleNo == y.articleNo && x.tag == y.tag

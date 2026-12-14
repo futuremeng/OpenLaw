@@ -54,8 +54,10 @@ def articleRows : List ArticleRow := [{ artId := "gz-2bd3f355d15a#A001", article
 def ownTable : Array String := #["第一条", "第二条", "第三条", "第四条", "第五条", "第六条", "第七条", "第八条", "第九条", "第十条", "第十一条", "第十二条", "第十三条", "第十四条", "第十五条", "第十六条", "第十七条", "第十八条", "第十九条", "第二十条", "第二十一条", "第二十二条", "第二十三条", "第二十四条", "第二十五条", "第二十六条", "第二十七条", "第二十八条", "第二十九条", "第三十条", "第三十一条", "第三十二条", "第三十三条", "第三十四条", "第三十五条", "第三十六条", "第三十七条", "第三十八条", "第三十九条", "第四十条", "第四十一条", "第四十二条", "第四十三条", "第四十四条", "第四十五条", "第四十六条", "第四十七条", "第四十八条", "第四十九条", "第五十条"]
 
 /-- 语料内被引文档的条序表（只嵌实际被引的文档——体积控制）。-/
+def table_Bcfl03 : Array String := #["第一条", "第二条", "第三条", "第四条", "第五条", "第六条", "第七条", "第八条", "第九条", "第十条", "第十一条", "第十二条", "第十三条", "第十四条", "第十五条", "第十六条", "第十七条", "第十八条", "第十九条", "第二十条", "第二十一条", "第二十二条", "第二十三条", "第二十四条", "第二十五条", "第二十六条", "第二十七条", "第二十八条", "第二十九条", "第三十条", "第三十一条", "第三十二条", "第三十三条", "第三十四条", "第三十五条", "第三十六条", "第三十七条", "第三十八条", "第三十九条", "第四十条", "第四十一条", "第四十二条", "第四十三条", "第四十四条", "第四十五条"]
 def table_Gz2bd3f355d15a : Array String := #["第一条", "第二条", "第三条", "第四条", "第五条", "第六条", "第七条", "第八条", "第九条", "第十条", "第十一条", "第十二条", "第十三条", "第十四条", "第十五条", "第十六条", "第十七条", "第十八条", "第十九条", "第二十条", "第二十一条", "第二十二条", "第二十三条", "第二十四条", "第二十五条", "第二十六条", "第二十七条", "第二十八条", "第二十九条", "第三十条", "第三十一条", "第三十二条", "第三十三条", "第三十四条", "第三十五条", "第三十六条", "第三十七条", "第三十八条", "第三十九条", "第四十条", "第四十一条", "第四十二条", "第四十三条", "第四十四条", "第四十五条", "第四十六条", "第四十七条", "第四十八条", "第四十九条", "第五十条"]
 def tableOf : String → Option (Array String)
+  | "bcfl-03" => some table_Bcfl03
   | "gz-2bd3f355d15a" => some ownTable
   | _ => none
 
@@ -67,8 +69,8 @@ structure InternalRefCtor where
   targetPos : Option Nat
   origin : String
 
-/-- 语料内引用（target_doc 非空的全部 855 中之 1 处）。-/
-def internalRefs : List InternalRef := [{ sourceArt := "gz-2bd3f355d15a#A016", sourceDoc := "gz-2bd3f355d15a", targetDoc := "gz-2bd3f355d15a", targetNo := "第二十一条", targetPos := some 20, origin := "intra-resolved" }]
+/-- 语料内引用（target_doc 非空的全部 855 中之 8 处）。-/
+def internalRefs : List InternalRef := [{ sourceArt := "gz-2bd3f355d15a#A006", sourceDoc := "gz-2bd3f355d15a", targetDoc := "bcfl-03", targetNo := "第七条", targetPos := some 6, origin := "resolved-alias" }, { sourceArt := "gz-2bd3f355d15a#A014", sourceDoc := "gz-2bd3f355d15a", targetDoc := "bcfl-03", targetNo := "第九条", targetPos := some 8, origin := "resolved-alias" }, { sourceArt := "gz-2bd3f355d15a#A016", sourceDoc := "gz-2bd3f355d15a", targetDoc := "gz-2bd3f355d15a", targetNo := "第二十一条", targetPos := some 20, origin := "intra-resolved" }, { sourceArt := "gz-2bd3f355d15a#A018", sourceDoc := "gz-2bd3f355d15a", targetDoc := "bcfl-03", targetNo := "第十四条", targetPos := some 13, origin := "resolved-alias" }, { sourceArt := "gz-2bd3f355d15a#A041", sourceDoc := "gz-2bd3f355d15a", targetDoc := "bcfl-03", targetNo := "第四十条", targetPos := some 39, origin := "resolved-alias" }, { sourceArt := "gz-2bd3f355d15a#A042", sourceDoc := "gz-2bd3f355d15a", targetDoc := "bcfl-03", targetNo := "第四十条", targetPos := some 39, origin := "resolved-alias" }, { sourceArt := "gz-2bd3f355d15a#A044", sourceDoc := "gz-2bd3f355d15a", targetDoc := "bcfl-03", targetNo := "第四十二条", targetPos := some 41, origin := "resolved-alias" }, { sourceArt := "gz-2bd3f355d15a#A045", sourceDoc := "gz-2bd3f355d15a", targetDoc := "bcfl-03", targetNo := "第三十八条", targetPos := some 37, origin := "resolved-alias" }]
 
 /-- E001 闭规则：2002 条例按 2001 法编号行文，指向 2019 法的引用语义错位。-/
 def versionAligned (r : InternalRef) : Bool :=
@@ -123,8 +125,8 @@ def sameFaults (a b : List Fault) : Bool :=
 
 theorem danglingInternal : sameFaults internalFaultsComputed internalFaultsDeclared = true := by decide
 
-/-- 语料外参照（target_doc 为空的全部 8 处）。-/
-def externalRefs : List ExternalRef := [{ sourceArt := "gz-2bd3f355d15a#A006", sourceDoc := "gz-2bd3f355d15a", titleCanon := "条例", targetNo := "第七条", origin := "external" }, { sourceArt := "gz-2bd3f355d15a#A014", sourceDoc := "gz-2bd3f355d15a", titleCanon := "条例", targetNo := "第九条", origin := "external" }, { sourceArt := "gz-2bd3f355d15a#A018", sourceDoc := "gz-2bd3f355d15a", titleCanon := "条例", targetNo := "第十四条", origin := "external" }, { sourceArt := "gz-2bd3f355d15a#A040", sourceDoc := "gz-2bd3f355d15a", titleCanon := "行政许可法", targetNo := "第六十九条", origin := "external" }, { sourceArt := "gz-2bd3f355d15a#A041", sourceDoc := "gz-2bd3f355d15a", titleCanon := "条例", targetNo := "第四十条", origin := "external" }, { sourceArt := "gz-2bd3f355d15a#A042", sourceDoc := "gz-2bd3f355d15a", titleCanon := "条例", targetNo := "第四十条", origin := "external" }, { sourceArt := "gz-2bd3f355d15a#A044", sourceDoc := "gz-2bd3f355d15a", titleCanon := "条例", targetNo := "第四十二条", origin := "external" }, { sourceArt := "gz-2bd3f355d15a#A045", sourceDoc := "gz-2bd3f355d15a", titleCanon := "条例", targetNo := "第三十八条", origin := "external" }]
+/-- 语料外参照（target_doc 为空的全部 1 处）。-/
+def externalRefs : List ExternalRef := [{ sourceArt := "gz-2bd3f355d15a#A040", sourceDoc := "gz-2bd3f355d15a", titleCanon := "行政许可法", targetNo := "第六十九条", origin := "external" }]
 
 def pendingTag (r : ExternalRef) : String :=
   if r.origin == "unresolved-thislaw" then "S002" else "S004"
@@ -144,7 +146,7 @@ def externalComputedAux : List ExternalRef → List PendingEntry → List Pendin
 
 def externalComputed : List PendingEntry := externalComputedAux externalRefs []
 
-def externalIndexDeclared : List PendingEntry := [{ title := "条例", articleNo := "第七条", tag := "S004" }, { title := "条例", articleNo := "第九条", tag := "S004" }, { title := "条例", articleNo := "第十四条", tag := "S004" }, { title := "行政许可法", articleNo := "第六十九条", tag := "S004" }, { title := "条例", articleNo := "第四十条", tag := "S004" }, { title := "条例", articleNo := "第四十二条", tag := "S004" }, { title := "条例", articleNo := "第三十八条", tag := "S004" }]
+def externalIndexDeclared : List PendingEntry := [{ title := "行政许可法", articleNo := "第六十九条", tag := "S004" }]
 
 def pendingEq (x y : PendingEntry) : Bool :=
   x.title == y.title && x.articleNo == y.articleNo && x.tag == y.tag

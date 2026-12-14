@@ -40,3 +40,7 @@ desktop/data/
 .impeccable/hook.cache.json
 .impeccable/hook.pending.json
 .hallmark/
+
+# Python 字节码缓存（scripts/ 复跑产物，不入库）
+__pycache__/
+*.pyc
