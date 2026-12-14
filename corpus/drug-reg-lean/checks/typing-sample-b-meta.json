@@ -1,0 +1,84 @@
+{
+ "n": 150,
+ "seed": 20261215,
+ "universe": 12802,
+ "by_family": {
+  "B1": {
+   "typed": 2948,
+   "sample": 23
+  },
+  "B2": {
+   "typed": 2843,
+   "sample": 28
+  },
+  "B3": {
+   "typed": 153,
+   "sample": 17
+  },
+  "B4": {
+   "typed": 3806,
+   "sample": 35
+  },
+  "B5": {
+   "typed": 2825,
+   "sample": 27
+  },
+  "B6": {
+   "typed": 227,
+   "sample": 20
+  }
+ },
+ "by_type": {
+  "义务": 43,
+  "非规则": 67,
+  "许可": 10,
+  "定义": 15,
+  "罚则": 15
+ },
+ "draft_source": {
+  "rule-pattern": 82,
+  "llm-draft": 68
+ },
+ "docs_covered": 121,
+ "strata": 3157,
+ "stop_loss_per_family": {
+  "B1": {
+   "second_read_rows": 23,
+   "half_manual": 1474,
+   "triggered": false
+  },
+  "B2": {
+   "second_read_rows": 28,
+   "half_manual": 1421,
+   "triggered": false
+  },
+  "B3": {
+   "second_read_rows": 17,
+   "half_manual": 76,
+   "triggered": false
+  },
+  "B4": {
+   "second_read_rows": 35,
+   "half_manual": 1903,
+   "triggered": false
+  },
+  "B5": {
+   "second_read_rows": 27,
+   "half_manual": 1412,
+   "triggered": false
+  },
+  "B6": {
+   "second_read_rows": 20,
+   "half_manual": 113,
+   "triggered": false
+  }
+ },
+ "floors": {
+  "义务": 20,
+  "许可": 10,
+  "定义": 15,
+  "罚则": 15,
+  "非规则": 40
+ },
+ "llm_min": 40
+}

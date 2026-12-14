@@ -76,9 +76,9 @@
   "articles_typed": 6540,
   "files": {
    "rules.jsonl": {
-    "sha256": "a287587245798206036fe55461dc07566901492b653fba13c64c9d571c0520c9",
-    "bytes": 3883825,
-    "records": 6540
+    "sha256": "c5952687ab5b8cc884aa64e1bde6c57143445d5970439675c756cafaf498cc14",
+    "bytes": 11287235,
+    "records": 19342
    },
    "checks/typing-coverage.json": {
     "sha256": "771bad750463000c66fd5ca34f4114434c5d8f4bfc9fc80b9a6a8e8adb2098ce",
@@ -185,5 +185,42 @@
    }
   },
   "gaps_note": "缺口与待圈范围见 docs/predictive-power.md 第四节与 checks/predictive-power-report.md"
+ },
+ "phase4_typing_b": {
+  "scope_statement": "B 层类型化沿 A 层「起草+二读」判断层口径；证明只覆盖 art_id 实在与恒等式",
+  "articles_typed": 12802,
+  "articles_total": 12802,
+  "families_completed": [
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5",
+   "B6"
+  ],
+  "type_totals": {
+   "非规则": 7142,
+   "定义": 538,
+   "义务": 4029,
+   "罚则": 1006,
+   "许可": 87
+  },
+  "files": {
+   "checks/typing-coverage-b.json": {
+    "sha256": "5d6fb418b17c855ac1bfc47367a0cd10e07ec87b2932555bc4ce5f898b9dfbef",
+    "bytes": 100633,
+    "records": 7072
+   },
+   "checks/typing-llm-drafts-b.jsonl": {
+    "sha256": "f386d0835259adf053642cb1c005d0f1e5d06dd2c6755b781bb2e9dfa284c7a8",
+    "bytes": 792536,
+    "records": 7152
+   },
+   "rules.jsonl": {
+    "sha256": "c5952687ab5b8cc884aa64e1bde6c57143445d5970439675c756cafaf498cc14",
+    "bytes": 11287235,
+    "records": 19342
+   }
+  }
  }
 }
