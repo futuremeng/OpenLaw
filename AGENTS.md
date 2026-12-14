@@ -107,6 +107,7 @@ gofmt -l . && go build ./... && go vet ./... && go test ./... -count=1
 node --check desktop/frontend/dist/assets/app.js
 go build -tags desktop,production -o dist/openlaw-desktop ./desktop
 go build -tags desktop,production,devtools -o dist/openlaw-desktop-devtools ./desktop
+python3 scripts/lint_regulation_draft.py --spec corpus/drug-reg-lean/checks/lint-spec-regulation-draft-2022-05-09.json  # 议案 lint 固定回归例（spec 版本锚，退出码 0 = 强错误 0）
 ```
 
 缺 `-tags desktop,production` 会链接 stub 绑定，属构建错误而非可跳过项。

@@ -1,0 +1,35 @@
+{
+  "name": "regulation-draft-2022-05-09",
+  "out_prefix": "regulation-draft",
+  "corpus": "corpus/drug-reg-lean",
+  "draft": {
+    "title": "中华人民共和国药品管理法实施条例（修订草案征求意见稿）",
+    "notice_date": "2022-05-09",
+    "index_no": "FGWJ-2022-10066",
+    "issuer": "国家药监局综合司",
+    "notice_url": "https://www.nmpa.gov.cn/xxgk/zhqyj/zhqyjyp/20220509222233134.html",
+    "attachment": "中华人民共和国药品管理法实施条例（修订草案征求意见稿）.doc",
+    "text_file": "regulation-draft-2022-05-09.txt",
+    "text_sha256": "9b1a7cb3d91bb511eef63240bc6f968a9d982d98515f66ab60d23dd19192a1ec"
+  },
+  "cited_laws": {
+    "药品管理法": "ypfl-2019",
+    "疫苗管理法": "ypmfl-2019"
+  },
+  "out_of_corpus_laws": ["专利法"],
+  "target": {
+    "doc_id": "ypstl-2002",
+    "validity_ok_prefix": ["现行有效", "已修改"]
+  },
+  "bridge": {
+    "doc_id": "ypstl-2026",
+    "disposition": "草案（2022-05 征求意见，181 条）未施行；2026-01-16 国务院令第 828 号第四次修订（89 条，保号式）在其后施行，草案被沿革取代"
+  },
+  "ledger": {
+    "code": "E001",
+    "source_doc": "ypstl-2002",
+    "match": { "target_titles": ["药品管理法"] },
+    "expected_count": 23,
+    "disposition": "E001 23→0 记法变化非销项（CORRECTIONS C-010）：tz-ydc-222 转载版入语料后，条例 2002 的 23 处法名裸引归属改指该转载版，target 存在 resolved；2001→2019 语义错位仍在，双版本证据保留"
+  }
+}

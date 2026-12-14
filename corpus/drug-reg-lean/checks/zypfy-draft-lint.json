@@ -1,0 +1,97 @@
+{
+ "spec": "checks/lint-spec-zypfy-draft-2026-09-01.json",
+ "draft_version": {
+  "title": "《药品生产质量管理规范（2010年修订）》中药饮片附录（征求意见稿）",
+  "notice_date": "2026-09-01",
+  "index_no": "FGWJ-2026-10072",
+  "issuer": "国家药监局综合司",
+  "notice_url": "https://www.nmpa.gov.cn/xxgk/zhqyj/zhqyjyp/20260901180521175.html",
+  "attachment": "附件1.docx",
+  "source_file": "zypfy-draft-2026-09-01.docx",
+  "text_file": "zypfy-draft-2026-09-01.txt",
+  "text_sha256": "fd34580227fa30f93ac93d65f04ed7482e9db21cd7586f308bb208c61f4c21be",
+  "notes": "附件2 留证不入 lint 对象；附录为 GMP 配套新增文件（非置换修订），无施行版桥接"
+ },
+ "text_sha256": "fd34580227fa30f93ac93d65f04ed7482e9db21cd7586f308bb208c61f4c21be",
+ "sha_anchor_ok": true,
+ "chapters": 10,
+ "sections": 0,
+ "draft_articles": 62,
+ "law_refs": {
+  "total": 0,
+  "dangling": 0,
+  "by_law": {}
+ },
+ "gaps": {
+  "G1-编号连续": {
+   "status": "green",
+   "articles": 62,
+   "max_index": 62,
+   "dup": [],
+   "missing": []
+  },
+  "G2-条头 tag": {
+   "status": "green",
+   "tagged": 62,
+   "untagged": []
+  },
+  "G3-引法存在": {
+   "status": "green",
+   "refs": 0,
+   "dangling": 0,
+   "out_of_corpus": 0,
+   "disposition": null
+  },
+  "G4-引法有效性": {
+   "status": "green",
+   "targets": {
+    "药品生产质量管理规范": "现行有效"
+   }
+  },
+  "G5-内部引用": {
+   "status": "green",
+   "refs": 0,
+   "dangling": 0
+  },
+  "G6-裸条号": {
+   "status": "green",
+   "count": 0,
+   "items": []
+  },
+  "G7-目标现行法锚点": {
+   "status": "green",
+   "doc_id": "gz-849442b3ec21",
+   "articles": 313,
+   "missing": [],
+   "validity": "现行有效",
+   "consistent_with_draft": true
+  },
+  "G8-置换追加删除对账": {
+   "status": "slip",
+   "from_target": 313,
+   "to_draft": 62,
+   "deleted_in_bridge": [],
+   "swap_mapping": "未处置-人工：313 条 药品生产质量管理规范（2010年修订）→草案置换对应待抽样"
+  },
+  "G9-新旧冲突": {
+   "status": "skip",
+   "draft_count": 62,
+   "enacted_count": null,
+   "validity_enacted": null,
+   "disposition": null
+  },
+  "G10-台账族处置": {
+   "status": "skip",
+   "code": null,
+   "family": 0,
+   "expected": null,
+   "unresolved_in_family": 0,
+   "ledger_ok": null,
+   "disposition": null
+  }
+ },
+ "hard_errors": [],
+ "slips": [],
+ "verdict": "PASS",
+ "hard_error_codes": []
+}

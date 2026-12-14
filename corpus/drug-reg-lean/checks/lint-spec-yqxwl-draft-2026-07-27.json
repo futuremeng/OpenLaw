@@ -1,0 +1,27 @@
+{
+  "name": "yqxwl-draft-2026-07-27",
+  "out_prefix": "yqxwl-draft",
+  "corpus": "corpus/drug-reg-lean",
+  "draft": {
+    "title": "医疗器械网络销售监督管理办法（修订草案征求意见稿）",
+    "notice_date": "2026-07-27",
+    "index_no": "FGWJ-2026-10066",
+    "issuer": "国家药监局综合司",
+    "notice_url": "https://www.nmpa.gov.cn/xxgk/zhqyj/zhqyjylqx/20260727172136110.html",
+    "attachment": "附件1.doc",
+    "source_file": "yqxwl-draft-2026-07-27.doc",
+    "text_file": "yqxwl-draft-2026-07-27.txt",
+    "text_sha256": "e1a7d180eb12b0afe3dc2ea0aa1ae10691ae30d5d7e07de4b9c41a7d7433337c",
+    "notes": "附件2（yqxwl-diff-2026-07-27.doc）为意见建议反馈表，非修订对照，不入 lint 对象"
+  },
+  "cited_laws": {
+    "医疗器械监督管理条例": "jlqx-2024"
+  },
+  "out_of_corpus_laws": ["网络安全法", "电子商务法"],
+  "target": {
+    "doc_id": "gz-18aeb9aa13e7",
+    "validity_ok_prefix": ["现行有效"]
+  },
+  "bridge": null,
+  "ledger": null
+}
