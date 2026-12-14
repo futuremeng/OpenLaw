@@ -88,21 +88,35 @@ def main():
         results.append(('seed-2/3 需 lean 工具链', False, 'lean 缺失：装 elan 后重跑'))
     else:
         # seed-2：手改 declared 故障标签 → 定理一红
+        # （C-010 后 Ypstl2002 不再含 E001 声明：条例 2002 的 23 处裸引已
+        # 归属到 tz-ydc-222 转载版；改为在任一含内部故障声明的模块上动手）
         with tempfile.TemporaryDirectory() as tmp:
             os.makedirs(os.path.join(tmp, 'lean'), exist_ok=True)
             shutil.copytree(os.path.join(C, 'lean'), os.path.join(tmp, 'lean'),
                             dirs_exist_ok=True)
-            p = os.path.join(tmp, 'lean', 'DrugReg', 'Ypstl2002.lean')
-            src = open(p, encoding='utf-8').read()
-            assert 'tag := "E001"' in src, 'seed-2 前置：Ypstl2002 应含 E001 声明'
-            src = src.replace('tag := "E001"', 'tag := "X999"', 1)
-            open(p, 'w', encoding='utf-8').write(src)
+            mod = None
+            for cand in ['Ypstl2002.lean', 'Ypfl2019.lean', 'Ypstl2026.lean']:
+                cp2 = os.path.join(tmp, 'lean', 'DrugReg', cand)
+                if os.path.exists(cp2) and 'tag := "' in open(cp2, encoding='utf-8').read():
+                    mod = cp2
+                    break
+            if mod is None:
+                for f in sorted(os.listdir(os.path.join(tmp, 'lean', 'DrugReg'))):
+                    fp = os.path.join(tmp, 'lean', 'DrugReg', f)
+                    if f.endswith('.lean') and 'tag := "' in open(fp, encoding='utf-8').read():
+                        mod = fp
+                        break
+            assert mod is not None, 'seed-2 前置：语料应含至少一处内部故障声明'
+            src = open(mod, encoding='utf-8').read()
+            src = re.sub(r'tag := "[A-Z0-9]+"', 'tag := "X999"', src, count=1)
+            open(mod, 'w', encoding='utf-8').write(src)
             # 模块自包含无 import，单文件直编（快，不经 elan shim）
-            r = subprocess.run([lean_tool, os.path.join('DrugReg', 'Ypstl2002.lean')],
+            rel = 'DrugReg/' + os.path.basename(mod)
+            r = subprocess.run([lean_tool, rel],
                                cwd=os.path.join(tmp, 'lean'),
                                capture_output=True, text=True, timeout=300)
             results.append(('seed-2 改声明清单→定理一', r.returncode != 0,
-                            '编译%s' % ('失败（被抓到）' if r.returncode else '通过（漏检！）')))
+                            '编译%s（%s）' % ('失败（被抓到）' if r.returncode else '通过（漏检！）', os.path.basename(mod))))
         # seed-3：去合并文后缀 → 定理三红
         with tempfile.TemporaryDirectory() as tmp:
             cp = fresh_corpus(tmp)

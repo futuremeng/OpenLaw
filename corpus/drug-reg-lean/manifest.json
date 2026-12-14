@@ -3,7 +3,7 @@
  "title": "中国药监法规 Lean 化·语料层（阶段二增量）",
  "version": "2",
  "phase": 2,
- "generated_at": "2026-12-14T04:16:43Z",
+ "generated_at": "2026-12-14T05:07:36Z",
  "generator": "/tmp/drug/build_corpus.py（本仓 scripts/build_drug_corpus.py 可复跑）",
  "scope": "public",
  "source": {
@@ -15,38 +15,38 @@
   "zhishu_phase4": "阶段四（item 88）：NMPA 官网直属单位栏（BrowserOS neo 渲染，www.nmpa.gov.cn 412 反爬）+ 中国药学会官网；无独立发文栏目/检索无果的 4 家记「无公开发文」（checks/report-07.md）"
  },
  "counts": {
-  "documents": 706,
-  "articles": 9831,
-  "xrefs": 7148,
+  "documents": 1971,
+  "articles": 15322,
+  "xrefs": 7523,
   "levels": {
    "法律": 2,
    "行政法规": 5,
    "部门规章": 28,
-   "指导原则": 20,
+   "指导原则": 690,
    "省级文件": 549,
-   "直属单位文件": 32,
+   "直属单位文件": 627,
    "办事指南/流程文件": 70
   },
   "article_docs": 35,
-  "guideline_docs": 20,
+  "guideline_docs": 690,
   "provincial_docs": 549,
   "procedure_docs": 70
  },
  "files": {
   "documents.jsonl": {
-   "sha256": "050f1ea779a8446818037827696de5ff543418911e3abc2e29852775fe5c6fa1",
-   "bytes": 10569980,
-   "records": 706
+   "sha256": "d211e883c4932574d6809598feff799bd84f561d08135dbee3dba8cf1c7a9454",
+   "bytes": 29123001,
+   "records": 1971
   },
   "articles.jsonl": {
-   "sha256": "dfec72fe0ccc460d1668f9d7c3bacd871390a2ac16018a46ce65c82657f62ffe",
-   "bytes": 23015952,
-   "records": 9831
+   "sha256": "4492222aa1650037877a426873ddb20398e1b13c468b73f256427c2b4e437cf2",
+   "bytes": 58875628,
+   "records": 15322
   },
   "xrefs.jsonl": {
-   "sha256": "e0832f69f520add27b9aae3ee5c79fb511af7685caa93ed9b66e5d46e52d1413",
-   "bytes": 1915964,
-   "records": 7148
+   "sha256": "7e28ace25ce2d82a7398116459f813bc5f0a0d8b03e26737c1c71abc3f342c03",
+   "bytes": 2016634,
+   "records": 7523
   }
  },
  "numbering": {

@@ -711,6 +711,30 @@ if os.path.exists(os.path.join(P4, 'neo88.json')):
             'note': '；'.join(note) or None, '_text': e['text'],
         })
 
+# ================= 4g. 分中心全量批次（2026-12-14 主人补拍板：7 家区域分中心全覆盖） =================
+# 工件：/tmp/drug3/batch/subcen88.json（parse_subcen.py）——
+# 药审/器审长三角、药品/器审大湾区 4 家官网栏目全量（通知公告/法规文件/
+# 指导原则/政策解读；分页 neo 渲染，详情页 curl）+ 7 家分中心 NMPA 人事信息栏
+# 全部发文（京津冀/华中/西南含联合件，neo 渲染实采）。
+# 编号口径：存量 tz-fen-01..06 / tz-ydc-01 / tz-ylqxdwq-01 不覆盖；新增按
+# 分中心各自码系续编（ydc 02 起 / ylcsj / ypdwq / ylqxdwq 02 起 / jjj / hz / xn / fen3），
+# 同中心双码系登记于 CORRECTIONS C-010。
+P4G = '/tmp/drug3/batch/subcen88.json'
+FETCH_DATE4G = '2026-12-14'
+if os.path.exists(P4G):
+    for e in json.load(open(P4G, encoding='utf-8')):
+        note = []
+        if e.get('date_note'): note.append(e['date_note'])
+        prov.append({
+            'doc_id': e['doc_id'], 'title': e['title'], 'doc_no': None,
+            'level': e['level'], 'issuer': e['issuer'],
+            'publish_date': e['date'], 'effective_date': None, 'expire_date': None,
+            'validity': e['validity'], 'version_chain': e.get('version_chain'),
+            'source_url': e['url'], 'retrieved_at': FETCH_DATE4G,
+            'retrieval': e['retrieval'], 'source_sha256': e.get('sha256'),
+            'note': '；'.join(note) or None, '_text': e['text'],
+        })
+
 # ================= 组装 =================
 os.makedirs(os.path.join(OUT, 'checks'), exist_ok=True)
 docs = laws + rules + cde + prov + pzhz

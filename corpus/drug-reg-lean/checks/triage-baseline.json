@@ -48,25 +48,24 @@
     }
   },
   "lean_faults": {
-    "E001": 23,
-    "S001": 1359,
-    "S002": 776
+    "S001": 1355,
+    "S002": 796
   },
   "lean_pending": {
     "S002": 9,
-    "S004": 903
+    "S004": 933
   },
   "lean_refs": {
-    "internal": 6236,
-    "external": 912,
-    "total": 7148
+    "internal": 6581,
+    "external": 942,
+    "total": 7523
   },
-  "lean_pending_index_entries": 441,
+  "lean_pending_index_entries": 468,
   "lean_build": {
     "generator": "scripts/gen_lean_corpus.py",
     "generator_version": "1",
     "toolchain": "leanprover/lean4:v4.36.0",
-    "shards": 706,
+    "shards": 1971,
     "theorems_per_shard": 3,
     "theorem_names": [
       "danglingInternal",
@@ -84,9 +83,14 @@
         "value": 469,
         "as_of": "2026-12-10（C-008 挂账清理批次后基线）",
         "superseded_by": "C-009"
+      },
+      {
+        "value": 706,
+        "as_of": "2026-12-14（C-009 阶段四 item 88 补量批次后基线）",
+        "superseded_by": "C-010"
       }
     ],
-    "revision": "C-009（2026-12-14 阶段四 item 88 补量批次：706 件语料重算，新旧并排见 *_prev 轮次数组）"
+    "revision": "C-010（2026-12-14 分中心全量批次：1971 件语料重算；E001 23→0 为记法变化非销项，见 CORRECTIONS C-010）"
   },
   "disposals_stage2": [
     "E001",
@@ -133,6 +137,15 @@
       },
       "as_of": "2026-12-10（C-008 挂账清理批次后基线）",
       "superseded_by": "C-009"
+    },
+    {
+      "value": {
+        "E001": 23,
+        "S001": 1359,
+        "S002": 776
+      },
+      "as_of": "2026-12-14（C-009 阶段四 item 88 补量批次后基线）",
+      "superseded_by": "C-010"
     }
   ],
   "lean_pending_prev": [
@@ -151,6 +164,14 @@
       },
       "as_of": "2026-12-10（C-008 挂账清理批次后基线）",
       "superseded_by": "C-009"
+    },
+    {
+      "value": {
+        "S002": 9,
+        "S004": 903
+      },
+      "as_of": "2026-12-14（C-009 阶段四 item 88 补量批次后基线）",
+      "superseded_by": "C-010"
     }
   ],
   "lean_refs_prev": [
@@ -171,6 +192,15 @@
       },
       "as_of": "2026-12-10（C-008 挂账清理批次后基线）",
       "superseded_by": "C-009"
+    },
+    {
+      "value": {
+        "internal": 6236,
+        "external": 912,
+        "total": 7148
+      },
+      "as_of": "2026-12-14（C-009 阶段四 item 88 补量批次后基线）",
+      "superseded_by": "C-010"
     }
   ],
   "lean_pending_index_entries_prev": [
@@ -183,7 +213,12 @@
       "value": 200,
       "as_of": "2026-12-10（C-008 挂账清理批次后基线）",
       "superseded_by": "C-009"
+    },
+    {
+      "value": 441,
+      "as_of": "2026-12-14（C-009 阶段四 item 88 补量批次后基线）",
+      "superseded_by": "C-010"
     }
   ],
-  "revision_note": "C-009：*_prev 由单对象改为轮次数组，历史轮次不覆盖（C-008 及更早原样保留）"
+  "revision_note": "C-010：E001 闭规则命中数 23→0——药审长三角官网转载《药品管理法》2019 全文（tz-ydc-222）入语料后，条例 2002 的 23 处法名裸引归属到该转载版（target 存在，resolved）；2001→2019 语义错位仍在，双版本证据保留。"
 }
