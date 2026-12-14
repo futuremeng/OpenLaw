@@ -34,8 +34,8 @@
  },
  "files": {
   "documents.jsonl": {
-   "sha256": "15cfbc011d40742c8e34066f9d7a38f65fde9f268e32236984bd4a922e960f28",
-   "bytes": 30743854,
+   "sha256": "0a8554b7505fe051481c4de4b44eb1f3f69f29ebc0e5d1c074f4c9d4d8ec46b7",
+   "bytes": 30748836,
    "records": 2028
   },
   "articles.jsonl": {
@@ -98,5 +98,10 @@
    "罚则": 902,
    "定义": 132
   }
+ },
+ "phase5": {
+  "sha_backfill": "阶段五（item 110）：部门规章 28 件源 sha256 补录（27 件留证 gzip 解压复算 + 1 件台账留证照录）；余 277 件 full_text_sha256 兜底定案（docs/standards-alignment.md 缺口节）",
+  "evidence_backfill": "阶段五（item 110）：1,936 件语料层留证回补台账 provenance/corpus/（三件套 1,659 + 兜底 277），脚本 scripts/backfill_phase5_gaps.py",
+  "backfilled_at": "2026-12-14"
  }
 }

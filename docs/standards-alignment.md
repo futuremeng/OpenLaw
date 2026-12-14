@@ -1,8 +1,8 @@
 # STANDARDS 对齐（item 97）—— 药监法规语料 × awesome-formal-law 家族共享标准 0.1
 
 对象标准：lexifina/awesome-formal-law `STANDARDS.md`（家族共享标准草案 0.1，
-2026-12 快照，共 7 条）。对齐日 2026-12-14，语料快照 1,971 件 / 15,322 条 /
-7,523 处交叉引用（as_of 同日）。
+2026-12 快照，共 7 条）。对齐日 2026-12-14，语料快照 2,028 件 / 19,342 条 /
+7,523 处交叉引用（as_of 同日；阶段五 item 110 缺口清理批更新）。
 
 单一事实源：`corpus/drug-reg-lean/checks/fault-family-mapping.json`（五族映射
 表）——产出器 `scripts/build_standards_outputs.py` 与门禁
@@ -13,8 +13,9 @@
 ```sh
 python3 scripts/build_standards_outputs.py     # formalisation.json + results/*
 python3 scripts/test_recall_seeded.py          # 埋错召回率 + 负控制
-python3 scripts/check_drug_corpus.py           # 门禁（含第七段对齐校验）
-# 取源对账（一次性，需台账在位）：
+python3 scripts/check_drug_corpus.py           # 门禁（含第七段对齐校验 + 第八段 figureSlip 两检）
+# 取源对账（阶段五后含语料留证分档；回补脚本幂等）：
+OPENLAW_DATA=/path/to/OpenLawData python3 scripts/backfill_phase5_gaps.py
 OPENLAW_DATA=/path/to/OpenLawData python3 scripts/reconcile_sources.py
 ```
 
@@ -24,7 +25,7 @@ OPENLAW_DATA=/path/to/OpenLawData python3 scripts/reconcile_sources.py
 
 | # | 标准 | 落地 |
 |---|---|---|
-| 1 | 项目自述 | 仓根 `formalisation.json`：jurisdiction `CN`；scope `["statutes","regulations"]`（词表无 guidance/notices 项，指导原则 690、直属单位 627、省级 549、办事流程 70 件为规章的实施性/程序性文件，随 regulations 档，scope_note 如实说明）；as_of 2026-12-14；sources 1,970 件（去重后；逐件映射自 documents.jsonl provenance 字段）；levels `["structure","references"]`（按实际——rules 层已抽取建表但未经内核证明，不虚报）；prover `lean 4.36.0`（与 lean/lean-toolchain 同源，门禁互校）；results 指向 `corpus/drug-reg-lean/results/`；licence 代码 Apache-2.0 / 数据 CC-BY-4.0（官方文本公有领域，见 DATA-LICENSE.md） |
+| 1 | 项目自述 | 仓根 `formalisation.json`：jurisdiction `CN`；scope `["statutes","regulations"]`（词表无 guidance/notices 项，指导原则 690、直属单位 627、省级 549、办事流程 70 件为规章的实施性/程序性文件，随 regulations 档，scope_note 如实说明）；as_of 2026-12-14；sources 2,027 件（去重后；逐件映射自 documents.jsonl provenance 字段，阶段五后 277 件 sha 记 null 附兜底口径）；levels `["structure","references"]`（按实际——rules 层已抽取建表但未经内核证明，不虚报）；prover `lean 4.36.0`（与 lean/lean-toolchain 同源，门禁互校）；results 指向 `corpus/drug-reg-lean/results/`；licence 代码 Apache-2.0 / 数据 CC-BY-4.0（官方文本公有领域，见 DATA-LICENSE.md） |
 | 2 | 五族故障映射 | 见下表与映射表 `ledger` 节 |
 | 3 | basis 标注 | proved / mechanical / reading 三档，口径写死在映射表 `basis_rules`；**reading 永不 proved**（门禁卡两道：行级不得挂 kernel 声明 + 汇总级无混格） |
 | 4 | 统一产出 | `results/faults.csv` + `faults.jsonl`（3,665 行）+ `summary.json`，11 列齐（id,family,kind,basis,citation,official_url,words,target_citation,explanation,lean_decl,as_of）；生成器可复跑，不手改语料 |
@@ -77,27 +78,42 @@ staleName/heldUnconstitutional。
 登记，留台账与 CORRECTIONS。未映射行在 faults.jsonl 中 family 留空、门禁按
 映射表 unmapped 名单放行。
 
-## 三、缺口（如实列出）
+## 三、缺口（阶段五 item 110 处置后；①②④ 已处置，③⑤⑥ 如实保留）
 
-1. **取源对账缺口**（第 7 条）：1,971 件语料中 35 件在 OpenLawData/provenance
-   台账有逐件留证（source_url/sha256/doc_id 尾段三法命中），**1,936 件无台账
-   记录**——指导原则 690、直属单位 627、省级 549、办事流程 70，全部为采集通道
-   直接入语料、未经台账库中转的批次；它们靠 documents.jsonl 自带 provenance
-   字段钉死（formalisation.json sources 即映射自此），其中 305 件连源文件
-   sha256 都缺（以 full_text_sha256 兜底）。补救指引：补采批次回写台账或
-   在语料层留证目录补件。明细：`checks/source-reconciliation.json`。
-2. **figureSlip 语义盲区**（第 5 条）：已解析引用改指另一存在条号，参照图计数
-   不变，检查漏检（seeded 埋错 0/1 捕获）。悬空→存在的改指能抓（S001 计数
-   下降）；「存在但非原指」需 rules 层语义比对，与 logic 族同待开检。
-3. **logic 族未开检**：contradiction/gap/circular 等需规则语义形式化
-   （罚则倍数、兜底口径、期限计算），当前 levels 只到 structure+references。
-4. **条例 2002 条数差额**：语料 80 条 vs 施行文本 84 条，4 条差额待核
-   （CORRECTIONS #2，已登记 designationGap 行）。
-5. **公示稿 272 件未入 DRAFT 登记**：浙江炮制规范公示批（validity=公示稿）
-   按批次口径管理，未套草案状态标记——如按 S-006 口径扩登记，改生成器
-   过滤集即可。
-6. **predictive power 未做**（第 5 条第三法）：需 global-law 式「每修法一提交」
-   历史底座，本仓 git 历史刚起步，暂以 CORRECTIONS 双版本并排代偿。
+1. ~~**取源对账缺口**（第 7 条）~~ **已处置（阶段五，C-014 / report-10 第一二节）**：
+   原 1,936 件无台账逐件留证——处置后分档：台账三法命中 92 件（含部门规章
+   28 件 sha 补录后命中）+ 语料留证回补 1,936 件（三件套 1,659 / 兜底 277，
+   回补落盘 OpenLawData/provenance/corpus/）+ 缺口 0。**兜底策略定案**：
+   ① 源文件在位且 sha 未钉 → 必须补（可复算）；② 采集时已钉 sha → 三件套
+   够用；③ 通道无离线源文件形态（实采 innerText）→ full_text_sha256 钉住
+   实际持有文本，够用；④ 上游仍在需逐字节核对 → 补采复算。成文在
+   source-reconciliation.json `fallback_policy`。formalisation.json sources
+   同步（生成器复跑）。明细：`checks/source-reconciliation.json`。
+2. ~~**figureSlip 语义盲区**（第 5 条）~~ **已部分机械化（阶段五，report-10 第四节）**：
+   已解析族 6,335 处入门禁第 8 段两检（raw 与目标条号一致检 + 并称条号
+   量纲存在检，现行 0 违例）；seeded seed-D 召回 0/1 → 1/1。**剩余盲区边界**：
+   raw 与目标自洽但义项非原指的语义错引（需 rules 层，与 ③ 同待开检）；
+   人工抽样口径：每批次分层随机 100 处复读「语境 ↔ 目标条号义项」，首轮
+   100/100 right（`checks/figureslip-sample.csv`，seed=110）。
+3. **logic 族未开检**（如实保留）：contradiction/gap/circular 等需规则语义
+   形式化（罚则倍数、兜底口径、期限计算），当前 levels 只到 structure+references；
+   figureSlip 纯语义盲区与之同路。
+4. ~~**条例 2002 条数差额**~~ **已销项（阶段五，report-10 第三节 / C-014）**：
+   语料 80 条 vs flk 官方 2019 合文本 80 条逐条核对全绿；2002 原文实测 86 条
+   （xzfg 历史版本，旧挂账「84 条」勘正），差额 6 条 = 2016 一次修订删去
+   原第三十二、四十八、四十九、五十、五十一、七十五条——版本间正常删条
+   非语料缺口，designationGap 挂账销项。
+5. **公示稿 272 件未入 DRAFT 登记**（如实保留）：浙江炮制规范公示批
+   （validity=公示稿）按批次口径管理，未套草案状态标记——如按 S-006 口径
+   扩登记，改生成器过滤集即可。
+6. **predictive power 未做**（第 5 条第三法，如实保留）：需 global-law 式
+   「每修法一提交」历史底座，本仓 git 历史刚起步，暂以 CORRECTIONS 双版本
+   并排代偿。
+
+**阶段五顺带销项**：条例 23 处法名裸引归属改指 tz-ydc-222 转载版——核实
+已执行（C-014：23/23 resolved 且 raw 照录，C-010 归属定案/C-013 核验成立）；
+器审长三角审评资讯 63 件不入库——定案理由成文（report-10 第五节，
+资讯类非发文，挂账转定案）。
 
 ## 精度（第 5 条，checked-sample.csv 同源）
 
@@ -126,7 +142,7 @@ seeded 埋错（复制语料按已知方式破坏）各 kind 捕获率：
 | danglingRef | 删被引条（ypfl-2019 第五十二条） | ✅ 回归门红 | 1/1 |
 | danglingRef | 悬空引用改指存在条号 | ✅ S001 1355→1354 | 1/1 |
 | duplicateDesignation | 合并文 art_id 去后缀 | ✅ designationsUnique 定理红 | 1/1 |
-| figureSlip | 已解析引用改指异条 | ⚠️ 漏检（盲区，如实报） | 0/1 |
+| figureSlip | 已解析引用改指异条 | ✅ 语料门禁第 8 段 raw 与条号一致检红（阶段五后捕获；Lean 参照图仍漏检） | 1/1 |
 
 负控制（内置错误声明，内核必须拒绝）4/4 全红：NC-1 declared 故障清单删一条、
 NC-2 待采索引删一条、NC-3 declared 标签改错、NC-4 无后缀重复条号。

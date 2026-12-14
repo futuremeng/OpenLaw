@@ -10,8 +10,10 @@ seeded 埋错（STANDARDS §5 recall 法一）：复制语料按已知方式破�
                      （duplicateDesignation 捕获）
   seed-C 改条号(悬空→存在)  悬空引用改指存在的条号 → 故障计数下降，回归门红
                      （danglingRef 二次捕获）
-  seed-D 改条号(已解析)     已解析引用改指另一存在条号 → 参照图无变化，漏检
-                     （figureSlip 语义盲区，如实报 0）
+  seed-D 改条号(已解析)     已解析引用改指另一存在条号 → 参照图无变化，
+                     Lean 层漏检；语料门禁第 8 段 raw 与条号一致检捕获
+                     （figureSlip 机械化可查面，阶段五 item 110；纯语义
+                     盲区边界见 report-10）
 
 负控制（STANDARDS §5 predictive power 配套）：内置错误声明，内核必须拒绝——
   NC-1 danglingInternal  declared 故障清单删一条 → 定理红
@@ -20,7 +22,7 @@ seeded 埋错（STANDARDS §5 recall 法一）：复制语料按已知方式破�
   NC-4 designationsUnique 去后缀重复条号（同 seed-B 机理，作为内核拒绝例）
 
 用法：python3 scripts/test_recall_seeded.py [--corpus corpus/drug-reg-lean]
-退出码 0 = 三例埋错按预期处置（含如实记录的 1 处漏检盲区）+ 4 例负控制全红。
+退出码 0 = 四例埋错按预期捕获 + 4 例负控制全红。
 stdout 末尾 JSON = 各 kind 捕获率（docs/standards-alignment.md 引）。
 """
 import json
@@ -85,7 +87,7 @@ def find_module(lean_dir, need_internal_faults=False, need_external_index=False)
         m = re.search(r'def internalFaultsDeclared : List Fault := \[(.+?)\]', src)
         e = re.search(r'def externalIndexDeclared : List PendingEntry := \[(.+?)\]', src)
         # 阶段五（item 110）修：声明清单必须非空才可选——item 94 新增 Bcfl 码系
-        # 分片按字母序在前且待采索引为空，旧逻辑选中后 drop_entry 正则无可改，
+        # 分片按字母序在前且待采索引为空，旧逻辑选中后 drop_entry 正则无的可改，
         # 负控制变恒绿失效（NC-2 实测捕获）。
         if need_internal_faults and m and m.group(1).strip():
             return os.path.join(d, f), 'internal', m
@@ -148,7 +150,9 @@ def main():
                         'S001 %s vs 基线 %s' % (stats['faults'].get('S001'),
                                                 baseline['lean_faults'].get('S001'))))
 
-    # ---- seed-D 已解析引用改指另一存在条号 → 语义盲区（如实报漏检）
+    # ---- seed-D 已解析引用改指另一存在条号 → 阶段五后语料门禁捕获：
+    # Lean 参照图计数不变仍漏检，但 check_drug_corpus 第 8 段 raw 可解析
+    # 条号集必须包含 target_article_no，改指即红（figureSlip 机械化可查面）。
     with tempfile.TemporaryDirectory() as tmp:
         cp = fresh_corpus(C, tmp)
         changed = 0
@@ -163,10 +167,17 @@ def main():
         assert changed, 'seed-D 前置：应存在 intra-resolved 引用'
         write_lines(os.path.join(cp, 'xrefs.jsonl'), out)
         stats = gen_stats(cp)
-        caught = (stats['faults'] != baseline['lean_faults']
-                  or stats['refs']['total'] != baseline['lean_refs']['total'])
-        results.append(('seed-D 已解析改指异条（figureSlip 盲区）', 'figureSlip',
-                        caught, '参照图计数不变则漏检（盲区如实报）'))
+        lean_caught = (stats['faults'] != baseline['lean_faults']
+                       or stats['refs']['total'] != baseline['lean_refs']['total'])
+        r = subprocess.run(
+            [sys.executable, os.path.join(HERE, 'check_drug_corpus.py'),
+             '--corpus', cp, '--figureslip-only'],
+            capture_output=True, text=True, timeout=300)
+        caught = (not lean_caught) and r.returncode != 0
+        results.append(('seed-D 已解析改指异条（figureSlip 机械化捕获）', 'figureSlip',
+                        caught, '语料门禁第 8 段 raw 与条号一致检%s（Lean 参照图%s）'
+                        % ('红（捕获）' if r.returncode != 0 else '绿（漏检）',
+                           '同漏检' if not lean_caught else '红')))
 
     # ---- seed-B / NC-4 去后缀 → designationsUnique 定理红（需 lean）
     if lean_tool is None:
@@ -235,9 +246,9 @@ def main():
         elif caught:
             mark = '✅'
         else:
-            mark = '❌' if kind != 'figureSlip' else '⚠️'   # 盲区如实记录不算失败
+            mark = '❌'
         print('%s  [%s] %s — %s' % (mark, kind, name, detail))
-        if caught is False and kind != 'figureSlip':
+        if caught is False:
             ok = False
     capture = {}
     for name, kind, caught, detail in results:
@@ -251,7 +262,9 @@ def main():
         'negative_controls': [
             {'name': name, 'rejected': bool(caught)}
             for name, kind, caught, _ in results if kind == 'negative'],
-        'note': 'figureSlip 0/1 为参照图检查的语义盲区（改指存在条号不改变计数），入缺口清单。',
+        'note': 'figureSlip 机械化可查面（改指一致 + 量纲存在）已入语料门禁第 8 段；'
+                '纯语义盲区（raw 与目标自洽但义项非原指）仍需 rules 层，'
+                '人工抽样口径见 checks/report-10.md。',
     }
     print(json.dumps(report, ensure_ascii=False, indent=1))
     sys.exit(0 if ok else 1)

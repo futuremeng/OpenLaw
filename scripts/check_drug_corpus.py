@@ -4,12 +4,17 @@
 用法：python3 scripts/check_drug_corpus.py [--corpus corpus/drug-reg-lean]
 退出码 0 = 全绿。新语料批次的验收门禁（AGENTS.md 验证门禁的语料侧补充）。
 """
-import json, os, sys, hashlib, argparse, collections, subprocess
+import json, os, sys, re, hashlib, argparse, collections, subprocess
 
 ALLOWED_XREF_STATUS = {
     'intra-resolved', 'intra-dangling', 'resolved', 'resolved-alias',
     'external', 'external-named', 'unresolved-thislaw',
 }
+# 已解析族（figureSlip 机械化可查面的检查对象，阶段五 item 110）
+RESOLVED_XREF_STATUS = {'intra-resolved', 'resolved', 'resolved-alias'}
+# 条号解析模式（中文数字，与 gen_lean_corpus 同规则）
+_CN_NUM = '一二三四五六七八九十百千零〇两'
+_ART_PAT = re.compile(r'第([%s]+)条' % _CN_NUM)
 # 阶段四（item 88 ②）：程序性文件新档「办事指南/流程文件」入允许集合——
 # 档位扩展必须同步这里，新增 level 先改本集合再入库。
 ALLOWED_DOC_LEVELS = {
@@ -25,14 +30,64 @@ REQUIRED_DOC_FIELDS = [
 def sha256_bytes(b):
     return hashlib.sha256(b).hexdigest()
 
+
+def _figureslip_check(docs, arts, xr, err):
+    """阶段五（item 110）figureSlip 机械化两检，独立可跑（seeded 埋错用）。
+
+    ① 改指一致检：已解析引用的 raw 可解析条号集必须包含 target_article_no；
+    ② 量纲存在检：raw 并称/区间内每个可解析条号，目标文档在语料且有
+      条表时必须真存在（条号超出目标可解析条数 = 量纲不符）。
+    盲区（raw 与目标自洽但义项非原指）不在此检——见 docs/
+    standards-alignment.md 缺口节与 checks/report-10.md 人工抽样口径。
+    """
+    doc_ids = {d['doc_id'] for d in docs}
+    tables = collections.defaultdict(set)
+    for a in arts:
+        if a.get('article_no'):
+            tables[a['doc_id']].add(a['article_no'])
+    for x in xr:
+        if x['status'] not in RESOLVED_XREF_STATUS or not x.get('target_exists'):
+            continue
+        parsed = {'第%s条' % m for m in _ART_PAT.findall(x['raw'] or '')}
+        if not parsed:
+            continue
+        tn = x.get('target_article_no')
+        if tn and tn not in parsed:
+            err('figureSlip 改指不一致：%s raw=%r 目标条号 %s 不在 raw 可解析集 %s'
+                % (x['source_art'], x['raw'], tn, sorted(parsed)))
+        tbl = tables.get(x.get('target_doc')) if x.get('target_doc') in doc_ids else None
+        if tbl:
+            for fullno in sorted(parsed):
+                if fullno not in tbl:
+                    err('figureSlip 量纲不符：%s raw=%r 称举条号 %s 不在目标文档 %s 条表'
+                        % (x['source_art'], x['raw'], fullno, x['target_doc']))
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--corpus', default=os.path.join(os.path.dirname(__file__), '..', 'corpus', 'drug-reg-lean'))
+    ap.add_argument('--figureslip-only', action='store_true',
+                    help='只跑 figureSlip 机械化两检（seeded 埋错用，不校 manifest 恒等）')
     args = ap.parse_args()
     C = os.path.abspath(args.corpus)
     errors = []
 
     def err(msg): errors.append(msg)
+
+    if args.figureslip_only:
+        docs = [json.loads(l) for l in
+                open(os.path.join(C, 'documents.jsonl'), encoding='utf-8')]
+        arts = [json.loads(l) for l in
+                open(os.path.join(C, 'articles.jsonl'), encoding='utf-8')]
+        xr = [json.loads(l) for l in
+              open(os.path.join(C, 'xrefs.jsonl'), encoding='utf-8')]
+        _figureslip_check(docs, arts, xr, err)
+        if errors:
+            print('FAIL %d 项：' % len(errors))
+            for e in errors[:10]:
+                print('  -', e)
+            sys.exit(1)
+        print('OK figureslip 两检绿')
+        sys.exit(0)
 
     # 1. 文件在位 + manifest 恒等式
     manifest = json.load(open(os.path.join(C, 'manifest.json')))
@@ -123,7 +178,8 @@ def main():
     # 5. 检查文件在位（阶段二：report-02 与 CORRECTIONS 公开修正台账）
     for f in ['checks/errors-01.jsonl', 'checks/report-01.md',
               'checks/report-02.md', 'checks/report-03.md', 'checks/report-04.md', 'checks/report-05.md', 'checks/report-06.md',
-              'checks/report-07.md', 'checks/report-08.md', 'CORRECTIONS.md']:
+              'checks/report-07.md', 'checks/report-08.md', 'checks/report-09.md',
+              'checks/report-10.md', 'CORRECTIONS.md']:
         if not os.path.exists(os.path.join(C, f)):
             err('%s 缺失' % f)
     # 阶段二 ①d：炮制品种批完整性（批内序号连续、件数与批次相符）
@@ -264,7 +320,19 @@ def main():
                 err('source-reconciliation method_counts 总数 != corpus_documents')
             if rec.get('ledger_hit', 0) + rec.get('ledger_gap', 0) != rec.get('corpus_documents'):
                 err('source-reconciliation hit+gap != corpus_documents')
+            # 阶段五（item 110）：留证回补后缺口必须清零；回补分档恒等于台账缺口
+            eb = rec.get('evidence_backfill', {})
+            if rec.get('ledger_gap', 0) and (
+                    eb.get('trio', 0) + eb.get('fallback_fulltext', 0)
+                    != rec.get('ledger_gap', 0)):
+                err('evidence_backfill 分档合计 != ledger_gap（留证回补不恒等）')
+            if rec.get('evidence_gap', 0):
+                err('留证缺口未清零：%s 件无任何留证档' % rec['evidence_gap'])
 
+    # 8. figureSlip 机械化可查面（阶段五 item 110，缺口 ④ 处置）——两检逻辑见
+    # _figureslip_check 文档；盲区边界与人工抽样口径成文在 report-10 与
+    # docs/standards-alignment.md 缺口节。
+    _figureslip_check(docs, arts, xr, err)
     if errors:
         print('FAIL %d 项：' % len(errors))
         for e in errors[:40]:

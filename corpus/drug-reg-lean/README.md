@@ -50,11 +50,13 @@
 - `checks/report-06.md` — 挂账清理批次（阶段三合入后，5 件补收 / 17 件挂账，见 CORRECTIONS C-008）；
 - `checks/report-07.md` — 阶段四（item 88：31 省补量 + 直属缺口 24 家逐项处置 + 办事流程级 70 件，见 CORRECTIONS C-009）；
 - `checks/report-08.md` — 挂账清零 + 待采闭环（item 94：intra-dangling 1,346 分族处置 + 待采闭环 + 小挂账逐项，见 CORRECTIONS C-011/C-012）；
+- `checks/report-09.md` — 阶段四规则类型化二读并排报告（item 95/101）；
+- `checks/report-10.md` — 阶段五缺口清理批（item 110：取源台账处置 + 条例 2002 差额销项 + figureSlip 机械化两检，见 CORRECTIONS C-014）；
+- `checks/figureslip-sample.csv` — figureSlip 盲区人工抽样首轮 100 处（seed=110，口径成文见 report-10 第四节）；
 - `manifest.json` — 恒等式（sha256/字节/记录数）+ 编号口径 + 来源通道；
 - `checks/fault-family-mapping.json` — 五族故障映射表（item 97，STANDARDS 0.1 对齐的
   单一事实源：产出器与门禁第七段共读）；
-- `checks/source-reconciliation.json` — 取源钉死一次性对账（formalisation sources
-  × 台账，缺口如实列出）；
+- `checks/source-reconciliation.json` — 取源钉死对账（formalisation sources × 台账 + 语料留证回补分档；阶段五后兜底策略定案 fallback_policy 在案）；
 - `results/faults.{csv,jsonl}` + `summary.json` + `checked-sample.csv` — STANDARDS §4/§5
   统一产出（故障登记 / family×basis 计数 / 分层抽样核对单）。
 - `rules.jsonl` — 阶段四规则类型化（item 95）：A 层 35 件逐条 1:1 四类
@@ -80,7 +82,9 @@ python3 scripts/test_seeded_faults.py   # seeded 埋错测试（删条→回归�
 # 标准对齐入口（item 97）：
 python3 scripts/build_standards_outputs.py  # formalisation.json + results/* 产出
 python3 scripts/test_recall_seeded.py       # 埋错召回率按 kind + 负控制 4 例
-OPENLAW_DATA=/path/to/OpenLawData python3 scripts/reconcile_sources.py  # 取源对账（一次性）
+OPENLAW_DATA=/path/to/OpenLawData python3 scripts/reconcile_sources.py  # 取源对账（阶段五后含语料留证分档）
+OPENLAW_DATA=/path/to/OpenLawData python3 scripts/backfill_phase5_gaps.py  # 阶段五：sha 补录 + 留证回补（幂等）
+python3 scripts/check_drug_corpus.py --figureslip-only  # figureSlip 机械化两检单跑（seeded 用）
 # item 94 挂账清零与待采闭环入口：
 python3 scripts/close_item94_xrefs.py   # item 94 归属修正批（干跑 --dry-run / 实跑）
 python3 scripts/collect_item94_laws.py  # item 94 待采补采批（flk 通道，按件数序）
@@ -105,7 +109,9 @@ python3 scripts/check_rules_typing.py     # 类型化独立门禁
   （贵州 10、黑龙江 4、江西 6、广东 5 等），另有甘肃受理指南/裁量
   基准 2 类无公开栏目记「无公开发文」（见 report-07 第六节）；
   分中心全量批次新增挂账 17 处（ydcdei 短正文转载件 16 + 另 1 处），
-  另有器审长三角审评资讯 63 件为资讯类非发文未入（见 report-07 分中心栏）；
+  另有器审长三角审评资讯 63 件为资讯类非发文未入（见 report-07 分中心栏）
+  ——**阶段五定案**：不入库（资讯类非发文、无文号无规范力无条结构，
+  定案理由成文见 report-10 第五节），挂账转定案；
 - 归属遗留 130 处 slips 级（含挂账清理批次新增 2 处悬空）：裁量表/附件表
   「本法第X条」近邻无法名，随 lint 批处（report-03/05/06）；
 - **item 94 归属修正批后（2026-12-14）**：intra-dangling 1,346→7（分族
@@ -117,13 +123,20 @@ python3 scripts/check_rules_typing.py     # 类型化独立门禁
   如实挂账（顺延 112 / flk 无档 52 / 下载件异常 4 / 非条文级 1）；
 - 强错误 E-001（条例 2002 按 2001 法编号）保留为双版本历史证据，错位面已
   由 ④ C 层并排覆盖。
+- **阶段五（item 110，2026-12-14，C-014 / report-10）**：条例 2002 条数
+  差额销项——语料 80 条 vs flk 官方 2019 合文本 80 条逐条核对全绿；
+  2002 原文实测 86 条（旧记 84 勘正），差额 6 条 = 2016 一次修订删条
+  （版本间正常删条非语料缺口）。取源台账 1,936 件留证回补 + 277 件
+  兜底定案；figureSlip 机械化两检入门禁第 8 段。
 
 ## 已知边界（首轮，详见 checks/）
 
 - 裁量表 → 条例 2002 第八十一~八十五条 5 处悬空（阶段三 72 件语料下新发现，
   出自 CORRECTIONS.md #2；阶段二 ④ 已按「2002 无此条号而 2026 有」改指
-  2026 修订版 20 处，见 CORRECTIONS C-007）；条例 2002 语料 80 条 vs 施行
-  文本 84 条，4 条差额待核；
+  2026 修订版 20 处，见 CORRECTIONS C-007）；条例 2002 语料 80 条 vs
+  施行文本差额——**阶段五销项**（C-014：2002 原文 86 条实测，2016 修订
+  删 6 条后 80 条，语料与官方合文本逐条对齐，旧记 84 勘正）；
 - 强错误 2 条：条例 2002 按 2001 法编号（23 处引用错位风险，2026 版已并行入库）、
   CDE 扫描版 2 件待 OCR——**阶段二均已闭合**（E-002 OCR 全文替换、E-001 保留
-  双版本证据）。
+  双版本证据）。23 处法名裸引归属改指 tz-ydc-222 转载版——**阶段五核实
+  已执行**（C-014：23/23 resolved 且 raw 照录）。
