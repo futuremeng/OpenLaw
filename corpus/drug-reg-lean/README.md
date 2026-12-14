@@ -49,7 +49,13 @@
 - `checks/report-05.md` — 阶段二 ④ lint 首跑（四检 + 归属修正 20 处）；
 - `checks/report-06.md` — 挂账清理批次（阶段三合入后，5 件补收 / 17 件挂账，见 CORRECTIONS C-008）；
 - `checks/report-07.md` — 阶段四（item 88：31 省补量 + 直属缺口 24 家逐项处置 + 办事流程级 70 件，见 CORRECTIONS C-009）；
-- `manifest.json` — 恒等式（sha256/字节/记录数）+ 编号口径 + 来源通道。
+- `manifest.json` — 恒等式（sha256/字节/记录数）+ 编号口径 + 来源通道；
+- `checks/fault-family-mapping.json` — 五族故障映射表（item 97，STANDARDS 0.1 对齐的
+  单一事实源：产出器与门禁第七段共读）；
+- `checks/source-reconciliation.json` — 取源钉死一次性对账（formalisation sources
+  × 台账，缺口如实列出）；
+- `results/faults.{csv,jsonl}` + `summary.json` + `checked-sample.csv` — STANDARDS §4/§5
+  统一产出（故障登记 / family×basis 计数 / 分层抽样核对单）。
 
 ## 复跑
 
@@ -62,6 +68,10 @@ python3 scripts/check_drug_corpus.py    # 校验门禁（manifest 恒等式/唯�
 python3 scripts/gen_lean_corpus.py      # 语料→Lean 生成器（重算 fault 统计）
 python3 scripts/check_drug_lean.py      # Lean 层独立门禁（台账/回归门/lake build）
 python3 scripts/test_seeded_faults.py   # seeded 埋错测试（删条→回归门红等 3 例）
+# 标准对齐入口（item 97）：
+python3 scripts/build_standards_outputs.py  # formalisation.json + results/* 产出
+python3 scripts/test_recall_seeded.py       # 埋错召回率按 kind + 负控制 4 例
+OPENLAW_DATA=/path/to/OpenLawData python3 scripts/reconcile_sources.py  # 取源对账（一次性）
 ```
 
 ## 挂账总账（挂账清理批次后 2026-12-10；阶段四后 2026-12-14）

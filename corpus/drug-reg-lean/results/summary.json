@@ -1,0 +1,104 @@
+{
+ "as_of": "2026-12-14",
+ "generator": "scripts/build_standards_outputs.py",
+ "mapping": {
+  "file": "checks/fault-family-mapping.json",
+  "version": "1"
+ },
+ "rows_total": 3565,
+ "rows_by_route": {
+  "external": 942,
+  "internal": 2151,
+  "doc": 460,
+  "ledger": 12
+ },
+ "counts_by_family": {
+  "(未映射)": 5,
+  "numbering": 315,
+  "outdated": 147,
+  "reference": 3097,
+  "wording": 1
+ },
+ "counts_by_kind": {
+  "E-002": 1,
+  "S-005": 1,
+  "S-007": 1,
+  "S-009": 1,
+  "S-010": 1,
+  "danglingRef": 3096,
+  "designationGap": 1,
+  "draftStatus": 146,
+  "duplicateDesignation": 314,
+  "expired": 1,
+  "missingWord": 1,
+  "wrongReference": 1
+ },
+ "counts_by_basis": {
+  "mechanical": 1100,
+  "proved": 2464,
+  "reading": 1
+ },
+ "matrix_family_x_basis": {
+  "(未映射)×mechanical": 5,
+  "numbering×mechanical": 2,
+  "numbering×proved": 313,
+  "outdated×mechanical": 147,
+  "reference×mechanical": 946,
+  "reference×proved": 2151,
+  "wording×reading": 1
+ },
+ "counts_by_tag": {
+  "DRAFT": 145,
+  "DUP": 313,
+  "ERR": 12,
+  "EXPIRED": 1,
+  "GAP": 1,
+  "S001": 1355,
+  "S002": 805,
+  "S004": 933
+ },
+ "ledger": {
+  "mapped": [
+   "E-001",
+   "S-001",
+   "S-002",
+   "S-003",
+   "S-004",
+   "S-006",
+   "S-008"
+  ],
+  "unmapped": [
+   "E-002",
+   "S-005",
+   "S-007",
+   "S-009",
+   "S-010"
+  ]
+ },
+ "sampling": {
+  "seed": 97,
+  "per_stratum": 100,
+  "strata_sizes": {
+   "('reference', 'mechanical')": 946,
+   "('reference', 'proved')": 2151,
+   "('numbering', 'proved')": 313,
+   "('numbering', 'mechanical')": 2,
+   "('outdated', 'mechanical')": 147,
+   "('wording', 'reading')": 1
+  },
+  "checked": 403,
+  "sampled": 403
+ },
+ "precision": {
+  "sampled": 403,
+  "right": 403,
+  "wrong": 0,
+  "unsure": 0,
+  "precision": 1.0,
+  "wilson95": [
+   0.9906,
+   1.0
+  ],
+  "method": "逐条独立复核（与生成器不同代码路径重算）+ 台账/文档行人工核对；Wilson score interval 95%。"
+ }
+}

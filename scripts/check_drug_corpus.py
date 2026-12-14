@@ -146,6 +146,125 @@ def main():
     if corr.count('### C-') < 7:
         err('CORRECTIONS 条目不足 7 条（应有 C-001…C-007）')
 
+    # 7. STANDARDS 对齐（item 97）：五族映射表 + family/basis 合法性 + 产出恒等
+    # 单一事实源 checks/fault-family-mapping.json（build_standards_outputs.py 共读）；
+    # 映射表里没有的 family/kind 不放行（档位扩展先改映射表再入库）。
+    FAMILIES = {'reference', 'numbering', 'wording', 'logic', 'outdated'}
+    BASES = {'proved', 'mechanical', 'reading'}
+    map_path = os.path.join(C, 'checks', 'fault-family-mapping.json')
+    if not os.path.exists(map_path):
+        err('checks/fault-family-mapping.json 缺失（STANDARDS 五族映射表）')
+    else:
+        fmap = json.load(open(map_path, encoding='utf-8'))
+        fam_kinds = {f: set(ks) | set(fmap.get('own_kinds', {}))
+                     for f, ks in fmap.get('families', {}).items()}
+        unmapped_keys = {k for k, v in fmap.get('ledger', {}).items()
+                         if v.get('unmapped')}
+        # 台账覆盖：errors-01 每条都有映射或明标未映射
+        for e in [json.loads(l) for l in open(
+                os.path.join(C, 'checks', 'errors-01.jsonl'), encoding='utf-8')]:
+            if e['id'] not in fmap.get('ledger', {}):
+                err('映射表未覆盖台账错 %s' % e['id'])
+        # 产出在位
+        res = os.path.join(C, 'results')
+        for f in ['faults.csv', 'faults.jsonl', 'summary.json', 'checked-sample.csv']:
+            if not os.path.exists(os.path.join(res, f)):
+                err('results/%s 缺失（先跑 build_standards_outputs.py）' % f)
+        fr = [json.loads(l) for l in open(
+            os.path.join(res, 'faults.jsonl'), encoding='utf-8')] if os.path.exists(
+                os.path.join(res, 'faults.jsonl')) else []
+        unmapped_err_ids = {'ERR-' + k for k in unmapped_keys}
+        for r in fr:
+            fam, kind, basis = r.get('family', ''), r.get('kind', ''), r.get('basis', '')
+            if basis not in BASES:
+                err('%s 非法 basis：%s' % (r.get('id'), basis))
+            if fam == '':
+                if r.get('id') not in unmapped_err_ids:
+                    err('%s family 空但不在映射表 unmapped 单列' % r.get('id'))
+            elif fam not in FAMILIES:
+                err('%s 非法 family：%s（映射表里没有的不放行）' % (r.get('id'), fam))
+            elif kind not in fam_kinds.get(fam, set()):
+                err('%s kind「%s」不属 family「%s」允许集合' % (r.get('id'), kind, fam))
+            if basis == 'reading' and r.get('lean_decl'):
+                err('%s reading 行不得挂 kernel 声明（reading 永不 proved）' % r.get('id'))
+        # summary 恒等：与 faults.jsonl 重算一致
+        sp = os.path.join(res, 'summary.json')
+        if os.path.exists(sp):
+            sm = json.load(open(sp, encoding='utf-8'))
+            bf = collections.Counter(r.get('family') or '(未映射)' for r in fr)
+            bk = collections.Counter(r.get('kind') or '(未映射)' for r in fr)
+            bb = collections.Counter(r.get('basis') for r in fr)
+            mtx = collections.Counter(
+                (r.get('family') or '(未映射)', r.get('basis')) for r in fr)
+            if dict(bf) != sm.get('counts_by_family'):
+                err('summary counts_by_family 与 faults.jsonl 不符')
+            if dict(bk) != sm.get('counts_by_kind'):
+                err('summary counts_by_kind 与 faults.jsonl 不符')
+            if dict(bb) != sm.get('counts_by_basis'):
+                err('summary counts_by_basis 与 faults.jsonl 不符')
+            if sm.get('rows_total') != len(fr):
+                err('summary rows_total 不符')
+            # reading 永不 proved 在汇总层再卡一道
+            for cell, n in sm.get('matrix_family_x_basis', {}).items():
+                if 'reading' in cell and 'proved' in cell:
+                    err('matrix 出现 family×basis 混格：%s' % cell)
+        # checked-sample 恒等：verdict 合法 + 与 summary 精度节同源
+        cp_ = os.path.join(res, 'checked-sample.csv')
+        if os.path.exists(cp_):
+            import csv as _csv
+            with open(cp_, encoding='utf-8') as fh:
+                srows = list(_csv.DictReader(fh))
+            for s in srows:
+                if s.get('verdict') not in ('right', 'wrong', 'unsure', ''):
+                    err('checked-sample %s 非法 verdict' % s.get('id'))
+                if not s.get('checked_by') or not s.get('date'):
+                    err('checked-sample %s 缺 checked_by/date' % s.get('id'))
+            if os.path.exists(sp):
+                sm = json.load(open(sp, encoding='utf-8'))
+                if sm.get('precision', {}).get('sampled') != len(srows):
+                    err('summary precision.sampled 与 checked-sample 行数不符')
+        # formalisation.json（仓根）：必填字段 + prover 与工具链同源 + results 指向实存
+        root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+        fp = os.path.join(root, 'formalisation.json')
+        if not os.path.exists(fp):
+            err('仓根 formalisation.json 缺失（STANDARDS §1）')
+        else:
+            form = json.load(open(fp, encoding='utf-8'))
+            for f in ['jurisdiction', 'scope', 'as_of', 'sources', 'levels',
+                      'prover', 'results', 'licence']:
+                if f not in form:
+                    err('formalisation.json 缺字段 %s' % f)
+            if form.get('jurisdiction') != 'CN':
+                err('formalisation jurisdiction 应为 CN')
+            tc_path = os.path.join(C, 'lean', 'lean-toolchain')
+            if os.path.exists(tc_path):
+                tc = open(tc_path).read().strip()   # leanprover/lean4:v4.36.0
+                ver = tc.rsplit(':', 1)[-1].lstrip('v')
+                if form.get('prover') != 'lean %s' % ver:
+                    err('formalisation prover「%s」与 lean-toolchain「%s」不同源'
+                        % (form.get('prover'), tc))
+            rel = form.get('results', '')
+            if rel and not os.path.isdir(os.path.join(root, rel.rstrip('/'))):
+                err('formalisation results 指向目录不存在：%s' % rel)
+            # sources 钉死恒等：逐件映射自 documents.jsonl（去重后条数一致）
+            seen = set()
+            for d in docs:
+                seen.add((d.get('source_url') or '', d.get('source_sha256') or ''))
+            if len(form.get('sources', [])) != len(seen):
+                err('formalisation sources 条数 %d != documents 去重源 %d'
+                    % (len(form.get('sources', [])), len(seen)))
+        # 对账台账在位且自洽（一次性对账，item 97 第 7 条）
+        rp = os.path.join(C, 'checks', 'source-reconciliation.json')
+        if not os.path.exists(rp):
+            err('checks/source-reconciliation.json 缺失（取源对账台账）')
+        else:
+            rec = json.load(open(rp, encoding='utf-8'))
+            mc = rec.get('method_counts', {})
+            if sum(mc.values()) != rec.get('corpus_documents'):
+                err('source-reconciliation method_counts 总数 != corpus_documents')
+            if rec.get('ledger_hit', 0) + rec.get('ledger_gap', 0) != rec.get('corpus_documents'):
+                err('source-reconciliation hit+gap != corpus_documents')
+
     if errors:
         print('FAIL %d 项：' % len(errors))
         for e in errors[:40]:

@@ -4,6 +4,29 @@
 
 ## Unreleased
 
+- feat(corpus): 语料对齐家族 STANDARDS 0.1（item 97，2026-12-14）——仓根新增
+  `formalisation.json`（jurisdiction CN，scope statutes/regulations 按实际，
+  sources 1,970 件逐件映射自 documents.jsonl provenance 字段，levels
+  structure+references 不虚报 rules，prover 与 lean-toolchain 同源互校）。
+  五族故障映射单一事实源 `checks/fault-family-mapping.json`：errors-01 十二错
+  7 条映射（reference/numbering/wording/outdated，自有 kind E001/S001–S004/
+  draftStatus 保留归族）+ 5 条单列未映射（采集类 3 + 非故障类 2）；basis 三档
+  （proved 内核 decide / mechanical 门禁脚本 / reading 人工，reading 永不
+  proved）。产出 `results/faults.{csv,jsonl}` 3,665 行 + `summary.json`
+  （reference×proved 2,151 / reference×mechanical 946 / numbering×proved 313 /
+  outdated×mechanical 147 / wording×reading 1），生成器
+  `scripts/build_standards_outputs.py` 可复跑不手改语料。精度：分层抽样
+  （seed 97）403 条核对 403 right，精度 1.000，Wilson 95% [0.991, 1.000]；
+  召回：`scripts/test_recall_seeded.py` 埋错各 kind 捕获率 danglingRef 2/2、
+  duplicateDesignation 1/1、figureSlip 0/1（语义盲区如实报）+ 负控制 4/4 内核
+  全拒。取源钉死：`scripts/reconcile_sources.py` 一次性对账，台账命中 35 /
+  缺口 1,936 件按层级列出（checks/source-reconciliation.json）。门禁
+  `check_drug_corpus.py` 扩展第七段：映射表在位/台账全覆盖/family×basis 合法性
+  （映射表里没有的不放行）/summary 恒等/checked-sample 恒等/formalisation 必填
+  字段与 prover 同源/对账台账自洽；全绿。文档 `docs/standards-alignment.md`
+  已映射/未映射/缺口三段 + 信任基线（v4.36.0，无 native_decide/sorry，三定理
+  axioms=[propext, Classical.choice, Quot.sound]）。双推不开 PR。
+
 - feat(corpus): 议案 lint 推广（item 96，2026-12-14）——`scripts/lint_regulation_draft.py`
   从单一草案（2022 实施条例征求意见稿）泛化为 spec 驱动的模板：输入＝任意
   议案/修订草案（doc/docx 经 textutil 转 txt 留证）+ 目标现行法结构化语料，

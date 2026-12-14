@@ -1,0 +1,64 @@
+{
+ "version": "1",
+ "adopted": "lexifina/awesome-formal-law STANDARDS.md（家族共享标准草案 0.1，2026-12 快照）",
+ "adopted_at": "2026-12-14",
+ "note": "五族故障映射的单一事实源：scripts/build_standards_outputs.py（产出 results/）与 scripts/check_drug_corpus.py 第七段（family/basis 合法性门禁）共读本表。自有 kind 按 STANDARDS §2 保留并映射到族；映射不了的（采集类/非故障类）单列 unmapped。",
+ "families": {
+  "reference": ["danglingRef", "refToInactive", "wrongReference"],
+  "numbering": ["duplicateDesignation", "designationGap"],
+  "wording": ["wrongWord", "missingWord", "extraWord", "punctuation", "figureSlip"],
+  "logic": ["contradiction", "gap", "impossibleRule", "circular", "conflictingDefinition", "invertedRule"],
+  "outdated": ["expired", "staleName", "heldUnconstitutional"]
+ },
+ "own_kinds": {
+  "draftStatus": "草案状态标记（征求意见中/修订中，validity 字段）——标准 expired/staleName 均不确贴，自有 kind 归 outdated 族",
+  "mergedDesignation": "合并文重复条号（已带 .数字 后缀处置）——语义等同 duplicateDesignation，登记时按标准 kind duplicateDesignation 记录，本条仅为台账溯源"
+ },
+ "ledger": {
+  "E-001": {"family": "reference", "kind": "wrongReference", "basis": "mechanical",
+   "note": "条例 2002 按 2001 法编号行文，指向 2019 法条的引用句法可解析但语义错位（自有标签 E001，Lean 闭规则 versionAligned）。根因属 outdated（2019 修法重排号），故障表现属 reference：目标条存在但已非原指。C-010 后 23 处裸引归属迁至 tz-ydc-222 转载版，E001 现行计数 0，双版本历史证据保留。"},
+  "E-002": {"unmapped": true, "reason": "采集类：图文混排扫描 PDF 文本层缺失（语料完整性问题，非法律文本故障）。C-003 已 OCR 全文替换闭合。"},
+  "S-001": {"family": "reference", "kind": "danglingRef", "basis": "mechanical",
+   "note": "裁量表/附件裸条引用悬空（intra-dangling），自有标签 S001。首轮 26 处归属复核记录见 CORRECTIONS C-001（reading 复核已补，实例检出通道为脚本，计 mechanical）。"},
+  "S-002": {"family": "reference", "kind": "danglingRef", "basis": "mechanical",
+   "note": "「本法第X条」归属失败（unresolved-thislaw 及默认悬空路），自有标签 S002。语料内路悬空与外部待采路两分。"},
+  "S-003": {"family": "numbering", "kind": "duplicateDesignation", "basis": "mechanical",
+   "note": "印发通知+附件合并文条号重复（办法与检查细则各一套），自有标签 S003。已处置：art_id 带 .数字 序号后缀，designationsUnique 定理内核独立复核。"},
+  "S-004": {"family": "reference", "kind": "danglingRef", "basis": "mechanical",
+   "note": "《》引用指向语料外文件（external），自有标签 S004。目标在现实世界存在、在语料中缺采——属语料覆盖缺口而非文本故障；补采后随 external→resolved 转化。"},
+  "S-005": {"unmapped": true, "reason": "采集类：文号缺失（documents 元数据缺口，非文本故障）。C-005 已补录闭合。"},
+  "S-006": {"family": "outdated", "kind": "draftStatus", "basis": "mechanical",
+   "note": "征求意见中/修订中文本 19 件（现 145 件，阶段四扩批后），validity 状态标记，门禁按有效性过滤。标准 expired/staleName 均不确贴，自有 kind 归 outdated 族。"},
+  "S-007": {"unmapped": true, "reason": "采集类：附件压缩包未展开文本层（语料完整性问题）。C-004 已展开 272 品种闭合。"},
+  "S-008": {"family": "wording", "kind": "missingWord", "basis": "reading",
+   "note": "并称引用顿号后省写法名（法名缺词，语义仍清晰），文本校对建议出自人工复读（reading）；句法归属已可解析，无故障。"},
+  "S-009": {"unmapped": true, "reason": "非故障类：罚则倍数口径一致性确认（rules 层建表原料，见 report-01 第二节）。"},
+  "S-010": {"unmapped": true, "reason": "非故障类：列举+兜底共存结构特征（Lean 化建表口径，兜底句保留原文）。"}
+ },
+ "tag_rules": {
+  "note": "实例行（REF/DUP 行）的 family/kind/basis 判定规则，与 gen_lean_corpus.py 标签闭规则同源。",
+  "E001": {"family": "reference", "kind": "wrongReference", "basis": "proved",
+   "lean_decl": "danglingInternal（versionAligned 闭规则）"},
+  "S001-internal": {"family": "reference", "kind": "danglingRef", "basis": "proved",
+   "lean_decl": "danglingInternal", "why_proved": "内核 decide 核过「被引条号不在目标文档条序表中」——即 STANDARDS §3 proved 例（cited section absent from its index）。前提是抽取忠实（人工抽样兜底），Lean 只保证参照图自洽（README 范围声明）。"},
+  "S002-internal": {"family": "reference", "kind": "danglingRef", "basis": "proved",
+   "lean_decl": "danglingInternal", "why_proved": "同 S001-internal。"},
+  "S002-external": {"family": "reference", "kind": "danglingRef", "basis": "mechanical",
+   "lean_decl": "externalIndex", "why_mechanical": "externalIndex 定理只 decide 待采索引自洽（computed==declared），目标文档存在性未经内核查表——语料外无表可查，故 mechanical。"},
+  "S004-external": {"family": "reference", "kind": "danglingRef", "basis": "mechanical",
+   "lean_decl": "externalIndex", "why_mechanical": "同 S002-external；语料覆盖缺口。"},
+  "DUP": {"family": "numbering", "kind": "duplicateDesignation", "basis": "proved",
+   "lean_decl": "designationsUnique", "why_proved": "内核 decide 核过重复条号全部带 .数字 后缀（dupManaged）。"},
+  "GAP": {"family": "numbering", "kind": "designationGap", "basis": "mechanical",
+   "lean_decl": null, "why": "条例 2002 语料 80 条 vs 施行文本 84 条差额（CORRECTIONS #2）由双读通道比对发现，4 条差额待核；Lean 层未覆盖（内核只见语料内 80 条）。"},
+  "DRAFT": {"family": "outdated", "kind": "draftStatus", "basis": "mechanical",
+   "lean_decl": null, "why": "validity 字段状态标记，门禁过滤规则检出。"},
+  "EXPIRED": {"family": "outdated", "kind": "expired", "basis": "mechanical",
+   "lean_decl": null, "why": "expire_date 元数据（条例 2002 被 2026 修订版替代）。"}
+ },
+ "basis_rules": {
+  "proved": "Lean 内核 decide 证过（danglingInternal / externalIndex 自洽 / designationsUnique），对应 STANDARDS §3 第一条；本项目范围声明：内核证的是参照图对语料条序表的自洽，抽取忠实由人工抽样兜底。",
+  "mechanical": "门禁与脚本发现（gen_lean_corpus 统计、check_drug_corpus 恒等式、validity/元数据字段），非内核证明。",
+  "reading": "人工/异上下文复读发现，且经独立第二读同意（CORRECTIONS 复核署名纪律）。reading 永不标 proved。"
+ }
+}
