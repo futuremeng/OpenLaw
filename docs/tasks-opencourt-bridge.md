@@ -1623,3 +1623,34 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
 - 剩余挂账：contradiction/impossibleRule 语义盲区待 rules 层建表；
   invertedRule 待形式化开检；predictive power 剩余待圈范围不动；
   新盲区如实：短于 8 字门槛的断行截尾不获机检标注，靠二读兜底。
+
+## 阶段进展 · 修法历史尾批二读收口（2026-12-17，item 176，分支 phase-history-read-accept）
+
+- 挂账「修法历史 3 块二读未做（unclaimed）」销项：item 116 尾批 3 件
+  185 条（ypfl-2015 104 / ypstl-2024 80 / ypsd-2024 1）异上下文独立
+  二读（复核人 pi-coding-agent，复核人≠起草者——起草为 item 116 会话
+  脚本模式＋LLM 判读），件×类型 条文分层抽样 44 行（seed 20261217，
+  ypfl-2015 24 / ypstl-2024 19 / ypsd-2024 全量 1），产物
+  checks/typing-second-read-hist.jsonl＋report-13.md＋
+  typing-second-read-result-hist.json 续记 report-12 之后。
+- 行级字段错率总体 9.1%（4/44），分件 LAW 8.3% / REG 10.5% /
+  RULE 0.0%，成本与错率两道止损线未触发（ypsd-2024 全量复读如实记）。
+  4 行分歧均**同文先例可稽**的机器主导信号漏取（ypstl-2024#A067≡
+  ypstl-2016#A067 罚则、ypfl-2015#A044≡ypfl-2001#A044 非规则、
+  ypfl-2015#A021≡ypfl-1984#A015 义务、ypstl-2024#A075 处分主导
+  罚则），机器稿类型分歧保留、复核并排在案。
+- 错率续记台账五波并排不合并（分母不同）：82 件 32.9%（27/82）、
+  4 件 50.0%（2/4）、17 件 70.6%（12/17）、120 行 5.8%（7/120）、
+  44 行 9.1%（4/44，本波）；A/B 层类型化 10.7% 两波另册在案。
+- 登记册 3 块 append-only 认领销为 done（done 69→72 / unclaimed 0，
+  格式不重构；FIFO 认领台账首登 order 1-3，认领写回 claim 四字段）。
+  门禁扩口径：check_rules_typing 新增 §10b（样本/meta 恒等、类型与
+  LLM 保底、悬空/逐字、行序对齐、verdict 合法、result 实算一致、
+  report-13 并排表与续记台账校验）、check_rules_registry 扩 HIST 二读
+  口径（44 行恒等＋悬空＋manifest.phase_hist_second_read 段校验＋
+  负控制增修法历史伪造未覆盖 1 例），既有段零回归；零语料扰动
+  （rules.jsonl 与四文件只读，manifest 恒等式段不动，只动
+  rules_registry 段＋新增挂段）。脚本：make_typing_sample_hist /
+  make_hist_verdicts / make_typing_report_hist（三脚本幂等）。
+  双推 origin+github 不开 PR。剩余挂账：二读 4 行类型分歧机器稿保留
+  并排待全量复核、前波裁决文件 id 重钉对账不动。

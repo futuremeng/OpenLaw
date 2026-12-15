@@ -1,0 +1,29 @@
+{
+ "sample_rows": 44,
+ "bad_rows": 4,
+ "field_error_rate": "9.1%",
+ "per_family": {
+  "HIST-LAW": {
+   "sample_rows": 24,
+   "bad_rows": 2,
+   "field_error_rate": "8.3%",
+   "stop_loss_cost": "未触发",
+   "stop_loss_error_rate": "未触发"
+  },
+  "HIST-REG": {
+   "sample_rows": 19,
+   "bad_rows": 2,
+   "field_error_rate": "10.5%",
+   "stop_loss_cost": "未触发",
+   "stop_loss_error_rate": "未触发"
+  },
+  "HIST-RULE": {
+   "sample_rows": 1,
+   "bad_rows": 0,
+   "field_error_rate": "0.0%",
+   "stop_loss_cost": "全量复读",
+   "stop_loss_error_rate": "未触发"
+  }
+ },
+ "ledger_note": "错率续记台账并排不合并：32.9% / 50.0% / 70.6% / 5.8% / 本波 9.1%（分母不同，不合并）"
+}

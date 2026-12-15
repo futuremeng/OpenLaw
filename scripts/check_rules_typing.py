@@ -579,6 +579,124 @@ def main():
             err('rule_id 全局唯一性不符：%d 行 / 去重 %d' % (
                 len(rules), len(hist_rid)))
 
+    # 10b. 修法历史独立二读（item 176 收口）：件×类型 条文分层抽样 44 行
+    #     异上下文二读——样本/meta 恒等、类型保底、LLM 保底、悬空/逐字、
+    #     行序对齐与 verdict 合法、result 实算一致、report-13 并排与错率
+    #     续记台账（与 32.9%/50.0%/70.6%/5.8% 并排不合并）在案。
+    meta_h_path = os.path.join(C, 'checks', 'typing-sample-hist-meta.json')
+    sample_hist = None
+    if not os.path.exists(meta_h_path):
+        err('修法历史二读抽样 meta 缺失：checks/typing-sample-hist-meta.json')
+    else:
+        meta_h = json.load(open(meta_h_path, encoding='utf-8'))
+        sample_hist = [json.loads(l) for l in open(
+            os.path.join(C, 'checks', 'typing-sample-hist.jsonl'), encoding='utf-8')]
+        if len(sample_hist) != meta_h['n'] or len(sample_hist) != 44:
+            err('修法历史样本数 %d 与 meta/底线 44 不符' % len(sample_hist))
+        if meta_h['docs_covered'] != 3 or meta_h['universe'] != 185:
+            err('修法历史抽样覆盖不齐：%d 件 / 宇宙 %s'
+                % (meta_h['docs_covered'], meta_h['universe']))
+        for did in HIST_IDS:
+            typed = meta_h['by_doc'][did]['typed']
+            srows = sum(1 for s in sample_hist
+                        if s['rule_id'].split('#')[0][2:] == did)
+            if srows != meta_h['by_doc'][did]['sample']:
+                err('修法历史 %s 落样行数与 meta 不符' % did)
+            if did == 'ypsd-2024':
+                if srows != typed:
+                    err('ypsd-2024 应全量抽样（%d 行）' % srows)
+            elif srows > typed / 2:
+                err('修法历史 %s 成本止损线触发（%d > 手标一半）' % (did, srows))
+        s_types_h = collections.Counter(s['machine_type'] for s in sample_hist)
+        for t, floor in meta_h['floors'].items():
+            if s_types_h[t] < floor:
+                err('修法历史样本 %s 行不足 %d（实 %d）' % (t, floor, s_types_h[t]))
+        if sum(1 for s in sample_hist
+               if s['draft_source'] == 'llm-draft') < meta_h['llm_min']:
+            err('修法历史样本 LLM 起草行不足 %d' % meta_h['llm_min'])
+        rule_ids_h10 = {r['rule_id'] for r in rules if r['doc_id'] in HIST_IDS}
+        for s in sample_hist:
+            if s['rule_id'] not in rule_ids_h10:
+                err('修法历史样本行悬空：%s' % s['rule_id'])
+            if s['machine_excerpt'] not in s['article_text']:
+                err('修法历史 %s 样本片段非原文子串' % s['rule_id'])
+        srbh_path = os.path.join(C, 'checks', 'typing-second-read-hist.jsonl')
+        if not os.path.exists(srbh_path):
+            err('修法历史二读结论缺失：checks/typing-second-read-hist.jsonl')
+        elif sample_hist is not None:
+            srbh = [json.loads(l) for l in open(srbh_path, encoding='utf-8')]
+            if len(srbh) != len(sample_hist):
+                err('修法历史二读行数 %d != 样本 %d' % (len(srbh), len(sample_hist)))
+            bad_h = collections.Counter()
+            n_h10b = collections.Counter()
+            for i, (s, v) in enumerate(zip(sample_hist, srbh)):
+                fam = s['family']
+                n_h10b[fam] += 1
+                if v.get('rule_id') != s['rule_id']:
+                    err('修法历史二读第 %d 行行序错位' % (i + 1))
+                    continue
+                bad = False
+                if v.get('verdict') not in ('agree', 'disagree'):
+                    err('修法历史 %s verdict 非法' % s['rule_id'])
+                    bad = True
+                if v['verdict'] == 'disagree':
+                    if v.get('reviewer_type') not in TYPES:
+                        err('修法历史 %s disagree 缺 reviewer_type' % s['rule_id'])
+                    if not v.get('comment'):
+                        err('修法历史 %s disagree 缺 comment' % s['rule_id'])
+                    bad = True
+                if v.get('excerpt_faithful') is False and not v.get('comment'):
+                    err('修法历史 %s 片段判假缺 comment' % s['rule_id'])
+                    bad = True
+                if v.get('basis_sufficient') is False and not v.get('comment'):
+                    err('修法历史 %s 依据判不足缺 comment' % s['rule_id'])
+                    bad = True
+                if bad:
+                    bad_h[fam] += 1
+            # result 台账实算一致（make_typing_report_hist 产出，本段只验不改）
+            rp_h = os.path.join(C, 'checks', 'typing-second-read-result-hist.json')
+            if not os.path.exists(rp_h):
+                err('修法历史二读 result 缺失（先跑 make_typing_report_hist.py）')
+            else:
+                res_h = json.load(open(rp_h, encoding='utf-8'))
+                if res_h.get('sample_rows') != len(sample_hist):
+                    err('修法历史 result 行数不符：%s' % res_h.get('sample_rows'))
+                if res_h.get('bad_rows') != sum(bad_h.values()):
+                    err('修法历史 result 错行不符：%s vs 实算 %d'
+                        % (res_h.get('bad_rows'), sum(bad_h.values())))
+                for fam in ('HIST-LAW', 'HIST-REG', 'HIST-RULE'):
+                    rate_f = bad_h.get(fam, 0) / n_h10b[fam] * 100 if n_h10b[fam] else 0
+                    want = '%.1f%%' % rate_f
+                    if res_h.get('per_family', {}).get(fam, {}).get(
+                            'field_error_rate') != want:
+                        err('修法历史 result 族 %s 错率不符（应 %s）' % (fam, want))
+            # report-13：并排表 + 错率 + 止损线 + 范围声明 + 续记台账
+            rp13 = os.path.join(C, 'checks', 'report-13.md')
+            if not os.path.exists(rp13):
+                err('checks/report-13.md 缺失')
+            else:
+                rep13 = open(rp13, encoding='utf-8').read()
+                n_table13 = sum(1 for l in rep13.splitlines()
+                                if l.startswith('| R-'))
+                if n_table13 < len(sample_hist):
+                    err('report-13 并排表行数 %d < 样本 %d'
+                        % (n_table13, len(sample_hist)))
+                for fam in sorted(n_h10b):
+                    rate_f = bad_h.get(fam, 0) / n_h10b[fam] * 100
+                    if ('%.1f%%' % rate_f) not in rep13:
+                        err('report-13 未含族 %s 实测错率 %.1f%%' % (fam, rate_f))
+                if '16.05%' not in rep13:
+                    err('report-13 未含错率止损线 16.05%')
+                if '起草+二读' not in rep13 or 'kernel 证明层' not in rep13:
+                    err('report-13 缺范围声明')
+                if '19,527' not in rep13 or '20,731' not in rep13:
+                    err('report-13 缺分账恒等（19,527 / 20,731）')
+                for pct in ('32.9%', '50.0%', '70.6%', '5.8%'):
+                    if pct not in rep13:
+                        err('report-13 错率续记台账缺波 %s' % pct)
+                if '并排续记不合并' not in rep13:
+                    err('report-13 台账缺并排不合并口径')
+
     # 11. 修法史第二批 24 件 1:1 收口（item 155）：历史版本与修改决定
     #     沿 §10 口径——1,204 条 1:1、rule_id 全局唯一、分账恒等
     #     19,527 现行 + 1,204 历史 = 20,731 全语料；判读表 H2 恒等、
@@ -816,8 +934,9 @@ def main():
         print('B 层：%s 条 / 已完成族 %s（错率见 typing-second-read-result-b.json）' % (
             n_b, p4b.get('families_completed')))
     n_h = sum(1 for r in rules if r['doc_id'] in HIST_IDS)
-    print('修法历史：%d 件 / %d 条 1:1（全语料 %d 条 1:1）' % (
-        len(HIST_IDS), n_h, len(rules)))
+    print('修法历史：%d 件 / %d 条 1:1（尾批二读 44 行收口，错率见 '
+          'typing-second-read-result-hist.json；全语料 %d 条 1:1）' % (
+              len(HIST_IDS), n_h, len(rules)))
     n_h2r = sum(1 for r in rules if r['doc_id'] in LAW_HISTORY2_IDS)
     print('修法史第二批：%d 件 / %d 条 1:1（分账恒等 19,527 现行 + 1,204 历史 '
           '= 20,731 全语料；错率见 typing-second-read-result-h2.json）' % (

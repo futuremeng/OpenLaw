@@ -1,0 +1,81 @@
+{
+ "n": 44,
+ "seed": 20261217,
+ "universe": 185,
+ "item": 176,
+ "basis": "item 116 尾批修法历史 3 件 185 条",
+ "by_family": {
+  "HIST-LAW": {
+   "typed": 104,
+   "sample": 24
+  },
+  "HIST-REG": {
+   "typed": 80,
+   "sample": 19
+  },
+  "HIST-RULE": {
+   "typed": 1,
+   "sample": 1
+  }
+ },
+ "by_doc": {
+  "ypfl-2015": {
+   "typed": 104,
+   "sample": 24
+  },
+  "ypstl-2024": {
+   "typed": 80,
+   "sample": 19
+  },
+  "ypsd-2024": {
+   "typed": 1,
+   "sample": 1
+  }
+ },
+ "by_type": {
+  "义务": 28,
+  "罚则": 7,
+  "许可": 3,
+  "定义": 1,
+  "非规则": 5
+ },
+ "draft_source": {
+  "rule-pattern": 34,
+  "llm-draft": 10
+ },
+ "docs_covered": 3,
+ "strata": 11,
+ "stop_loss_per_block": {
+  "ypfl-2015": {
+   "second_read_rows": 24,
+   "half_manual": 52.0,
+   "note": null,
+   "triggered_cost": false
+  },
+  "ypstl-2024": {
+   "second_read_rows": 19,
+   "half_manual": 40.0,
+   "note": null,
+   "triggered_cost": false
+  },
+  "ypsd-2024": {
+   "second_read_rows": 1,
+   "half_manual": 0.5,
+   "note": "全量复读（1 条，无削减空间，如实记）",
+   "triggered_cost": true
+  }
+ },
+ "stop_loss_error_rate": {
+  "basis": "B 层波总体 10.7%（16/150）",
+  "threshold_pct": 16.049999999999997,
+  "rule": "件行级字段错率 > 16.05% 即停该件查因（沿 155 波预设）"
+ },
+ "floors": {
+  "义务": 12,
+  "许可": 2,
+  "定义": 1,
+  "罚则": 7,
+  "非规则": 5
+ },
+ "llm_min": 8
+}
