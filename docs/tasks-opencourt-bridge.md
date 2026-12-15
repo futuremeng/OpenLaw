@@ -1395,6 +1395,18 @@ alignment 缺口 ⑤ 销项。复跑链 register→standards→check 全段绿�
 剩余挂账：contradiction/impossibleRule 语义盲区待 rules 层建表、
 invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
 范围不动。
+## 阶段进展 · 阶段六办事流程结构层（2026-12-15，item 146）
+
+- 阶段六·办事流程结构层（item 146，2026-12-15，分支 phase-procedural-structure）：
+  sj-* 码系「办事指南/流程文件」70 件 227 条三块收口——①门户残留清洗：49 件
+  50 条（闭集规则 scripts/procedural_common.py，逐字忠实删行剩余），4 件纯
+  残留例外如实保留（bj-12/hn-11/sx-13/sx-14）；②事项级结构化：matters.jsonl
+  70 条 1:1（structured 13/partial 45/unknown 12），时限 4 档＋公示期档如实
+  记（可解析 40/42），依据法条 115 处事项级内嵌（xrefs 恒等式不动）；
+  ③时限算术：法定≤承诺 成对 3 对 0 违例。独立门禁 check_procedural.py 全绿，
+  既有门禁段零回归（复算改判 1 条：R-sj-ha-18#S001 义务→许可，判定载体为页脚
+  残留）；CORRECTIONS C-016/C-017 新旧并排，checks/procedural-report.md 在案。
+  挂账如实：容器/例外 12 件与残片 8 件正文补采、sd-15 答复期限数字补录。
 
 ## 明确不在本清单内（不扩散）
 

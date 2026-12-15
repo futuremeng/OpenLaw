@@ -3,7 +3,7 @@
  "title": "中国药监法规 Lean 化·语料层（阶段二增量）",
  "version": "3",
  "phase": 5,
- "generated_at": "2026-12-15T06:35:17Z",
+ "generated_at": "2026-12-15T16:31:53",
  "generator": "/tmp/drug/build_corpus.py（本仓 scripts/build_drug_corpus.py 可复跑）",
  "scope": "public",
  "source": {
@@ -34,13 +34,13 @@
  },
  "files": {
   "documents.jsonl": {
-   "sha256": "c45066b71d34d59365a13dc796c8f412d5c246dcd99004f4fffed5570b7b0c10",
-   "bytes": 31599606,
+   "sha256": "92925833c89eb8c50a4bdd69b1db90eea0b7ce4e0208cbc8af693e26d46cf2a2",
+   "bytes": 31530679,
    "records": 2055
   },
   "articles.jsonl": {
-   "sha256": "eba939130f257a9643b42c423fd033a804f9fa7b21fcf11e979420724dd326d7",
-   "bytes": 64536443,
+   "sha256": "8ccab1a48b6291462c3d324210f968700c48eccf306025c45cead46d872d05c9",
+   "bytes": 64401383,
    "records": 20731
   },
   "xrefs.jsonl": {
@@ -76,8 +76,8 @@
   "articles_typed": 6540,
   "files": {
    "rules.jsonl": {
-    "sha256": "77d33926655035b95320937ff12fde76987f9fd437b9d31d96c88b9ddeb6607d",
-    "bytes": 11405166,
+    "sha256": "7d7dcd6bd7726074ae4ceb7676ab628329a34963c0d738db79f48668db655122",
+    "bytes": 11410642,
     "records": 19527
    },
    "checks/typing-coverage.json": {
@@ -428,13 +428,13 @@
   "type_totals": {
    "非规则": 7142,
    "定义": 538,
-   "义务": 4029,
+   "义务": 4028,
    "罚则": 1006,
-   "许可": 87
+   "许可": 88
   },
   "files": {
    "checks/typing-coverage-b.json": {
-    "sha256": "5d6fb418b17c855ac1bfc47367a0cd10e07ec87b2932555bc4ce5f898b9dfbef",
+    "sha256": "bc038c6b1acf336e00b33105c8d09a7c3cfa7eb0d50d650310509d85383ad4d3",
     "bytes": 100633,
     "records": 7072
    },
@@ -444,8 +444,8 @@
     "records": 7152
    },
    "rules.jsonl": {
-    "sha256": "77d33926655035b95320937ff12fde76987f9fd437b9d31d96c88b9ddeb6607d",
-    "bytes": 11405166,
+    "sha256": "7d7dcd6bd7726074ae4ceb7676ab628329a34963c0d738db79f48668db655122",
+    "bytes": 11410642,
     "records": 19527
    }
   }
@@ -461,8 +461,8 @@
   },
   "files": {
    "rules.jsonl": {
-    "sha256": "77d33926655035b95320937ff12fde76987f9fd437b9d31d96c88b9ddeb6607d",
-    "bytes": 11405166,
+    "sha256": "7d7dcd6bd7726074ae4ceb7676ab628329a34963c0d738db79f48668db655122",
+    "bytes": 11410642,
     "records": 19527
    },
    "checks/typing-coverage-hist.json": {
@@ -505,19 +505,19 @@
   "claim_discipline": "FIFO 记功（照 lean-canadian-law 版），认领台账见 rules-registry.md",
   "files": {
    "checks/rules-registry.jsonl": {
-    "sha256": "63ec13b4bca04fb95cc060dd17a5bb9fb494610e72abca7422f5a6b9088a90b3",
+    "sha256": "7407ea99e4c07b6a3c2b34fc77fae0508ff52ecbde567946338e676ade507a55",
     "bytes": 68703,
     "records": 72
    },
    "checks/rules-registry.md": {
-    "sha256": "25c7e0978820e33d6b873f7b749b93aae902f2a508e3eaf6e92693c321f7dbca",
+    "sha256": "03f75fbb9dbde8cf9b59f28706b9afec157856c1a1db7a0814c7ef5ce1ed4ee1",
     "bytes": 13252
    }
   }
  },
  "monitoring": {
   "scope_statement": "C 监测层（item 149）：指导原则 690 件版本更替关系 + 僵尸引用发现 + 药典版次失效监测——只加新档，四文件与 rules/registry 零扰动",
-  "as_of": "2026-12-16",
+  "as_of": "2026-12-15T16:40:00",
   "builder": "scripts/build_monitoring.py",
   "gate": "scripts/check_monitoring.py",
   "identity": {
@@ -592,8 +592,8 @@
   },
   "files": {
    "checks/monitoring/guideline-versions.jsonl": {
-    "sha256": "7f44b7c2b62287ef44c73d3b47e1e487a103d19d55d40a39b4f83b7c4e0c8345",
-    "bytes": 398140,
+    "sha256": "db4c64f587059659f5f832095703717bd6d406560473f8923f641ee2eff3e2ee",
+    "bytes": 398139,
     "records": 1058
    },
    "checks/monitoring/zombie-references.jsonl": {
@@ -620,5 +620,33 @@
    "total": 417
   },
   "caliber": "恒等式现行计数口径不动（counts.documents 2031 全量含 DRAFT 态，现行有效 1611 件经 doc_status 字段有无与 DRAFT 态可区分）；results/faults.jsonl DRAFT 行 417 与本登记同源；门禁 check_drug_corpus 第 11 段验恒等"
+ },
+ "procedural": {
+  "cleaned_documents": 49,
+  "cleaned_articles": 50,
+  "rules_excerpt_synced": 35,
+  "rules_retyped": 1,
+  "pure_residue_exceptions": [
+   "sj-bj-12#S001",
+   "sj-hn-11#S001",
+   "sj-sx-13#S001",
+   "sj-sx-14#S001"
+  ],
+  "cleaned_at": "2026-12-15",
+  "rule_reference": "CORRECTIONS C-016 / scripts/procedural_common.py",
+  "matters": {
+   "file": "matters.jsonl",
+   "scope": "70 件「办事指南/流程文件」文档 1:1 事项记录",
+   "records": 70,
+   "structure_totals": {
+    "unknown": 12,
+    "structured": 13,
+    "partial": 45
+   },
+   "sha256": "04ecf5c939493cb9d26b05eb685d62813c77778fd5c2b03ab9fe8466a99dc4c5",
+   "bytes": 96715,
+   "reviewed_by": "worker cc012b88（阶段六 dispatch ctx_645d9ea9afdb）",
+   "extracted_at": "2026-12-15"
+  }
  }
 }

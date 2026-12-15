@@ -91,6 +91,23 @@
   26 号待复核）、蛋白同化/食品许可三办法修正本未采（语料外）、84 号附则
   废止原文未单采。新增 `scripts/build_law_history2.py`（切条 uncramp 预处理：
   挤行/章题粘连分条，交叉引用不误切）。
+- feat(corpus): 办事流程结构层·事项级结构化 matters.jsonl（item 146 第 2 块，
+  2026-12-15）——70 件 1:1 事项记录（structured 13 / partial 45 / unknown 12），
+  材料/条件/步骤/时限 4 档＋公示期档/依据法条 115 处（条文级解析照抄＋件级
+  标题对照＋语料外如实）；xrefs.jsonl 恒等式不动（事项级引用内嵌）；时限
+  可解析 40/42、法定≤承诺 3 对 0 违例；CORRECTIONS C-017；生成器
+  scripts/build_procedural_matters.py 含 70 件逐件定值表可复跑。
+
+- feat(corpus): 办事流程结构层·门户残留清洗（item 146 第 1 块，2026-12-15，
+  分支 phase-procedural-structure）——sj-* 办事指南/流程文件 70 件 227 条中
+  49 件 50 条首都之窗类整页抓取件清洗页面导航/页脚/分享控件残留：清洗规则
+  闭集成文 `scripts/procedural_common.py`（头部锚裁除＋残留行注册表＋逐件
+  家具区块＋逐件行集＋行内页脚截断），逐字忠实（清洗后文本＝原文删行剩余，
+  子序列机检＋残留复查 0）；4 件纯残留件例外如实保留（bj-12/hn-11/sx-13/
+  sx-14）。随动：documents full_text/chars/sha 逐件重算、35 条 rules excerpt
+  逐字片段随动、1 条复算改判（R-sj-ha-18#S001 义务→许可，原判定载体为页脚
+  残留）、typing-coverage-b 与 manifest 恒等重钉。CORRECTIONS C-016 新旧
+  并排 49 件。既有门禁段零回归。
 
 - feat(corpus): 阶段四规则类型化 修法历史 3 件 185 条 1:1 收口（item 116 尾批，
   2026-12-15）——ypfl-2015（104 条）/ ypstl-2024（80 条）/ ypsd-2024（1 条）
