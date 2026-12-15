@@ -287,5 +287,98 @@
     "bytes": 9516
    }
   }
+ },
+ "monitoring": {
+  "scope_statement": "C 监测层（item 149）：指导原则 690 件版本更替关系 + 僵尸引用发现 + 药典版次失效监测——只加新档，四文件与 rules/registry 零扰动",
+  "as_of": "2026-12-16",
+  "builder": "scripts/build_monitoring.py",
+  "gate": "scripts/check_monitoring.py",
+  "identity": {
+   "guideline_docs": 690,
+   "statement": "doc 行 690 件 = documents.jsonl 指导原则 1:1"
+  },
+  "version_status": {
+   "current": 578,
+   "draft": 112
+  },
+  "relations": {
+   "draft_to_current": 46,
+   "draft_pending": 1,
+   "predecessor_unknown": 201,
+   "reprint": 5,
+   "part_series": 2,
+   "issuance_notice": 111,
+   "edition_supersession": 1,
+   "edition_predecessor_unknown": 1
+  },
+  "unknown": {
+   "predecessor_external": 201,
+   "issuance_notice_target_unresolved": 10,
+   "edition_predecessor": 1
+  },
+  "zombie_findings": {
+   "by_severity": {
+    "强": 1,
+    "弱": 20,
+    "中": 4
+   },
+   "by_family": {
+    "Z2-器械注册备案办法旧名": 1,
+    "Z3-药典2020年版": 24
+   },
+   "total": 25
+  },
+  "superseded_alerts": {
+   "superseded_token": "中华人民共和国药典（2020年版）",
+   "cited_by_current_docs": [
+    "tz-ylcsj-1112",
+    "tz-ylcsj-1140",
+    "tz-ylcsj-1158",
+    "tz-ylcsj-1166",
+    "tz-ylcsj-1192",
+    "tz-ylcsj-1195",
+    "tz-ylcsj-1221",
+    "tz-ylcsj-1222",
+    "tz-ylcsj-1228",
+    "tz-ylcsj-1231",
+    "tz-ylcsj-1240",
+    "tz-ylcsj-1250",
+    "tz-ylcsj-1283",
+    "tz-ylcsj-1286",
+    "tz-ylcsj-1291",
+    "tz-ylcsj-1450",
+    "tz-ylcsj-1461",
+    "tz-ylcsj-1473",
+    "tz-ypdwq-542",
+    "tz-ypdwq-544"
+   ],
+   "note": "2025年版自2025-10-01收载品种条件性废止2020年版——仍引用件已入僵尸发现清单，不裁决其是否违规"
+  },
+  "pharmacopoeia": {
+   "editions_tracked": 3,
+   "supersessions": 2,
+   "gaps": [
+    "各版药典正文均不在语料（体量所限，取源层未收全文）",
+    "2020年版第一增补本品种是否全数被2025年版收载未逐品种核对",
+    "2015年版及更早（2010年版）颁布公告无档"
+   ]
+  },
+  "files": {
+   "checks/monitoring/guideline-versions.jsonl": {
+    "sha256": "7f44b7c2b62287ef44c73d3b47e1e487a103d19d55d40a39b4f83b7c4e0c8345",
+    "bytes": 398140,
+    "records": 1058
+   },
+   "checks/monitoring/zombie-references.jsonl": {
+    "sha256": "a3165b919fa47e762359b87abbe25a7c0ed870b92f3f44c2bf350a6e9c9f262e",
+    "bytes": 15970,
+    "records": 25
+   },
+   "checks/monitoring/stats.json": {
+    "sha256": "129303cf30621697b11a3912c0729a3b72d764734a1589d2c646b39a9ee37045",
+    "bytes": 2434,
+    "records": 1
+   }
+  }
  }
 }

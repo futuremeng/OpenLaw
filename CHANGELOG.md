@@ -4,6 +4,27 @@
 
 ## Unreleased
 
+- feat(corpus): C 监测层——指导原则版本更替 + 药典标准失效（item 149，
+  2026-12-16，分支 phase-c-monitoring，主人 12-15 拍板顺序第 4 条）
+  ——对 690 件指导原则建版本链/同题替代关系，入档
+  `checks/monitoring/guideline-versions.jsonl`（doc 行 690 件 1:1 +
+  relation 行 368 条）：征求意见→现行 46 对（已转化）、现行→待转正
+  征求 1 对（2026 修订版待转正）、修订版前驱不在档 201 条如实标
+  unknown、转载等值 5 组（CDE↔大湾区）、第N部分系列 2 组（同系非替代）、
+  公告指向 111 条（101 指向件在档 / 10 附件未建档标 unknown）；
+  版本状态 current 578 / draft 112 / superseded 0（语料内无被替代指导
+  原则件）。僵尸引用发现 25 条分级不裁决（强 1 / 中 4 / 弱 20）：
+  强＝tz-ylcsj-1032 正文规范引用已并入的《医疗器械注册管理办法》；
+  中＝20 件现行件引用 2020年版药典（2025-10-01 起收载品种条件性废止，
+  superseded 报警不静默）。药典监测：2015/2020/2025 三版登记，
+  2020→2025 更替 confirmed（证据 2025年第32号公告），2015→2020 前驱
+  缺档标 unknown，三缺口如实列出（各版正文/颁布公告无档、增补本收载
+  未逐品种核对）。新增 `scripts/build_monitoring.py`（幂等）与
+  `scripts/check_monitoring.py` 独立门禁（1:1 恒等/关系方向复算/发现
+  分级计数对账/报警不静默/unknown 如实/零扰动/负控制 3 例），既有段
+  零改动；四文件与 rules/registry 零扰动，manifest 加法式挂 monitoring
+  段。双推不开 PR，main 不动。
+
 - feat(corpus): 规则块登记册（item 148，2026-12-15，分支 phase-rules-registry）
   ——rules.jsonl 全语料 19,527 条按 文体族×制度主题 分 48 块立完成度台账
   （lean-canadian-law 登记册模式 88 块 done 67/claimed 2/unclaimed 19 适配）：

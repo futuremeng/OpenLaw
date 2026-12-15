@@ -1365,6 +1365,20 @@ P3（发布闸口，design §7/§10）：
   result 文件一致/负控制），既有段零改动零回归；零语料扰动（rules.jsonl
   与四文件只读）。双推不开 PR，main 不动。
 
+- C 监测层（item 149，2026-12-16，分支 phase-c-monitoring，主人 12-15
+  拍板顺序第 4 条）：原设计 C 参考监测层缺口补齐——690 件指导原则
+  版本更替关系 + 药典/标准失效检查。`checks/monitoring/
+  guideline-versions.jsonl`：doc 行 690 件 1:1 + relation 368 条（征求→
+  现行 46 / 待转正 1 / 前驱 unknown 201 / 转载 5 / 部分系列 2 / 公告指向
+  111 / 药典版次 2）；状态 current 578 / draft 112 / superseded 0。
+  僵尸引用 25 条分级不裁决（强 1 / 中 4 / 弱 20）＋ superseded 报警
+  20 件现行件引 2020年版药典不静默；药典 2015/2020/2025 三版监测，
+  2020→2025 confirmed（证据 2025年第32号）、2015→2020 前驱缺档、
+  三缺口如实。门禁 scripts/check_monitoring.py（恒等/方向复算/计数
+  对账/负控制 3 例）＋生成器 scripts/build_monitoring.py（幂等）；
+  零语料扰动（四文件与 rules/registry 只读，manifest 挂 monitoring 段），
+  既有门禁零回归。双推不开 PR，main 不动。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。

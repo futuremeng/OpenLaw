@@ -1,0 +1,102 @@
+{
+ "as_of": "2026-12-16",
+ "item": 149,
+ "guideline_docs": 690,
+ "version_status": {
+  "current": 578,
+  "draft": 112
+ },
+ "superseded_docs": 0,
+ "relations": {
+  "draft_to_current": 46,
+  "draft_pending": 1,
+  "predecessor_unknown": 201,
+  "reprint": 5,
+  "part_series": 2,
+  "issuance_notice": 111,
+  "edition_supersession": 1,
+  "edition_predecessor_unknown": 1
+ },
+ "unknown": {
+  "predecessor_external": 201,
+  "issuance_notice_target_unresolved": 10,
+  "edition_predecessor": 1
+ },
+ "zombie_findings": {
+  "by_severity": {
+   "强": 1,
+   "弱": 20,
+   "中": 4
+  },
+  "by_family": {
+   "Z2-器械注册备案办法旧名": 1,
+   "Z3-药典2020年版": 24
+  },
+  "total": 25
+ },
+ "superseded_alerts": {
+  "superseded_token": "中华人民共和国药典（2020年版）",
+  "cited_by_current_docs": [
+   "tz-ylcsj-1112",
+   "tz-ylcsj-1140",
+   "tz-ylcsj-1158",
+   "tz-ylcsj-1166",
+   "tz-ylcsj-1192",
+   "tz-ylcsj-1195",
+   "tz-ylcsj-1221",
+   "tz-ylcsj-1222",
+   "tz-ylcsj-1228",
+   "tz-ylcsj-1231",
+   "tz-ylcsj-1240",
+   "tz-ylcsj-1250",
+   "tz-ylcsj-1283",
+   "tz-ylcsj-1286",
+   "tz-ylcsj-1291",
+   "tz-ylcsj-1450",
+   "tz-ylcsj-1461",
+   "tz-ylcsj-1473",
+   "tz-ypdwq-542",
+   "tz-ypdwq-544"
+  ],
+  "note": "2025年版自2025-10-01收载品种条件性废止2020年版——仍引用件已入僵尸发现清单，不裁决其是否违规"
+ },
+ "pharmacopoeia": {
+  "editions_tracked": 3,
+  "supersessions": 2,
+  "gaps": [
+   "各版药典正文均不在语料（体量所限，取源层未收全文）",
+   "2020年版第一增补本品种是否全数被2025年版收载未逐品种核对",
+   "2015年版及更早（2010年版）颁布公告无档"
+  ],
+  "editions": [
+   {
+    "edition": "2015年版",
+    "anchor_doc": null,
+    "in_corpus": false,
+    "gap": "颁布公告与正文均不在语料（语料起点 2023 取源批次）"
+   },
+   {
+    "edition": "2020年版",
+    "anchor_doc": "tz-ypdwq-466",
+    "in_corpus": "partial",
+    "gap": "在档仅第一增补本公告；2020年版颁布公告（2020年第78号）与正文不在档"
+   },
+   {
+    "edition": "2025年版",
+    "anchor_doc": "tz-ydwc-01",
+    "in_corpus": "partial",
+    "mirror_docs": [
+     "tz-ylcsj-830",
+     "tz-ydc-153",
+     "tz-ypdwq-389"
+    ],
+    "implementation_docs": [
+     "tz-ylcsj-840",
+     "tz-ydc-154",
+     "tz-ypdwq-388"
+    ],
+    "gap": "颁布/实施公告在档，正文（凡例+品种）不在档"
+   }
+  ]
+ }
+}
