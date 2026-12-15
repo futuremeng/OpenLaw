@@ -523,3 +523,25 @@
 - 复核：worker cc012b88（阶段六 dispatch ctx_645d9ea9afdb）逐件核读 49 件
   清洗前后 diff 与 4 件例外全文；规则闭集与逐件行集登记见
   scripts/procedural_common.py（闭集，不泛化）。
+
+### C-017 办事流程 70 件事项级结构化 matters.jsonl（item 146 第 2 块）
+
+- 新增 matters.jsonl：与 70 件「办事指南/流程文件」文档 1:1（每件一条
+  #MT01 记录）。字段：事项名称/文种/材料清单/受理条件/时限 4 档＋公示期档
+  （受理/办结/法定/承诺，元素 {scope,days,date,unit,raw,note}，非数字时限
+  如实记 raw 不硬凑数字）/步骤序列/依据法条引用（事项级内嵌，xrefs.jsonl
+  恒等式不动——条文级 6,889 处 sj 引法已覆盖同批引文）/结构三档/抽取署名。
+- 结构分布：structured 13（信息公开指南 10＋申报指南/申报公告/工作指南 3）、
+  partial 45（公告/通告/公示/方案/细则类 37＋单行列表入口残片 8）、
+  unknown 12（容器页/栏目列表 8＋纯残留例外 4，与 C-016 例外表同源）。
+- 依据引法 33 件 115 处：简称还原→条文级 xrefs 解析照抄（resolved/
+  resolved-alias 68 处）→法名标题对照→语料外名称（external-named 36/
+  external 11）。生成器 scripts/build_procedural_matters.py 含 70 件逐件
+  定值表，可复跑复核。
+- 时限元素 42 条（acceptance 12/statutory 24/promised 3/completion 1/
+  publicity 2），数字可解析 40 条；法定≤承诺 成对可比 3 对 0 违例
+  （详见 checks/procedural-report.md §3）。
+- manifest 新增 procedural.matters 节恒等式（sha256/bytes/records/结构分布/
+  复核署名）；既有门禁段零回归。
+- 复核：worker cc012b88（阶段六 dispatch ctx_645d9ea9afdb）13 件细读件
+  逐件核读原文比对，57 件模板件抽查复读。

@@ -274,6 +274,20 @@
    "sj-sx-14#S001"
   ],
   "cleaned_at": "2026-12-15",
-  "rule_reference": "CORRECTIONS C-016 / scripts/procedural_common.py"
+  "rule_reference": "CORRECTIONS C-016 / scripts/procedural_common.py",
+  "matters": {
+   "file": "matters.jsonl",
+   "scope": "70 件「办事指南/流程文件」文档 1:1 事项记录",
+   "records": 70,
+   "structure_totals": {
+    "unknown": 12,
+    "structured": 13,
+    "partial": 45
+   },
+   "sha256": "04ecf5c939493cb9d26b05eb685d62813c77778fd5c2b03ab9fe8466a99dc4c5",
+   "bytes": 96715,
+   "reviewed_by": "worker cc012b88（阶段六 dispatch ctx_645d9ea9afdb）",
+   "extracted_at": "2026-12-15"
+  }
  }
 }

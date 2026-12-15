@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+- feat(corpus): 办事流程结构层·事项级结构化 matters.jsonl（item 146 第 2 块，
+  2026-12-15）——70 件 1:1 事项记录（structured 13 / partial 45 / unknown 12），
+  材料/条件/步骤/时限 4 档＋公示期档/依据法条 115 处（条文级解析照抄＋件级
+  标题对照＋语料外如实）；xrefs.jsonl 恒等式不动（事项级引用内嵌）；时限
+  可解析 40/42、法定≤承诺 3 对 0 违例；CORRECTIONS C-017；生成器
+  scripts/build_procedural_matters.py 含 70 件逐件定值表可复跑。
+
 - feat(corpus): 办事流程结构层·门户残留清洗（item 146 第 1 块，2026-12-15，
   分支 phase-procedural-structure）——sj-* 办事指南/流程文件 70 件 227 条中
   49 件 50 条首都之窗类整页抓取件清洗页面导航/页脚/分享控件残留：清洗规则
