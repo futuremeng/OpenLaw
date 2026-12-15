@@ -491,12 +491,12 @@
   }
  },
  "rules_registry": {
-  "scope_statement": "规则块登记册：20,731 条（分账 19,527 现行 + 1,204 修法史第二批历史，item 155 收口；修法历史 3 块沿 item 176 二读收口）按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配），零语料扰动",
-  "blocks": 72,
+  "scope_statement": "规则块登记册：20,731 条（分账 19,527 现行 + 1,204 修法史第二批历史，item 155 收口；修法历史 3 块沿 item 176 二读收口）按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配），零语料扰动；item 186 归族建块 B7-YDWC / B2-YDWC 2 块（item 178 新采 14 件入册，恒等 2,069 件不重不漏）",
+  "blocks": 74,
   "status_totals": {
    "done": 72,
    "verified": 0,
-   "unclaimed": 0
+   "unclaimed": 2
   },
   "full_corpus_identity": {
    "registry_rules": 20731,
@@ -508,13 +508,13 @@
   "claim_discipline": "FIFO 记功（照 lean-canadian-law 版），认领台账见 rules-registry.md",
   "files": {
    "checks/rules-registry.jsonl": {
-    "sha256": "97750a14e0e2b0bcb20aa863e608d5ddb416a664525e446e7c7b2b4411ff5551",
-    "bytes": 73238,
-    "records": 72
+    "sha256": "c069def570fb7733599c7db8392aa120eb6eccd59bc2b57e0f6ddbe901313011",
+    "bytes": 74575,
+    "records": 74
    },
    "checks/rules-registry.md": {
-    "sha256": "6f4b56115220a0d9a7c19bf62a6f737de48946de719cccd2f4c370a64bddf8db",
-    "bytes": 14335
+    "sha256": "eb031900a60064e65dc67eb055aa06bf6d7001a3b7cda0a6b162b2769a332d99",
+    "bytes": 15314
    }
   }
  },

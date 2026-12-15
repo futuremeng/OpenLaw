@@ -60,10 +60,26 @@ A_THEMES = [
 ]
 A_FALLBACK = ('A-ZH', '综合通用立法')
 
+# 建块 待认领 两块（item 186 归族建块，178 新采 14 件 入册）：待类型化
+# 另册登记在案、1:1 起草与二读未做，pending 如实入册。
+PENDING_NEW_BLOCKS = {
+    'B7-YDWC': ('药典 8 件 11,893 条 待类型化另册登记'
+                '（typing-untyped-dump-ydwc.jsonl，item 178 C-028），'
+                '1:1 起草与二读未做，待认领（item 186 归族建块）'),
+    'B2-YDWC': ('药典委公告 7 件：tz-ydwc-01 1 条已 1:1 起草'
+                '（沿 B2 族二读口径，块内落样 0 行）；2020/2025 两版新采'
+                '公告 6 件 6 条 待类型化另册登记（item 178 C-028），'
+                '块未收口，待认领（item 186 归族建块）'),
+}
+
 # B2 直属单位·通告公示 按机构分块（doc_id 前缀判机构）
 B2_GROUPS = [
     ('B2-CDE', '药品审评系（药审中心及分中心）', {'ydwq', 'ydc', 'cde'}),
     ('B2-QX', '医疗器械审评系（器审中心及分中心）', {'ylcsj', 'ylqxdwq', 'cmde'}),
+    # 药典委 公告 独立成块（item 186 归族建块）：2015/2020/2025 三版
+    # 颁布/实施/增补本 公告 7 件（tz-ydwc-01…07），其中 6 件 新采 待类型化
+    # 另册（item 178 C-028），块未收口 待认领。
+    ('B2-YDWC', '药典委公告（三版颁布/实施/增补本）', {'ydwc'}),
 ]
 B2_FALLBACK = ('B2-QT', '其他直属单位')
 
@@ -88,7 +104,11 @@ def a_theme(did, title):
 
 
 def classify(docs):
-    """doc_id → (family, block_id, theme)。A 层 89 件、B 层 1,939 件、历史 3 件。"""
+    """doc_id → (family, block_id, theme)。A 层 89 件、B 层 1,953 件、历史 3 件。
+
+    B 层 含 item 186 归族建块：B7 药典·法定标准 8 件（item 178 新采）与
+    B2-YDWC 药典委公告 7 件（含 6 件新采）——两块 unclaimed 待认领。
+    """
     out = {}
     for did, d in docs.items():
         lv = d['level']
@@ -126,6 +146,11 @@ def classify(docs):
                 raise AssertionError('未归族省级文件 %s' % did)
         elif lv == '办事指南/流程文件':
             out[did] = ('B6', 'B6', 'B6 办事流程·指南公示')
+        elif lv == '药典':
+            # 药典三缺口取源批（item 178）：法定标准 独立成族——沿
+            # typing_phase4_rules_b.FAMILIES 同名 B7；8 件 11,893 条
+            # 待类型化另册，item 186 归族建块 待认领。
+            out[did] = ('B7', 'B7-YDWC', 'B7 药典·法定标准')
         else:
             raise AssertionError('未归族层级 %s / %s' % (did, lv))
     return out
@@ -210,7 +235,8 @@ def main():
     # 二读，错率已实测、两道止损线未触发）= done；
     # verified 留给全量复核/内核级验证完成后由认领人署名升格（当前 0 块）。
     order = ['A-ZH', 'A-YP', 'A-QX', 'A-HZ', 'A-YM', 'A-JD', 'A-ZY',
-             'B1', 'B2-CDE', 'B2-QX', 'B2-QT', 'B3', 'B6', 'B5']
+             'B1', 'B2-CDE', 'B2-QX', 'B2-YDWC', 'B2-QT', 'B3', 'B6',
+             'B5', 'B7-YDWC']
     order += ['B4-%s' % PROV[p] for p in sorted(PROV)]
     order += ['HIST-%s' % d.upper().replace('-', '_') for d in HIST_DOCS]
     order += ['HIST2-%s' % d.upper().replace('-', '_') for d in HIST2_DOCS]
@@ -245,6 +271,14 @@ def main():
             covered = False
             basis = None
             report = None
+        # 建块 待认领（item 186 归族建块）：178 新采 14 件 入册——
+        # 11,893 药典条 与 6 公告条 待类型化另册（item 178 C-028），
+        # 1:1 起草与二读 未做，两块如实 unclaimed。
+        if b['block_id'] in PENDING_NEW_BLOCKS:
+            rows, bad = collections.Counter(), collections.Counter()
+            covered = False
+            basis = None
+            report = None
         n_rows = sum(rows.get(d, 0) for d in b['doc_ids'])
         n_bad = sum(bad.get(d, 0) for d in b['doc_ids'])
         sr = {'covered': covered, 'sample_rows': n_rows, 'bad_rows': n_bad}
@@ -258,9 +292,10 @@ def main():
                              if fam == 'HIST' else
                              '异上下文异家族复核人·分层抽样（族级覆盖，块内行数为该块落样）'))
         else:
-            sr['pending'] = ('185 条修法历史已 1:1 起草、独立二读未做（沿 report-09 口径待认领）'
-                            if fam == 'HIST' else
-                            '修法史第二批 24 块待二读收口（沿 report-11 口径）')
+            sr['pending'] = (PENDING_NEW_BLOCKS.get(b['block_id']) or
+                            ('185 条修法历史已 1:1 起草、独立二读未做（沿 report-09 口径待认领）'
+                             if fam == 'HIST' else
+                             '修法史第二批 24 块待二读收口（沿 report-11 口径）'))
         registry.append({
             'block_id': b['block_id'], 'family': fam, 'theme': b['theme'],
             'doc_ids': sorted(b['doc_ids']), 'docs': b['docs'], 'rules': b['rules'],
@@ -313,7 +348,8 @@ def main():
         fam_rows.setdefault(b['family'], []).append(b)
     md = []
     md.append('# rules-registry — 规则块登记册（item 148，2026-12-15；'
-              'item 155 收口修法史第二批 24 块；item 176 收口修法历史 3 块）\n')
+              'item 155 收口修法史第二批 24 块；item 176 收口修法历史 3 块；'
+              'item 186 归族建块 B7-YDWC / B2-YDWC 2 块）\n')
     md.append('## 范围声明\n')
     md.append('把 rules.jsonl 全语料 **%d 条**（= 现行 19,527【A 层 6,540 + '
               'B 层 12,802 + 修法历史 185】+ 修法史第二批历史 1,204）'
@@ -324,15 +360,25 @@ def main():
     md.append('**块恒等式 = 20,731（分账 19,527 现行 + 1,204 历史）**。'
               '零语料扰动：rules.jsonl 与四文件只读不改，')
     md.append('本登记册只新增 checks/rules-registry.* 与 manifest 挂段。\n')
+    md.append('登记册 doc 覆盖 **%d 件**（含 item 178 新采 14 件随 item 186 '
+              '归族建块入册：B7 药典 8 件 + B2-YDWC 药典委公告 7 件，'
+              '块间仍不重不漏，恒等 %d 件）。\n'
+              % (sum(b['docs'] for b in registry),
+                 sum(b['docs'] for b in registry)))
     md.append('## 状态口径\n')
     md.append('- **done**＝块 1:1 起草收口，且所属文体族的独立抽样二读已闭卷')
     md.append('  （错率已实测、止损线未触发；类型分歧机器稿保留、复核并排在案）；')
     md.append('- **verified**＝全量复核或内核级验证完成，由认领人署名升格（当前 0 块，')
     md.append('  下一批全量复核的修正议题销项后即可升格）；')
-    md.append('- **unclaimed**＝起草或二读未收口且无人认领（当前 0 块：')
-    md.append('  修法历史 3 块已沿 item 176 收口为 done：185 条 1:1 +')
-    md.append('  条文分层二读 44 行；修法史第二批 24 块已沿')
-    md.append('  item 155 收口为 done：1,204 条 1:1 + 三文体族二读 120 行）。\n')
+    md.append('- **unclaimed**＝起草或二读未收口且无人认领（当前 %d 块：'
+              'B7-YDWC 药典 8 件——11,893 条待类型化另册、1:1 起草未做；'
+              'B2-YDWC 药典委公告 7 件——tz-ydwc-01 1 条已 1:1 起草，'
+              '新采 6 件 6 条待类型化另册——两块均为 item 178 新采、'
+              'item 186 归族建块待认领。此前 0 块：修法历史 3 块已沿 '
+              'item 176 收口为 done：185 条 1:1 + 条文分层二读 44 行；'
+              '修法史第二批 24 块已沿 item 155 收口为 done：'
+              '1,204 条 1:1 + 三文体族二读 120 行）。\n'
+              % st.get('unclaimed', 0))
     md.append('## 认领纪律（照加拿大版 FIFO 记功）\n')
     md.append('1. 认领按**先后顺序**记功：认领人按块顺序登记（本 md 认领台账表），')
     md.append('   先登记者得该块 credit；后到者不得改写前序次序（FIFO）；')
@@ -372,7 +418,7 @@ def main():
     md.append('## 恒等式\n')
     md.append('| 段 | 条数 | 二读行数 | 状态 |')
     md.append('|---|---|---|---|')
-    for fam in ('A', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'HIST', 'HIST2'):
+    for fam in ('A', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'HIST', 'HIST2'):
         blist = fam_rows.get(fam, [])
         md.append('| %s | %d | %d | %s |' % (
             fam, sum(b['rules'] for b in blist),
@@ -411,7 +457,8 @@ def main():
                            '修法史第二批历史，item 155 收口；修法历史 3 块沿 '
                            'item 176 二读收口）按 文体族×制度主题 '
                            '分块立完成度台账（lean-canadian-law 登记册模式适配），'
-                           '零语料扰动',
+                           '零语料扰动；item 186 归族建块 B7-YDWC / B2-YDWC '
+                           '2 块（item 178 新采 14 件入册，恒等 2,069 件不重不漏）',
         'blocks': len(registry),
         'status_totals': {k: st.get(k, 0) for k in ('done', 'verified', 'unclaimed')},
         'full_corpus_identity': {'registry_rules': total, 'rules': total,

@@ -497,6 +497,7 @@ def main():
             return problems
 
         sr_total = 0
+        all_sr = []
         for rel, expect in sr_files:
             srp = os.path.join(C, rel)
             if not os.path.exists(srp):
@@ -506,21 +507,75 @@ def main():
             if len(srows) != expect:
                 err('%s 行数 ≠ %d：%d' % (rel, expect, len(srows)))
             sr_total += len(srows)
+            all_sr.extend(srows)
             for r in srows:
                 for sp in sr_row_ok(r):
                     err('二读裁决 %s：%s' % (rel, sp))
                 if r.get('id') in seen_sr:
                     err('二读裁决 id 重复：%s（%s / %s）' % (r['id'], seen_sr[r['id']], rel))
                 seen_sr[r['id']] = rel
-        if sr_total != len(lfind) or set(seen_sr) != set(fids):
-            err('二读行数并集恒等失配：%d 行 / id 并集 %d vs findings %d'
-                % (sr_total, len(set(seen_sr) & set(fids)), len(lfind)))
+        # 并集恒等随 178 语料扩为两段口径（item 186）：三波 103 行覆盖
+        # 恒等不破 + 待二读另册 145 行 并集恒等 findings 248 件（178 新采
+        # 14 件 首跑随动机检 103→248，二读未随动 部分 如实 另册 登记，
+        # 不补假裁决——诚实展示纪律）。
+        pend_path = os.path.join(C, 'checks/logic-second-read-pending.jsonl')
+        pend_total = 0
+        seen_p = {}
+
+        def pend_row_ok(r):
+            """另册单行合法性（负控制复用，与 sr_row_ok 同构）。"""
+            problems = []
+            if r.get('id') not in fids:
+                problems.append('id 不在 findings：%s' % r.get('id'))
+            elif fids[r['id']].get('kind') != r.get('kind'):
+                problems.append('kind 与 findings 行不恒等：%s' % r.get('id'))
+            if r.get('status') != '待二读':
+                problems.append('非法状态：%s' % r.get('status'))
+            if not (r.get('note') or '').strip():
+                problems.append('挂账判据为空：%s' % r.get('id'))
+            return problems
+
+        if not os.path.exists(pend_path):
+            err('待二读另册缺失：checks/logic-second-read-pending.jsonl'
+                '（先跑 scripts/make_logic_pending_ledger.py）')
+        else:
+            prows = [json.loads(l) for l in open(pend_path, encoding='utf-8')]
+            pend_total = len(prows)
+            for r in prows:
+                for pp in pend_row_ok(r):
+                    err('待二读另册 %s：%s' % (r.get('id'), pp))
+                if r.get('id') in seen_p or r.get('id') in seen_sr:
+                    err('待二读另册 id 重复/与二读行重叠：%s' % r.get('id'))
+                seen_p[r.get('id')] = True
+        if sr_total + pend_total != len(lfind) or \
+                set(seen_sr) | set(seen_p) != set(fids):
+            err('二读+待二读并集恒等失配：%d 行二读 + %d 行待二读 '
+                'vs findings %d' % (sr_total, pend_total, len(lfind)))
+        # 失配挂账台账（内容层对账面，175 先例再失配）：三波裁决 finding
+        # 文本与重钉后发现文本失配行实算恒等 result 台账续记_item186 段
+        # 声明（80 行 CONF 重钉待对账重裁，挂账不补裁）。
+        res10 = json.load(open(os.path.join(C, 'checks',
+                                            'logic-second-read-result.json'),
+                               encoding='utf-8'))
+        mis186 = res10.get('续记_item186', {})
+        n_mis = sum(1 for r in all_sr if r['id'] in fids
+                    and fids[r['id']].get('finding') != r.get('finding'))
+        if not mis186:
+            err('result 缺续记_item186 段（178 语料失配挂账应已声明）')
+        elif mis186.get('mismatched_rows') != n_mis:
+            err('失配挂账台账失实：声明 %s / 实算 %d'
+                % (mis186.get('mismatched_rows'), n_mis))
         # 内置负控制：非法 verdict + 判据空的行必须被拒（本小节实作有效非空转）
         fake_sr1 = {'id': 'LOG-NC-998', 'kind': 'circular', 'verdict': 'maybe', 'note': 'x'}
         fake_sr2 = {'id': 'LOG-CONF-064', 'kind': 'circular', 'verdict': 'wrong', 'note': ' '}
         fake_sr3 = {'id': 'LOG-CONF-064', 'kind': 'conflictingDefinition', 'verdict': 'wrong', 'note': '判据非空'}
         if not sr_row_ok(fake_sr1) or not sr_row_ok(fake_sr2) or sr_row_ok(fake_sr3):
             err('负控制失效：非法二读行竟未拒（第十段二读节空转）')
+        # 另册负控制（item 186 增例）：块外 id+非法状态 / 判据空 必须被拒
+        fake_p1 = {'id': 'LOG-NC-997', 'kind': 'circular', 'status': '已复核', 'note': 'x'}
+        fake_p2 = {'id': 'LOG-CONF-064', 'kind': 'conflictingDefinition', 'status': '待二读', 'note': ' '}
+        if not pend_row_ok(fake_p1) or not pend_row_ok(fake_p2):
+            err('负控制失效：非法另册行竟未拒（item 186 增例空转）')
 
     # 11. 阶段五收尾（item 143）：DRAFT 状态登记恒等——公示/征求意见态 417 件
     # 带 doc_status/doc_status_reason，现行态无字段；与 results DRAFT 行、

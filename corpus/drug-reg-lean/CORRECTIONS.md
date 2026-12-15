@@ -871,3 +871,47 @@
 
 另记：任务指针 `memory/drug-report-draft-1215.md` 在 工作区 / 数据仓 /
 git 历史 三处 皆 未寻得——遗留表 不可读，如实 登记 不 臆补。
+
+### C-029 合态门禁销项批——178 新采 14 件 归族建块 + logic 机检随动 二读 另册（2026-12-17，item 186，分支 phase-pharmacopoeia-sources）
+
+- 背景：178 取源批 落盘 后 两门禁 红（合态 检查 发现）：
+  ① check_rules_registry FAIL——178 新采 14 件 未归族 建块（doc 并集
+  差 14 件、文体族件数口径不齐 B 1,939 vs 1,953）；② check_drug_corpus
+  第十段 FAIL——logic 机检 并集恒等 103/103 vs findings（178 语料 首跑
+  随动 后 103→248，二读 未随动）。
+- ① 归族建块（build_rules_registry classify 随动扩）：药典 8 件
+  （ydwc-2020/2025 两版 四部）→ 新文体族 **B7 药典·法定标准**（沿
+  typing_phase4_rules_b.FAMILIES 同名 B7，item 178 只挂家族表 未建块）
+  建块 B7-YDWC；药典委 公告 7 件（tz-ydwc-01…07，含 178 新采 6 件 与
+  在档 tz-ydwc-01）→ B2 族 新块 B2-YDWC（自 B2-QT 分出，机构前缀 ydwc
+  成组）。两块如实 unclaimed 待认领：11,893 药典条 + 6 公告条 待类型化
+  另册（typing-untyped-dump-ydwc.jsonl，item 178 C-028）在案、1:1 起草
+  与二读 未做；tz-ydwc-01 1 条 已 1:1 起草 随 B2 族二读口径 在案（块内
+  落样 0 行）。登记册 72→74 块 / done 72 / unclaimed 2，块恒等式
+  20,731 不破（新块 0 新增 rules，恒等 由 既有 段 接管），doc 恒等
+  2,069 件 不重不漏；文体族口径 A 89 / B 1,953 / HIST 3 / HIST2 24
+  随动 齐（B 含 B7 8 件 与 B2-YDWC 7 件）。负控制 四例 沿用 全检出。
+- ② logic 机检 随动（check_logic_family 全新跑，复跑 字节恒等 自稳）：
+  findings 103→248 件（+145：引文环 24 全部 药典 四位码 内部 互引
+  ydwc 文档、数值矛盾 3 药典、定义冲突 118 中药典 99 + 旧文档 19）。
+  二读 三波 82+4+17=103 行 恒等 不破；145 件 新发现 二读 未随动——
+  如实 另册 登记 checks/logic-second-read-pending.jsonl（status=待二读，
+  复核人 未署名——另册登记 非裁决），不补假裁决；门禁 第十段 并集恒等
+  随动 扩 两段口径（103 行 二读 + 145 行 待二读 = 248 件）+ 另册行
+  合法性 校验 + 负控制 沿用 增例 二枚（块外 id+非法状态 / 判据空 必拒）。
+  生成 脚本 scripts/make_logic_pending_ledger.py（幂等 复跑 字节恒等）。
+- ② 失配 挂账（内容层 对账面，175 先例 再失配）：178 语料 新定义簇
+  令 conflictingDefinition id 全段 重排（49 个 新定语簇 入册），三波
+  103 行 裁决 中 80 行 CONF 行 的 finding 文本 与 重钉后 发现 文本 失配
+  （kind 恒等 门禁 不报警；175 代 43 行 重裁 判据 沿 151 代 内容口径）。
+  失配行 裁决 在案、对象 已换——挂账 待 对账 重裁，不补裁；台账声明
+  钉 checks/logic-second-read-result.json 续记_item186 段（mismatched_rows
+  80 实算 恒等，门禁 校验）。
+- 门禁 复跑：check_rules_registry / check_drug_corpus 双绿；
+  check_rules_typing / check_monitoring / check_procedural /
+  check_guide_lint / check_bilingual 零回归；check_logic_family 全新跑
+  复现 248 件 自稳。语料 / rules.jsonl 零扰动（registry 与 台账 层 销项）。
+- 剩余 挂账（如实）：80 行 CONF 失配 对账 重裁（175 方法 先例，
+  80 行 49 簇）；145 件 待二读（引文环 24 药典 内部 互引 是否 真环
+  待 条文 原文 复核）；B7 / B2-YDWC 两块 待认领（11,899 条 待类型化
+  沿 178 挂账 不动）。

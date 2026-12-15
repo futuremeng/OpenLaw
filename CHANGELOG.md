@@ -4,6 +4,26 @@
 
 ## Unreleased
 
+- fix(checks): 合态门禁销项批——178 新采 14 件 归族建块 + logic 机检
+  随动 二读 另册（item 186，2026-12-17，分支 phase-pharmacopoeia-sources）。
+  ① check_rules_registry 红 销项：classify 随动扩——药典 8 件 → 新文体族
+  B7 药典·法定标准 建块 B7-YDWC；药典委 公告 7 件（tz-ydwc-01…07）→
+  B2 族 新块 B2-YDWC（自 B2-QT 按机构前缀 分出）。两块 unclaimed 待认领
+  （11,893 药典条 + 6 公告条 待类型化 另册 在案）；登记册 72→74 块，
+  块恒等式 20,731 不破、doc 恒等 2,069 件 不重不漏、文体族口径
+  A 89 / B 1,953 随动 齐，负控制 四例 沿用。② check_drug_corpus 第十段
+  红 销项：check_logic_family 全新跑 随动 178 语料（复跑 字节恒等 自稳）
+  findings 103→248 件（+145：引文环 24 全部 药典 四位码 内部 互引、
+  数值矛盾 3、定义冲突 118）；二读 三波 103 行 恒等 不破，145 件 待二读
+  如实 另册登记 logic-second-read-pending.jsonl（复核人 未署名——登记
+  非裁决，不补假裁决）；并集恒等 扩 两段口径（103+145=248）+ 负控制
+  沿用 增例 二枚；脚本 make_logic_pending_ledger.py 幂等。失配 挂账：
+  新定义簇 令 CONF id 全段 重排，80 行 裁决 finding 文本 失配（175 先例
+  再失配），挂账 待 对账 重裁，台账 钉 result 续记_item186 段 实算 恒等。
+  门禁：双门禁 绿 + check_rules_typing / check_monitoring / check_procedural /
+  check_guide_lint / check_bilingual 零回归；CORRECTIONS C-029、report-10
+  续记 并案；语料 / rules.jsonl 零扰动。双推 github+gitea 不开 PR。
+
 - feat(corpus): 药典三缺口取源批——2020/2025 两版正文 8 件 + 公告 6 件
   入库（item 178，2026-12-15，分支 phase-pharmacopoeia-sources）。2025年版
   走 药典委官方电子稿 2025.chp.org.cn/front-api 全目录遍历，取源命中

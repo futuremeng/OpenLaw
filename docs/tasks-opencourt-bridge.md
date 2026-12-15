@@ -1748,3 +1748,37 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
   任务指针 memory/drug-report-draft-1215.md 工作区/数据仓/git 三处 未寻得。
 - 剩余 挂账：2015 正文 五册 与 两版 增补本 正文 待 人工 或 后续 源 通道；
   11,893 药典条 待类型化 待 全量 复核 批。
+
+## 阶段进展 · 合态门禁销项批（2026-12-17，item 186，分支 phase-pharmacopoeia-sources）
+
+- 挂账 销项：178 取源批 落盘 后 合态 两门禁 红 一次 销——①
+  check_rules_registry（178 新采 14 件 未归族 建块：doc 并集 差 14 件、
+  文体族件数口径不齐）；② check_drug_corpus 第十段（logic 机检 并集
+  恒等 失配，二读 未随动）。
+- ① 归族建块：build_rules_registry classify 随动扩——药典 8 件 →
+  新文体族 B7 药典·法定标准 建块 B7-YDWC（沿 typing FAMILIES 同名
+  B7）；药典委 公告 7 件（tz-ydwc-01…07）→ B2 族 新块 B2-YDWC（自
+  B2-QT 按机构前缀 分出）。两块 unclaimed 待认领（11,893 药典条 +
+  6 公告条 待类型化 另册 在案、1:1 起草 与 二读 未做；tz-ydwc-01
+  1 条 已 1:1 起草 随 B2 族口径 在案）。登记册 72→74 块 / done 72 /
+  unclaimed 2；块恒等式 20,731 不破、doc 恒等 2,069 件 不重不漏、
+  文体族口径 A 89 / B 1,953 / HIST 3 / HIST2 24 随动 齐；负控制 四例
+  沿用 全检出；复跑 幂等（输入 不变 产物 字节 不变）。
+- ② logic 随动：check_logic_family 全新跑 2069 件 语料 复现 248 件
+  发现（103→248，复跑 字节恒等 自稳）；+145 件（引文环 24 全部 药典
+  四位码 内部 互引、数值矛盾 3 药典、定义冲突 118 中药典 99 + 旧
+  19）。二读 三波 103 行 恒等 不破；145 件 待二读 如实 另册登记
+  checks/logic-second-read-pending.jsonl（复核人 未署名——登记 非
+  裁决），不补假裁决；第十段 并集恒等 扩 两段口径（103+145=248）+
+  另册行合法性 + 负控制 沿用 增例 二枚；脚本 make_logic_pending_ledger.py
+  幂等。失配 挂账：178 语料 新定义簇 令 CONF id 全段 重排，80 行 裁决
+  finding 文本 失配（175 先例 再失配），挂账 待 对账 重裁 不补裁，台账
+  钉 result 续记_item186 段（实算 恒等 门禁 校验）。CORRECTIONS C-029、
+  report-10 续记 并案。
+- 门禁：check_rules_registry / check_drug_corpus 双绿；check_rules_typing /
+  check_monitoring / check_procedural / check_guide_lint / check_bilingual
+  零回归；三 lint 回归例 + 双语 门禁 全绿。语料 / rules.jsonl 零扰动
+  （registry 与 台账 层 销项，B7/B2-YDWC 新块 0 新增 rules）。
+- 剩余 挂账：80 行 CONF 失配 对账 重裁（175 方法 80 行 49 簇）；
+  145 件 待二读；B7 / B2-YDWC 两块 待认领（11,899 条 待类型化 沿
+  178 挂账 不动）。双推 github+gitea 不开 PR。

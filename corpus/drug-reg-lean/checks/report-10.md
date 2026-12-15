@@ -344,3 +344,31 @@ report-11 本体已在位），故本文件按 HEAD 侧保留（item 110/111 叙
   旧 43 行归档 logic-second-read-repin-archive.jsonl（并集纪律），
   对账报告 logic-repin-reconcile-report.md，发现与语料零改动
   （复跑 findings/stats sha256 恒等）。
+
+## 续记 · 178 语料随动机检与二读另册（item 186，2026-12-17，分支 phase-pharmacopoeia-sources）
+
+- 挂账销项：178 取源批（documents 2,055→2,069）后 首跑 全新机检——
+  check_logic_family 全新跑 复现 248 件 发现（103→248，复跑 字节恒等
+  自稳）。新增 145 件 分布：引文环 24（全部 药典 四位码 内部 互引：
+  2020 三部/四部 与 2025 三部/四部 品种↔通则 互引 成 2-环/3+-环）、
+  数值矛盾 3（药典 2020 三部 / 2025 三部）、定义冲突 118（药典 99 +
+  旧文档 19）。
+- 二读 处置（诚实展示纪律：未验证项 如实 保留，不补假裁决）：三波
+  82+4+17=103 行 裁决 恒等 不破；145 件 新发现 二读 未随动——如实
+  另册 登记 checks/logic-second-read-pending.jsonl（status=待二读，
+  复核人 未署名——另册登记 非裁决），并集恒等 103+145=248 件 入门禁
+  第十段 两段口径（负控制 沿用 增例 二枚）。生成 脚本
+  scripts/make_logic_pending_ledger.py（幂等）。
+- 失配 挂账（175 先例 的内容层 对账面 再失配）：178 语料 新定义簇
+  令 conflictingDefinition id 全段 重排（49 个 新定语簇 入册），103 行
+  裁决 中 80 行 CONF 行 的 finding 文本 与 重钉后 发现 文本 失配
+  （43 行 175 代 重裁 判据 沿 151 代 口径；kind 恒等 门禁 不报警）。
+  失配行 裁决 在案、对象 已换——挂账 待 对账 重裁 不补裁；台账声明
+  钉 logic-second-read-result.json 续记_item186 段（mismatched_rows 80
+  实算 恒等 门禁 校验）。
+- 错率 台账 不动 并排 在案：82 件 31.7%（26/82）、4 件 0.0%（0/4）、
+  17 件 70.6%（12/17）沿 175 口径——80 行 失配 挂账 在案，错率 数字
+  对 重钉后 对象 未经验证（如实 注记，待 对账 后 续记）。
+- 剩余 挂账（更新后 如实）：80 行 CONF 失配 对账 重裁；145 件 待二读；
+  contradiction/impossibleRule 语义盲区 待 rules 层建表；invertedRule
+  待 形式化 开检；predictive power 剩余 待圈 范围 不动（沿 前波 登记）。
