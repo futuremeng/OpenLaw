@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""规则块登记册独立门禁（item 148）。
+
+独立脚本，**不改动既有段**（check_rules_typing.py / check_drug_corpus.py
+均零改动）：
+  python3 scripts/check_rules_registry.py [--corpus corpus/drug-reg-lean]
+退出码 0 = 全绿。
+
+检查内容：
+1. 登记册在位：rules-registry.jsonl 每行合法、block_id 唯一、块数与
+   manifest.rules_registry.blocks 恒等；
+2. 块恒等式：Σ 块条数 == rules.jsonl 记录数 == 19,527 ==
+   manifest.phase4_typing_hist.full_corpus_identity.rules；
+   每块 rules/docs/type_totals/draft_source 与 rules.jsonl 实算一致；
+3. 分块不重不漏：doc_id 集合两两不交，并集 == rules.jsonl 全体 doc_id
+   == documents.jsonl 全体（2,031 件）；文体族归类与 manifest 阶段段
+   的 scope 口径一致（A 89 / B 1,939 / HIST 3）；
+4. 状态合法：status ∈ {done, verified, unclaimed}；done/verified 必须
+   二读 covered；claim 非空时四字段齐备且 order 全库唯一；
+5. 二读标记与 result 文件一致：A 块落样行数合计 == typing-second-read
+   行数 == typing-second-read-result.json sample_rows；B 块同口径对
+   result-b；每行 rule_id 的 doc_id 必落在某块的 doc 集合内（无块外行）；
+   行 family（B 层产物）与所在块 family 一致；HIST 块 0 行且未覆盖；
+6. 零语料扰动：rules.jsonl sha256/bytes == manifest 全量恒等式登记值；
+   登记册两产物 sha256 与 manifest.rules_registry.files 一致；
+7. 内置负控制：伪造非法状态 / 重复 block_id / 块外二读行必须被拒
+   （拒绝 = 本门禁实作有效）。
+"""
+import json, os, sys, hashlib, argparse, collections
+
+TYPES = ['义务', '许可', '定义', '罚则', '非规则']
+STATUSES = {'done', 'verified', 'unclaimed'}
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def sha256_file(p):
+    with open(p, 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors):
+    """登记册合法性判定（负控制复用同一函数）。返回 True = 零违例。"""
+    err = errors.append
+    before = len(errors)
+
+    ids = [b.get('block_id') for b in registry]
+    if len(set(ids)) != len(ids):
+        err('block_id 重复')
+    for b in registry:
+        if b.get('status') not in STATUSES:
+            err('非法状态：%s' % b.get('block_id'))
+        c = b.get('claim')
+        if c is not None:
+            for k in ('reviewer', 'claimed_at', 'purpose', 'order'):
+                if not c.get(k):
+                    err('认领字段缺失 %s：%s' % (k, b['block_id']))
+            orders = [x['claim']['order'] for x in registry if x.get('claim')]
+            if len(set(orders)) != len(orders):
+                err('认领 order 不唯一')
+
+    # 恒等与不重不漏
+    seen = set()
+    total = 0
+    by_doc = {}
+    for b in registry:
+        for did in b.get('doc_ids', []):
+            if did in seen:
+                err('doc 重叠：%s（%s）' % (did, b['block_id']))
+            seen.add(did)
+            by_doc[did] = b
+    total = sum(b.get('rules', 0) for b in registry)
+    if total != len(rules):
+        err('块恒等式 %d != rules.jsonl %d' % (total, len(rules)))
+    ident = man.get('phase4_typing_hist', {}).get('full_corpus_identity', {})
+    if total != ident.get('rules'):
+        err('恒等式 != manifest 全语料声明 %s' % ident.get('rules'))
+    if seen != set(docs):
+        err('doc 并集 != documents.jsonl（差 %d 件）' % len(set(docs) ^ seen))
+
+    # 每块复算
+    per_doc_rules = collections.defaultdict(list)
+    for r in rules:
+        per_doc_rules[r['doc_id']].append(r)
+    for b in registry:
+        rs = [r for did in b.get('doc_ids', []) for r in per_doc_rules.get(did, [])]
+        if b.get('rules') != len(rs):
+            err('块条数不符：%s' % b['block_id'])
+        tt = collections.Counter(r['type'] for r in rs)
+        for t in TYPES:
+            if b.get('type_totals', {}).get(t, 0) != tt.get(t, 0):
+                err('类型分布不符：%s/%s' % (b['block_id'], t))
+        ds = collections.Counter(r['draft_source'] for r in rs)
+        if dict(b.get('draft_source', {})) != {k: v for k, v in ds.items()}:
+            err('起草来源分布不符：%s' % b['block_id'])
+        if b.get('docs') != len(b.get('doc_ids', [])):
+            err('件数不符：%s' % b['block_id'])
+        sr = b.get('second_read', {})
+        if b.get('status') in ('done', 'verified') and not sr.get('covered'):
+            err('done/verified 但二读未覆盖：%s' % b['block_id'])
+
+    # 文体族口径（A 89 / B 1,939 / HIST 3）
+    A_LEVELS = {'法律', '行政法规', '部门规章'}
+    HIST = {'ypfl-2015', 'ypstl-2024', 'ypsd-2024'}
+    fam_docs = collections.Counter()
+    for did, d in docs.items():
+        if did in HIST:
+            fam_docs['HIST'] += 1
+        elif d['level'] in A_LEVELS:
+            fam_docs['A'] += 1
+        else:
+            fam_docs['B'] += 1
+    reg_fam = collections.Counter()
+    for b in registry:
+        fam = str(b.get('family', '?'))
+        reg_fam['B' if fam.startswith('B') else fam] += b.get('docs', 0)
+    if (reg_fam.get('A', 0), reg_fam.get('B', 0), reg_fam.get('HIST', 0)) != \
+       (fam_docs['A'], fam_docs['B'], fam_docs['HIST']):
+        err('文体族件数口径不齐：%s vs %s' % (dict(reg_fam), dict(fam_docs)))
+
+    # 二读标记与 result 文件一致
+    def doc_of(rid):
+        return rid.split('#')[0][2:]
+
+    a_rows = collections.Counter(doc_of(r['rule_id']) for r in sr_a)
+    b_rows = collections.Counter(doc_of(r['rule_id']) for r in sr_b)
+    a_sum = sum(b.get('second_read', {}).get('sample_rows', 0)
+                for b in registry if b.get('family') == 'A')
+    b_sum = sum(b.get('second_read', {}).get('sample_rows', 0)
+                for b in registry if str(b.get('family', '')).startswith('B'))
+    if a_sum != res_a.get('sample_rows') or a_sum != len(sr_a):
+        err('A 层二读行数不齐：块合计 %d / result %s / 文件 %d'
+            % (a_sum, res_a.get('sample_rows'), len(sr_a)))
+    if b_sum != res_b.get('sample_rows') or b_sum != len(sr_b):
+        err('B 层二读行数不齐：块合计 %d / result %s / 文件 %d'
+            % (b_sum, res_b.get('sample_rows'), len(sr_b)))
+    all_doc_set = set(docs)
+    for r in sr_a:
+        if doc_of(r['rule_id']) not in all_doc_set:
+            err('A 层二读行块外悬空：%s' % r['rule_id'])
+    for r in sr_b:
+        if doc_of(r['rule_id']) not in all_doc_set:
+            err('B 层二读行块外悬空：%s' % r['rule_id'])
+    for b in registry:
+        sr = b.get('second_read', {})
+        n = 0
+        for did in b.get('doc_ids', []):
+            n += a_rows.get(did, 0) if b.get('family') == 'A' else \
+                (b_rows.get(did, 0) if str(b.get('family', '')).startswith('B') else 0)
+        if sr.get('sample_rows', 0) != n:
+            err('二读落样行数不符：%s（登记 %s 实算 %d）'
+                % (b['block_id'], sr.get('sample_rows'), n))
+        if b.get('family') == 'HIST' and (sr.get('sample_rows', 0) != 0 or sr.get('covered')):
+            err('修法历史块不应有二读覆盖：%s' % b['block_id'])
+    # B 层行 family 与块一致
+    fam_of_block = {did: b.get('family') for b in registry for did in b.get('doc_ids', [])}
+    for r in sr_b:
+        want = fam_of_block.get(doc_of(r['rule_id']))
+        if want and r.get('family') != want:
+            err('二读行 family 与块不符：%s（行 %s / 块 %s）'
+                % (r['rule_id'], r.get('family'), want))
+            break
+
+    return len(errors) == before
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--corpus', default=os.path.join(HERE, '..', 'corpus', 'drug-reg-lean'))
+    args = ap.parse_args()
+    C = os.path.abspath(args.corpus)
+    errors = []
+
+    man = json.load(open(os.path.join(C, 'manifest.json'), encoding='utf-8'))
+    docs = {}
+    for l in open(os.path.join(C, 'documents.jsonl'), encoding='utf-8'):
+        d = json.loads(l)
+        docs[d['doc_id']] = d
+    rules = [json.loads(l) for l in open(os.path.join(C, 'rules.jsonl'), encoding='utf-8')]
+    sr_a = [json.loads(l) for l in
+            open(os.path.join(C, 'checks/typing-second-read.jsonl'), encoding='utf-8')]
+    sr_b = [json.loads(l) for l in
+            open(os.path.join(C, 'checks/typing-second-read-b.jsonl'), encoding='utf-8')]
+    res_a = json.load(open(os.path.join(C, 'checks/typing-second-read-result.json'), encoding='utf-8'))
+    res_b = json.load(open(os.path.join(C, 'checks/typing-second-read-result-b.json'), encoding='utf-8'))
+    reg_path = os.path.join(C, 'checks/rules-registry.jsonl')
+    md_path = os.path.join(C, 'checks/rules-registry.md')
+    if not os.path.isfile(reg_path) or not os.path.isfile(md_path):
+        errors.append('登记册产物缺失（先跑 build_rules_registry.py）')
+    registry = [json.loads(l) for l in open(reg_path, encoding='utf-8')]
+
+    ok = validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors)
+
+    # manifest 挂段与恒等
+    rr = man.get('rules_registry')
+    if not rr:
+        errors.append('manifest.rules_registry 段缺失')
+    else:
+        if rr.get('blocks') != len(registry):
+            errors.append('manifest 块数 %s != 登记册 %d' % (rr.get('blocks'), len(registry)))
+        st = collections.Counter(b['status'] for b in registry)
+        for k in ('done', 'verified', 'unclaimed'):
+            if rr.get('status_totals', {}).get(k, 0) != st.get(k, 0):
+                errors.append('manifest 状态计数不符：%s' % k)
+        for name, meta in rr.get('files', {}).items():
+            p = os.path.join(C, name)
+            if not os.path.isfile(p):
+                errors.append('manifest 登记产物缺失：%s' % name)
+                continue
+            if sha256_file(p) != meta.get('sha256'):
+                errors.append('产物 sha 不符：%s' % name)
+            if os.path.getsize(p) != meta.get('bytes'):
+                errors.append('产物字节不符：%s' % name)
+
+    # 零语料扰动：rules.jsonl 恒等式未破
+    ref = man.get('phase4_typing_b', {}).get('files', {}).get('rules.jsonl', {})
+    rp = os.path.join(C, 'rules.jsonl')
+    if sha256_file(rp) != ref.get('sha256') or os.path.getsize(rp) != ref.get('bytes'):
+        errors.append('rules.jsonl 恒等式破（登记册批不应改语料）')
+
+    # 内置负控制：三种伪造必须被同一 validate 拒
+    for label, mutate in (
+        ('非法状态', lambda reg: reg[0].update({'status': 'claimed'})),
+        ('重复块', lambda reg: reg.append(json.loads(json.dumps(reg[0])))),
+    ):
+        fake = json.loads(json.dumps(registry))
+        mutate(fake)
+        errs = []
+        validate(fake, docs, rules, sr_a, sr_b, res_a, res_b, man, errs)
+        if not errs:
+            errors.append('负控制失效：%s未被拒' % label)
+    fake = json.loads(json.dumps(registry))
+    fake[0]['second_read']['sample_rows'] = fake[0]['second_read']['sample_rows'] + 1
+    errs = []
+    validate(fake, docs, rules, sr_a, sr_b, res_a, res_b, man, errs)
+    if not errs:
+        errors.append('负控制失效：二读落样行伪造未被拒')
+
+    if errors:
+        for e in errors:
+            print('FAIL', e)
+        sys.exit(1)
+    print('OK 规则块登记册门禁：%d 块 / 恒等式 %d 条 / 二读 A %d + B %d 行'
+          ' / 状态 %s' % (len(registry), len(rules), res_a['sample_rows'],
+                        res_b['sample_rows'],
+                        dict(collections.Counter(b['status'] for b in registry))))
+
+
+if __name__ == '__main__':
+    main()

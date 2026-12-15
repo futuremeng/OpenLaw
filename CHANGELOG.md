@@ -4,6 +4,20 @@
 
 ## Unreleased
 
+- feat(corpus): 规则块登记册（item 148，2026-12-15，分支 phase-rules-registry）
+  ——rules.jsonl 全语料 19,527 条按 文体族×制度主题 分 48 块立完成度台账
+  （lean-canadian-law 登记册模式 88 块 done 67/claimed 2/unclaimed 19 适配）：
+  A 层 89 件 7 块（药品/器械/化妆品/疫苗血液/麻精毒药化学品/中药/综合通用）、
+  B1 1 块、B2 按直属单位 3 块（药审/器审/其他）、B3 1 块、B4 按省 31 块、
+  B5/B6 各 1 块、修法历史 3 件 3 块。状态 done 45 / verified 0 / unclaimed 3
+  （修法历史 185 条已 1:1 起草、独立二读未做，待 FIFO 认领）。新增
+  `checks/rules-registry.jsonl` + `checks/rules-registry.md` 双档、
+  `scripts/build_rules_registry.py` 生成器（幂等）与 `scripts/check_rules_registry.py`
+  独立门禁（恒等 19,527/不重不漏/状态合法/二读标记与 result 文件一致/
+  零语料扰动 rules.jsonl 恒等式/内置负控制）。零语料扰动：rules.jsonl 与
+  四文件只读，manifest 加法式挂 rules_registry 段；既有门禁零回归。
+  双推不开 PR，main 不动。
+
 - feat(corpus): 阶段四规则类型化 修法历史 3 件 185 条 1:1 收口（item 116 尾批，
   2026-12-15）——ypfl-2015（104 条）/ ypstl-2024（80 条）/ ypsd-2024（1 条）
   沿 A 层模式与母法族文体类型化；全语料 rules.jsonl 19,527 条 = 1:1
