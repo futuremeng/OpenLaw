@@ -1,0 +1,46 @@
+{
+ "item": 150,
+ "phase": "bilingual-reading-pilot",
+ "generated_at": "2026-12-15",
+ "generator": "scripts/make_bilingual_ledger.py",
+ "scope": {
+  "old_doc": "ypstl-2002-1",
+  "new_doc": "ypstl-2002",
+  "way_doc": "ypstl-2016",
+  "mapping_rule": "666 号决定删 32/48/49/50/51/75 条，33-47→-1、52-74→-5、76-86→-6；709 号决定不改变条数"
+ },
+ "file_anchors": {
+  "documents.jsonl": {
+   "bytes": 31530679,
+   "sha256": "92925833c89eb8c50a4bdd69b1db90eea0b7ce4e0208cbc8af693e26d46cf2a2"
+  },
+  "articles.jsonl": {
+   "bytes": 64401383,
+   "sha256": "8ccab1a48b6291462c3d324210f968700c48eccf306025c45cead46d872d05c9"
+  },
+  "xrefs.jsonl": {
+   "bytes": 2272471,
+   "sha256": "1dd99c9b32afce8b7cff5280cc69cca6a0021ef14a36ce2dcc09fef1dcebe5af"
+  },
+  "rules.jsonl": {
+   "bytes": 12138051,
+   "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b"
+  }
+ },
+ "key_identity": {
+  "articles_old": 86,
+  "articles_new": 80,
+  "pairs": 80,
+  "deleted": 6,
+  "identical": 69,
+  "technical": 2,
+  "substantive": 15,
+  "unknown": 0,
+  "drift": 49,
+  "misalign": 0,
+  "internal_cites": 6,
+  "amend_2016": 14,
+  "amend_2019": 1,
+  "xrefs_noted": 65
+ }
+}

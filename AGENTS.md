@@ -110,6 +110,7 @@ go build -tags desktop,production,devtools -o dist/openlaw-desktop-devtools ./de
 python3 scripts/lint_regulation_draft.py --spec corpus/drug-reg-lean/checks/lint-spec-regulation-draft-2022-05-09.json  # 议案 lint 固定回归例（spec 版本锚，退出码 0 = 强错误 0）
 python3 scripts/lint_guide_anchors.py --spec corpus/drug-reg-lean/checks/lint-spec-guide-2026-12-15.json  # 指南引法验实 lint 固定回归例（spec 版本锚，五文件只读，退出码 0 = 强错误 0）
 python3 scripts/check_guide_lint.py  # 指南 lint 独立门禁（五文件零扰动／分级对账／负控制 N1-N3）
+python3 scripts/check_bilingual.py  # 双语对读门禁（item 150，四文件零扰动／对读恒等／分级四方对账／负控制 N1-N2）
 ```
 
 缺 `-tags desktop,production` 会链接 stub 绑定，属构建错误而非可跳过项。
