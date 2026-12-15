@@ -7,7 +7,9 @@
 - merge: 「要」批两臂统一合入 main——phase-logic-read2-item154（item 154）
   + phase-rules-history（item 155）（item 168，2026-12-15，分支
   merge-yao-arms-to）。合并图：main b808e71（含 146 办事流程结构层）→
-  并 154 臂 ed2b974 → 并 155 臂 c2d86f6。冲突三处并集处置：CHANGELOG 与
+  并 154 臂 ed2b974 → 并 155 臂 c2d86f6；合并期间 main 侧 item 147
+  指南引法验实 lint 先行落 main（f59ebfe + a8f8ae4），跟随并入
+  （只碰脚本/台账/门禁新增面，与两臂零文件交叠）。冲突三处并集处置：CHANGELOG 与
   tasks 台账只追加；manifest 五段冲突并集处置——三处 rules.jsonl 恒等
   按合并态实算重钉（20,731 条 sha256 2ec7414…）、登记册两文件并集后
   实算、146 的 procedural 段与 155 的 phase4_typing_hist2 段并立不删；
@@ -55,6 +57,22 @@
   列剩余挂账；check_drug_corpus 第十段并入三份裁决文件合法性校验
   （id/kind 恒等 + 判据必填 + 82+4+17 并集恒等 + 负控制），全段绿。
   双推不开 PR。
+- feat(corpus): 指南引法验实 lint——议案模板推广到指南类＋僵尸援引分级
+  （item 147，2026-12-16，分支 phase-guide-lint，主人 12-15 拍板顺序
+  第 2 条）——对象：sj-* 码系办事流程 70 件（matters 1:1），指南档 13 件
+  （信息公开指南 10 件＋受理/申报类 3 件）。新建 `lint_guide_anchors.py`
+  （spec 驱动，版本锚＝五文件字节恒等，全程只读零扰动）：G1-G10 复用
+  ＋G11 依据法条锚点验实（matters 115 处事项级依据逐处验：在档 68 处
+  通过 67、效力记档 1 处〔sj-nx-11 引条例 2002，施行版 2026 在档〕、
+  语料外照录 47 处；条/归属 0 缺失）＋G12 材料-依据对应（书名号材料
+  引法 13 项无锚点 9 项记 gap 不硬判）；引法验实双口径：70 件主口径
+  53 处悬空/效力/归属全零，参照族（sj 码系全量 6,889 处，含 277 件省级
+  文件）悬空 31、效力异常 41、归属存疑 7 分级记档不裁决（cn-law-lean
+  691 僵尸援引同族）；僵尸 L4 已废止文号命中 0＋文号照录 13 件。裸条号
+  1 处（sj-gz-17 第三条，外部方案引法）列未处置-人工。产出
+  `checks/guide-lint.{json,md}`；独立门禁 `check_guide_lint.py`（五文件
+  零扰动恒等／分级对账 21 项＋口径钉死 21 项／负控制 N1-N3 全检出）；
+  既有三 spec 回归产出台账字节恒等零变化；门禁登记入 AGENTS.md。
 
 - merge: 挂账批两臂统一合入 main——phase5-closure（item 143）+
   phase-law-history-2（item 144）（item 151，2026-12-16，分支
