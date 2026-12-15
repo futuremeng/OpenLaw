@@ -16,8 +16,8 @@
  },
  "counts": {
   "documents": 2055,
-  "articles": 20731,
-  "xrefs": 7848,
+  "articles": 20738,
+  "xrefs": 7863,
   "levels": {
    "法律": 46,
    "行政法规": 27,
@@ -34,19 +34,19 @@
  },
  "files": {
   "documents.jsonl": {
-   "sha256": "92925833c89eb8c50a4bdd69b1db90eea0b7ce4e0208cbc8af693e26d46cf2a2",
-   "bytes": 31530679,
+   "sha256": "46098d312db49dcb207434e47c3ffcefbb3ee0f20f8a582bc842ec00436b3ee9",
+   "bytes": 31651210,
    "records": 2055
   },
   "articles.jsonl": {
-   "sha256": "8ccab1a48b6291462c3d324210f968700c48eccf306025c45cead46d872d05c9",
-   "bytes": 64401383,
-   "records": 20731
+   "sha256": "69ae496cb0dc8f235a522417451d89a30881a23f29b614e8be872d65c9385733",
+   "bytes": 64643532,
+   "records": 20738
   },
   "xrefs.jsonl": {
-   "sha256": "1dd99c9b32afce8b7cff5280cc69cca6a0021ef14a36ce2dcc09fef1dcebe5af",
-   "bytes": 2272471,
-   "records": 7848
+   "sha256": "0d6b1defae83d5619c0c2806ece932f6e3d98020f56f86a010f5f308a5c87908",
+   "bytes": 2277437,
+   "records": 7863
   }
  },
  "numbering": {
@@ -485,8 +485,8 @@
   },
   "full_corpus_identity": {
    "rules": 19527,
-   "articles": 20731,
-   "statement": "rules.jsonl 19,527 条 1:1（A 层 6,540 + B 层 12,802 + 修法历史 185）；修法史第二批（item 144）1,204 条待类型化另册——articles 20,731 = 19,527 + 1,204"
+   "articles": 20738,
+   "statement": "rules.jsonl 19,527 条 1:1（A 层 6,540 + B 层 12,802 + 修法历史 185）；修法史第二批（item 144）1,204 条待类型化另册 + 挂账销项批（item 170）新采 7 条待类型化另册（typing-untyped-dump-procbackfill.jsonl）——articles 20,738 = 19,527 + 1,204 + 7"
   }
  },
  "rules_registry": {
@@ -624,16 +624,11 @@
   "caliber": "恒等式现行计数口径不动（counts.documents 2031 全量含 DRAFT 态，现行有效 1611 件经 doc_status 字段有无与 DRAFT 态可区分）；results/faults.jsonl DRAFT 行 417 与本登记同源；门禁 check_drug_corpus 第 11 段验恒等"
  },
  "procedural": {
-  "cleaned_documents": 49,
-  "cleaned_articles": 50,
+  "cleaned_documents": 66,
+  "cleaned_articles": 67,
   "rules_excerpt_synced": 35,
   "rules_retyped": 1,
-  "pure_residue_exceptions": [
-   "sj-bj-12#S001",
-   "sj-hn-11#S001",
-   "sj-sx-13#S001",
-   "sj-sx-14#S001"
-  ],
+  "pure_residue_exceptions": [],
   "cleaned_at": "2026-12-15",
   "rule_reference": "CORRECTIONS C-016 / scripts/procedural_common.py",
   "matters": {
@@ -641,14 +636,21 @@
    "scope": "70 件「办事指南/流程文件」文档 1:1 事项记录",
    "records": 70,
    "structure_totals": {
-    "unknown": 12,
-    "structured": 13,
-    "partial": 45
+    "unknown": 1,
+    "structured": 20,
+    "partial": 49
    },
-   "sha256": "04ecf5c939493cb9d26b05eb685d62813c77778fd5c2b03ab9fe8466a99dc4c5",
-   "bytes": 96715,
-   "reviewed_by": "worker cc012b88（阶段六 dispatch ctx_645d9ea9afdb）",
-   "extracted_at": "2026-12-15"
+   "sha256": "7bd1af8b5c271b805cd563d8f1e17c951d95a7fafb133e195b587e9f802768c8",
+   "bytes": 108519,
+   "reviewed_by": "worker d6ee6e45（item 170 挂账销项批 dispatch ctx_806b0991f0ec）",
+   "extracted_at": "2026-12-15",
+   "untyped_new": {
+    "file": "checks/typing-untyped-dump-procbackfill.jsonl",
+    "records": 7,
+    "sha256": "adc3aebbfda0814383d1badd6c6364eb7a0fc8c978640c94fe3db7f98ba4947d",
+    "bytes": 31060,
+    "statement": "挂账销项批（item 170）补采新条文 7 条待类型化另册登记（rules.jsonl 零扰动）"
+   }
   }
  },
  "phase4_typing_hist2": {
@@ -684,8 +686,13 @@
    "current_rules": 19527,
    "history2_rules": 1204,
    "rules": 20731,
-   "articles": 20731,
-   "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1"
+   "articles": 20738,
+   "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1；articles 20,738 = 20,731 + 7 挂账销项批新采待类型化另册"
   }
+ },
+ "articles.jsonl": {
+  "sha256": "69ae496cb0dc8f235a522417451d89a30881a23f29b614e8be872d65c9385733",
+  "bytes": 64643532,
+  "records": 20738
  }
 }

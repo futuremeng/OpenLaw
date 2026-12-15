@@ -382,12 +382,12 @@ DOC_INLINE_TRUNCATE = {
 # 纯残留例外件：整件抓取文本即页面导航残留、无任何事项正文——清洗后
 # 将清空唯一取证文本，故如实保留原文不清洗，事项层标 unknown，登记于
 # CORRECTIONS C-016 例外表（宁留勿删原则覆盖清空）。
-PURE_RESIDUE_EXCEPTIONS = {
-    'sj-bj-12#S001',   # 首都之窗办事指南（banshi.beijing.gov.cn 部门服务列表页）
-    'sj-hn-11#S001',   # 湖南通知公告（各市州局链接页）
-    'sj-sx-13#S001',   # 山西办事指南（sxzwfw 办事大厅检索页）
-    'sj-sx-14#S001',   # 山西办事指南（同上，另一事项入口）
-}
+#
+# 挂账销项批（item 170）：4 件 例外 已于 本批 替换 重洗 销项——
+# sj-bj-12/sj-hn-11/sj-sx-13/sj-sx-14 经 子页 补采 后 新 文本 含 事项
+# 正文，清洗 不再 清空 取证 文本，例外 表 清空 归零（历史 4 件 见
+# CORRECTIONS C-016 例外表 与 C-020 新旧 并排 表）。
+PURE_RESIDUE_EXCEPTIONS = set()
 
 
 def is_head_anchor(line):

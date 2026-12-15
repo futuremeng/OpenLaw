@@ -1541,3 +1541,44 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
 - 门禁登记 AGENTS.md 验证门禁段＋语料 README 复跑段。双推不开 PR，
   main 不动。挂账：归属存疑 7 处、材料无锚点 9 项、裸条号 1 处、
   容器页 12 件程序正文采集（采到后复跑本 lint 销 L4 输入面）。
+
+## 阶段进展 · 办事流程 挂账 销项 批（2026-12-15，item 170，分支 phase-proc-backfill）
+
+- 挂账 销项：12 容器/例外 件 事项 正文 采集 + 8 残片 整页 正文 补采 经
+  四路 入库——子页 补采（sj-ah-11/gx-12/ha-17/ha-18/jl-12/nm-17/xz-13 七件
+  作为 #S002 新增 条文 入库）、图片 正文 双引擎 OCR 转写（sj-xj-12/13/14
+  三件 新疆 站 图片 正文 经 Vision 主 + tesseract chi_sim 交叉 参照 转写，
+  逐页 视觉 核读 定稿）、附件 全文 随动 入库（sj-xj-15/17 两件 征求意见 件
+  的 工作程序 附件 全文 + 反馈表 随动 拼接，沿 sj-gd-03#S010 先例）、
+  例外 替换 重洗（sj-hn-11/bj-12/sx-13/sx-14 四件 纯残留 例外 经 子页 补采
+  后 新 文本 含 事项 正文 替换 重洗，清洗 不再 清空 取证 文本）。
+- 4 例外 件 清零：PURE_RESIDUE_EXCEPTIONS 4→0（4 件 替换 后 达 清洗 恒等，
+  历史 4 件 见 CORRECTIONS C-016 例外表 与 C-018 新旧 并排 表）。
+- 3 缺口 维持 原状 如实 记：sj-nm-19 维持 unknown（栏目 渲染 后 仍 无 事项
+  正文，BrowserOS 回访 采全 整页 无 列表 条目）、sj-xj-19 维持 partial（质量
+  公告 正文 区 渲染 后 真空，附件 下载 区 空）、sj-sc-14 维持 partial（培训
+  课件 正文 为 视频 无 文本 可采）。
+- sd-15 期限 补录：sj-sd-15 依申请 答复 期限 20 工作日 可 延长 20 补录 入
+  matters 时限 档 statutory 的 依申请 答复 元素（raw 照录 原页 （三）申请办理
+  的 有关 说明 段 整页 文本）；语料 条文 sj-sd-15#S003 采集 时 截断 未 含 该
+  段，文本 缺口 如实 记 note（补救 指引 在案）。
+- matters 升档 如实：structured 13→20、partial 45→49、unknown 12→1；
+  7 新增 件 的 新条 待类型化 另册 登记（checks/typing-untyped-dump-procbackfill.jsonl，
+  rules.jsonl 4,033 sj rules / 19,527 现行 + 1,204 历史 零扰动）。
+- 恒等式 重钉 按 `\n` 数：articles 20,731→20,738、documents 2,055 件 恒等 不变、
+  xrefs 7,848 处 不变、manifest counts/files/phase4_typing_hist/split_identity/
+  procedural 节 随动 更新（matters sha256 7bd1af8b…/bytes 108519/records 70）。
+- 既有门禁 零回归：check_procedural 绿（70 件 恒等 + 0 例外 + 6 对 时限 算术
+  0 违例）、check_drug_corpus 绿（2055/20738/7848 恒等）、check_rules_typing 绿
+  （19527+1204 1:1 + 7 待类型化 另册）、check_guide_lint 绿（口径 随动 131/70 +
+  负控制 N1-N3 全检出 + 三 spec 回归 零变化）、gofmt/build/vet/test 全绿、
+  桌面 双构建 绿、node --check app.js 绿。
+- 取源 通道 记录：curl 直取 成功 12 件（官网原页 文本 层 可采；sj-jl-12 带
+  浏览器 UA 后 curl 通；新疆 站 curl 已 解封）；BrowserOS neo 走 JS 渲染 / 反爬
+  4 件（sx13/sx14 山西 办事大厅 事项子页 经 dept 筛选 + 七 板块 标签 逐 tab
+  捕获、bj12 事项子页 经 neo 辅助、sj-xj 系 图片 正文 双引擎 OCR）。
+- 产出：CORRECTIONS C-018 新旧 并排 表 17 件 逐件 登记 + procedural-report
+  §6 挂账 销项 记录 + checks/typing-untyped-dump-procbackfill.jsonl 另册 7 条。
+- 复核：worker d6ee6e45（item 170 挂账 销项 批 dispatch ctx_806b0991f0ec）
+  逐件 核读 转写/整页 文本 比对 原文，清洗 闭集 命中 行 逐件 核读 确认 残留 行
+  复查 0。双推 不开 PR，main 不动。
