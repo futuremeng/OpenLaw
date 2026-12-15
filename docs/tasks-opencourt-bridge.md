@@ -1542,6 +1542,39 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
   main 不动。挂账：归属存疑 7 处、材料无锚点 9 项、裸条号 1 处、
   容器页 12 件程序正文采集（采到后复跑本 lint 销 L4 输入面）。
 
+## 阶段进展 · 排队两项统一合 main（2026-12-23，item 179，分支 merge-queue-179）
+
+- 排队两臂按序合入 main 最新态 ef70408（含 171 指南 lint 销项、553f604
+  xrefs 补钉、150 双语对读；170 办事流程补采未落 main，不随动）：
+  先并 175 臂 74a8aa9（7e811b8），再并 176 臂 0b7ee3b（b0d52c6），
+  末恒等重钉 9e0e1bd。双推 github+gitea 不开 PR，只碰自己的新工作区。
+- 冲突处置清单：①CHANGELOG 两臂均只追加，三段并存（175／171＋150／
+  176）；②tasks 台账同只追加，四节并存；③CORRECTIONS 撞号避让：
+  171 已先行占用 C-023 并钉入 lint-spec 字节锚不可动，175 臂条目
+  顺延为 C-024 并移册尾（编号避让随条记档）；④report-10（175 三波
+  错率续记）与 report-13（176 修法历史尾批续记）并排不合并；
+  ⑤manifest 自动并集（176 的 rules_registry 段＋phase_hist_second_read
+  挂段与恒等式段零交叠）无手工冲突。
+- 合并态恒等重钉两枚（复跑时检出，均为 main 先carry 而非合并引入）：
+  ①manifest.procedural.matters 重钉为实算 sha 0139d7d3…／101,597 B
+  （171 改 matters 后 553f604 只重钉了 xrefs，check_procedural 在 main
+  上已红）；②bilingual-spec-2026-12-15.json xrefs 字节锚重钉为
+  97f1f9ed…／2,272,793 B（150 的零扰动锚先于 171 落盘，check_bilingual
+  在 main 上已红）。两锚均按合并态字节实算，既有段零改动。
+- 恒等式口径：2,055 件 / 20,731 条（19,527 现行 + 1,204 历史）分账
+  核对；xrefs 7,848、rules 19,527 条 1:1 不破；170 未落 main 故无新
+  语料口径随动。
+- 合并态门禁全绿：backfill（幂等零扰动）→reconcile→build_standards 链
+  ；check_drug_corpus 全段；check_logic_family（103 件复现）；
+  check_rules_typing（含 176 扩 §10b）；check_rules_registry（72 块
+  done／unclaimed 0）；check_monitoring／check_procedural（重钉后绿）；
+  check_guide_lint（22 项对账＋负控制 N1-N3）；议案 lint（hard 0）＋
+  指南 lint（强错误 0／slips 0）；check_bilingual（重钉后绿）；
+  test_recall_seeded；lake 2,055 件 × 3 定理全证（check_drug_lean）；
+  gofmt／go build／go vet／go test 全绿；node --check；桌面双构建
+  （production／devtools）成功。链复跑后工作树零脏（两 lint 台账重产
+  字节恒等）。
+
 ## 阶段进展 · 指南 lint 挂账销项批（2026-12-22，item 171，分支 phase-guide-backlog）
 
 - 对象：item 147 指南引法验实 lint 的三档人工挂账一次销项（7+9+1）。

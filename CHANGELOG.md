@@ -4,6 +4,26 @@
 
 ## Unreleased
 
+- merge: 排队两项统一合 main——phase-logic-defs-repin（item 175）→
+  phase-history-read-accept（item 176）（item 179，2026-12-23，分支
+  merge-queue-179）。合并图：main ef70408（含 171 指南 lint 销项、
+  553f604 xrefs 补钉、150 双语对读）→ 并 175 臂 74a8aa9 → 并 176 臂
+  0b7ee3b → 恒等重钉 9e0e1bd。冲突处置：CHANGELOG 与 tasks 台账只追加；
+  CORRECTIONS 撞号避让——171 已占 C-023 并钉入 lint-spec 字节锚，
+  175 臂条目顺延 C-024 并移册尾；report-10（175 续记）与 report-13
+  （176 续记）并排不合并；manifest 自动并集（rules_registry 段 176 与
+  恒等式段零交叠）。合并态恒等重钉两枚（均为 main 上已红的先carry）：
+  manifest.procedural.matters 随 171 实算（sha 0139d7d3…／101,597 B，
+  171 改 matters 后只重钉了 xrefs）、bilingual-spec xrefs 字节锚随 171
+  实算（97f1f9ed…／2,272,793 B，150 锚先于 171 落盘）。恒等式口径
+  2,055 件 / 20,731 条（19,527 现行 + 1,204 历史）分账核对；170 办事
+  流程补采未落 main，口径不随动。合并态门禁全绿：backfill→reconcile→
+  build_standards 链＋check_drug_corpus 全段＋check_logic_family＋
+  check_rules_typing＋check_rules_registry＋check_monitoring／
+  check_procedural＋check_guide_lint＋议案/指南两 lint＋check_bilingual＋
+  test_recall_seeded＋lake 2,055 件 × 3 定理＋go 套件（gofmt/vet/test）
+  ＋node --check＋桌面双构建。双推 github+gitea 不开 PR。
+
 - fix(checks): logic 二读裁决 defs 重钉对账——失配 43 行重裁
   right 34 / wrong 9 + 旧裁决归档并集 + 三波错率续记（item 175，
   2026-12-16，分支 phase-logic-defs-repin）。151 defs 重置重钉 41 个 id
