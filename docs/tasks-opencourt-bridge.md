@@ -1507,6 +1507,10 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
   check_drug_corpus 全段（含第十段三份裁决文件并集校验）+
   check_logic_family + check_rules_typing + check_rules_registry +
   test_recall_seeded + lake 2,055 件 × 3 定理 + go 套件。双推不开 PR。
+- 合并态 147 锚重钉：lint-spec-guide-2026-12-15 五文件字节锚中
+  rules.jsonl 按合并态实算重钉（155 臂合法续写 19,527→20,731 条，
+  其余四文件锚不变），lint_guide_anchors 复跑重产 guide-lint 台账
+  （仅内嵌 rules 锚两行变化），check_guide_lint 复绿含三 spec 回归。
 - 剩余挂账（并集不丢）：154 挂账（前两波裁决文件 id 重钉对账、
   contradiction/impossibleRule 语义盲区等）+ 155 挂账（修法历史 3 块
   二读、二读 7 行分歧待全量复核）+ 144/143 原挂账不动。

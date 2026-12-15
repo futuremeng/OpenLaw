@@ -19,7 +19,9 @@
   reconcile→build_standards 链 + check_drug_corpus 全段（含第十段三份
   裁决文件并集校验）+ check_logic_family + check_rules_typing +
   check_rules_registry + test_recall_seeded + lake 2,055 件 × 3 定理 +
-  go 套件。双推 github+gitea 不开 PR。
+  go 套件；147 指南 lint 五文件字节锚随合并态重钉（rules.jsonl 一处，
+  其余四锚不变，check_guide_lint 复绿含三 spec 回归）。双推
+  github+gitea 不开 PR。
 
 - feat(corpus): 修法史第二批 1,204 条类型化收口（item 155，2026-12-16，
   分支 phase-rules-history）——HIST2 另册 24 件（历史版本 17 + 修改决定 7）

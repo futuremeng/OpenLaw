@@ -1,54 +1,81 @@
 {
-  "name": "guide-lint",
-  "out_prefix": "guide",
-  "corpus": "corpus/drug-reg-lean",
-  "scope_note": "指南引法验实 lint（item 147，主人 12-15 拍板顺序第 2 条）：对象＝sj-* 码系「办事指南/流程文件」70 件（matters 1:1），指南档＝13 件结构化指南（信息公开指南 10 件＋受理/申报类 3 件）。议案 lint 模板（lint_regulation_draft.py）G1-G10 缺口模式推广到指南类＋两档指南特有缺口（G11 依据法条锚点验实 / G12 材料-依据对应）＋僵尸援引分级（Z 族，发现分级不裁决）。",
-  "scope": {
-    "procedural_level": "办事指南/流程文件",
-    "procedural_expected": 70,
-    "guide_docs": [
-      "sj-bj-13", "sj-cq-12", "sj-fj-11", "sj-gd-14", "sj-ha-16",
-      "sj-hl-12", "sj-hn-12", "sj-sd-15", "sj-sn-15", "sj-sx-12",
-      "sj-fj-12", "sj-gz-17", "sj-sh-15"
-    ],
-    "guide_scope_note": "指南 13 件＝matter structure=structured 的 13 件：信息公开指南 10 件＋申报指南（sj-fj-12）＋申报公告（sj-gz-17）＋工作指南（sj-sh-15）；依据锚点验实覆盖 matters 全量 33 件 115 处（指南 13 件含 39 处）"
-  },
-  "file_anchors": {
-    "note": "spec 即版本锚（议案模板同款纪律）：五文件字节恒等，任一不符＝强错误整体重跑，不做增量修补。本 lint 对五文件只读。",
-    "documents.jsonl": {"bytes": 31530679, "sha256": "92925833c89eb8c50a4bdd69b1db90eea0b7ce4e0208cbc8af693e26d46cf2a2"},
-    "articles.jsonl": {"bytes": 64401383, "sha256": "8ccab1a48b6291462c3d324210f968700c48eccf306025c45cead46d872d05c9"},
-    "xrefs.jsonl": {"bytes": 2272471, "sha256": "1dd99c9b32afce8b7cff5280cc69cca6a0021ef14a36ce2dcc09fef1dcebe5af"},
-    "rules.jsonl": {"bytes": 11410642, "sha256": "7d7dcd6bd7726074ae4ceb7676ab628329a34963c0d738db79f48668db655122"},
-    "matters.jsonl": {"bytes": 96715, "sha256": "04ecf5c939493cb9d26b05eb685d62813c77778fd5c2b03ab9fe8466a99dc4c5"}
-  },
-  "cited_laws": {
-    "中华人民共和国政府信息公开条例": "bcfl-11"
-  },
-  "law_aliases": {
-    "条例": "中华人民共和国政府信息公开条例",
-    "药品管理法实施条例": "中华人民共和国药品管理法实施条例",
-    "药品管理法": "中华人民共和国药品管理法"
-  },
-  "target": {
-    "doc_id": "bcfl-11",
-    "validity_ok_prefix": ["现行有效"]
-  },
-  "bridge": {
-    "doc_id": "ypstl-2026",
-    "disposition": "药品管理法实施条例 2002（国务院令第360号）已修改（2025-01-20 第三次修改决定施行）；2026-01-16 国务院令第 828 号第四次修订（89 条保号式）现行版见 ypstl-2026。sj 引法 38 处与事项级依据 1 处（sj-nx-11）指向旧版＝新旧并存记档，分级不裁决"
-  },
-  "ledger": {
-    "code": "G10",
-    "family": "法名归属族：70 件 sj 引法中带条号已解析引法（resolved/resolved-alias）",
-    "expected_count": 5458,
-    "disposition": "归属族 5458 处：悬空 25 处（与 G3 同源）、归属存疑 7 处（sj-sd-01 简称「药品经营和使用质量管理办法」缺「监督」二字，照录记档不裁决）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
-  },
-  "regression_specs": [
-    "lint-spec-regulation-draft-2022-05-09.json",
-    "lint-spec-yqxwl-draft-2026-07-27.json",
-    "lint-spec-zypfy-draft-2026-09-01.json"
+ "name": "guide-lint",
+ "out_prefix": "guide",
+ "corpus": "corpus/drug-reg-lean",
+ "scope_note": "指南引法验实 lint（item 147，主人 12-15 拍板顺序第 2 条）：对象＝sj-* 码系「办事指南/流程文件」70 件（matters 1:1），指南档＝13 件结构化指南（信息公开指南 10 件＋受理/申报类 3 件）。议案 lint 模板（lint_regulation_draft.py）G1-G10 缺口模式推广到指南类＋两档指南特有缺口（G11 依据法条锚点验实 / G12 材料-依据对应）＋僵尸援引分级（Z 族，发现分级不裁决）。",
+ "scope": {
+  "procedural_level": "办事指南/流程文件",
+  "procedural_expected": 70,
+  "guide_docs": [
+   "sj-bj-13",
+   "sj-cq-12",
+   "sj-fj-11",
+   "sj-gd-14",
+   "sj-ha-16",
+   "sj-hl-12",
+   "sj-hn-12",
+   "sj-sd-15",
+   "sj-sn-15",
+   "sj-sx-12",
+   "sj-fj-12",
+   "sj-gz-17",
+   "sj-sh-15"
   ],
-  "negative_controls": {
-    "note": "门禁负控制三项（埋错必须检出，检出＝门禁敏感，漏检＝门禁失明）：N1 依据引用改指不存在文档→G11 悬空+1 必检；N2 台账法名归属族计数减一→对账必红；N3 目标现行法条表挖空一条→G7 断档必检"
+  "guide_scope_note": "指南 13 件＝matter structure=structured 的 13 件：信息公开指南 10 件＋申报指南（sj-fj-12）＋申报公告（sj-gz-17）＋工作指南（sj-sh-15）；依据锚点验实覆盖 matters 全量 33 件 115 处（指南 13 件含 39 处）"
+ },
+ "file_anchors": {
+  "note": "spec 即版本锚（议案模板同款纪律）：五文件字节恒等，任一不符＝强错误整体重跑，不做增量修补。本 lint 对五文件只读。 item 168 合并态重钉：rules.jsonl 由 155 臂合法续写（19,527→20,731 条分账口径），其余四文件字节锚不变；lint 只读纪律不变。",
+  "documents.jsonl": {
+   "bytes": 31530679,
+   "sha256": "92925833c89eb8c50a4bdd69b1db90eea0b7ce4e0208cbc8af693e26d46cf2a2"
+  },
+  "articles.jsonl": {
+   "bytes": 64401383,
+   "sha256": "8ccab1a48b6291462c3d324210f968700c48eccf306025c45cead46d872d05c9"
+  },
+  "xrefs.jsonl": {
+   "bytes": 2272471,
+   "sha256": "1dd99c9b32afce8b7cff5280cc69cca6a0021ef14a36ce2dcc09fef1dcebe5af"
+  },
+  "rules.jsonl": {
+   "bytes": 12138051,
+   "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b"
+  },
+  "matters.jsonl": {
+   "bytes": 96715,
+   "sha256": "04ecf5c939493cb9d26b05eb685d62813c77778fd5c2b03ab9fe8466a99dc4c5"
   }
+ },
+ "cited_laws": {
+  "中华人民共和国政府信息公开条例": "bcfl-11"
+ },
+ "law_aliases": {
+  "条例": "中华人民共和国政府信息公开条例",
+  "药品管理法实施条例": "中华人民共和国药品管理法实施条例",
+  "药品管理法": "中华人民共和国药品管理法"
+ },
+ "target": {
+  "doc_id": "bcfl-11",
+  "validity_ok_prefix": [
+   "现行有效"
+  ]
+ },
+ "bridge": {
+  "doc_id": "ypstl-2026",
+  "disposition": "药品管理法实施条例 2002（国务院令第360号）已修改（2025-01-20 第三次修改决定施行）；2026-01-16 国务院令第 828 号第四次修订（89 条保号式）现行版见 ypstl-2026。sj 引法 38 处与事项级依据 1 处（sj-nx-11）指向旧版＝新旧并存记档，分级不裁决"
+ },
+ "ledger": {
+  "code": "G10",
+  "family": "法名归属族：70 件 sj 引法中带条号已解析引法（resolved/resolved-alias）",
+  "expected_count": 5458,
+  "disposition": "归属族 5458 处：悬空 25 处（与 G3 同源）、归属存疑 7 处（sj-sd-01 简称「药品经营和使用质量管理办法」缺「监督」二字，照录记档不裁决）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
+ },
+ "regression_specs": [
+  "lint-spec-regulation-draft-2022-05-09.json",
+  "lint-spec-yqxwl-draft-2026-07-27.json",
+  "lint-spec-zypfy-draft-2026-09-01.json"
+ ],
+ "negative_controls": {
+  "note": "门禁负控制三项（埋错必须检出，检出＝门禁敏感，漏检＝门禁失明）：N1 依据引用改指不存在文档→G11 悬空+1 必检；N2 台账法名归属族计数减一→对账必红；N3 目标现行法条表挖空一条→G7 断档必检"
+ }
 }
