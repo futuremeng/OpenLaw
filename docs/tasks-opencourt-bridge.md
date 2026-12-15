@@ -1354,6 +1354,17 @@ P3（发布闸口，design §7/§10）：
   15.0（总体 10.7% 与 A 层持平），止损线按族设均未触发；续记 report-11。
   详见 CHANGELOG 批 1–6 与收口条。
 
+- 规则块登记册（item 148，2026-12-15，分支 phase-rules-registry，主人
+  12-15 拍板顺序第 3 条）：rules.jsonl 19,527 条按 文体族×制度主题 分
+  48 块立完成度台账（lean-canadian-law 登记册模式适配：A 层 7 块 + B1-B6
+  共 38 块（B2 按直属单位 3 块、B4 按省 31 块）+ 修法历史 3 块）；状态
+  done 45 / verified 0 / unclaimed 3（修法历史 185 条已起草未二读）；
+  认领纪律照加拿大版 FIFO 记功；双档 checks/rules-registry.{jsonl,md}；
+  生成器 scripts/build_rules_registry.py（幂等）+ 独立门禁
+  scripts/check_rules_registry.py（恒等/不重不漏/状态合法/二读标记与
+  result 文件一致/负控制），既有段零改动零回归；零语料扰动（rules.jsonl
+  与四文件只读）。双推不开 PR，main 不动。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。
