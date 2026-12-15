@@ -471,6 +471,62 @@ def main():
         else:
             err('负控制失效：非法 kind 竟未拒（第十段空转）')
 
+    # 11. 阶段五收尾（item 143）：DRAFT 状态登记恒等——公示/征求意见态 417 件
+    # 带 doc_status/doc_status_reason，现行态无字段；与 results DRAFT 行、
+    # manifest draft_registry 节三方恒等。恒等式现行计数口径（counts.*）不随动：
+    # DRAFT 态在 counts.documents 全量内，现行有效数经字段有无与之可区分。
+    DRAFT_VALIDITY = {'公示稿', '征求意见中', '修订中（有征求意见稿）'}
+
+    def draft_row_ok(d):
+        """单件合法性（抽成函数供内置负控制复用）。"""
+        problems = []
+        v = d.get('validity') or ''
+        tagged = 'doc_status' in d
+        if v in DRAFT_VALIDITY and not tagged:
+            problems.append('validity=%s 未带 doc_status' % v)
+        if v not in DRAFT_VALIDITY and tagged:
+            problems.append('现行态误标 DRAFT（validity=%s）' % v)
+        if tagged and d.get('doc_status') != 'DRAFT':
+            problems.append('doc_status 非 DRAFT：%s' % d.get('doc_status'))
+        if tagged and not (d.get('doc_status_reason') or '').strip():
+            problems.append('doc_status 带字段但登记理由为空')
+        return problems
+
+    draft_docs = [d for d in docs if 'doc_status' in d]
+    draft_valid_docs = [d for d in docs if (d.get('validity') or '') in DRAFT_VALIDITY]
+    for d in draft_docs:
+        for p in draft_row_ok(d):
+            err('DRAFT 登记 %s：%s' % (d.get('doc_id'), p))
+    if len(draft_docs) != len(draft_valid_docs):
+        err('DRAFT 态件数与 validity 集合不符：%d 带字段 vs %d 应带'
+            % (len(draft_docs), len(draft_valid_docs)))
+    # 内置负控制：两种非法行必须被拒（本段实作有效非空转）
+    fake1 = {'doc_id': 'NC-1', 'validity': '公示稿'}                        # 应带未带 → 拒
+    fake2 = {'doc_id': 'NC-2', 'validity': '公示稿', 'doc_status': 'DRAFT'}  # 理由空 → 拒
+    if not draft_row_ok(fake1) or not draft_row_ok(fake2):
+        err('负控制失效：非法 DRAFT 行竟未拒（第十一段空转）')
+    # manifest draft_registry 节三方恒等
+    dr = manifest.get('draft_registry')
+    if not dr:
+        err('manifest 缺 draft_registry 节（先跑 scripts/register_draft_corpus.py）')
+    else:
+        import collections as _c11
+        dc = _c11.Counter(d['validity'] for d in draft_valid_docs)
+        rc = {k: v for k, v in (dr.get('counts') or {}).items() if k != 'total'}
+        if rc != dict(dc):
+            err('draft_registry counts 分档与 documents 实况不符：%s vs %s'
+                % (rc, dict(dc)))
+        if (dr.get('counts') or {}).get('total') != len(draft_valid_docs):
+            err('draft_registry total != DRAFT 态件数')
+    # results DRAFT 行同源恒等（DRAFT-<doc_id> 行 = 417 件）
+    resf = os.path.join(C, 'results', 'faults.jsonl')
+    if os.path.exists(resf):
+        n_draft_rows = sum(1 for l in open(resf, encoding='utf-8')
+                           if json.loads(l).get('id', '').startswith('DRAFT-'))
+        if n_draft_rows != len(draft_valid_docs):
+            err('results DRAFT 行 %d != DRAFT 态件数 %d（先跑 build_standards_outputs.py）'
+                % (n_draft_rows, len(draft_valid_docs)))
+
     if errors:
         print('FAIL %d 项：' % len(errors))
         for e in errors[:40]:

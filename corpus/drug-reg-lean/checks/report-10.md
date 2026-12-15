@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # report-10 — 阶段五缺口清理批（item 110，分支 phase5-gaps）
 
 对齐日 2026-12-14，承接 docs/standards-alignment.md「缺口」节六项中的
@@ -226,238 +225,70 @@ source-reconciliation.json sha256_missing_by_level）。
 - 挂账如实记：新增 4 件发现二读未做（82 件全量二读为 111 首跑 2,028 件
   口径，续记不合并）。
 - 门禁：`check_drug_corpus.py` 第十段（logic 合法性 + 内置负控制）合并态绿。
-=======
-# report-10 — 阶段四·规则类型化 B 层（item 116，2026-12-15 起草；B 层 1,939 件 12,802 条全量）
 
-## 范围声明
+## 阶段五收尾批补记（item 143，2026-12-15，分支 phase5-closure）
 
-类型化是「起草+二读」的判断层，**不是 kernel 证明层**；
-证明只覆盖 art_id 实在与恒等式（manifest.phase4_typing_b 与既有四文件恒等式）。既有 documents/articles/xrefs/CORRECTIONS 四文件
-语义零改动；本批只新增 rules.jsonl B 层段（续写不重写）与 checks/
-typing-*-b 产物，恒等式不破。续记 report-09 之后。
+合并态并集后的两笔挂账收尾销项 + 一处合并残留修复。
 
-## 路线
+### 一、合并残留修复：report-10.md 冲突标记
 
-- 对象＝B 层 1,939 件（指导原则 690 + 直属单位 627 + 省级 552 +
-  办事流程 70），逐条 12,802 条 1:1 类型化；rules.jsonl 达 19,342 条
-  ＝全语料 1:1；
-- **按文体分族**（3-3 教训：单一模式在杂文体上精度崩）：level×文体
-  定六族，每族配引用/条文模式（scripts/typing_phase4_rules_b.py）；
-- 机器起草＝族规则模式优先 + LLM 判读补（模式无信号 7,152 条逐条
-  登记，四类型或如实记「非规则」+理由；判读表
-  checks/typing-llm-drafts-b.jsonl，另立 CK 残片 / GS 公示 / PZ 品种
-  条目 / JD 方法学四理由键；B3 省条例 28 条 + B6 要点 47 条手工逐条）；
-- 独立二读＝异上下文异家族复核人（opencode/Qwen4-35B-A3B，与 A 层
-  同一复核人），输入仅 checks/typing-sample-b.jsonl；六族分层抽样
-  150 行（seed 20261215 可复现，宇宙 12,802 见 typing-sample-b-meta.json）；
-- 机器稿修四轮后定稿：①许可窄化（prose 族 经营**许可**误配、
-  申请注册申报资料名词短语、调配检查员/拆分计算 等 4/10 误中）；
-  ②炮制工艺记载归 非规则（4/4 一致）、页脚版权套语过滤；③列表页
-  残片、统计/减分字段、原则宣示过滤（沿 A 层 二读 先例）、政策部署
-  键、应+动词课予补强；④定义/义务并存全文主导校正（从属术语解释句
-  不压过全文技术课予，复判 6/6 一致）。
+合并提交 d608dfd 把 phase4-rules-b 侧的 report-10（item 116 B 层报告）
+与本侧 report-10（item 110/111 报告）并置成未解决冲突标记，随提交入库。
+核验：phase4 侧正文与 `report-11.md` 逐行一致（仅标题行编号差异，
+report-11 本体已在位），故本文件按 HEAD 侧保留（item 110/111 叙事），
+冲突标记与重复尾部删除。既有报告内容零丢失。
 
-## 分族 1:1 计数表
+### 二、LOG-CONF-060…063 四件发现独立二读（销上节挂账）
 
-| 族 | 文体 | 件 | 义务 | 许可 | 定义 | 罚则 | 非规则 | 合计 |
-|---|---|---|---|---|---|---|---|---|---|
-| B1 | 指导原则·技术指导（CDE 专栏 20 + 分中心 670） | 690 | 816 | 2 | 130 | 0 | 2000 | 2948 |
-| B2 | 直属单位·通告公示 | 627 | 1254 | 23 | 45 | 185 | 1336 | 2843 |
-| B3 | 省级·条例（山东药品使用/山西水资源/山西测绘） | 3 | 104 | 3 | 3 | 23 | 20 | 153 |
-| B4 | 省级·办法裁量程序 | 277 | 1686 | 55 | 86 | 793 | 1186 | 3806 |
-| B5 | 省级·炮制规范品种（浙江炮制规范） | 272 | 83 | 0 | 269 | 0 | 2473 | 2825 |
-| B6 | 办事流程·指南公示 | 70 | 86 | 4 | 5 | 5 | 127 | 227 |
-| **合计** | | **1939** | **4029** | **87** | **538** | **1006** | **7142** | **12802** |
+- 复核人：opencode/Qwen4-35B-A3B（异上下文异会话，与 82 件首跑波同一
+  复核人系谱）；输入仅 `checks/logic-second-read-sample-2.jsonl`
+  （4 行，条文原文内嵌）+ `checks/logic-kinds-criteria.md`
+  conflictingDefinition 判据（共享规则书，未读起草侧推理）。
+- 裁决：**2 right / 2 wrong**（行级错率 50.0%，与 82 件波 32.9% 并排
+  续记不合并——分母不同）：
+  - LOG-CONF-062/063（裁量基准，sj-hl-01/sj-xj-01）**真错销项**：两处
+    完整定义互不为前缀、指同一概念、非同形异词，发现成立（findings 在案）；
+  - LOG-CONF-060/061（药品零售企业）**误报记判据**：短形为长形严格前缀
+    （16 字 ≥ 8 字门槛），命中截断候补规则，tz-ypdwq-467 定义内部断行
+    系采集截尾非真异文。
+  - 4 件发现并排保留不销（与前波 contradiction/impossibleRule 处置同一纪律）。
+- 产物：`checks/logic-second-read2.jsonl`、result 续记节
+  `logic-second-read-result.json.续记_item143`。conflictingDefinition 通道
+  两波合计 63 件二读：47 right / 14 wrong / 2 unsure。
 
-起草来源：规则模式 5650 条 / LLM 起草 7152 条。
+### 三、公示稿 272 件 DRAFT 登记（standards-alignment 缺口 ⑤ 销项）
 
-## 独立二读：分族错率实测与止损线
+浙江炮制规范公示批 272 件（validity=公示稿）按 S-006 口径扩登记：
 
-| 族 | 手标 | 二读行 | 错行 | 行级字段错率 | 止损线（二读>手标一半） |
-|---|---|---|---|---|---|
-| B1 | 2948 | 23 | 3 | 13.0% | 未触发 |
-| B2 | 2843 | 28 | 3 | 10.7% | 未触发 |
-| B3 | 153 | 17 | 0 | 0.0% | 未触发 |
-| B4 | 3806 | 35 | 7 | 20.0% | 未触发 |
-| B5 | 2825 | 27 | 0 | 0.0% | 未触发 |
-| B6 | 227 | 20 | 3 | 15.0% | 未触发 |
-| **合计** | **12802** | **150** | **16** | **10.7%** | 未触发 |
+- **状态字段**：documents.jsonl 417 件（公示稿 272 + 征求意见中 128 +
+  修订中 17）带 `doc_status: "DRAFT"` + `doc_status_reason`（登记理由按
+  批次成文）；现行态**无字段**，以字段有无与 DRAFT 态可区分；
+- **恒等式口径**：manifest `counts.*` 现行计数口径**不动**（documents
+  2,031 全量含 DRAFT 态，现行有效 1,611 件不混入 DRAFT 计数）；新增顶层
+  `draft_registry` 节登记分档计数（272/128/17，total 417）；
+  `files.documents.jsonl` sha/bytes 恒等随动；
+- **results 随动**：`build_standards_outputs.py` D 节 DRAFT 行 145 → 417
+  （explanation 取逐件登记理由），ERR-S-006 复核注记同步 417；
+  映射表 S-006 note 随动（19 件 → 417 件沿革成文）；
+- **生成器同源**：`scripts/build_drug_corpus.py` 组装段新增
+  `_phase5_draft_status`（与 `scripts/register_draft_corpus.py` 同源，
+  字段插 full_text 之前）——对 HEAD 版 documents.jsonl 套用同源函数与
+  已落盘语料**字节一致**（已验）；
+- **门禁第 11 段**：`check_drug_corpus.py` 验 DRAFT 三方恒等
+  （documents 字段 ↔ manifest draft_registry ↔ results DRAFT 行 417）+
+  内置负控制两例（应带未带 / 理由空必须拒）；
+  `results/checked-sample.csv` 随池更新如实记：分层池 149→421 后
+  同 seed 重抽，76 行旧 DRAFT 样本行（item 97 波自动复核，verdict 全
+  right）被新公示稿样本行替换，精度样本 403 行全 right 口径不动。
 
-- 行级字段错率（并集口径，任一分歧/片段不忠实/依据不足）：
-  总体 **10.7%**（16/150 行），与 A 层 10.7% 同水平；B3/B5 两族 0.0%。
-- 止损线按族设（沿加拿大版：二读成本超过手标一半即停）：六族全部
-  **未触发**（最大 B4：32 行 ≪ 1,903 行）。
-- 类型分歧处置：机器起草类型保留，复核裁决并排在案（下表 disagree 行），
-  作为下一批全量复核的修正议题；未回改 rules.jsonl。
-- 参照系：lean-canadian-law CWB 试点 5.2%%；A 层 10.7%%；阶段三精度
-  重验两轴 100%%。
-- 复核人：opencode/Qwen4-35B-A3B（异家族、异会话，与 A 层同一复核人），
-  输入仅 checks/typing-sample-b.jsonl；起草者：本仓 worker 会话
-  （pi/Qwen4-35B）＋族模式脚本，复核人未读起草侧产物；行号键控产出
-  防行序抄写漂移（第四轮起），复核人裁决类型自 comment 归位。
+### 四、收尾复跑与剩余挂账
 
-## 机器起草与二读结论并排（150 条抽样）
+复跑链：`register_draft_corpus.py`（幂等）→ `build_standards_outputs.py`
+→ `check_drug_corpus.py` 全段绿（含第十段 logic 合法性 + 第十一段 DRAFT
+恒等 + Lean 门禁 2,031 件 × 3 定理）。`build_drug_corpus.py` 全量重建
+仍需 /tmp 采集工件（README 复跑节口径），同源代码保证未来重建对齐。
 
-| rule_id | 族 | 类型（机器） | 二读裁决 | 片段忠实 | 依据充分 | 复核批注 |
-|---|---|---|---|---|---|---|
-| R-tz-ypdwq-461#A026 | B2 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-gd-13#S005 | B6 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-cmde-03#S001 | B2 | 非规则 | agree | ✓ | ✓ | — |
-| R-bcfl-36#A054 | B3 | 非规则 | agree | ✓ | ✓ | — |
-| R-cde-557ac806#S023 | B1 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ypdwq-397#S001 | B2 | 非规则 | agree | ✓ | ✓ | — |
-| R-bcfl-30#A012 | B3 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-qh-13#S001 | B6 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-ah-01#S007 | B4 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-tj-23#A057 | B4 | 许可 | agree | ✓ | ✓ | — |
-| R-bcfl-54#A023 | B3 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-bj-12#S001 | B6 | 非规则 | agree | ✓ | ✓ | — |
-| R-pzhz-338#S004 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-pzhz-387#S012 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-pzhz-286#S010 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-ha-16#S003 | B6 | 义务 | agree | ✓ | ✓ | — |
-| R-pzhz-430#S008 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-cde-04#S002 | B2 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-885#A117 | B2 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-ah-16#S007 | B4 | 义务 | disagree→非规则 | ✓ | ✗ | 机器标义务，但该行属「六、强化组织保障」段，为机制、机构、人员调配的政策部署与保障记载，无独立课予主体的行为义务，全文主导应归非规则。 |
-| R-sj-ah-17#S005 | B4 | 义务 | agree | ✓ | ✓ | — |
-| R-bcfl-36#A017 | B3 | 义务 | agree | ✓ | ✓ | — |
-| R-cde-0d9792e1#S015 | B1 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-1356#S002 | B1 | 定义 | disagree→非规则 | ✓ | ✗ | 机器标定义，但「是指」句从属于「一、适用范围」整条，纯适用范围条款按口径归非规则（参照 84、146 行纯适用范围的处理）。 |
-| R-pzhz-284#S009 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ypdwq-394#A024 | B2 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-sn-24#A003 | B4 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-ah-13#A013 | B4 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ydc-222#A143 | B2 | 罚则 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-1172#S002 | B1 | 定义 | disagree→非规则 | ✓ | ✗ | 机器标定义，但「一、适用范围」中的「是指」句与「应明确」「应充分参考」句均为适用范围条款的从属成分，全文主导归非规则。 |
-| R-tz-ylcsj-1165#S001 | B1 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-js-05#A002 | B4 | 定义 | agree | ✓ | ✓ | — |
-| R-bcfl-36#A008 | B3 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-ha-01#A006 | B4 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-bj-03#A158 | B4 | 罚则 | agree | ✓ | ✓ | — |
-| R-tz-ypdwq-496#S012 | B1 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-gz-12#A055 | B6 | 非规则 | agree | ✓ | ✓ | — |
-| R-cde-259f5cea#S007 | B1 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-bj-03#A210 | B4 | 罚则 | agree | ✓ | ✓ | — |
-| R-sj-tj-23#A027 | B4 | 非规则 | agree | ✓ | ✓ | — |
-| R-pzhz-464#S008 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-pzhz-533#S004 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ypdwq-334#S072 | B2 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-ah-02#A137 | B4 | 罚则 | agree | ✓ | ✓ | — |
-| R-pzhz-547#S005 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-893#A004 | B2 | 义务 | disagree→非规则 | ✓ | ✗ | 机器标义务，但飞行检查「应当遵循…原则」句无课予主体，属制度原则宣示；口径明列原则宣示不属义务，应归非规则。 |
-| R-cde-67fe0640#S013 | B1 | 非规则 | agree | ✓ | ✓ | — |
-| R-cde-455dd1c2#S004 | B1 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-sc-01#A053 | B4 | 许可 | disagree→罚则 | ✓ | ✗ | 机器标许可，但办法第四十八条实为罚则：隐瞒、提供虚假材料→不予受理或不予批准、警告、一年内不得再申请，以及吊销许可证、罚款，系法律后果条款。 |
-| R-tz-ylcsj-888#A020 | B2 | 义务 | agree | ✓ | ✓ | — |
-| R-cde-2ad4a60f#S013 | B1 | 定义 | agree | ✓ | ✓ | — |
-| R-tz-ydc-221#A012 | B2 | 许可 | disagree→非规则 | ✓ | ✗ | 机器标许可，但听证条款为程序与救济性告知：「享有申请听证权」属程序权利告知，「应公告举行听证」属监管部门程序性职权裁量，非许可授予或决定。 |
-| R-sj-bj-03#A279 | B4 | 罚则 | agree | ✓ | ✓ | — |
-| R-sj-ah-12#A001 | B4 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-bj-02#A061 | B4 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-nx-12#A009 | B6 | 义务 | agree | ✓ | ✓ | — |
-| R-bcfl-36#A045 | B3 | 罚则 | agree | ✓ | ✓ | — |
-| R-tz-cdr-01#S001 | B2 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-cfdi-01#S001 | B2 | 非规则 | agree | ✓ | ✓ | — |
-| R-pzhz-292#S009 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-885#A054 | B2 | 罚则 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-945#S001 | B1 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-ah-12#A018 | B4 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-1037#S001 | B1 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-bj-13#S006 | B6 | 非规则 | agree | ✓ | ✓ | — |
-| R-bcfl-54#A025 | B3 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-gz-17#S008 | B6 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-bj-03#A292 | B4 | 罚则 | agree | ✓ | ✓ | — |
-| R-pzhz-456#S003 | B5 | 定义 | agree | ✓ | ✓ | — |
-| R-tz-cde-02#S005 | B2 | 非规则 | agree | ✓ | ✓ | — |
-| R-pzhz-497#S002 | B5 | 定义 | agree | ✓ | ✓ | — |
-| R-pzhz-503#S003 | B5 | 定义 | agree | ✓ | ✓ | — |
-| R-pzhz-349#S002 | B5 | 定义 | agree | ✓ | ✓ | — |
-| R-sj-tj-22#A026 | B4 | 罚则 | disagree→非规则 | ✓ | ✗ | 机器标罚则，但该行系信用等级评定标准的减分情形清单，口径明列减分情形清单不属罚则，应归非规则。 |
-| R-pzhz-288#S010 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-bj-01#S001 | B4 | 许可 | disagree→非规则 | ✓ | ✗ | 机器标许可，但该行系政策文件目录题录，「药品经营许可证」为目录条目名称中的标题词，不构成许可授予或决定，应归非规则。 |
-| R-bcfl-54#A048 | B3 | 义务 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-1294#S002 | B1 | 定义 | disagree→非规则 | ✓ | ✗ | 机器标定义，但「磁疗产品是指」句从属于「一、适用范围」条款，纯适用范围记载按口径归非规则。 |
-| R-sj-gz-12#A038 | B6 | 义务 | agree | ✓ | ✓ | — |
-| R-pzhz-395#S003 | B5 | 定义 | agree | ✓ | ✓ | — |
-| R-pzhz-298#S011 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-sh-15#S007 | B6 | 罚则 | disagree→非规则 | ✓ | ✗ | 机器标罚则，但取消监测哨点资格的情形清单触发含「自愿申请退出」等非违法情形，且取消资格非典型处罚措施，属资格管理机制记载，应归非规则。 |
-| R-pzhz-425#S004 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-1233#S002 | B1 | 非规则 | agree | ✓ | ✓ | — |
-| R-pzhz-386#S008 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-1188#S004 | B1 | 非规则 | agree | ✓ | ✓ | — |
-| R-pzhz-510#S008 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-cfdi-02#S001 | B2 | 非规则 | agree | ✓ | ✓ | — |
-| R-bcfl-54#A029 | B3 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-bj-03#A269 | B4 | 罚则 | agree | ✓ | ✓ | — |
-| R-tz-ypdwq-385#A033 | B2 | 许可 | agree | ✓ | ✓ | — |
-| R-tz-ypdwq-499#S013 | B1 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-gs-19#S001 | B6 | 非规则 | agree | ✓ | ✓ | — |
-| R-pzhz-293#S010 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-bcfl-30#A021 | B3 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-gz-12#A023 | B6 | 义务 | disagree→非规则 | ✓ | ✗ | 机器标义务，但反垄断指南限定交易条款「分析是否构成…可以考虑以下因素」为分析指引，「不得」「只能」为情形描述而非课予，应归非规则。 |
-| R-sj-jl-15#A007 | B4 | 义务 | agree | ✓ | ✓ | — |
-| R-bcfl-30#A032 | B3 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-fj-01#A035 | B4 | 义务 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-1090#S003 | B1 | 义务 | agree | ✓ | ✓ | — |
-| R-pzhz-407#S003 | B5 | 定义 | agree | ✓ | ✓ | — |
-| R-bcfl-30#A002 | B3 | 定义 | agree | ✓ | ✓ | — |
-| R-sj-fj-12#S003 | B6 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-zj-01#A002.2 | B4 | 定义 | agree | ✓ | ✓ | — |
-| R-pzhz-291#S009 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-878#A025 | B2 | 许可 | agree | ✓ | ✓ | — |
-| R-sj-nx-11#A012 | B6 | 义务 | agree | ✓ | ✓ | — |
-| R-tz-cdr-02#S001 | B2 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-hl-12#S003 | B6 | 非规则 | agree | ✓ | ✓ | — |
-| R-bcfl-36#A038 | B3 | 义务 | agree | ✓ | ✓ | — |
-| R-tz-ydc-220#A118 | B2 | 许可 | disagree→罚则 | ✓ | ✗ | 机器标许可，但「按照《药品管理法》第一百四十七条处理」系法律责任引致条款，批准、颁发仅为触发情形，全文主导归罚则。 |
-| R-tz-ylcsj-1265#S003 | B1 | 义务 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-889#A025 | B2 | 义务 | agree | ✓ | ✓ | — |
-| R-pzhz-283#S010 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-ln-16#S002 | B6 | 非规则 | agree | ✓ | ✓ | — |
-| R-cde-63d4453c#S011 | B1 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-bj-04#A036 | B4 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-gx-11#A100 | B4 | 罚则 | agree | ✓ | ✓ | — |
-| R-sj-gd-14#S003 | B6 | 义务 | agree | ✓ | ✓ | — |
-| R-pzhz-519#S002 | B5 | 定义 | agree | ✓ | ✓ | — |
-| R-sj-gx-12#S001 | B6 | 许可 | disagree→非规则 | ✓ | ✗ | 机器标许可，但该行系药品公告通告目录题录，「注销《药品生产许可证》」为目录条目名称中的标题词，不构成许可授予或决定，应归非规则。 |
-| R-tz-ydc-222#A055 | B2 | 义务 | agree | ✓ | ✓ | — |
-| R-tz-ypdwq-386#A023 | B2 | 义务 | agree | ✓ | ✓ | — |
-| R-bcfl-30#A027 | B3 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-hl-12#S002 | B6 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-883#A011 | B2 | 义务 | agree | ✓ | ✓ | — |
-| R-cde-3e1a118f#S007 | B1 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-gx-11#A094 | B4 | 罚则 | agree | ✓ | ✓ | — |
-| R-sj-zj-01#A008 | B4 | 义务 | agree | ✓ | ✓ | — |
-| R-pzhz-290#S013 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-pzhz-297#S011 | B5 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-cdr-03#S001 | B2 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-bj-15#S001 | B4 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-gz-12#A035 | B6 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-bj-16#S001 | B4 | 非规则 | agree | ✓ | ✓ | — |
-| R-sj-yn-01#A012 | B4 | 非规则 | disagree→义务 | ✓ | ✗ | 机器标非规则，但「应在规定时限内开展首次监督检查」系应+动词+时限的课予结构（参照第 26 行同类处理），应归义务。 |
-| R-bcfl-30#A016 | B3 | 义务 | agree | ✓ | ✓ | — |
-| R-sj-he-02#A019 | B4 | 许可 | agree | ✓ | ✓ | — |
-| R-sj-jx-02#S009 | B4 | 许可 | disagree→非规则 | ✓ | ✗ | 机器标许可，但换证企业的现场检查与风险评估评定为检查方法与程序记载，非许可授予或决定，应归非规则。 |
-| R-sj-sc-01#A016.3 | B4 | 罚则 | agree | ✓ | ✓ | — |
-| R-tz-cfdi-03#S001 | B2 | 非规则 | agree | ✓ | ✓ | — |
-| R-cde-67c30813#S011 | B1 | 非规则 | agree | ✓ | ✓ | — |
-| R-cde-695afc18#S011 | B1 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ypdwq-401#A023 | B2 | 非规则 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-845#A101 | B2 | 罚则 | agree | ✓ | ✓ | — |
-| R-tz-ylcsj-983#S002 | B1 | 非规则 | agree | ✓ | ✓ | — |
-| R-bcfl-54#A010 | B3 | 义务 | agree | ✓ | ✓ | — |
-| R-pzhz-333#S002 | B5 | 定义 | agree | ✓ | ✓ | — |
-| R-sj-ah-15#S007 | B4 | 义务 | disagree→非规则 | ✓ | ✗ | 机器标义务，但该行属「六、加强组织领导」段，为机制、机构、人员调配与职责配置的政策部署，与第 20 行平行处理，应归非规则。 |
-| R-bcfl-36#A020 | B3 | 义务 | agree | ✓ | ✓ | — |
-
-## 复跑
-
-```sh
-python3 scripts/typing_llm_decisions_b.py     # LLM 判读表（7,152 条）
-python3 scripts/typing_phase4_rules_b.py --families B1,B2,B3,B4,B5,B6
-python3 scripts/make_typing_sample_b.py        # 二读抽样（seed 固定）
-python3 scripts/make_typing_report_b.py        # 本报告（二读交付后）
-python3 scripts/check_rules_typing.py          # 独立门禁（A+B 口径）
-```
->>>>>>> origin/phase4-rules-b
+剩余挂账（如实）：contradiction/impossibleRule 语义盲区待 rules 层
+建表（S-009 同源）；invertedRule 不可机检待形式化开检；二读 unsure
+2 例保留；predictive power 剩余待圈范围（ypfl/ypstl 本文与部门规章
+修改决定 flk 无档）不动。

@@ -193,16 +193,20 @@ def build_fault_rows(corpus, mapping):
     })
 
     # D) DRAFT 行 + EXPIRED 行：validity/expire 元数据
+    # 阶段五收尾（item 143）：公示稿 272 件扩入 DRAFT 登记（145 → 417），
+    # explanation 优先取 documents.jsonl 逐件 doc_status_reason 登记理由。
+    DRAFT_VALIDITIES = ("征求意见中", "修订中（有征求意见稿）", "公示稿")
     for d in docs:
         v = d.get("validity") or ""
-        if v in ("征求意见中", "修订中（有征求意见稿）"):
+        if v in DRAFT_VALIDITIES:
             rows.append({
                 "id": "DRAFT-%s" % d["doc_id"], "family": "outdated",
                 "kind": "draftStatus", "basis": "mechanical",
                 "citation": d["doc_id"], "official_url": official_url(d["doc_id"]),
                 "words": v,
                 "target_citation": "（正式文本待发布）",
-                "explanation": "草案状态标记（validity 字段），门禁按有效性过滤时排除。台账 S-006。",
+                "explanation": d.get("doc_status_reason") or (
+                    "草案状态标记（validity 字段），门禁按有效性过滤时排除。台账 S-006。"),
                 "lean_decl": "", "as_of": AS_OF,
                 "_tag": "DRAFT", "_route": "doc",
             })
@@ -282,7 +286,7 @@ STATIC_VERDICTS = {
     "ERR-S-003": ("right", "duplicateDesignation 映射成立；带后缀重复条号 48 组实况核对（DUP 行同源）。"),
     "ERR-S-004": ("right", "danglingRef 映射成立（语料覆盖缺口口径）；待采索引与 externalIndex 一致。"),
     "ERR-S-005": ("right", "采集类未映射成立（文号元数据缺口）；C-005 已补录闭合。"),
-    "ERR-S-006": ("right", "outdated/draftStatus 映射成立；validity 实况 征求意见中 128 + 修订中 17 = 145 件，与 DRAFT 行同源。"),
+    "ERR-S-006": ("right", "outdated/draftStatus 映射成立；validity 实况 公示稿 272 + 征求意见中 128 + 修订中 17 = 417 件（item 143 公示批扩登记），与 DRAFT 行同源。"),
     "ERR-S-007": ("right", "采集类未映射成立（压缩包未展开）；C-004 已展开 272 品种闭合。"),
     "ERR-S-008": ("right", "wording/missingWord 映射成立（并称省写法名，缺词义仍清晰）；basis=reading 符合「reading 永不 proved」。"),
     "ERR-S-009": ("right", "非故障未映射成立：罚则倍数口径确认是 rules 层建表原料，非文本故障。"),

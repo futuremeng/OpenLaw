@@ -26,5 +26,23 @@
   }
  },
  "续记口径": "阶段四 item 95/101 行级字段错率 10.7%（15/140）同一复核人系谱；本行=logic 族首跑发现全量二读（82/82），错率并排入档，不作合并计算",
- "note": "verdict=right 表示发现成立（含如实并置观察如 slip 候选）；wrong=误报；unsure=证据不足"
+ "note": "verdict=right 表示发现成立（含如实并置观察如 slip 候选）；wrong=误报；unsure=证据不足",
+ "续记_item143": {
+  "as_of": "2026-12-15",
+  "scope": "阶段五收尾批：合并态并集后新增 4 件发现（LOG-CONF-060…063，全部 conflictingDefinition slip）异上下文独立二读",
+  "reviewer": "opencode/Qwen4-35B-A3B（异上下文，异会话，与 82 件首跑波同一复核人系谱）",
+  "input": "checks/logic-second-read-sample-2.jsonl（4 行，条文原文内嵌）+ checks/logic-kinds-criteria.md conflictingDefinition 判据（共享规则书，未读起草侧推理）",
+  "reviewed": 4,
+  "wrong": 2,
+  "unsure": 0,
+  "error_rate": "50.0%",
+  "by_kind": {
+   "conflictingDefinition": {
+    "right": 2,
+    "wrong": 2
+   }
+  },
+  "disposal": "LOG-CONF-062/063 判 right（真异文，发现成立销项在案——findings 本即在位，裁量基准在 sj-hl-01/sj-xj-01 两处完整定义互不为前缀、指同一概念）；LOG-CONF-060/061 判 wrong（误报记判据：短形为长形严格前缀 16 字 ≥8 字门槛，命中截断候补规则，采集断行截尾非真异文）。4 件发现并排保留不销，产物 checks/logic-second-read2.jsonl",
+  "续记口径": "与 82 件首跑全量二读（错率 32.9%）并排续记，分母不同不合并计算；conflictingDefinition 通道两波合计 63 件二读：47 right / 14 wrong / 2 unsure（新增 4 件 2 right / 2 wrong 并入），剩余议题待 rules 层语义形式化后全量复核"
+ }
 }
