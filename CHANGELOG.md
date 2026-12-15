@@ -4,6 +4,18 @@
 
 ## Unreleased
 
+- fix(corpus): 挂账销项批——指南 lint 人工处置 7+9+1（item 171，2026-12-22，
+  分支 phase-guide-backlog）。G10 归属存疑 7 处简称补全销项（sj-sd-01
+  原文简称「药品经营和使用质量管理办法」缺「监督」，target_title 补全
+  为全称，raw 照录，CORRECTIONS C-023 并排记新旧）；G12 材料书名号引法
+  无锚 9 项逐处在指南原文显名引法定位，matters.jsonl 7 件加法式新字段
+  material_anchors 补事项级锚（锚＝指南自身文档）；G6 裸条号 1 处
+  （sj-gz-17 第三条）沿 3-3 先例：法名级补归属销项（spec cited_laws 登记
+  遴选方案→sj-gz-18 印发载体），条文级照录挂账（方案正文未采）。
+  复跑：lint 强错误 0／slips 0／13 缺口全绿，check_guide_lint 负控制
+  N1/N2/N3 沿用全检出＋口径钉死 22 项更新；既有三 spec 回归字节恒等。
+  残留如实：效力记档 1 处＋程序正文挂账 12 件＋容器页 12 件。
+
 - merge: 「要」批两臂统一合入 main——phase-logic-read2-item154（item 154）
   + phase-rules-history（item 155）（item 168，2026-12-15，分支
   merge-yao-arms-to）。合并图：main b808e71（含 146 办事流程结构层）→

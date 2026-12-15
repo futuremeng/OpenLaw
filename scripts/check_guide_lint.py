@@ -41,7 +41,8 @@ KEY_IDENTITY = {
     'g3_dangling': 31,
     'g4_validity_anomaly': 41,
     'g10_family': 5458,
-    'g10_attr_doubt': 7,
+    'g10_attr_doubt': 0,  # item 171 简称补全销项后口径（旧 7）
+    'g12_cited_no_anchor': 0,  # item 171 材料事项级锚销项后口径（旧 9）
     'g11_total': 115,
     'g11_matters': 33,
     'g11_in_corpus': 68,
@@ -112,6 +113,11 @@ def main():
         ('g12_materials_total', R['g12']['materials_total'],
          (rec.get('g12') or {}).get('materials_total')),
         ('g12_cited', R['g12']['cited'], (rec.get('g12') or {}).get('cited')),
+        # item 171 销项后新增对账面：材料书名号引法无锚残留数
+        ('g12_cited_no_anchor',
+         sum(1 for c in R['g12']['cited_items'] if not c.get('anchor_via')),
+         len((ledger.get('gaps') or {}).get(
+             'G12-材料-依据对应', {}).get('cited_no_anchor') or [])),
     ]
     for name, live, in_ledger in pairs:
         if live != in_ledger:

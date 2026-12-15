@@ -30,16 +30,16 @@
    "sha256": "8ccab1a48b6291462c3d324210f968700c48eccf306025c45cead46d872d05c9"
   },
   "xrefs.jsonl": {
-   "bytes": 2272471,
-   "sha256": "1dd99c9b32afce8b7cff5280cc69cca6a0021ef14a36ce2dcc09fef1dcebe5af"
+   "bytes": 2272793,
+   "sha256": "97f1f9ed2ec174ec52b999fbd57c458da4883f472f0055089577b2bd33dbc9db"
   },
   "rules.jsonl": {
    "bytes": 12138051,
    "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b"
   },
   "matters.jsonl": {
-   "bytes": 96715,
-   "sha256": "04ecf5c939493cb9d26b05eb685d62813c77778fd5c2b03ab9fe8466a99dc4c5"
+   "bytes": 101597,
+   "sha256": "0139d7d388972933a7b44f35f28ccd1136deec5b1a42feab88a0c2486e6cec6b"
   }
  },
  "anchor_ok": true,
@@ -127,44 +127,8 @@
   "g10": {
    "family": 5458,
    "dangling": 25,
-   "attr_doubt": 7,
-   "attr_doubt_items": [
-    {
-     "source_art": "sj-sd-01#S001",
-     "target_title": "药品经营和使用质量管理办法",
-     "target_doc": "gz-5ed51048bf2e"
-    },
-    {
-     "source_art": "sj-sd-01#S001",
-     "target_title": "药品经营和使用质量管理办法",
-     "target_doc": "gz-5ed51048bf2e"
-    },
-    {
-     "source_art": "sj-sd-01#S001",
-     "target_title": "药品经营和使用质量管理办法",
-     "target_doc": "gz-5ed51048bf2e"
-    },
-    {
-     "source_art": "sj-sd-01#S001",
-     "target_title": "药品经营和使用质量管理办法",
-     "target_doc": "gz-5ed51048bf2e"
-    },
-    {
-     "source_art": "sj-sd-01#S001",
-     "target_title": "药品经营和使用质量管理办法",
-     "target_doc": "gz-5ed51048bf2e"
-    },
-    {
-     "source_art": "sj-sd-01#S001",
-     "target_title": "药品经营和使用质量管理办法",
-     "target_doc": "gz-5ed51048bf2e"
-    },
-    {
-     "source_art": "sj-sd-01#S001",
-     "target_title": "药品经营和使用质量管理办法",
-     "target_doc": "gz-5ed51048bf2e"
-    }
-   ]
+   "attr_doubt": 0,
+   "attr_doubt_items": []
   },
   "g11": {
    "total": 115,
@@ -193,67 +157,80 @@
     {
      "matter_id": "sj-bj-13#MT01",
      "material": "《北京市政府信息公开申请表》（申请人为公民）",
-     "in_basis_anchors": false
+     "in_basis_anchors": true,
+     "anchor_via": "matter-anchor"
     },
     {
      "matter_id": "sj-bj-13#MT01",
      "material": "《北京市政府信息公开申请表》（申请人为法人或其他组织）",
-     "in_basis_anchors": false
+     "in_basis_anchors": true,
+     "anchor_via": "matter-anchor"
     },
     {
      "matter_id": "sj-cq-12#MT01",
      "material": "《重庆市应急管理局信息公开申请表》",
-     "in_basis_anchors": false
+     "in_basis_anchors": true,
+     "anchor_via": "matter-anchor"
     },
     {
      "matter_id": "sj-fj-11#MT01",
      "material": "《福建省药品监督管理局政府信息公开申请表》",
-     "in_basis_anchors": true
+     "in_basis_anchors": true,
+     "anchor_via": "basis"
     },
     {
      "matter_id": "sj-gd-14#MT01",
      "material": "《广东省药品监督管理局政府信息公开申请表》",
-     "in_basis_anchors": false
+     "in_basis_anchors": true,
+     "anchor_via": "matter-anchor"
     },
     {
      "matter_id": "sj-gd-14#MT01",
      "material": "《广东省药品监督管理局依申请公开流程图》（附件2）",
-     "in_basis_anchors": false
+     "in_basis_anchors": true,
+     "anchor_via": "matter-anchor"
     },
     {
      "matter_id": "sj-gz-17#MT01",
      "material": "《贵州省职业化专业化药品检查员实训基地申报材料清单》（附件1）",
-     "in_basis_anchors": true
+     "in_basis_anchors": true,
+     "anchor_via": "basis"
     },
     {
      "matter_id": "sj-gz-17#MT01",
      "material": "《贵州省职业化专业化药品检查员实训基地申报表》（附件2）",
-     "in_basis_anchors": true
+     "in_basis_anchors": true,
+     "anchor_via": "basis"
     },
     {
      "matter_id": "sj-hl-12#MT01",
      "material": "《政府信息公开申请表》",
-     "in_basis_anchors": true
+     "in_basis_anchors": true,
+     "anchor_via": "basis"
     },
     {
      "matter_id": "sj-hn-12#MT01",
      "material": "《政府信息公开申请表》",
-     "in_basis_anchors": false
+     "in_basis_anchors": true,
+     "anchor_via": "matter-anchor"
     },
     {
      "matter_id": "sj-sd-15#MT01",
      "material": "《山东省药品监督管理局政府信息公开申请表》",
-     "in_basis_anchors": false
+     "in_basis_anchors": true,
+     "anchor_via": "matter-anchor"
     },
     {
      "matter_id": "sj-sn-15#MT01",
      "material": "《政府信息公开申请表》",
-     "in_basis_anchors": false
+     "in_basis_anchors": true,
+     "anchor_via": "matter-anchor"
     },
     {
      "matter_id": "sj-sx-12#MT01",
      "material": "《山西省药品监督管理局政府信息公开申请表》（附件2）",
-     "in_basis_anchors": false
+     "in_basis_anchors": true,
+     "anchor_via": "matter-anchor"
     }
    ],
    "uncited_items": [
@@ -326,7 +303,7 @@
   "z": {
    "L1_dangling": 31,
    "L2_validity_anomaly": 41,
-   "L3_attr_doubt": 7,
+   "L3_attr_doubt": 0,
    "L4_repealed_docno_hits": 0,
    "L4_repealed_hits": [],
    "L4_docno_files": 13,
@@ -396,13 +373,7 @@
   "guide_xrefs": 19
  },
  "detail": {
-  "g6_bare": [
-   {
-    "source_doc": "sj-gz-17",
-    "article_no": "第三条",
-    "context": "单位）应符合《贵州省职业化专业化药品检查员实训基地遴选方案》第三条规定的基本条件：⏎（一）为依照中华人民共和国相关法律法规合法设立并规范运作"
-   }
-  ],
+  "g6_bare": [],
   "g4_validity_anomaly_items": [
    {
     "source_art": "sj-sd-01#S001",
@@ -692,108 +663,85 @@
     "raw": "第五条"
    }
   ],
-  "g10_attr_doubt_items": [
-   {
-    "source_art": "sj-sd-01#S001",
-    "target_title": "药品经营和使用质量管理办法",
-    "target_doc": "gz-5ed51048bf2e"
-   },
-   {
-    "source_art": "sj-sd-01#S001",
-    "target_title": "药品经营和使用质量管理办法",
-    "target_doc": "gz-5ed51048bf2e"
-   },
-   {
-    "source_art": "sj-sd-01#S001",
-    "target_title": "药品经营和使用质量管理办法",
-    "target_doc": "gz-5ed51048bf2e"
-   },
-   {
-    "source_art": "sj-sd-01#S001",
-    "target_title": "药品经营和使用质量管理办法",
-    "target_doc": "gz-5ed51048bf2e"
-   },
-   {
-    "source_art": "sj-sd-01#S001",
-    "target_title": "药品经营和使用质量管理办法",
-    "target_doc": "gz-5ed51048bf2e"
-   },
-   {
-    "source_art": "sj-sd-01#S001",
-    "target_title": "药品经营和使用质量管理办法",
-    "target_doc": "gz-5ed51048bf2e"
-   },
-   {
-    "source_art": "sj-sd-01#S001",
-    "target_title": "药品经营和使用质量管理办法",
-    "target_doc": "gz-5ed51048bf2e"
-   }
-  ],
+  "g10_attr_doubt_items": [],
   "g12_cited_items": [
    {
     "matter_id": "sj-bj-13#MT01",
     "material": "《北京市政府信息公开申请表》（申请人为公民）",
-    "in_basis_anchors": false
+    "in_basis_anchors": true,
+    "anchor_via": "matter-anchor"
    },
    {
     "matter_id": "sj-bj-13#MT01",
     "material": "《北京市政府信息公开申请表》（申请人为法人或其他组织）",
-    "in_basis_anchors": false
+    "in_basis_anchors": true,
+    "anchor_via": "matter-anchor"
    },
    {
     "matter_id": "sj-cq-12#MT01",
     "material": "《重庆市应急管理局信息公开申请表》",
-    "in_basis_anchors": false
+    "in_basis_anchors": true,
+    "anchor_via": "matter-anchor"
    },
    {
     "matter_id": "sj-fj-11#MT01",
     "material": "《福建省药品监督管理局政府信息公开申请表》",
-    "in_basis_anchors": true
+    "in_basis_anchors": true,
+    "anchor_via": "basis"
    },
    {
     "matter_id": "sj-gd-14#MT01",
     "material": "《广东省药品监督管理局政府信息公开申请表》",
-    "in_basis_anchors": false
+    "in_basis_anchors": true,
+    "anchor_via": "matter-anchor"
    },
    {
     "matter_id": "sj-gd-14#MT01",
     "material": "《广东省药品监督管理局依申请公开流程图》（附件2）",
-    "in_basis_anchors": false
+    "in_basis_anchors": true,
+    "anchor_via": "matter-anchor"
    },
    {
     "matter_id": "sj-gz-17#MT01",
     "material": "《贵州省职业化专业化药品检查员实训基地申报材料清单》（附件1）",
-    "in_basis_anchors": true
+    "in_basis_anchors": true,
+    "anchor_via": "basis"
    },
    {
     "matter_id": "sj-gz-17#MT01",
     "material": "《贵州省职业化专业化药品检查员实训基地申报表》（附件2）",
-    "in_basis_anchors": true
+    "in_basis_anchors": true,
+    "anchor_via": "basis"
    },
    {
     "matter_id": "sj-hl-12#MT01",
     "material": "《政府信息公开申请表》",
-    "in_basis_anchors": true
+    "in_basis_anchors": true,
+    "anchor_via": "basis"
    },
    {
     "matter_id": "sj-hn-12#MT01",
     "material": "《政府信息公开申请表》",
-    "in_basis_anchors": false
+    "in_basis_anchors": true,
+    "anchor_via": "matter-anchor"
    },
    {
     "matter_id": "sj-sd-15#MT01",
     "material": "《山东省药品监督管理局政府信息公开申请表》",
-    "in_basis_anchors": false
+    "in_basis_anchors": true,
+    "anchor_via": "matter-anchor"
    },
    {
     "matter_id": "sj-sn-15#MT01",
     "material": "《政府信息公开申请表》",
-    "in_basis_anchors": false
+    "in_basis_anchors": true,
+    "anchor_via": "matter-anchor"
    },
    {
     "matter_id": "sj-sx-12#MT01",
     "material": "《山西省药品监督管理局政府信息公开申请表》（附件2）",
-    "in_basis_anchors": false
+    "in_basis_anchors": true,
+    "anchor_via": "matter-anchor"
    }
   ],
   "g12_uncited_items": [
@@ -904,16 +852,10 @@
    "disposition": "本法内悬空 6 处＋本法未解 9 处如实记档"
   },
   "G6-裸条号": {
-   "status": "slip",
-   "count": 1,
-   "items": [
-    {
-     "source_doc": "sj-gz-17",
-     "article_no": "第三条",
-     "context": "单位）应符合《贵州省职业化专业化药品检查员实训基地遴选方案》第三条规定的基本条件：⏎（一）为依照中华人民共和国相关法律法规合法设立并规范运作"
-    }
-   ],
-   "disposition": "机器不猜归属，逐条列上下文待人工复核"
+   "status": "green",
+   "count": 0,
+   "items": [],
+   "disposition": "无裸条号"
   },
   "G7-目标现行法锚点": {
    "status": "green",
@@ -960,46 +902,10 @@
    "family": 5458,
    "expected": 5458,
    "dangling": 25,
-   "attr_doubt": 7,
-   "attr_doubt_items": [
-    {
-     "source_art": "sj-sd-01#S001",
-     "target_title": "药品经营和使用质量管理办法",
-     "target_doc": "gz-5ed51048bf2e"
-    },
-    {
-     "source_art": "sj-sd-01#S001",
-     "target_title": "药品经营和使用质量管理办法",
-     "target_doc": "gz-5ed51048bf2e"
-    },
-    {
-     "source_art": "sj-sd-01#S001",
-     "target_title": "药品经营和使用质量管理办法",
-     "target_doc": "gz-5ed51048bf2e"
-    },
-    {
-     "source_art": "sj-sd-01#S001",
-     "target_title": "药品经营和使用质量管理办法",
-     "target_doc": "gz-5ed51048bf2e"
-    },
-    {
-     "source_art": "sj-sd-01#S001",
-     "target_title": "药品经营和使用质量管理办法",
-     "target_doc": "gz-5ed51048bf2e"
-    },
-    {
-     "source_art": "sj-sd-01#S001",
-     "target_title": "药品经营和使用质量管理办法",
-     "target_doc": "gz-5ed51048bf2e"
-    },
-    {
-     "source_art": "sj-sd-01#S001",
-     "target_title": "药品经营和使用质量管理办法",
-     "target_doc": "gz-5ed51048bf2e"
-    }
-   ],
+   "attr_doubt": 0,
+   "attr_doubt_items": [],
    "scope_70": "70 件归属族 49 处，存疑 0 处（items 无）",
-   "disposition": "归属族 5458 处：悬空 25 处（与 G3 同源）、归属存疑 7 处（sj-sd-01 简称「药品经营和使用质量管理办法」缺「监督」二字，照录记档不裁决）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
+   "disposition": "归属族 5458 处：悬空 25 处（与 G3 同源）、归属存疑 7 处已销项（item 171 简称补全：sj-sd-01 原文 7 处简称「药品经营和使用质量管理办法」缺「监督」二字，同文他处以全称引同法同条号互证，target_title 补全为全称，raw 照录不动，CORRECTIONS C-023 并排记新旧）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
   },
   "G11-依据法条锚点验实": {
    "status": "green",
@@ -1022,56 +928,15 @@
    "disposition": "语料外引法 47 处照录不机验；效力记档 1 处分级不裁决"
   },
   "G12-材料-依据对应": {
-   "status": "slip",
+   "status": "green",
    "matters": 13,
    "materials_total": 29,
-   "cited_no_anchor": [
-    {
-     "matter_id": "sj-bj-13#MT01",
-     "material": "《北京市政府信息公开申请表》（申请人为公民）",
-     "in_basis_anchors": false
-    },
-    {
-     "matter_id": "sj-bj-13#MT01",
-     "material": "《北京市政府信息公开申请表》（申请人为法人或其他组织）",
-     "in_basis_anchors": false
-    },
-    {
-     "matter_id": "sj-cq-12#MT01",
-     "material": "《重庆市应急管理局信息公开申请表》",
-     "in_basis_anchors": false
-    },
-    {
-     "matter_id": "sj-gd-14#MT01",
-     "material": "《广东省药品监督管理局政府信息公开申请表》",
-     "in_basis_anchors": false
-    },
-    {
-     "matter_id": "sj-gd-14#MT01",
-     "material": "《广东省药品监督管理局依申请公开流程图》（附件2）",
-     "in_basis_anchors": false
-    },
-    {
-     "matter_id": "sj-hn-12#MT01",
-     "material": "《政府信息公开申请表》",
-     "in_basis_anchors": false
-    },
-    {
-     "matter_id": "sj-sd-15#MT01",
-     "material": "《山东省药品监督管理局政府信息公开申请表》",
-     "in_basis_anchors": false
-    },
-    {
-     "matter_id": "sj-sn-15#MT01",
-     "material": "《政府信息公开申请表》",
-     "in_basis_anchors": false
-    },
-    {
-     "matter_id": "sj-sx-12#MT01",
-     "material": "《山西省药品监督管理局政府信息公开申请表》（附件2）",
-     "in_basis_anchors": false
-    }
-   ],
+   "cited_no_anchor": [],
+   "anchor_via_stats": {
+    "basis": 4,
+    "matter-anchor": 9,
+    "none": 0
+   },
    "uncited_items": [
     {
      "matter_id": "sj-fj-12#MT01",
@@ -1138,17 +1003,17 @@
      "material": "山西省药品监督管理局依申请公开流程图（附件1）"
     }
    ],
-   "disposition": "材料名书名号引法 13 项（表书名≠法名引法），无依据锚点记 gap 不硬判；无引法 16 项如实列出"
+   "disposition": "材料名书名号引法 13 项：依据锚命中 4 项＋材料事项级锚在档销项 9 项（item 171 挂账销项批，材料名在指南原文显名引法，锚＝指南自身文档）；无引法 16 项如实列出"
   },
   "Z-僵尸援引分级": {
    "status": "green",
    "scope_70": "L1 悬空 0 ／ L2 效力 0 ／ L3 归属 0 ／ L4 已废止文号命中 0（文号照录 13 件）——70 件主口径",
    "family_L1_dangling": 31,
    "family_L2_validity_anomaly": 41,
-   "family_L3_attr_doubt": 7,
+   "family_L3_attr_doubt": 0,
    "L4_repealed_docno_hits": 0,
    "L4_docno_files_transcribed": 13,
-   "disposition": "发现分级不裁决（cn-law-lean 691 僵尸援引同族）：70 件主口径全零；参照族（sj 码系 277 件省级文件）L1 31／L2 41／L3 7 记档；L4 已废止文号 0 命中＋文号照录 13 件＋程序正文挂账 12 件如实"
+   "disposition": "发现分级不裁决（cn-law-lean 691 僵尸援引同族）：70 件主口径全零；参照族（sj 码系 277 件省级文件）L1 31／L2 41／L3 0 记档；L4 已废止文号 0 命中＋文号照录 13 件＋程序正文挂账 12 件如实"
   }
  },
  "regression": [

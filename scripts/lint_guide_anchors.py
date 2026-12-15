@@ -310,6 +310,10 @@ def recompute(docs, arts, xrefs, matters, spec):
             continue
         g12_matters += 1
         anchors = [r.get('raw') or '' for r in mrow.get('basis_refs') or []]
+        # 材料事项级锚（item 171 挂账销项批加法式新字段）：材料名在指南
+        # 原文显名引法（附件/受理环节自引），锚指向指南自身文档。
+        mat_anchors = {ma.get('material'): ma
+                       for ma in mrow.get('material_anchors') or []}
         for name in mrow['materials']:
             g12_total += 1
             if book_pat.search(name):
@@ -317,9 +321,15 @@ def recompute(docs, arts, xrefs, matters, spec):
                 # 材料引法是否在依据锚点中出现（机械对账，不猜语义）
                 hit = any(norm_title(name).strip('《》')[:8] in
                           norm_title(a) for a in anchors)
+                # 依据锚未中时销项口径：材料事项级锚指向的文档在档
+                ma = mat_anchors.get(name)
+                via = ('basis' if hit else
+                       'matter-anchor' if ma and ma.get('target_doc') in docs
+                       else None)
                 g12_cited_items.append({'matter_id': mrow['matter_id'],
                                         'material': name,
-                                        'in_basis_anchors': hit})
+                                        'in_basis_anchors': via is not None,
+                                        'anchor_via': via})
             else:
                 g12_uncited_items.append({'matter_id': mrow['matter_id'],
                                           'material': name})
@@ -505,6 +515,10 @@ def main():
     g12 = R['g12']
     lg = spec.get('ledger') or {}
     br = spec.get('bridge') or {}
+    # 材料引法无锚残留（G12 销项判定口径：依据锚命中＋材料事项级锚
+    # 在档 均计销项，残留才记 slip）
+    g12_no_anchor = [c for c in g12['cited_items']
+                     if not c['in_basis_anchors']]
 
     gaps = {
         'G1-条号连续': {
@@ -602,14 +616,27 @@ def main():
                                        len(g11['validity_flags'])),
         },
         'G12-材料-依据对应': {
-            'status': 'green' if g12['cited'] == 0 else 'slip',
+            'status': 'green' if not g12_no_anchor else 'slip',
             'matters': g12['matters'], 'materials_total': g12['materials_total'],
-            'cited_no_anchor': [c for c in g12['cited_items']
-                                if not c['in_basis_anchors']],
+            'cited_no_anchor': g12_no_anchor,
+            'anchor_via_stats': {
+                'basis': sum(1 for c in g12['cited_items']
+                             if c.get('anchor_via') == 'basis'),
+                'matter-anchor': sum(1 for c in g12['cited_items']
+                                     if c.get('anchor_via') == 'matter-anchor'),
+                'none': sum(1 for c in g12['cited_items']
+                            if not c.get('anchor_via'))},
             'uncited_items': g12['uncited_items'],
-            'disposition': '材料名书名号引法 %d 项（表书名≠法名引法），'
-                           '无依据锚点记 gap 不硬判；无引法 %d 项如实列出'
-                           % (g12['cited'], g12['uncited']),
+            'disposition': '材料名书名号引法 %d 项：依据锚命中 %d 项＋'
+                           '材料事项级锚在档销项 %d 项（item 171 挂账销项批，'
+                           '材料名在指南原文显名引法，锚＝指南自身文档）；'
+                           '无引法 %d 项如实列出'
+                           % (g12['cited'],
+                              sum(1 for c in g12['cited_items']
+                                  if c.get('anchor_via') == 'basis'),
+                              sum(1 for c in g12['cited_items']
+                                  if c.get('anchor_via') == 'matter-anchor'),
+                              g12['uncited']),
         },
         'Z-僵尸援引分级': {
             'status': 'green',

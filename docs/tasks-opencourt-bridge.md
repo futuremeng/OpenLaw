@@ -1541,3 +1541,30 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
 - 门禁登记 AGENTS.md 验证门禁段＋语料 README 复跑段。双推不开 PR，
   main 不动。挂账：归属存疑 7 处、材料无锚点 9 项、裸条号 1 处、
   容器页 12 件程序正文采集（采到后复跑本 lint 销 L4 输入面）。
+
+## 阶段进展 · 指南 lint 挂账销项批（2026-12-22，item 171，分支 phase-guide-backlog）
+
+- 对象：item 147 指南引法验实 lint 的三档人工挂账一次销项（7+9+1）。
+  基线 main 9ef7cb0（含 a8f8ae4 与 item 168 合并态），双推不开 PR。
+- 归属存疑 7 处＝**简称补全**销项：sj-sd-01 原文 7 处简称缺「监督」，
+  同文他处以全称引同法同条号互证（67-73 条等），target_title 补全为
+  《药品经营和使用质量监督管理办法》全称、7 条条号核实全在档，raw 照录
+  不动＋attrib 记 item171-简称归属销项；别名映射不选（简称与全称非子串，
+  互含判定机械不通过）。CORRECTIONS C-023 并排记新旧。
+- 材料书名号引法无锚 9 项＝**材料事项级锚**销项：sj-bj-13×2/sj-cq-12/
+  sj-gd-14×2/sj-hn-12/sj-sd-15/sj-sn-15/sj-sx-12 共 7 件 9 项，逐处在
+  指南原文显名引法定位（命中 1-7 处/项，evidence 逐处摘录入档），
+  matters.jsonl 加法式新字段 material_anchors（锚＝指南自身文档）；
+  附 1 处照录差异（sj-sx-12 附件号正文 vs 附件清单）。
+- 裸条号 1 处（sj-gz-17 第三条）＝沿 3-3 先例双层处置：法名级**补归属**
+  销项（spec cited_laws 登记遴选方案→sj-gz-18 印发载体在档，G6 复跑 0），
+  条文级**照录挂账**（sj-gz-18 全文 6,251 字无第三条条文，方案正文未采，
+  xrefs 行 external 照录不动）。
+- 复跑与门禁：lint_guide_anchors 强错误 0／slips 0／13 缺口全绿（G6/G12
+  由 slip 转绿）；check_guide_lint 口径钉死 22 项更新（g10_attr_doubt 7→0、
+  新增 g12_cited_no_anchor=0 对账），负控制 N1/N2/N3 沿用全检出；既有三
+  spec 回归产出台账字节恒等；五文件中 documents/articles/rules 三文件
+  字节锚不动，xrefs/matters 重钉入 spec 版本锚。
+- 残留如实（不属本批 7+9+1）：依据效力记档 1 处（sj-nx-11，G8/G9 分级
+  不裁决）＋程序正文采集挂账 12 件（沿 item 146，采到后复跑销 L4 输入面）
+  ＋容器页例外 12 件。
