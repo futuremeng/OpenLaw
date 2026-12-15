@@ -333,3 +333,14 @@ report-11 本体已在位），故本文件按 HEAD 侧保留（item 110/111 叙
 - 剩余挂账（更新后如实）：前两波裁决文件 id 重钉对账；二读 unsure
   2 例保留；contradiction/impossibleRule 语义盲区待 rules 层建表；
   invertedRule 待形式化开检；predictive power 剩余待圈范围不动。
+
+## 续记 · defs 重钉对账（item 175，2026-12-16，分支 phase-logic-defs-repin）
+
+- 挂账「前两波裁决文件 id 重钉对账」销项：失配 43 行（41 件真重钉
+  023–063 + 005/006 字面重导）逐行按重钉后内容重裁 right 34 / wrong 9；
+  005 严重伤害裁决变更 unsure→wrong（9 字短形严格前缀命中截断候补）。
+- 三波错率 31.7% / 0.0% / 70.6%；全库 103 件 38 wrong / 0 unsure；
+  conflictingDefinition 通道 80 件 57 right / 23 wrong / 0 unsure。
+  旧 43 行归档 logic-second-read-repin-archive.jsonl（并集纪律），
+  对账报告 logic-repin-reconcile-report.md，发现与语料零改动
+  （复跑 findings/stats sha256 恒等）。

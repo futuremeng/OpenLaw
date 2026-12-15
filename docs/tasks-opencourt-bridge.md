@@ -1541,3 +1541,25 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
 - 门禁登记 AGENTS.md 验证门禁段＋语料 README 复跑段。双推不开 PR，
   main 不动。挂账：归属存疑 7 处、材料无锚点 9 项、裸条号 1 处、
   容器页 12 件程序正文采集（采到后复跑本 lint 销 L4 输入面）。
+
+## 阶段进展 · logic 二读裁决 defs 重钉对账（2026-12-16，item 175，分支 phase-logic-defs-repin）
+
+- 挂账「前两波裁决文件 id 重钉对账」（151/154 登记）销项：逐行对账
+  失配 43 行＝41 件真重钉（LOG-CONF-023…063 整体换簇）+ 005/006 字面
+  重导（截断候补标注）；按重钉后内容对照条文原文逐簇重裁
+  right 34 / wrong 9（误报 9＝括号转录差 3 + 断行截尾 4 + 截尾碎片
+  与定语伪影 2）；005 严重伤害裁决变更 unsure→wrong（9 字短形严格
+  前缀命中 ≥8 字截断候补），006 维持 wrong。
+- 并集纪律：旧 43 行归档 checks/logic-second-read-repin-archive.jsonl
+  （right 29 / wrong 12 / unsure 2）；三裁决文件就地覆盖失配行，
+  行数恒等 82/4/17 不变；复跑脚本 scripts/repin_logic_verdicts.py；
+  对账报告 checks/logic-repin-reconcile-report.md；CORRECTIONS C-023。
+- 错率（三波并排不合并）：82 件 32.9%→31.7%、4 件 50.0%→0.0%、
+  17 件 70.6% 不变；全库 103 件 65 right / 38 wrong / 0 unsure；
+  conflictingDefinition 通道 80 件 57/23/0（旧 52/26/2 并排入档）。
+- 门禁：check_logic_family 全新跑复现 103 件（findings/stats sha256
+  字节恒等，自稳）＋check_drug_corpus 第十段三裁决文件校验全绿。
+  语料 / rules.jsonl / registry 零改动。
+- 剩余挂账：contradiction/impossibleRule 语义盲区待 rules 层建表；
+  invertedRule 待形式化开检；predictive power 剩余待圈范围不动；
+  新盲区如实：短于 8 字门槛的断行截尾不获机检标注，靠二读兜底。

@@ -566,6 +566,24 @@
   19,527 条 1:1（A 6,540 + B 12,802 + 修法历史 185）+ 修法史第二批
   1,204 条待类型化；formalisation history 源 23 URL 钉 27 件版本
   文档（两批 3+24），gaps 并集保留。
+### C-023 logic 二读裁决 defs 重钉对账（2026-12-16，item 175，分支 phase-logic-defs-repin）
+
+- 挂账销项：151 defs 重置重钉 41 个 id（LOG-CONF-023…063）致前两波
+  裁决失配 43 行（41 真重钉 + 005/006 字面重导），按重钉后内容对照
+  条文原文逐簇重裁 right 34 / wrong 9（误报＝括号转录差 3 + 断行截尾
+  4 + 截尾碎片与定语伪影 2）；005 unsure→wrong、006 维持 wrong。
+- 并集纪律：旧 43 行归档 checks/logic-second-read-repin-archive.jsonl，
+  三裁决文件就地覆盖失配行（行数恒等 82/4/17，第十段并集恒等不破）；
+  复跑脚本 scripts/repin_logic_verdicts.py，对账报告
+  checks/logic-repin-reconcile-report.md。
+- 错率（三波并排不合并）：82 件 32.9%→31.7%、4 件 50.0%→0.0%、
+  17 件 70.6% 不变；全库 103 件 38 wrong / 0 unsure，conflictingDefinition
+  通道 80 件 57/23/0（旧 52/26/2 并排入档）。
+- 语料与发现零改动：check_logic_family 全新跑复现 103 件，findings /
+  stats 字节恒等；只碰 logic 裁决与 023–063 对账面（rules.jsonl /
+  registry / 语料不碰）。新盲区如实：短于 8 字门槛的断行截尾不获
+  机检标注（如 6 字「市场监督管理」），靠二读兜底。
+
 ## 阶段六（2026-12-15，item 146，办事流程结构层，分支 phase-procedural-structure）
 
 ### C-016 办事流程 70 件门户残留清洗（49 件 50 条 + 4 件例外如实保留）
