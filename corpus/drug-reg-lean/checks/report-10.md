@@ -303,3 +303,33 @@ report-11 本体已在位），故本文件按 HEAD 侧保留（item 110/111 叙
   `checks/logic-findings-01.jsonl` 与 `logic-check-stats.json` 自动续记。
 - 新出 17 件发现二读未做——沿本报告独立二读口径挂账（与 143 波
   4 件、82 件首跑波并排续记不合并）。
+
+## 17 件新发现独立二读续记（item 154，2026-12-16，分支 phase-logic-read2-item154）
+
+- 挂账「新出 17 件发现二读未做」**销项**：LOG-CONF-064…080 走异上下文
+  独立二读（复核者 pi/Claude dispatch worker，异会话，不参与 151 起草；
+  输入仅 `checks/logic-second-read-sample-3.jsonl` + criteria 判据），
+  产物 `checks/logic-second-read3.jsonl` + result `续记_item154` 节。
+- 裁决分布（17 件，全 conflictingDefinition slip）：**5 right / 12 wrong /
+  0 unsure**，错率 70.6%。真错 5 件销项：药品簇 064–066（短形出
+  sj-gz-12#A002 完整定义带自释条款、与 ypfl 三件长形互不为前缀，真异文）
+  + 裁量基准 079/080（与 143 波 062/063 裁决一致）；误报 12 件判据逐行
+  入档：批发企业 067–072（10 字短形）与零售企业 073–078（16 字短形）
+  均为 tz-ypdwq-467 定义内断行采集截尾，截断候补命中 ≥8 字门槛。
+  发现并排保留不销，slip 分级在案。
+- 错率三波并排续记不合并：82 件 32.9%（27/82）、4 件 50.0%（2/4）、
+  17 件 70.6%（12/17）。conflictingDefinition 通道三波合计 80 件发现
+  全数二读：52 right / 26 wrong / 2 unsure。全库 103 件发现二读覆盖
+  103/103，参考合计 41/103 = 39.8%（分母不同不并算）。
+- **id 复用注记（如实）**：151 defs 重置将 41 个 id（023–063）重钉新
+  内容，前两波（82 件 / 4 件）裁决文件的 id→内容对应就此部分失配
+  （kind 仍恒等，门禁 id/kind 校验不报警）。内容层面本波 079/080 即
+  143 波原 062/063、073–078 含原 060/061（4 处扩至 6 处），本波按现态
+  内容独立二读、4 件同源件与 143 波裁决一致。前两波裁决文件的逐行
+  重钉对账列为剩余挂账。
+- 门禁：第十段并入二读裁决文件合法性校验（三份 verdict 文件 id ⊆
+  findings + kind 恒等 + verdict 枚举 + 判据必填 + 并集恒等 82+4+17=103
+  + 内置负控制），全绿。
+- 剩余挂账（更新后如实）：前两波裁决文件 id 重钉对账；二读 unsure
+  2 例保留；contradiction/impossibleRule 语义盲区待 rules 层建表；
+  invertedRule 待形式化开检；predictive power 剩余待圈范围不动。

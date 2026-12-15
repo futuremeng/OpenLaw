@@ -44,5 +44,25 @@
   },
   "disposal": "LOG-CONF-062/063 判 right（真异文，发现成立销项在案——findings 本即在位，裁量基准在 sj-hl-01/sj-xj-01 两处完整定义互不为前缀、指同一概念）；LOG-CONF-060/061 判 wrong（误报记判据：短形为长形严格前缀 16 字 ≥8 字门槛，命中截断候补规则，采集断行截尾非真异文）。4 件发现并排保留不销，产物 checks/logic-second-read2.jsonl",
   "续记口径": "与 82 件首跑全量二读（错率 32.9%）并排续记，分母不同不合并计算；conflictingDefinition 通道两波合计 63 件二读：47 right / 14 wrong / 2 unsure（新增 4 件 2 right / 2 wrong 并入），剩余议题待 rules 层语义形式化后全量复核"
+ },
+ "续记_item154": {
+  "as_of": "2026-12-16",
+  "scope": "挂账批合并态复跑新出 17 件发现（LOG-CONF-064…080，全部 conflictingDefinition slip；四定义簇：药品 3 件 / 药品批发企业 6 件 / 药品零售企业 6 件 / 裁量基准 2 件）异上下文独立二读（复核者不参与 151 起草）",
+  "reviewer": "pi/Claude dispatch worker（item 154，异上下文异会话，非 151 起草系谱）",
+  "input": "checks/logic-second-read-sample-3.jsonl（17 行，条文原文内嵌）+ checks/logic-kinds-criteria.md conflictingDefinition 判据（截断候补：短形 ≥8 字严格前缀）——未读起草侧推理",
+  "reviewed": 17,
+  "right": 5,
+  "wrong": 12,
+  "unsure": 0,
+  "error_rate": "70.6%",
+  "by_kind": {
+   "conflictingDefinition": {
+    "right": 5,
+    "wrong": 12
+   }
+  },
+  "disposal": "064/065/066 判 right（药品真异文：短形出 sj-gz-12#A002 完整定义并带自释条款，与 ypfl 三件长形互不为前缀）；067–072 判 wrong（批发企业截断候补：tz-ypdwq-467 定义内断行「销售给药／品生产企业」，10 字短形严格前缀命中门槛）；073–078 判 wrong（零售企业 16 字前缀截断，与 143 波 060/061 判据一致）；079/080 判 right（裁量基准真异文，与 143 波 062/063 裁决一致）。真错 5 件销项（slip 分级在案，findings 并排保留不销）；误报 12 件判据逐行入 verdict 文件 checks/logic-second-read3.jsonl",
+  "id复用注记": "151 defs 重置将 41 个 id（023–063）重钉新内容，前两波裁决文件的 id→内容对应就此部分失配；内容层面本波 079/080 = 143 波原 062/063（裁量基准），073–078 ⊇ 原 060/061（零售 4 处扩至 6 处）。本波 17 件全部按现态内容独立二读，4 件同源件裁决与 143 波一致",
+  "续记口径": "三波并排续记不合并（82 件 32.9%、4 件 50.0%、17 件 70.6%）；conflictingDefinition 通道三波合计 80 件发现全数二读：52 right / 26 wrong / 2 unsure；全库 103 件发现二读覆盖 103/103，report-10「17 件二读未做」挂账销项。参考合计 41/103=39.8%（分母不同不并算）"
  }
 }

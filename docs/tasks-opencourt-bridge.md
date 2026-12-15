@@ -1434,3 +1434,23 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
 - 剩余挂账（并集不丢）：修法史第二批 1,204 条待类型化（FIFO 认领）、
   新出 17 件 logic 发现二读未做、144 原缺口（互联网办法 2021 修正决定
   等）与 143 原挂账（contradiction/impossibleRule 语义盲区等）不动。
+
+## 阶段进展 · 17 件 logic 新发现二读（2026-12-16，item 154，分支 phase-logic-read2-item154）
+
+- 挂账「新出 17 件发现二读未做」销项：LOG-CONF-064…080 异上下文独立
+  二读（复核者不参与 151 起草；输入仅 logic-second-read-sample-3.jsonl
+  + criteria 判据），产物 checks/logic-second-read3.jsonl +
+  logic-second-read-result.json 续记_item154 节。
+- 裁决分布：5 right / 12 wrong / 0 unsure（错率 70.6%）。真错销项 5 件
+  （药品簇 064–066 真异文 + 裁量基准 079/080 与 143 波裁决一致），slip
+  分级在案、发现并排保留；误报 12 件判据逐行入档（批发/零售企业截断候补，
+  tz-ypdwq-467 定义内断行截尾）。
+- 口径：三波并排续记不合并（82 件 32.9%、4 件 50.0%、17 件 70.6%）；
+  全库 103 件发现二读覆盖 103/103。id 复用注记入档：151 defs 重置使
+  41 个 id 重钉新内容，前两波裁决文件 id→内容对应部分失配，逐行重钉
+  对账列为剩余挂账。
+- 门禁：check_drug_corpus 第十段并入二读裁决文件校验（id/kind 恒等 +
+  verdict 枚举 + 判据必填 + 82+4+17 行数并集恒等 + 负控制），全段绿。
+- 剩余挂账：前两波裁决文件 id 重钉对账、二读 unsure 2 例、
+  contradiction/impossibleRule 语义盲区、invertedRule 待形式化、
+  predictive power 剩余待圈范围不动。
