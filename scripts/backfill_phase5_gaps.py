@@ -142,7 +142,9 @@ def main():
                               "脚本 scripts/backfill_phase5_gaps.py"),
         "backfilled_at": BACKFILLED_AT,
     }
-    json.dump(man, open(manp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    with open(manp, "w", encoding="utf-8") as mf:
+        json.dump(man, mf, ensure_ascii=False, indent=1)
+        mf.write("\n")  # 尾换行与仓内 manifest 规范一致（合并态幂等）
     print("   manifest.json files.documents.jsonl 恒等随动 + phase5 段登记")
 
     # ---------- B. 台账留证回补 provenance/corpus/ ----------
