@@ -4,6 +4,31 @@
 
 ## Unreleased
 
+- feat(corpus): 修法史第二批 1,204 条类型化收口（item 155，2026-12-16，
+  分支 phase-rules-history）——HIST2 另册 24 件（历史版本 17 + 修改决定 7）
+  按阶段四同口径 1:1 类型化：机器起草＝母法族模式优先（复用 A 层段级
+  信号与首段主导裁决，义务含推荐性技术课予判法照抄 B 层波）+ LLM 判读补
+  （无信号 235 + 修改决定覆写 5 = 240 条逐条登记理由，新增
+  `scripts/typing_llm_decisions_hist2.py` 与
+  `checks/typing-llm-drafts-h2.jsonl`；修改决定 7 件沿 ypsd-2024#A001 先例
+  覆写为非规则·SX）。类型分布 义务 803 / 许可 50 / 定义 28 / 罚则 154 /
+  非规则 169；起草来源 规则模式 964 / LLM 240。独立二读＝异上下文复核人
+  （opencode/Qwen4-35B-A3B，与 A/B 层同一复核人），三文体族（H2-LAW 法律 /
+  H2-REG 行政法规 / H2-RULE 部门规章）分层抽样 120 行 24 件全覆盖
+  （seed 20261216），行级字段错率 总体 5.8%（低于 B 层波 10.7%），分族
+  LAW 11.4% / REG 2.8% / RULE 4.1%；两道止损线（成本：二读>手标一半；
+  错率：超 B 层波 1.5 倍即 16.05%）三族均未触发；机器稿修一轮定稿
+  （修改决定取证锚回正文 + 1 处理由键 JS→SX，8 受影响行复二读全 agree），
+  续记 `checks/report-12.md`。rules.jsonl 续写不重写至 20,731 条＝全语料
+  1:1（**分账 19,527 现行 + 1,204 历史**）；登记册 HIST2 24 块 append-only
+  收口为 done（done 45→69，格式不重构，与 148 并集合并），恒等式重钉
+  20,731；门禁 `check_rules_typing` 扩到 HIST2 口径（§10 恒等钉 19,527/20,731、
+  §11 改 1:1+分账+二读+report-12 并排）、`check_rules_registry` 同步 H2 二读
+  口径；manifest 新增 phase4_typing_hist2 段并 resync 三段 rules.jsonl 恒等式；
+  语料 README 构成行更新至 2,055 件 / 20,731 条 / 7,848 xrefs。剩余挂账：
+  修法历史 3 块二读未做（unclaimed 不变）、二读 7 行类型分歧机器稿保留
+  并排在案待全量复核。双推 phase-rules-history 不开 PR，main 不动。
+
 - merge: 挂账批两臂统一合入 main——phase5-closure（item 143）+
   phase-law-history-2（item 144）（item 151，2026-12-16，分支
   merge-item-151-two）。合并图：main e50bb58（含 148/149）→ 并

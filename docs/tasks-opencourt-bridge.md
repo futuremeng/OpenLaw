@@ -1434,3 +1434,27 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
 - 剩余挂账（并集不丢）：修法史第二批 1,204 条待类型化（FIFO 认领）、
   新出 17 件 logic 发现二读未做、144 原缺口（互联网办法 2021 修正决定
   等）与 143 原挂账（contradiction/impossibleRule 语义盲区等）不动。
+
+## 阶段进展 · 修法史第二批类型化收口（2026-12-16，item 155，分支 phase-rules-history）
+
+- 机器起草：HIST2 24 件 1,204 条按四类型+非规则 1:1 类型化，沿阶段四
+  同口径——母法族模式优先（复用 A 层 typing_phase4_rules 段级信号与首段
+  主导；义务含推荐性技术课予判法照抄 B 层波）+ LLM 判读补 240 条
+  （无信号 235 + 修改决定覆写 5，判读表 typing-llm-drafts-h2.jsonl）；
+  修改决定 7 件沿 ypsd-2024#A001 先例覆写非规则·SX。类型 义务 803 /
+  许可 50 / 定义 28 / 罚则 154 / 非规则 169；起草 模式 964 / LLM 240。
+- 独立二读：异上下文复核人（opencode/Qwen4-35B-A3B，与 A/B 同一复核人），
+  三文体族分层抽样 120 行 24 件全覆盖（seed 20261216）；行级字段错率
+  总体 5.8%（低于 B 层波 10.7%），分族 H2-LAW 11.4% / H2-REG 2.8% /
+  H2-RULE 4.1%；两道止损线（成本一半 / 错率 16.05% 即 B 波 1.5 倍）均未
+  触发；机器稿修一轮（修改决定取证锚回正文 + 理由键 JS→SX）后 8 行
+  复二读全 agree，续记 report-12；7 行类型分歧机器稿保留并排在案。
+- 登记册：HIST2 24 块 append-only 收口 done（72 块格式不重构，done
+  45→69 / unclaimed 3 修法历史），恒等式重钉 20,731 分账；与 148 登记册
+  结构层改动并集合并。
+- 门禁：check_rules_typing 扩 HIST2 口径（§10 恒等钉 19,527/20,731、
+  §11 改 1:1+分账+二读+report-12 并排）、check_rules_registry 同步 H2
+  二读口径；check_monitoring / check_drug_lean / check_logic_family 零回归。
+  双推 phase-rules-history 不开 PR，main 不动。
+- 剩余挂账：修法历史 3 块二读未做（FIFO 认领）、二读 7 行分歧待全量复核、
+  144/143 原挂账不动。

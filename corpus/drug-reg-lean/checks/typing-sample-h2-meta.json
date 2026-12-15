@@ -1,0 +1,62 @@
+{
+ "n": 120,
+ "seed": 20261216,
+ "universe": 1204,
+ "by_family": {
+  "H2-LAW": {
+   "typed": 274,
+   "sample": 35
+  },
+  "H2-REG": {
+   "typed": 168,
+   "sample": 36
+  },
+  "H2-RULE": {
+   "typed": 762,
+   "sample": 49
+  }
+ },
+ "by_type": {
+  "罚则": 19,
+  "义务": 44,
+  "许可": 10,
+  "非规则": 39,
+  "定义": 8
+ },
+ "draft_source": {
+  "rule-pattern": 73,
+  "llm-draft": 47
+ },
+ "docs_covered": 24,
+ "strata": 90,
+ "stop_loss_per_family": {
+  "H2-LAW": {
+   "second_read_rows": 35,
+   "half_manual": 137,
+   "triggered_cost": false
+  },
+  "H2-REG": {
+   "second_read_rows": 36,
+   "half_manual": 84,
+   "triggered_cost": false
+  },
+  "H2-RULE": {
+   "second_read_rows": 49,
+   "half_manual": 381,
+   "triggered_cost": false
+  }
+ },
+ "stop_loss_error_rate": {
+  "basis": "B 层波总体 10.7%（16/150）",
+  "threshold_pct": 16.049999999999997,
+  "rule": "族行级字段错率 > 16.05% 即停该族查因（任务卡预设）"
+ },
+ "floors": {
+  "义务": 25,
+  "许可": 10,
+  "定义": 8,
+  "罚则": 15,
+  "非规则": 30
+ },
+ "llm_min": 30
+}

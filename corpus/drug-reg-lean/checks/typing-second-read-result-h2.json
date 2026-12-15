@@ -1,0 +1,27 @@
+{
+ "sample_rows": 120,
+ "bad_rows": 7,
+ "per_family": {
+  "H2-LAW": {
+   "sample_rows": 35,
+   "bad_rows": 4,
+   "field_error_rate": "11.4%",
+   "stop_loss_cost": "未触发",
+   "stop_loss_error_rate": "未触发"
+  },
+  "H2-REG": {
+   "sample_rows": 36,
+   "bad_rows": 1,
+   "field_error_rate": "2.8%",
+   "stop_loss_cost": "未触发",
+   "stop_loss_error_rate": "未触发"
+  },
+  "H2-RULE": {
+   "sample_rows": 49,
+   "bad_rows": 2,
+   "field_error_rate": "4.1%",
+   "stop_loss_cost": "未触发",
+   "stop_loss_error_rate": "未触发"
+  }
+ }
+}

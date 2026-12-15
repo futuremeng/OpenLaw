@@ -564,30 +564,241 @@ def main():
             for d in sorted(HIST_IDS):
                 if cov.get('per_doc', {}).get(d) != dict(recomputed[d]):
                     err('覆盖度表 H 复算不符：%s' % d)
-        # 全语料 1:1 声明
+        # 全语料 1:1 声明（item 116 尾批收口时为 19,527；修法史第二批
+        # item 155 续写后分账口径由 §11 的 split_identity 接管，本段恒等
+        # 按登记值钉死 19,527 rules / 20,731 articles）
         fci = ph.get('full_corpus_identity') or {}
         n_rules_total = sum(1 for _ in open(rules_path, encoding='utf-8'))
-        if fci.get('rules') != n_rules_total or fci.get('articles') != len(arts):
-            err('全语料 1:1 声明不符：%s vs rules %d / articles %d'
-                % (fci, n_rules_total, len(arts)))
+        if fci.get('rules') != 19527 or fci.get('articles') != 20731:
+            err('修法历史收口恒等声明不符：%s（应 19,527 / 20,731）'
+                % (fci,))
+        if n_rules_total != 20731:
+            err('rules.jsonl 记录数 %d != 20,731' % n_rules_total)
         hist_rid = {r['rule_id'] for r in rules}
         if len(hist_rid) != len(rules):
             err('rule_id 全局唯一性不符：%d 行 / 去重 %d' % (
                 len(rules), len(hist_rid)))
 
-    # 11. 修法史第二批 24 件（item 144，挂账批并册）：历史版本与部门规章
-    #     修改决定沿阶段五版本文档另册——1,204 条待类型化，0 规则行如实
-    #     登记（不假装 1:1），待 FIFO 认领后沿 §10 口径收口。
+    # 11. 修法史第二批 24 件 1:1 收口（item 155）：历史版本与修改决定
+    #     沿 §10 口径——1,204 条 1:1、rule_id 全局唯一、分账恒等
+    #     19,527 现行 + 1,204 历史 = 20,731 全语料；判读表 H2 恒等、
+    #     覆盖度表复算、三文体族分层抽样 120 行异上下文二读、report-12
+    #     并排与分族错率、两道止损线（成本/错率）结论在案。
     hist2_docs = {k for k in docs if k in LAW_HISTORY2_IDS}
     if hist2_docs != set(LAW_HISTORY2_IDS):
         err('修法史第二批 24 件不全：%s' % (set(LAW_HISTORY2_IDS) - hist2_docs,))
     else:
+        p4h2 = mf.get('phase4_typing_hist2')
+        if not p4h2:
+            err('manifest 缺 phase4_typing_hist2 段')
+        else:
+            if '起草+二读' not in p4h2.get('scope_statement', ''):
+                err('phase4_typing_hist2 缺范围声明')
+            for name, imeta in p4h2.get('files', {}).items():
+                p = os.path.join(C, name)
+                if not os.path.exists(p):
+                    err('%s 缺失' % name); continue
+                raw = open(p, 'rb').read()
+                n = sum(1 for _ in open(p, encoding='utf-8'))
+                if sha256_bytes(raw) != imeta['sha256']:
+                    err('phase4_typing_hist2 %s sha256 不符' % name)
+                if len(raw) != imeta['bytes']:
+                    err('phase4_typing_hist2 %s 字节数不符' % name)
+                if n != imeta['records']:
+                    err('phase4_typing_hist2 %s 记录数不符' % name)
+            # 分账恒等（任务卡：19,527 现行 1:1 + 1,204 历史 1:1 分账）
+            si = p4h2.get('split_identity') or {}
+            n_rules_total = sum(1 for _ in open(rules_path, encoding='utf-8'))
+            if (si.get('current_rules') != 19527
+                    or si.get('history2_rules') != 1204
+                    or si.get('rules') != n_rules_total
+                    or si.get('articles') != len(arts)
+                    or si.get('rules') != si.get('current_rules')
+                    + si.get('history2_rules')):
+                err('分账恒等不符：%s vs rules %d / articles %d'
+                    % (si, n_rules_total, len(arts)))
         h2_arts = {k for k, a in arts.items() if a['doc_id'] in hist2_docs}
         h2_rules = [r for r in rules if r['doc_id'] in hist2_docs]
         if len(h2_arts) != 1204:
             err('修法史第二批条文数不符：%d != 1204' % len(h2_arts))
-        if h2_rules:
-            err('修法史第二批不应有规则行（待类型化）：%d' % len(h2_rules))
+        if len(h2_rules) != 1204:
+            err('修法史第二批 1:1 不符：%d 行 vs %d 条' % (len(h2_rules), len(h2_arts)))
+        seen_h2 = set()
+        llm_h2 = {}
+        lp = os.path.join(C, 'checks', 'typing-llm-drafts-h2.jsonl')
+        if os.path.exists(lp):
+            for l in open(lp, encoding='utf-8'):
+                r = json.loads(l)
+                if r['art_id'] in llm_h2:
+                    err('判读表 H2 重复：%s' % r['art_id'])
+                if r['art_id'] not in arts or arts[r['art_id']]['doc_id'] not in hist2_docs:
+                    err('判读表 H2 越界：%s' % r['art_id'])
+                if r['decision'] not in set(TYPES):
+                    err('判读表 H2 非法类型：%s' % r['art_id'])
+                if not r.get('reason'):
+                    err('判读表 H2 缺理由：%s' % r['art_id'])
+                llm_h2[r['art_id']] = r
+        else:
+            err('checks/typing-llm-drafts-h2.jsonl 缺失')
+        DEC_IDS = ('ypfl-dec-2013', 'ypfl-dec-2015', 'ypstl-dec-2016',
+                   'ypstl-dec-2019', 'gzjd-2017', 'ypjgjd-2012', 'ypgspjd-2016')
+        need_h2 = {k for k in h2_arts
+                   if tp.adjudicate(arts[k])[0] == '非规则'
+                   or arts[k]['doc_id'] in DEC_IDS}
+        miss_h2 = need_h2 - set(llm_h2)
+        if miss_h2:
+            err('判读表 H2 缺 %d 条（如 %s）' % (len(miss_h2), sorted(miss_h2)[:3]))
+        for r in h2_rules:
+            if r['rule_id'] in seen_rid:
+                err('修法史第二批 %s rule_id 与既有行重复' % r['rule_id'])
+            seen_h2.add(r['rule_id'])
+            if r['art_id'] not in arts:
+                err('修法史第二批 悬空 art_id：%s' % r['art_id']); continue
+            if r['art_id'] in seen_aid:
+                err('修法史第二批 art_id 重复：%s' % r['art_id'])
+            if r['type'] not in TYPES:
+                err('修法史第二批 非法类型：%s' % r['art_id'])
+            a = arts[r['art_id']]
+            if a['doc_id'] != r['doc_id']:
+                err('修法史第二批 %s doc_id 与条文不符' % r['art_id'])
+            if r['excerpt'] not in a['text']:
+                err('修法史第二批 %s 片段非逐字' % r['art_id'])
+            if r['draft_source'] not in ('rule-pattern', 'llm-draft'):
+                err('修法史第二批 %s 起草来源非法' % r['art_id'])
+            if r['draft_source'] == 'rule-pattern':
+                typ, sig, _ = tp.adjudicate(a)
+                if typ == '非规则':
+                    err('修法史第二批 %s 模式无信号却记 rule-pattern' % r['art_id'])
+                elif r['type'] != typ:
+                    err('修法史第二批 %s 模式复算 %s != 规则 %s'
+                        % (r['art_id'], typ, r['type']))
+                if r['art_id'] in llm_h2:
+                    err('修法史第二批 %s 有判读却走 rule-pattern' % r['art_id'])
+            elif r['draft_source'] == 'llm-draft':
+                row = llm_h2.get(r['art_id'])
+                if not row or row['decision'] != r['type']:
+                    err('修法史第二批 %s 与 LLM 判读表 H2 不一致' % r['art_id'])
+                if r['type'] == '非规则' and not r.get('nonrule_reason'):
+                    err('修法史第二批 %s 非规则缺理由' % r['art_id'])
+        # 覆盖度表 H2 复算
+        cp = os.path.join(C, 'checks', 'typing-coverage-h2.json')
+        if os.path.exists(cp):
+            cov = json.load(open(cp, encoding='utf-8'))
+            recomputed = collections.defaultdict(collections.Counter)
+            for r in h2_rules:
+                recomputed[r['doc_id']][r['type']] += 1
+            for d in sorted(LAW_HISTORY2_IDS):
+                if cov.get('per_doc', {}).get(d) != dict(recomputed[d]):
+                    err('覆盖度表 H2 复算不符：%s' % d)
+        else:
+            err('checks/typing-coverage-h2.json 缺失')
+        # 独立二读（三文体族分层抽样 120 行，异上下文）
+        sb_meta_path = os.path.join(C, 'checks', 'typing-sample-h2-meta.json')
+        if os.path.exists(sb_meta_path):
+            meta_h2 = json.load(open(sb_meta_path, encoding='utf-8'))
+            sample_h2 = [json.loads(l) for l in open(
+                os.path.join(C, 'checks', 'typing-sample-h2.jsonl'), encoding='utf-8')]
+            if len(sample_h2) != meta_h2['n'] or len(sample_h2) < 120:
+                err('H2 样本数 %d 与 meta/底线不符' % len(sample_h2))
+            if meta_h2['docs_covered'] != 24:
+                err('H2 样本未覆盖 24 件（实 %d）' % meta_h2['docs_covered'])
+            for fam in ('H2-LAW', 'H2-REG', 'H2-RULE'):
+                nf = sum(1 for s in sample_h2 if s['family'] == fam)
+                if nf < 15:
+                    err('H2 二读未覆盖族 %s（%d 行 < 15）' % (fam, nf))
+                if nf > meta_h2['by_family'].get(fam, {}).get('typed', 0) // 2:
+                    err('H2 族 %s 成本止损线触发' % fam)
+            s_types_h2 = collections.Counter(s['machine_type'] for s in sample_h2)
+            for t, floor in (('义务', 25), ('许可', 10), ('定义', 8),
+                             ('罚则', 15), ('非规则', 30)):
+                if s_types_h2[t] < floor:
+                    err('H2 样本 %s 行不足 %d（实 %d）' % (t, floor, s_types_h2[t]))
+            if sum(1 for s in sample_h2
+                   if s['draft_source'] == 'llm-draft') < 30:
+                err('H2 样本 LLM 起草行不足 30')
+            rule_ids_h2 = {r['rule_id'] for r in h2_rules}
+            for s in sample_h2:
+                if s['rule_id'] not in rule_ids_h2:
+                    err('H2 样本行悬空：%s' % s['rule_id'])
+                if s['machine_excerpt'] not in s['article_text']:
+                    err('H2 %s 样本片段非原文子串' % s['rule_id'])
+            srbh2_path = os.path.join(C, 'checks', 'typing-second-read-h2.jsonl')
+            if not os.path.exists(srbh2_path):
+                err('H2 二读结论缺失：checks/typing-second-read-h2.jsonl')
+            else:
+                srbh2 = [json.loads(l) for l in open(srbh2_path, encoding='utf-8')]
+                if len(srbh2) != len(sample_h2):
+                    err('H2 二读行数 %d != 样本 %d' % (len(srbh2), len(sample_h2)))
+                bad_fam_h2 = collections.Counter()
+                n_fam_rows_h2 = collections.Counter()
+                for i, (s, v) in enumerate(zip(sample_h2, srbh2)):
+                    fam = s['family']
+                    n_fam_rows_h2[fam] += 1
+                    if v.get('rule_id') != s['rule_id']:
+                        err('H2 二读第 %d 行行序错位' % (i + 1)); continue
+                    bad = False
+                    if v.get('verdict') not in ('agree', 'disagree'):
+                        err('H2 %s verdict 非法' % s['rule_id']); bad = True
+                    if v['verdict'] == 'disagree':
+                        if v.get('reviewer_type') not in TYPES:
+                            err('H2 %s disagree 缺 reviewer_type' % s['rule_id'])
+                        if not v.get('comment'):
+                            err('H2 %s disagree 缺 comment' % s['rule_id'])
+                        bad = True
+                    if v.get('excerpt_faithful') is False:
+                        if not v.get('comment'):
+                            err('H2 %s 片段判假缺 comment' % s['rule_id'])
+                        bad = True
+                    if v.get('basis_sufficient') is False:
+                        if not v.get('comment'):
+                            err('H2 %s 依据判不足缺 comment' % s['rule_id'])
+                        bad = True
+                    if bad:
+                        bad_fam_h2[fam] += 1
+                # report-12：分族并排表 + 分族错率 + 两道止损线 + 范围声明
+                rp_h2 = os.path.join(C, 'checks', 'report-12.md')
+                if not os.path.exists(rp_h2):
+                    err('checks/report-12.md 缺失')
+                else:
+                    rep_h2 = open(rp_h2, encoding='utf-8').read()
+                    n_table_h2 = sum(1 for l in rep_h2.splitlines()
+                                     if l.startswith('| R-'))
+                    if n_table_h2 < len(sample_h2):
+                        err('report-12 并排表行数 %d < 样本 %d' % (
+                            n_table_h2, len(sample_h2)))
+                    for fam in sorted(n_fam_rows_h2):
+                        rate_f = bad_fam_h2.get(fam, 0) / n_fam_rows_h2[fam] * 100
+                        if ('%.1f%%' % rate_f) not in rep_h2:
+                            err('report-12 未含族 %s 实测错率 %.1f%%' % (
+                                fam, rate_f))
+                    if '16.05%' not in rep_h2:
+                        err('report-12 未含错率止损线 16.05%')
+                    if '起草+二读' not in rep_h2 or 'kernel 证明层' not in rep_h2:
+                        err('report-12 缺范围声明')
+                    if '19,527' not in rep_h2 or '20,731' not in rep_h2:
+                        err('report-12 缺分账恒等（19,527 / 20,731）')
+                json.dump({
+                    'sample_rows': len(sample_h2),
+                    'bad_rows': sum(bad_fam_h2.values()),
+                    'per_family': {f: {
+                        'sample_rows': n_fam_rows_h2[f],
+                        'bad_rows': bad_fam_h2.get(f, 0),
+                        'field_error_rate': '%.1f%%' % (
+                            bad_fam_h2.get(f, 0) / n_fam_rows_h2[f] * 100),
+                        'stop_loss_cost': '未触发' if n_fam_rows_h2[f] <=
+                            meta_h2['by_family'].get(f, {}).get('typed', 0) // 2
+                            else '触发',
+                        'stop_loss_error_rate': '未触发' if
+                            bad_fam_h2.get(f, 0) / n_fam_rows_h2[f] * 100
+                            <= meta_h2.get('stop_loss_error_rate',
+                                           {}).get('threshold_pct', 16.05)
+                            else '触发',
+                    } for f in sorted(n_fam_rows_h2)},
+                }, open(os.path.join(C, 'checks',
+                          'typing-second-read-result-h2.json'), 'w',
+                          encoding='utf-8'), ensure_ascii=False, indent=1)
+        else:
+            err('H2 二读抽样 meta 缺失：checks/typing-sample-h2-meta.json')
 
     if errors:
         print('FAIL %d 项：' % len(errors))
@@ -607,9 +818,10 @@ def main():
     n_h = sum(1 for r in rules if r['doc_id'] in HIST_IDS)
     print('修法历史：%d 件 / %d 条 1:1（全语料 %d 条 1:1）' % (
         len(HIST_IDS), n_h, len(rules)))
-    n_h2a = sum(1 for a in arts.values() if a['doc_id'] in LAW_HISTORY2_IDS)
-    print('修法史第二批：%d 件 / %d 条待类型化（0 规则行，沿阶段五版本文档另册）' % (
-        len(LAW_HISTORY2_IDS), n_h2a))
+    n_h2r = sum(1 for r in rules if r['doc_id'] in LAW_HISTORY2_IDS)
+    print('修法史第二批：%d 件 / %d 条 1:1（分账恒等 19,527 现行 + 1,204 历史 '
+          '= 20,731 全语料；错率见 typing-second-read-result-h2.json）' % (
+              len(LAW_HISTORY2_IDS), n_h2r))
     print('四类计数：%s' % dict(tot))
 
 
