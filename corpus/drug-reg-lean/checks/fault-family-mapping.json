@@ -28,7 +28,7 @@
    "note": "《》引用指向语料外文件（external），自有标签 S004。目标在现实世界存在、在语料中缺采——属语料覆盖缺口而非文本故障；补采后随 external→resolved 转化。"},
   "S-005": {"unmapped": true, "reason": "采集类：文号缺失（documents 元数据缺口，非文本故障）。C-005 已补录闭合。"},
   "S-006": {"family": "outdated", "kind": "draftStatus", "basis": "mechanical",
-   "note": "征求意见中/修订中文本 19 件（现 145 件，阶段四扩批后），validity 状态标记，门禁按有效性过滤。标准 expired/staleName 均不确贴，自有 kind 归 outdated 族。"},
+   "note": "征求意见中/修订中/公示稿文本 19 件（现 417 件：阶段四扩批后 145 + 阶段五收尾 item 143 浙江炮制公示批 272 扩登记），validity 状态标记，门禁按有效性过滤。标准 expired/staleName 均不确贴，自有 kind 归 outdated 族。"},
   "S-007": {"unmapped": true, "reason": "采集类：附件压缩包未展开文本层（语料完整性问题）。C-004 已展开 272 品种闭合。"},
   "S-008": {"family": "wording", "kind": "missingWord", "basis": "reading",
    "note": "并称引用顿号后省写法名（法名缺词，语义仍清晰），文本校对建议出自人工复读（reading）；句法归属已可解析，无故障。"},

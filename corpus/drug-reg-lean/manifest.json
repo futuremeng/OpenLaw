@@ -34,8 +34,8 @@
  },
  "files": {
   "documents.jsonl": {
-   "sha256": "7653a736df58b93ffa1566ba4778a198b906fe8fabc96be3738bc5dab90a6ac6",
-   "bytes": 30867594,
+   "sha256": "1fecc2457e9da71ebdb6638b7e0f559f41206c5ca0d3780c83eec1d6c946bce1",
+   "bytes": 30978267,
    "records": 2031
   },
   "articles.jsonl": {
@@ -261,5 +261,18 @@
    "articles": 19527,
    "statement": "rules.jsonl 19,527 条 = 全语料 1:1（A 层 6,540 + B 层 12,802 + 修法历史 185）"
   }
+ },
+ "draft_registry": {
+  "as_of": "2026-12-15",
+  "item": 143,
+  "script": "scripts/register_draft_corpus.py（生成器组装段同源）",
+  "fields": "documents.jsonl 逐件 doc_status/doc_status_reason——DRAFT 态带字段，现行态无字段，以字段有无区分",
+  "counts": {
+   "修订中（有征求意见稿）": 17,
+   "公示稿": 272,
+   "征求意见中": 128,
+   "total": 417
+  },
+  "caliber": "恒等式现行计数口径不动（counts.documents 2031 全量含 DRAFT 态，现行有效 1611 件经 doc_status 字段有无与 DRAFT 态可区分）；results/faults.jsonl DRAFT 行 417 与本登记同源；门禁 check_drug_corpus 第 11 段验恒等"
  }
 }

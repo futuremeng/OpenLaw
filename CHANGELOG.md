@@ -4,6 +4,24 @@
 
 ## Unreleased
 
+- feat(corpus): 阶段五收尾批——四件发现二读裁决 + 公示稿 272 件 DRAFT
+  登记 + 合并冲突残留修复（item 143，2026-12-15，分支 phase5-closure）。
+  ① 合并态新增 4 件 logic 发现（LOG-CONF-060…063，conflictingDefinition
+  slip）异上下文独立二读（opencode/Qwen4-35B-A3B，与 82 件首跑波同一
+  复核人系谱）：2 right（裁量基准真异文，发现成立销项）/ 2 wrong（药品
+  零售企业截断候补误报记判据），发现并排保留；错率 50.0% 与 82 件波
+  32.9% 并排续记不合并（`checks/logic-second-read2.jsonl` + result 续记节）。
+  ② 公示稿 272 件按 S-006 口径 DRAFT 登记（`scripts/register_draft_corpus.py`
+  幂等，生成器组装段 `_phase5_draft_status` 同源字节一致已验）：417 件
+  带 `doc_status`/`doc_status_reason`，现行态无字段可区分；恒等式现行
+  计数口径不随动（counts 不动，manifest 新立 draft_registry 节）；
+  results DRAFT 行 145→417（explanation 取逐件登记理由）；映射表 S-006
+  随动；门禁新增第十一段（三方恒等 + 内置负控制）。standards-alignment
+  缺口 ⑤ 销项。③ 合并提交 d608dfd 遗留在 report-10.md 的冲突标记修复
+  （phase4 侧重复尾部与 report-11.md 逐行一致，去重零丢失）。复跑链
+  register→build_standards_outputs→check_drug_corpus 全段绿（含 Lean 门禁
+  2,031 件 × 3 定理）。双推不开 PR。
+
 - feat(corpus): 阶段四规则类型化 修法历史 3 件 185 条 1:1 收口（item 116 尾批，
   2026-12-15）——ypfl-2015（104 条）/ ypstl-2024（80 条）/ ypsd-2024（1 条）
   沿 A 层模式与母法族文体类型化；全语料 rules.jsonl 19,527 条 = 1:1

@@ -8,7 +8,10 @@
 
 **范围声明（照抄进口径）**：Lean 只保证参照图自洽，不保证抽取忠实。
 
-## 构成（2,028 件 / 10,923,001 字 / 19,342 条 / 7,523 处交叉引用）
+## 构成（2,031 件 / 10,961,484 字 / 19,527 条 / 7,581 处交叉引用）
+
+（合并态 2026-12-16 口径：含 112 修法历史底座新收 ypfl-2015 / ypstl-2024 /
+ypsd-2024 三件；另 417 件公示/征求意见态已按 DRAFT 登记，见挂账总账 item 143）
 
 | 层 | 件数 | 来源 |
 |---|---|---|
@@ -35,7 +38,9 @@
 
 - `documents.jsonl` — 每件一条记录：标题、文号、层级、机关、公布/施行/失效、
   有效性、来源 URL、采集日期与方式、全文 sha256、条文数；直属单位文件另带
-  `version_chain`（现行/征求意见稿/替代关系）；
+  `version_chain`（现行/征求意见稿/替代关系）；公示/征求意见态 417 件带
+  `doc_status: DRAFT` + `doc_status_reason` 登记字段（现行态无字段，以字段
+  有无区分；item 143，恒等式现行计数口径不随动）；
 - `articles.jsonl` — 条文级：`art_id / doc_id / article_no / art_index / order /
   text / paragraphs[]`（款 → 项）；
 - `xrefs.jsonl` — 交叉引用：《X》第Y条、法名+条、本法/本办法、顿号并称、
@@ -51,7 +56,8 @@
 - `checks/report-07.md` — 阶段四（item 88：31 省补量 + 直属缺口 24 家逐项处置 + 办事流程级 70 件，见 CORRECTIONS C-009）；
 - `checks/report-08.md` — 挂账清零 + 待采闭环（item 94：intra-dangling 1,346 分族处置 + 待采闭环 + 小挂账逐项，见 CORRECTIONS C-011/C-012）；
 - `checks/report-09.md` — 阶段四规则类型化二读并排报告（item 95/101）；
-- `checks/report-10.md` — 阶段五缺口清理批（item 110：取源台账处置 + 条例 2002 差额销项 + figureSlip 机械化两检，见 CORRECTIONS C-014）；
+- `checks/report-10.md` — 阶段五缺口清理批（item 110：取源台账处置 + 条例 2002 差额销项 + figureSlip 机械化两检，见 CORRECTIONS C-014）+ logic 族开检（item 111）与合并态复跑补记 + 阶段五收尾批（item 143：四件发现二读裁决 + 公示稿 272 件 DRAFT 登记 + 冲突标记修复）；
+- `checks/report-11.md` — 阶段四规则类型化 B 层（item 116：1,939 件 12,802 条六族 1:1 + 分族二读 150 行）；
 - `checks/figureslip-sample.csv` — figureSlip 盲区人工抽样首轮 100 处（seed=110，口径成文见 report-10 第四节）；
 - `manifest.json` — 恒等式（sha256/字节/记录数）+ 编号口径 + 来源通道；
 - `checks/fault-family-mapping.json` — 五族故障映射表（item 97，STANDARDS 0.1 对齐的
@@ -68,10 +74,11 @@
   coverage 覆盖度表、sample 二读抽样（140 条，seed 可复现）、
   second-read 异家族复核结论（opencode/Qwen4-35B）、report-09 并排报告；
 - `checks/logic-findings-01.jsonl` + `checks/report-10.md` — 阶段五 logic 族
-  首跑发现（82 行，强错 18 / slip 64，family=logic + kind + severity 字段）与
-  并排报告；`checks/logic-kinds-criteria.md` 为六 kind 判据与盲区边界入档
-  （含 invertedRule 不可机检判据）；`checks/logic-second-read*.{jsonl,json}`
-  为全量二读产物（错率 32.9%，续记阶段四 10.7% 口径不合并）；
+  首跑发现（合并态 86 行 = 82 + 4，强错 18 / slip 68，family=logic + kind +
+  severity 字段）与并排报告；`checks/logic-kinds-criteria.md` 为六 kind 判据与
+  盲区边界入档（含 invertedRule 不可机检判据）；`checks/logic-second-read*.{jsonl,json}`
+  为二读产物（82 件首跑波错率 32.9%；item 143 续记波 logic-second-read2.jsonl
+  4 件 2 right / 2 wrong，错率 50.0% 并排续记不合并）；
 
 ## 复跑
 
@@ -89,6 +96,7 @@ python3 scripts/build_standards_outputs.py  # formalisation.json + results/* 产
 python3 scripts/test_recall_seeded.py       # 埋错召回率按 kind + 负控制 4 例
 OPENLAW_DATA=/path/to/OpenLawData python3 scripts/reconcile_sources.py  # 取源对账（阶段五后含语料留证分档）
 OPENLAW_DATA=/path/to/OpenLawData python3 scripts/backfill_phase5_gaps.py  # 阶段五：sha 补录 + 留证回补（幂等）
+python3 scripts/register_draft_corpus.py      # 阶段五收尾（item 143）：公示稿 272 件 DRAFT 状态登记（幂等，生成器组装段同源）
 python3 scripts/check_drug_corpus.py --figureslip-only  # figureSlip 机械化两检单跑（seeded 用）
 # item 94 挂账清零与待采闭环入口：
 python3 scripts/close_item94_xrefs.py   # item 94 归属修正批（干跑 --dry-run / 实跑）
@@ -104,7 +112,7 @@ python3 scripts/check_rules_typing.py     # 类型化独立门禁
 python3 scripts/check_logic_family.py    # logic 六 kind 机检（出 logic-findings-01；增量落盘断点续跑）
 ```
 
-## 挂账总账（挂账清理批次后 2026-12-10；阶段四后 2026-12-14）
+## 挂账总账（挂账清理批次后 2026-12-10；阶段四后 2026-12-14；阶段五收尾后 2026-12-15）
 
 - ② 4 件：贵州② 安徽② 新疆③（镜像页无正文）新疆④（正文为图片流程图）；
   福建④ 广东④ 已于清理批次补收；阶段四无变化；
@@ -130,6 +138,14 @@ python3 scripts/check_logic_family.py    # logic 六 kind 机检（出 logic-fin
   如实挂账（顺延 112 / flk 无档 52 / 下载件异常 4 / 非条文级 1）；
 - 强错误 E-001（条例 2002 按 2001 法编号）保留为双版本历史证据，错位面已
   由 ④ C 层并排覆盖。
+- **阶段五收尾（item 143，2026-12-15）**：两笔挂账销项——① 合并态新增
+  4 件发现（LOG-CONF-060…063）异上下文独立二读裁决 2 right / 2 wrong
+  （发现并排保留，误报判据入档）；② 公示稿 272 件按 S-006 口径 DRAFT
+  登记（417 件带 doc_status 字段，恒等式现行计数口径不动，门禁第 11 段
+  验三方恒等）；另修复合并提交 d608dfd 遗留在 report-10.md 的冲突标记
+  （phase4 侧重复尾部与 report-11.md 逐行一致，去重无丢失）。剩余挂账：
+  contradiction/impossibleRule 语义盲区待 rules 层建表、invertedRule 待
+  形式化开检、二读 unsure 2 例、predictive power 剩余待圈范围不动。
 - **阶段五（item 110，2026-12-14，C-014 / report-10）**：条例 2002 条数
   差额销项——语料 80 条 vs flk 官方 2019 合文本 80 条逐条核对全绿；
   2002 原文实测 86 条（旧记 84 勘正），差额 6 条 = 2016 一次修订删条

@@ -225,3 +225,70 @@ source-reconciliation.json sha256_missing_by_level）。
 - 挂账如实记：新增 4 件发现二读未做（82 件全量二读为 111 首跑 2,028 件
   口径，续记不合并）。
 - 门禁：`check_drug_corpus.py` 第十段（logic 合法性 + 内置负控制）合并态绿。
+
+## 阶段五收尾批补记（item 143，2026-12-15，分支 phase5-closure）
+
+合并态并集后的两笔挂账收尾销项 + 一处合并残留修复。
+
+### 一、合并残留修复：report-10.md 冲突标记
+
+合并提交 d608dfd 把 phase4-rules-b 侧的 report-10（item 116 B 层报告）
+与本侧 report-10（item 110/111 报告）并置成未解决冲突标记，随提交入库。
+核验：phase4 侧正文与 `report-11.md` 逐行一致（仅标题行编号差异，
+report-11 本体已在位），故本文件按 HEAD 侧保留（item 110/111 叙事），
+冲突标记与重复尾部删除。既有报告内容零丢失。
+
+### 二、LOG-CONF-060…063 四件发现独立二读（销上节挂账）
+
+- 复核人：opencode/Qwen4-35B-A3B（异上下文异会话，与 82 件首跑波同一
+  复核人系谱）；输入仅 `checks/logic-second-read-sample-2.jsonl`
+  （4 行，条文原文内嵌）+ `checks/logic-kinds-criteria.md`
+  conflictingDefinition 判据（共享规则书，未读起草侧推理）。
+- 裁决：**2 right / 2 wrong**（行级错率 50.0%，与 82 件波 32.9% 并排
+  续记不合并——分母不同）：
+  - LOG-CONF-062/063（裁量基准，sj-hl-01/sj-xj-01）**真错销项**：两处
+    完整定义互不为前缀、指同一概念、非同形异词，发现成立（findings 在案）；
+  - LOG-CONF-060/061（药品零售企业）**误报记判据**：短形为长形严格前缀
+    （16 字 ≥ 8 字门槛），命中截断候补规则，tz-ypdwq-467 定义内部断行
+    系采集截尾非真异文。
+  - 4 件发现并排保留不销（与前波 contradiction/impossibleRule 处置同一纪律）。
+- 产物：`checks/logic-second-read2.jsonl`、result 续记节
+  `logic-second-read-result.json.续记_item143`。conflictingDefinition 通道
+  两波合计 63 件二读：47 right / 14 wrong / 2 unsure。
+
+### 三、公示稿 272 件 DRAFT 登记（standards-alignment 缺口 ⑤ 销项）
+
+浙江炮制规范公示批 272 件（validity=公示稿）按 S-006 口径扩登记：
+
+- **状态字段**：documents.jsonl 417 件（公示稿 272 + 征求意见中 128 +
+  修订中 17）带 `doc_status: "DRAFT"` + `doc_status_reason`（登记理由按
+  批次成文）；现行态**无字段**，以字段有无与 DRAFT 态可区分；
+- **恒等式口径**：manifest `counts.*` 现行计数口径**不动**（documents
+  2,031 全量含 DRAFT 态，现行有效 1,611 件不混入 DRAFT 计数）；新增顶层
+  `draft_registry` 节登记分档计数（272/128/17，total 417）；
+  `files.documents.jsonl` sha/bytes 恒等随动；
+- **results 随动**：`build_standards_outputs.py` D 节 DRAFT 行 145 → 417
+  （explanation 取逐件登记理由），ERR-S-006 复核注记同步 417；
+  映射表 S-006 note 随动（19 件 → 417 件沿革成文）；
+- **生成器同源**：`scripts/build_drug_corpus.py` 组装段新增
+  `_phase5_draft_status`（与 `scripts/register_draft_corpus.py` 同源，
+  字段插 full_text 之前）——对 HEAD 版 documents.jsonl 套用同源函数与
+  已落盘语料**字节一致**（已验）；
+- **门禁第 11 段**：`check_drug_corpus.py` 验 DRAFT 三方恒等
+  （documents 字段 ↔ manifest draft_registry ↔ results DRAFT 行 417）+
+  内置负控制两例（应带未带 / 理由空必须拒）；
+  `results/checked-sample.csv` 随池更新如实记：分层池 149→421 后
+  同 seed 重抽，76 行旧 DRAFT 样本行（item 97 波自动复核，verdict 全
+  right）被新公示稿样本行替换，精度样本 403 行全 right 口径不动。
+
+### 四、收尾复跑与剩余挂账
+
+复跑链：`register_draft_corpus.py`（幂等）→ `build_standards_outputs.py`
+→ `check_drug_corpus.py` 全段绿（含第十段 logic 合法性 + 第十一段 DRAFT
+恒等 + Lean 门禁 2,031 件 × 3 定理）。`build_drug_corpus.py` 全量重建
+仍需 /tmp 采集工件（README 复跑节口径），同源代码保证未来重建对齐。
+
+剩余挂账（如实）：contradiction/impossibleRule 语义盲区待 rules 层
+建表（S-009 同源）；invertedRule 不可机检待形式化开检；二读 unsure
+2 例保留；predictive power 剩余待圈范围（ypfl/ypstl 本文与部门规章
+修改决定 flk 无档）不动。

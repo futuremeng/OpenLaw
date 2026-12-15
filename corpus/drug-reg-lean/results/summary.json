@@ -5,17 +5,17 @@
   "file": "checks/fault-family-mapping.json",
   "version": "1"
  },
- "rows_total": 1784,
+ "rows_total": 2056,
  "rows_by_route": {
   "external": 1086,
   "internal": 224,
-  "doc": 462,
+  "doc": 734,
   "ledger": 12
  },
  "counts_by_family": {
   "(未映射)": 5,
   "numbering": 315,
-  "outdated": 149,
+  "outdated": 421,
   "reference": 1314,
   "wording": 1
  },
@@ -27,14 +27,14 @@
   "S-010": 1,
   "danglingRef": 1313,
   "designationGap": 1,
-  "draftStatus": 146,
+  "draftStatus": 418,
   "duplicateDesignation": 314,
   "expired": 3,
   "missingWord": 1,
   "wrongReference": 1
  },
  "counts_by_basis": {
-  "mechanical": 1246,
+  "mechanical": 1518,
   "proved": 537,
   "reading": 1
  },
@@ -42,13 +42,13 @@
   "(未映射)×mechanical": 5,
   "numbering×mechanical": 2,
   "numbering×proved": 313,
-  "outdated×mechanical": 149,
+  "outdated×mechanical": 421,
   "reference×mechanical": 1090,
   "reference×proved": 224,
   "wording×reading": 1
  },
  "counts_by_tag": {
-  "DRAFT": 145,
+  "DRAFT": 417,
   "DUP": 313,
   "ERR": 12,
   "EXPIRED": 3,
@@ -83,7 +83,7 @@
    "('reference', 'proved')": 224,
    "('numbering', 'proved')": 313,
    "('numbering', 'mechanical')": 2,
-   "('outdated', 'mechanical')": 149,
+   "('outdated', 'mechanical')": 421,
    "('wording', 'reading')": 1
   },
   "checked": 403,

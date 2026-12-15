@@ -45,7 +45,7 @@ OPENLAW_DATA=/path/to/OpenLawData python3 scripts/reconcile_sources.py
 | S-002 本法归属失败 | reference / danglingRef | mechanical | 语料内悬空路 basis=proved（内核 decide），外部待采路 basis=mechanical（无表可查） |
 | S-003 合并文重复条号 | numbering / duplicateDesignation | mechanical | 已带 .数字 后缀处置，designationsUnique 定理内核复核（实例行 basis=proved） |
 | S-004 语料外待采 | reference / danglingRef | mechanical | 目标现实存在、语料缺采——覆盖缺口而非文本故障 |
-| S-006 草案状态 | outdated / **draftStatus**（自有 kind） | mechanical | 标准 expired/staleName 均不确贴，自有 kind 归 outdated 族；征求意见中 128 + 修订中 17 = 145 件 |
+| S-006 草案状态 | outdated / **draftStatus**（自有 kind） | mechanical | 标准 expired/staleName 均不确贴，自有 kind 归 outdated 族；征求意见中 128 + 修订中 17 + 公示稿 272（item 143 扩登记）= 417 件 |
 | S-008 并称省写法名 | wording / missingWord | **reading** | 缺词义仍清晰，人工复读发现（reading 永不 proved 的活例） |
 
 标准 kind 未用到的：refToInactive（悬空目标均为「编号错位/缺采」非「废止迁移」话术）、
@@ -109,9 +109,11 @@ wrongWord/extraWord/punctuation、staleName/heldUnconstitutional。
    （xzfg 历史版本，旧挂账「84 条」勘正），差额 6 条 = 2016 一次修订删去
    原第三十二、四十八、四十九、五十、五十一、七十五条——版本间正常删条
    非语料缺口，designationGap 挂账销项。
-5. **公示稿 272 件未入 DRAFT 登记**（如实保留）：浙江炮制规范公示批
-   （validity=公示稿）按批次口径管理，未套草案状态标记——如按 S-006 口径
-   扩登记，改生成器过滤集即可。
+5. ~~**公示稿 272 件未入 DRAFT 登记**~~ **已销项（阶段五收尾，item 143 /
+   report-10 收尾批补记）**：浙江炮制规范公示批 272 件按 S-006 口径扩登记
+   （生成器过滤集扩充 + 逐件 doc_status/doc_status_reason 字段，417 件
+   DRAFT 态与现行态以字段有无区分；恒等式现行计数口径不随动，
+   manifest draft_registry 节另立登记，门禁第 11 段验三方恒等）。
 6. ~~**predictive power 未做**~~ **底座已建（阶段五，item 112 / C-015 /
    `docs/predictive-power.md`）**：global-law 式「每修法一提交」历史底座
    落地（documents 版次链 + formalisation history 节，门禁第九段验恒等），

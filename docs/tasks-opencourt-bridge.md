@@ -1354,6 +1354,23 @@ P3（发布闸口，design §7/§10）：
   15.0（总体 10.7% 与 A 层持平），止损线按族设均未触发；续记 report-11。
   详见 CHANGELOG 批 1–6 与收口条。
 
+## 阶段进展 · 阶段五收尾批（2026-12-15，item 143，分支 phase5-closure）
+
+三笔处置（report-10 收尾批补记）：① 合并提交 d608dfd 遗留在
+report-10.md 的未解决冲突标记修复（phase4 侧重复尾部与 report-11.md
+逐行一致，去重零丢失）；② 合并态新增 4 件发现（LOG-CONF-060…063）
+异上下文独立二读裁决 2 right / 2 wrong（裁量基准真异文销项、药品
+零售企业截断候补误报记判据，发现并排保留；错率 50.0% 与 82 件波
+32.9% 并排续记不合并）；③ 公示稿 272 件按 S-006 口径 DRAFT 登记
+（417 件带 doc_status/doc_status_reason，现行态无字段；恒等式现行
+计数口径不随动，manifest draft_registry 节另立，results DRAFT 行
+145→417，门禁新增第十一段验三方恒等 + 内置负控制）。standards-
+alignment 缺口 ⑤ 销项。复跑链 register→standards→check 全段绿，
+生成器组装段同源字节一致已验。双推 phase5-closure 不开 PR。
+剩余挂账：contradiction/impossibleRule 语义盲区待 rules 层建表、
+invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
+范围不动。
+
 ## 明确不在本清单内（不扩散）
 
 - 类案检索、裁判文书语料：归 LocalCases，本仓库不参与。

@@ -776,6 +776,42 @@ def _phase5_sha_backfill(d):
 for _d in docs:
     _phase5_sha_backfill(_d)
 
+# ---------- 阶段五收尾（item 143）：DRAFT 状态登记 ----------
+# 与 scripts/register_draft_corpus.py 同源：公示/征求意见态 417 件带
+# doc_status/doc_status_reason（插在 full_text 之前，复跑与已落盘语料字节一致）；
+# 现行态无字段，恒等式现行计数口径不混入 DRAFT 态。
+DRAFT_REASONS = {
+    '公示稿': ('S-006 草案状态标记：validity=公示稿——浙江省中药炮制规范'
+               '（2026版）拟收载品种公示批（阶段二 ①d 附件2 docx 逐件登记，'
+               '正式文本未施行）；item 143 按 DRAFT 口径登记，不计入现行有效数'),
+    '征求意见中': ('S-006 草案状态标记：validity=征求意见中——征求意见阶段、'
+                   '正式文本待发布；与 results DRAFT 行同源，'
+                   'item 143 补状态字段登记'),
+    '修订中（有征求意见稿）': ('S-006 草案状态标记：validity=修订中（有征求'
+                               '意见稿）——修订进行中有征求意见稿并案；'
+                               '与 results DRAFT 行同源，item 143 补状态字段登记'),
+}
+
+
+def _phase5_draft_status(d):
+    v = d.get('validity') or ''
+    reason = DRAFT_REASONS.get(v)
+    if not reason or d.get('doc_status'):
+        return d
+    out = {}
+    for k, val in d.items():
+        if k == 'full_text' and 'doc_status' not in out:
+            out['doc_status'] = 'DRAFT'
+            out['doc_status_reason'] = reason
+        out[k] = val
+    if 'doc_status' not in out:
+        out['doc_status'] = 'DRAFT'
+        out['doc_status_reason'] = reason
+    return out
+
+
+docs = [_phase5_draft_status(d) for d in docs]
+
 all_articles = []
 for d in docs:
     text = d.pop('_text')
@@ -1098,6 +1134,13 @@ for name in ['documents.jsonl','articles.jsonl','xrefs.jsonl']:
 
 levels = {}
 for d in docs: levels[d['level']] = levels.get(d['level'],0)+1
+_draft_counts = {}
+for _d in docs:
+    if 'doc_status' in _d:
+        _draft_counts[_d['validity']] = _draft_counts.get(_d['validity'], 0) + 1
+_draft_total = sum(_draft_counts.values())
+_draft_counts = {k: _draft_counts[k] for k in sorted(_draft_counts)}
+_draft_counts['total'] = _draft_total
 manifest = {
     'dataset': 'drug-reg-lean-corpus',
     'title': '中国药监法规 Lean 化·语料层（阶段二增量）',
@@ -1136,6 +1179,17 @@ manifest = {
         'zhishu': '阶段四（item 88 ①）：直属缺口处置——京津冀/华中/西南 3 分中心 + 受理/机关服务/研修/执业药师/健康传媒/南方所/器械大湾区/药学会 入库；信息/新闻宣传/特药/国际交流 4 家记「无公开发文」（checks/report-07.md 台账）',
         'procedure': '阶段四（item 88 ②）：程序性文件新档「办事指南/流程文件」入库（受理指南/服务指南/办事流程/抽检公告等），check_drug_corpus 允许集合同步',
         'scope_note': 'Lean 只保证参照图自洽，不保证抽取忠实；忠实性由 provenance 台账承担',
+    },
+    'draft_registry': {
+        'as_of': '2026-12-15', 'item': 143,
+        'script': 'scripts/register_draft_corpus.py（生成器组装段同源）',
+        'fields': ('documents.jsonl 逐件 doc_status/doc_status_reason——'
+                   'DRAFT 态带字段，现行态无字段，以字段有无区分'),
+        'counts': _draft_counts,
+        'caliber': ('恒等式现行计数口径不动（counts.documents 全量含 DRAFT 态，'
+                    '现行有效数经 doc_status 字段有无与 DRAFT 态可区分）；'
+                    'results/faults.jsonl DRAFT 行与本登记同源；'
+                    '门禁 check_drug_corpus 第 11 段验恒等'),
     },
     'phase2': {
         'attrib': '阶段二 ①a：26 处悬空引用经回溯归属（backscan，回看 220 字内最近法名/序号自指）全部处置',
