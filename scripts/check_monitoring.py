@@ -198,10 +198,17 @@ def validate(doc_rows, rel_rows, findings, stats, gl_ids, by_id, manifest,
         fail("药典版次登记 != 3")
     ed_rels = [r for r in rels if r['relation'] == 'edition_supersession']
     ep_rels = [r for r in rels if r['relation'] == 'edition_predecessor_unknown']
-    if len(ed_rels) != 1 or ed_rels[0]['status'] != 'confirmed':
-        fail("药典 2020→2025 更替链缺位或状态不实")
-    if len(ep_rels) != 1:
-        fail("药典 2015→2020 前驱缺档登记缺位")
+    # item 178：2015年版颁布件（tz-ydwc-02，67号）补档后 2015→2020 更替
+    # 关系由 公告 逐件验实 转 confirmed——supersession 恒 2 条 confirmed，
+    # predecessor_unknown 清零（此前为 1 条 unknown 如实登记）
+    if len(ed_rels) != 2 or any(r['status'] != 'confirmed' for r in ed_rels):
+        fail("药典 版次更替链 缺位或状态不实（应 2 条 confirmed）")
+    topics = {r['topic'] for r in ed_rels}
+    if not any('2025' in t and '2020' in t for t in topics) or \
+            not any('2020' in t and '2015' in t for t in topics):
+        fail("药典 2025←2020 / 2020←2015 更替链 缺位")
+    if len(ep_rels) != 0:
+        fail("药典 前驱 unknown 登记应随 67 号补档清零")
     if not ph.get('gaps'):
         fail("药典缺口未如实列出")
 

@@ -11,16 +11,16 @@
  },
  "file_anchors": {
   "documents.jsonl": {
-   "bytes": 31530679,
-   "sha256": "92925833c89eb8c50a4bdd69b1db90eea0b7ce4e0208cbc8af693e26d46cf2a2"
+   "bytes": 88057529,
+   "sha256": "73fd803010626062944b145694496012507f774e29776dacbe94d96eb07e6d30"
   },
   "articles.jsonl": {
-   "bytes": 64401383,
-   "sha256": "8ccab1a48b6291462c3d324210f968700c48eccf306025c45cead46d872d05c9"
+   "bytes": 198574003,
+   "sha256": "bcc3493ad3de27ec80b5ec5dd145506f0b10d2841cb0bdf32721c39da307b7bf"
   },
   "xrefs.jsonl": {
-   "bytes": 2272793,
-   "sha256": "97f1f9ed2ec174ec52b999fbd57c458da4883f472f0055089577b2bd33dbc9db"
+   "bytes": 17730691,
+   "sha256": "7772cb683c4228e8b7cbb55e8476253a0ad3bc54116a5c5bb7691dcb6348ef3c"
   },
   "rules.jsonl": {
    "bytes": 12138051,

@@ -20,6 +20,9 @@ _ART_PAT = re.compile(r'第([%s]+)条' % _CN_NUM)
 ALLOWED_DOC_LEVELS = {
     '法律', '行政法规', '部门规章', '指导原则', '直属单位文件',
     '省级文件', '办事指南/流程文件',
+    # 药典三缺口取源批（item 178）：法定标准 药典 入档——档位扩展
+    # 先改本集合再入库（与 阶段四 同一纪律）。
+    '药典',
 }
 REQUIRED_DOC_FIELDS = [
     'doc_id', 'title', 'level', 'issuer', 'publish_date', 'effective_date',

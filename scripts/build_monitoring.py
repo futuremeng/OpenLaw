@@ -100,7 +100,8 @@ ZOMBIE_FAMILIES = [
      re.compile(r'(中华人民共和国药典|中国药典)[》》）) ]{0,3}[（(]?2020|药典.{0,4}2020年版'
                 r'|二〇二〇年版'),
      "2020年版自2025-10-01起被2025年版部分替代（本版收载品种历版同时废止，"
-     "未收载仍执行——条件性废止）", "中"),
+     "未收载仍执行——条件性废止）；2020年版正文已入库（ydwc-2020-1..4，"
+     "item 178），收载与否可逐条锚定核对", "中"),
     ("Z4-管理法旧版",
      re.compile(r'药品管理法[》》）) ]{0,3}[（(]?2001|2015年修订的?药品管理法'
                 r'|2013年修正的?药品管理法|2001年2月28日'),
@@ -117,29 +118,51 @@ REF_SPLIT = re.compile(r'参\s*考\s*文\s*献|主\s*要\s*参\s*考\s*文\s*献
 # ---------------------------------------------------------------- 药典版次底座
 
 PHARMAPOEIA = {
-    "as_of_note": "药典委发布物在档：tz-ydwc-01（2025年第29号颁布公告）及转载件；"
-                  "tz-ypdwq-466（2020年版第一增补本公告）；实施公告 3 件转载（2025年第32号）",
+    "as_of_note": "药典委发布物在档（item 178 批后）：2025年版 颁布/实施公告 "
+                  "tz-ydwc-01 及转载件；2020年版 颁布/实施/第一增补本 公告 "
+                  "tz-ydwc-05/06/07；2015年版 颁布/实施/第一增补本 公告 "
+                  "tz-ydwc-02/03/04；2020/2025 两版正文四部已入库 "
+                  "ydwc-2020-1..4 / ydwc-2025-1..4",
     "editions": [
-        {"edition": "2015年版", "anchor_doc": None, "in_corpus": False,
-         "gap": "颁布公告与正文均不在语料（语料起点 2023 取源批次）"},
-        {"edition": "2020年版", "anchor_doc": "tz-ypdwq-466", "in_corpus": "partial",
-         "gap": "在档仅第一增补本公告；2020年版颁布公告（2020年第78号）与正文不在档"},
-        {"edition": "2025年版", "anchor_doc": "tz-ydwc-01", "in_corpus": "partial",
+        {"edition": "2015年版", "anchor_doc": "tz-ydwc-02", "in_corpus": "partial",
+         "notice_docs": ["tz-ydwc-02", "tz-ydwc-03", "tz-ydwc-04"],
+         "gap": "正文（五册）与增补本正文不在档（无官方电子稿通道，"
+                "item 178 探查 2015.chp.org.cn 等域无解析）；"
+                "颁布 67 号 / 实施 105 号 / 增补本 41 号 公告在档"},
+        {"edition": "2020年版", "anchor_doc": "ydwc-2020-1",
+         "in_corpus": True,
+         "body_docs": ["ydwc-2020-1", "ydwc-2020-2", "ydwc-2020-3",
+                       "ydwc-2020-4"],
+         "notice_docs": ["tz-ydwc-05", "tz-ydwc-06", "tz-ydwc-07"],
+         "gap": "正文已入库（PPRC 镜像 docx 解析，OCR 源字符噪声如实保留）；"
+                "第一增补本（126 号）品种正文与目录附件未入库"},
+        {"edition": "2025年版", "anchor_doc": "tz-ydwc-01", "in_corpus": True,
          "mirror_docs": ["tz-ylcsj-830", "tz-ydc-153", "tz-ypdwq-389"],
-         "implementation_docs": ["tz-ylcsj-840", "tz-ydc-154", "tz-ypdwq-388"],
-         "gap": "颁布/实施公告在档，正文（凡例+品种）不在档"},
+         "implementation_docs": ["tz-ylcsj-840", "tz-ydc-154",
+                                 "tz-ypdwq-388"],
+         "body_docs": ["ydwc-2025-1", "ydwc-2025-2", "ydwc-2025-3",
+                       "ydwc-2025-4"],
+         "gap": "正文已入库（官方电子稿 front-api 全目录 6,337 条 100% 覆盖，"
+                "含前言/变更名单/索引 54 条辅助条目）"},
     ],
     "supersessions": [
         {"newer": "2025年版", "older": "2020年版", "status": "confirmed",
          "evidence": "2025年第32号公告：自2025-10-01实施；本版收载品种，"
                      "相应历版药典、局（部）颁标准同时废止（条件性废止）"},
-        {"newer": "2020年版", "older": "2015年版", "status": "unknown",
-         "evidence": "2015年版颁布件不在档，更替关系依版次常识登记，前驱未逐件验实"},
+        {"newer": "2020年版", "older": "2015年版", "status": "confirmed",
+         "evidence": "item 178 补档：2015年版颁布件（2015年第67号，"
+                     "tz-ydwc-02）与 2020年版颁布件（2020年第78号，"
+                     "tz-ydwc-05）均在档，版次更替关系由两公告逐件验实；"
+                     "实施安排 105 号 / 80 号 在档"},
     ],
     "gaps": [
-        "各版药典正文均不在语料（体量所限，取源层未收全文）",
-        "2020年版第一增补本品种是否全数被2025年版收载未逐品种核对",
-        "2015年版及更早（2010年版）颁布公告无档",
+        "2015年版正文（五册）不在语料——无官方电子稿通道，"
+        "颁布/实施/增补本 公告 4 件在档",
+        "2020年版第一增补本（2023年第126号）品种正文与目录附件未入库",
+        "2020年版 OCR 镜像源标题字符噪声——标题级比对受限，"
+        "正文整段保留（恒等式不破）",
+        "公告附件（2015/2020 目录 doc/docx、增补本目录 pdf、"
+        "增修订与不再收载品种目录）未采",
     ],
 }
 
@@ -373,6 +396,55 @@ def build(corpus_dir, as_of):
                     })
                     sev_counts[sev] += 1
                     fam_counts[kind] += 1
+
+    # ---- item 178 僵尸引法重分级：2020年版正文已入库 → 逐条锚定核对。
+    #   正文区引称：引称上下文可锚到 2020年版在档条目标题 → 维持 中
+    #   （条件性废止适用于收载品种）；不可锚 → 降 弱（或属未收载/泛引，
+    #   未收载仍执行）。书目区维持 弱 不变。锚定不裁决，只分级。
+    STRUCT_TITLES = {"前言", "凡例", "目次", "索引", "附录", "通则",
+                     "指导原则", "制剂通则", "药用辅料", "总论", "品种正文",
+                     "通用技术要求", "版权页·前言·凡例·目次（卷首）", "卷尾"}
+    yd2020_titles = {}
+    for a in [json.loads(l) for l in open(
+            os.path.join(corpus_dir, "articles.jsonl"), encoding="utf-8")]:
+        if not a["doc_id"].startswith("ydwc-2020-") or not a.get("title"):
+            continue
+        t = re.sub(r'[\s　]+', '', a["title"])
+        if t in STRUCT_TITLES:
+            continue
+        yd2020_titles.setdefault(t, a["doc_id"])
+        # 四位码通则/指导原则：引称常不带码——同时登记去码形
+        m4 = re.match(r'^(\d{4})(.+)$', t)
+        if m4 and len(m4.group(2)) >= 4:
+            yd2020_titles.setdefault(m4.group(2), a["doc_id"])
+    PART_OF = {"一": "ydwc-2020-1", "二": "ydwc-2020-2",
+               "三": "ydwc-2020-3", "四": "ydwc-2020-4"}
+    for f in findings:
+        if f["kind"] != "Z3-药典2020年版":
+            continue
+        words_flat = re.sub(r'[\s　]+', '', f["words"])
+        hits = [(t, doc_id) for t, doc_id in yd2020_titles.items()
+                if len(t) >= 2 and t in words_flat]
+        anchor = None
+        if hits:
+            # 引称文内点名了部 → 优先同部锚（跨部同码通则 如实归部）
+            want = None
+            for pm, pd in PART_OF.items():
+                if ("%s部" % pm) in words_flat:
+                    want = pd
+                    break
+            same = [h for h in hits if h[1] == want] if want else []
+            anchor = (same or hits)[0]
+        if anchor:
+            f["corpus_anchor"] = {"doc": anchor[0], "entry": anchor[1]}
+        else:
+            f["corpus_anchor"] = None
+            if f["zone"] == "正文":
+                f["severity"] = "弱"
+                f["severity_note"] = (
+                    "item 178 重分级：引称上下文未锚到 2020年版在档条目"
+                    "（或属未收载/泛引），正文区 中→弱")
+    sev_counts = collections.Counter(f["severity"] for f in findings)
     # superseded 件仍被现行件引用 → 报警（药典 2020年版条件性废止；
     # 正文/书目引用都算，引用件本身现行即报警，不裁决）
     current_ids = {d["doc_id"] for d in gl
@@ -381,8 +453,16 @@ def build(corpus_dir, as_of):
              and f["doc"] in current_ids]
     sup_alerts = {"superseded_token": "中华人民共和国药典（2020年版）",
                   "cited_by_current_docs": sorted({f["doc"] for f in z2020}),
+                  "citation_anchors": {  # item 178：逐件引称锚（不裁决）
+                      doc: [{"id": f["id"], "zone": f["zone"],
+                             "severity": f["severity"],
+                             "words": f["words"],
+                             "corpus_anchor": f.get("corpus_anchor")}
+                            for f in z2020 if f["doc"] == doc]
+                      for doc in sorted({f["doc"] for f in z2020})},
                   "note": "2025年版自2025-10-01收载品种条件性废止2020年版——"
-                          "仍引用件已入僵尸发现清单，不裁决其是否违规"}
+                          "仍引用件已入僵尸发现清单，不裁决其是否违规；"
+                          "2020年版正文入库后逐件附引称锚（item 178）"}
 
     stats = {
         "as_of": as_of, "item": 149,

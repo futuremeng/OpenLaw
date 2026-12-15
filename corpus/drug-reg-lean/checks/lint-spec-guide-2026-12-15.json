@@ -26,16 +26,16 @@
  "file_anchors": {
   "note": "spec 即版本锚（议案模板同款纪律）：五文件字节恒等，任一不符＝强错误整体重跑，不做增量修补。本 lint 对五文件只读。 item 168 合并态重钉：rules.jsonl 由 155 臂合法续写（19,527→20,731 条分账口径），其余四文件字节锚不变；lint 只读纪律不变。 item 170 挂账销项批随动：documents/articles/matters 三文件字节锚重钉（17 件 补采 替换/新增 + matters 升档 销项），lint 五文件只读纪律不变 item 170 挂账销项批随动：xrefs.jsonl 字节锚重钉（7 新条 引法 入 15 处），lint 五文件只读纪律不变",
   "documents.jsonl": {
-   "bytes": 31651210,
-   "sha256": "46098d312db49dcb207434e47c3ffcefbb3ee0f20f8a582bc842ec00436b3ee9"
+   "bytes": 88057529,
+   "sha256": "73fd803010626062944b145694496012507f774e29776dacbe94d96eb07e6d30"
   },
   "articles.jsonl": {
-   "bytes": 64643532,
-   "sha256": "69ae496cb0dc8f235a522417451d89a30881a23f29b614e8be872d65c9385733"
+   "bytes": 198574003,
+   "sha256": "bcc3493ad3de27ec80b5ec5dd145506f0b10d2841cb0bdf32721c39da307b7bf"
   },
   "xrefs.jsonl": {
-   "sha256": "d59843eb3dc13ef702d68d7511a4e7b891ad6be5cd3398756fadd482d15920b1",
-   "bytes": 2277759
+   "bytes": 17730691,
+   "sha256": "7772cb683c4228e8b7cbb55e8476253a0ad3bc54116a5c5bb7691dcb6348ef3c"
   },
   "rules.jsonl": {
    "bytes": 12138051,

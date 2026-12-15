@@ -10197,6 +10197,46 @@
    "url": "https://zwykb.cq.gov.cn/v2/bszn.html?rowGuid=ca0180a3-6639-4704-96ee-fb7e6a18d621&itemId=0b59b336-3e8a-4b8a-871d-ad30bc142abb",
    "retrieved": "2026-12-14",
    "sha256": "f28a994a52fe1582e42bf58ebab8d2a3556b1b8fdc2e136037ad4ad6353ebd82"
+  },
+  {
+   "url": "https://github.com/flyrae/PPRC/tree/main/docx",
+   "retrieved": "2026-12-16",
+   "sha256": ""
+  },
+  {
+   "url": "https://2025.chp.org.cn/front-api/",
+   "retrieved": "2026-12-16",
+   "sha256": ""
+  },
+  {
+   "url": "https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypbzhgg/20150605120001459.html",
+   "retrieved": "2026-12-16",
+   "sha256": ""
+  },
+  {
+   "url": "https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypbzhgg/20150715120001988.html",
+   "retrieved": "2026-12-16",
+   "sha256": ""
+  },
+  {
+   "url": "https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypqtggtg/20180705173501911.html",
+   "retrieved": "2026-12-16",
+   "sha256": ""
+  },
+  {
+   "url": "https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypqtggtg/20200702151301219.html",
+   "retrieved": "2026-12-16",
+   "sha256": ""
+  },
+  {
+   "url": "https://www.gov.cn/zhengce/zhengceku/2020-07/05/content_5524286.htm",
+   "retrieved": "2026-12-16",
+   "sha256": ""
+  },
+  {
+   "url": "https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypbzhgg/20231012171156191.html",
+   "retrieved": "2026-12-16",
+   "sha256": ""
   }
  ],
  "sources_note": "逐件映射自 documents.jsonl provenance 字段（source_url/retrieved_at/source_sha256）；277 件源文件 sha 缺失记 null（阶段五item 110 补录 28 件后），兜底策略定案见checks/source-reconciliation.json fallback_policy；逐件留证回补台账OpenLawData/provenance/corpus/，对账见 checks/source-reconciliation.json。",

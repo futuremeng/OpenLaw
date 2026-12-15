@@ -15,17 +15,18 @@
   "zhishu_phase4": "阶段四（item 88）：NMPA 官网直属单位栏（BrowserOS neo 渲染，www.nmpa.gov.cn 412 反爬）+ 中国药学会官网；无独立发文栏目/检索无果的 4 家记「无公开发文」（checks/report-07.md）"
  },
  "counts": {
-  "documents": 2055,
-  "articles": 20738,
-  "xrefs": 7863,
+  "documents": 2069,
+  "articles": 32637,
+  "xrefs": 64575,
   "levels": {
    "法律": 46,
    "行政法规": 27,
    "部门规章": 43,
    "指导原则": 690,
    "省级文件": 552,
-   "直属单位文件": 627,
-   "办事指南/流程文件": 70
+   "直属单位文件": 633,
+   "办事指南/流程文件": 70,
+   "药典": 8
   },
   "article_docs": 92,
   "guideline_docs": 690,
@@ -34,19 +35,19 @@
  },
  "files": {
   "documents.jsonl": {
-   "sha256": "46098d312db49dcb207434e47c3ffcefbb3ee0f20f8a582bc842ec00436b3ee9",
-   "bytes": 31651210,
-   "records": 2055
+   "sha256": "73fd803010626062944b145694496012507f774e29776dacbe94d96eb07e6d30",
+   "bytes": 88057529,
+   "records": 2069
   },
   "articles.jsonl": {
-   "sha256": "69ae496cb0dc8f235a522417451d89a30881a23f29b614e8be872d65c9385733",
-   "bytes": 64643532,
-   "records": 20738
+   "sha256": "bcc3493ad3de27ec80b5ec5dd145506f0b10d2841cb0bdf32721c39da307b7bf",
+   "bytes": 198574003,
+   "records": 32637
   },
   "xrefs.jsonl": {
-   "sha256": "d59843eb3dc13ef702d68d7511a4e7b891ad6be5cd3398756fadd482d15920b1",
-   "bytes": 2277759,
-   "records": 7863
+   "sha256": "7772cb683c4228e8b7cbb55e8476253a0ad3bc54116a5c5bb7691dcb6348ef3c",
+   "bytes": 17730691,
+   "records": 64575
   }
  },
  "numbering": {
@@ -485,8 +486,8 @@
   },
   "full_corpus_identity": {
    "rules": 19527,
-   "articles": 20738,
-   "statement": "rules.jsonl 19,527 条 1:1（A 层 6,540 + B 层 12,802 + 修法历史 185）；修法史第二批（item 144）1,204 条待类型化另册 + 挂账销项批（item 170）新采 7 条待类型化另册（typing-untyped-dump-procbackfill.jsonl）——articles 20,738 = 19,527 + 1,204 + 7"
+   "articles": 32637,
+   "statement": "rules.jsonl 19,527 条 1:1（A 层 6,540 + B 层 12,802 + 修法历史 185）；修法史第二批（item 144）1,204 条待类型化另册 + 挂账销项批（item 170）新采 7 条待类型化另册（typing-untyped-dump-procbackfill.jsonl）+ 药典三缺口取源批（item 178）新采 11,899 条待类型化另册（typing-untyped-dump-ydwc.jsonl）——articles 32,637 = 19,527 + 1,204 + 7 + 11,899"
   }
  },
  "rules_registry": {
@@ -518,8 +519,8 @@
   }
  },
  "monitoring": {
-  "scope_statement": "C 监测层（item 149）：指导原则 690 件版本更替关系 + 僵尸引用发现 + 药典版次失效监测——只加新档，四文件与 rules/registry 零扰动",
-  "as_of": "2026-12-15T16:40:00",
+  "scope_statement": "C 监测层（item 149；item 178 更新）：指导原则 690 件版本更替关系 + 僵尸引用发现（2020年版正文入库后逐条锚定核对/重分级）+ 药典版次失效监测（2015→2020 由 67/78 号公告逐件验实 confirmed）——只加新档，guideline-versions/zombie-references 随动，四文件与 rules/registry 已随 item 178 批更新",
+  "as_of": "2026-12-16",
   "builder": "scripts/build_monitoring.py",
   "gate": "scripts/check_monitoring.py",
   "identity": {
@@ -537,19 +538,18 @@
    "reprint": 5,
    "part_series": 2,
    "issuance_notice": 111,
-   "edition_supersession": 1,
-   "edition_predecessor_unknown": 1
+   "edition_supersession": 2
   },
   "unknown": {
    "predecessor_external": 201,
    "issuance_notice_target_unresolved": 10,
-   "edition_predecessor": 1
+   "edition_predecessor": 0
   },
   "zombie_findings": {
    "by_severity": {
     "强": 1,
-    "弱": 20,
-    "中": 4
+    "弱": 21,
+    "中": 3
    },
    "by_family": {
     "Z2-器械注册备案办法旧名": 1,
@@ -581,32 +581,310 @@
     "tz-ypdwq-542",
     "tz-ypdwq-544"
    ],
-   "note": "2025年版自2025-10-01收载品种条件性废止2020年版——仍引用件已入僵尸发现清单，不裁决其是否违规"
+   "citation_anchors": {
+    "tz-ylcsj-1112": [
+     {
+      "id": "ZOMBIE-002",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "-2021,一次性使用宫腔压迫球囊[S].[30]中华人民共和国药典（2020版）.附件30-1产品主要危险（源）（举例）危险（源）可预见的事件序列",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1140": [
+     {
+      "id": "ZOMBIE-003",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "81《无菌医疗器械包装试验方法》系列标准[S].《中华人民共和国药典》2020版[S].附件表1.产品性能验证与产品技术要求项目组件建议的性能研究项",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1158": [
+     {
+      "id": "ZOMBIE-004",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "1部分：风险管理过程中的评价与试验[S].[10]中华人民共和国药典（2020版）[S].[11]GB15810-2019，一次性使用无菌注射器[S",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1166": [
+     {
+      "id": "ZOMBIE-005",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "标准食品添加剂白油（又名液体石蜡）[S].[29]中华人民共和国药典（2020版）[S].附表产品主要危险危险可预见的事件序列危险的形成因素可能的后",
+      "corpus_anchor": {
+       "doc": "石蜡",
+       "entry": "ydwc-2020-4"
+      }
+     }
+    ],
+    "tz-ylcsj-1192": [
+     {
+      "id": "ZOMBIE-006",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "通告2020年第36号）[Z].2020.[23]中国药典（2020版）[Z].[24]GB/T42062-2022,医疗器械风险管理对医",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1195": [
+     {
+      "id": "ZOMBIE-007",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "编写指导原则的通告2022年第8号[Z].[14]中华人民共和国药典（2020版）[Z].[15]U.S.DepartmentofHealthand",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1221": [
+     {
+      "id": "ZOMBIE-008",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "ume62,April2009[Z].2009.《中华人民共和国药典》2020版[S].国家药品监督管理局.医疗器械临床试验质量管理规范:国家药品监",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1222": [
+     {
+      "id": "ZOMBIE-009",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "组织情况的研究资料。5.1.8微生物限度，需参照《中华人民共和国药典》（2020年版）四部1105~1107非无菌产品微生物限度检查法提交微生物限度验",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1228": [
+     {
+      "id": "ZOMBIE-010",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "1]YY/T1272，透析液过滤器[S].[12]中华人民共和国药典（2020版）[S].[13]YY/T0242，医用输液、输血、注射器具用聚丙烯",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1231": [
+     {
+      "id": "ZOMBIE-011",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "理总局通告2017年第187号）[Z].[10]《中华人民共和国药典》（2020版）[Z].[11]国家药品监督管理局.医疗器械临床评价技术指导原则2",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1240": [
+     {
+      "id": "ZOMBIE-012",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "聚合物医疗器械降解产物的定性与定量[S].[21]中华人民共和国药典（2020版）[S].[22]YY/T0729.1-2009，组织粘合剂粘接性能",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1250": [
+     {
+      "id": "ZOMBIE-013",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "7,组织工程医疗器械产品透明质酸钠[S].[34]中华人民共和国药典（2020版）[S].附表产品主要危险（源）危险（源）可预见的事件序列危险（源）",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1283": [
+     {
+      "id": "ZOMBIE-014",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "设备圆锥接头第1部分：螺纹承重接头[S].[37]中华人民共和国药典（2020版）[S].附件产品主要危险危险可预见的事件序列危险的形成因素可能的后",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1286": [
+     {
+      "id": "ZOMBIE-015",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "18,急性创面用敷贴、创贴通用要求[S].[21]中华人民共和国药典（2020版）[S].附表产品主要危险危险类型事件和情形示例可能发生的伤害生物学",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1291": [
+     {
+      "id": "ZOMBIE-016",
+      "zone": "正文",
+      "severity": "中",
+      "words": "和呼吸设备雾化系统和组件》（YY/T1743）或《中华人民共和国药典》2020年版四部“吸入制剂微细粒子空气动力学特性测定法”中“吸入液体制剂”（装",
+      "corpus_anchor": {
+       "doc": "吸入制剂",
+       "entry": "ydwc-2020-4"
+      }
+     },
+     {
+      "id": "ZOMBIE-017",
+      "zone": "正文",
+      "severity": "中",
+      "words": "和呼吸设备雾化系统和组件》（YY/T1743）或《中华人民共和国药典》2020年版四部“吸入制剂微细粒子空气动力学特性测定法”中“吸入液体制剂”（装",
+      "corpus_anchor": {
+       "doc": "吸入制剂",
+       "entry": "ydwc-2020-4"
+      }
+     },
+     {
+      "id": "ZOMBIE-018",
+      "zone": "正文",
+      "severity": "中",
+      "words": "及控制菌检测方法的确定依据进行说明，如无菌检测按照中华人民共和国药典2020年版四部1101无菌检查法进行，微生物限度检测按照1105微生物限度检",
+      "corpus_anchor": {
+       "doc": "1101无菌检查法",
+       "entry": "ydwc-2020-3"
+      }
+     },
+     {
+      "id": "ZOMBIE-019",
+      "zone": "正文",
+      "severity": "弱",
+      "words": "疗器材的要求，确定微生物限度的性能指标，并可参照《中华人民共和国药典》2020年版四部，规定对控制菌的要求。3.4.2若产品组件非一次性使用（一般包",
+      "corpus_anchor": null
+     },
+     {
+      "id": "ZOMBIE-020",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "用要求并列标准：电磁兼容要求和试验[S].[21]中华人民共和国药典2020年版四部[S].[22]食品药品监管总局.医用雾化器注册技术审查指导原",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1450": [
+     {
+      "id": "ZOMBIE-021",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "3]YY/T1849,重组胶原蛋白[S].[34]中华人民共和国药典（2020版）[S].附表产品主要危险（源）危险（源）可预见的事件序列危险（源）",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1461": [
+     {
+      "id": "ZOMBIE-022",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "及相关治疗用浓缩物包装材料通用要求[S].[13]中华人民共和国药典（2020版）[S].[14]GB/T42062-2022，医疗器械风险管理对医",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ylcsj-1473": [
+     {
+      "id": "ZOMBIE-023",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "透析滤过器、血液滤过器和血液浓缩器[S].[12]中华人民共和国药典（2020版）[S].[13]YY/T0242-2007，医用输液、输血、注射器",
+      "corpus_anchor": null
+     }
+    ],
+    "tz-ypdwq-542": [
+     {
+      "id": "ZOMBIE-024",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "-亚硝基、环氧基以及氧化偶氮基等。七、参考文献1.中国药典2020年版四部通则9102药品杂质分析指导原则.2.国家药品监督管理局.化学",
+      "corpus_anchor": {
+       "doc": "9102药品杂质分析指导原则",
+       "entry": "ydwc-2020-4"
+      }
+     }
+    ],
+    "tz-ypdwq-544": [
+     {
+      "id": "ZOMBIE-025",
+      "zone": "书目",
+      "severity": "弱",
+      "words": "仿制药的稳定性应不低于参比制剂。六、参考文献1.《中国药典》2020年版四部通则0125膜剂.2.ICHQ8(R2):Pharmaceut",
+      "corpus_anchor": {
+       "doc": "0125膜剂",
+       "entry": "ydwc-2020-4"
+      }
+     }
+    ]
+   },
+   "note": "2025年版自2025-10-01收载品种条件性废止2020年版——仍引用件已入僵尸发现清单，不裁决其是否违规；2020年版正文入库后逐件附引称锚（item 178）"
   },
   "pharmacopoeia": {
    "editions_tracked": 3,
    "supersessions": 2,
    "gaps": [
-    "各版药典正文均不在语料（体量所限，取源层未收全文）",
-    "2020年版第一增补本品种是否全数被2025年版收载未逐品种核对",
-    "2015年版及更早（2010年版）颁布公告无档"
+    "2015年版正文（五册）不在语料——无官方电子稿通道，颁布/实施/增补本 公告 4 件在档",
+    "2020年版第一增补本（2023年第126号）品种正文与目录附件未入库",
+    "2020年版 OCR 镜像源标题字符噪声——标题级比对受限，正文整段保留（恒等式不破）",
+    "公告附件（2015/2020 目录 doc/docx、增补本目录 pdf、增修订与不再收载品种目录）未采"
+   ],
+   "editions": [
+    {
+     "edition": "2015年版",
+     "anchor_doc": "tz-ydwc-02",
+     "in_corpus": "partial",
+     "notice_docs": [
+      "tz-ydwc-02",
+      "tz-ydwc-03",
+      "tz-ydwc-04"
+     ],
+     "gap": "正文（五册）与增补本正文不在档（无官方电子稿通道，item 178 探查 2015.chp.org.cn 等域无解析）；颁布 67 号 / 实施 105 号 / 增补本 41 号 公告在档"
+    },
+    {
+     "edition": "2020年版",
+     "anchor_doc": "ydwc-2020-1",
+     "in_corpus": true,
+     "body_docs": [
+      "ydwc-2020-1",
+      "ydwc-2020-2",
+      "ydwc-2020-3",
+      "ydwc-2020-4"
+     ],
+     "notice_docs": [
+      "tz-ydwc-05",
+      "tz-ydwc-06",
+      "tz-ydwc-07"
+     ],
+     "gap": "正文已入库（PPRC 镜像 docx 解析，OCR 源字符噪声如实保留）；第一增补本（126 号）品种正文与目录附件未入库"
+    },
+    {
+     "edition": "2025年版",
+     "anchor_doc": "tz-ydwc-01",
+     "in_corpus": true,
+     "mirror_docs": [
+      "tz-ylcsj-830",
+      "tz-ydc-153",
+      "tz-ypdwq-389"
+     ],
+     "implementation_docs": [
+      "tz-ylcsj-840",
+      "tz-ydc-154",
+      "tz-ypdwq-388"
+     ],
+     "body_docs": [
+      "ydwc-2025-1",
+      "ydwc-2025-2",
+      "ydwc-2025-3",
+      "ydwc-2025-4"
+     ],
+     "gap": "正文已入库（官方电子稿 front-api 全目录 6,337 条 100% 覆盖，含前言/变更名单/索引 54 条辅助条目）"
+    }
    ]
   },
   "files": {
    "checks/monitoring/guideline-versions.jsonl": {
-    "sha256": "db4c64f587059659f5f832095703717bd6d406560473f8923f641ee2eff3e2ee",
-    "bytes": 398139,
-    "records": 1058
+    "sha256": "c0e2935bb5f0500f5192a21dfa172091dfaf77972c03bd954f979da276e28137",
+    "bytes": 398257
    },
    "checks/monitoring/zombie-references.jsonl": {
-    "sha256": "a3165b919fa47e762359b87abbe25a7c0ed870b92f3f44c2bf350a6e9c9f262e",
-    "bytes": 15970,
-    "records": 25
+    "sha256": "c5c7c1dbc98059a68168b893527ed1851bbf293464a8d76f7d5515d64f21bc03",
+    "bytes": 19220
    },
    "checks/monitoring/stats.json": {
-    "sha256": "129303cf30621697b11a3912c0729a3b72d764734a1589d2c646b39a9ee37045",
-    "bytes": 2434,
-    "records": 1
+    "sha256": "76685825df2183a6ba396cf0a1235fc7fc3bd9486f17cfb18225bdd954a058c3",
+    "bytes": 11446
    }
   }
  },
@@ -628,12 +906,7 @@
   "cleaned_articles": 50,
   "rules_excerpt_synced": 35,
   "rules_retyped": 1,
-  "pure_residue_exceptions": [
-   "sj-bj-12#S001",
-   "sj-hn-11#S001",
-   "sj-sx-13#S001",
-   "sj-sx-14#S001"
-  ],
+  "pure_residue_exceptions": [],
   "cleaned_at": "2026-12-15",
   "rule_reference": "CORRECTIONS C-016 / scripts/procedural_common.py",
   "matters": {
@@ -675,7 +948,7 @@
    "current_rules": 19527,
    "history2_rules": 1204,
    "rules": 20731,
-   "articles": 20738,
+   "articles": 32637,
    "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1；articles 20,738 = 20,731 + 7 挂账销项批新采待类型化另册"
   }
  },
@@ -716,8 +989,76 @@
   }
  },
  "articles.jsonl": {
-  "sha256": "69ae496cb0dc8f235a522417451d89a30881a23f29b614e8be872d65c9385733",
-  "bytes": 64643532,
-  "records": 20738
+  "sha256": "bcc3493ad3de27ec80b5ec5dd145506f0b10d2841cb0bdf32721c39da307b7bf",
+  "bytes": 198574003,
+  "records": 32637
+ },
+ "phase_ydwc": {
+  "scope_statement": "药典三缺口取源批（item 178，分支 phase-pharmacopoeia-sources）：2020年版正文（PPRC 镜像 docx 解析 4 件 5,556 条）、2025年版正文（药典委官方电子稿 front-api 全目录 6,337 条 100% 覆盖）、2015/2020/增补本 公告 6 件；新增 level 药典（四部 ×2 版 8 件）；依据引法 56,712 处入 xrefs；rules.jsonl 20,731 零扰动，新采 11,899 条待类型化另册",
+  "docs_new": 14,
+  "articles_new": 11899,
+  "xrefs_new": 56712,
+  "editions": {
+   "2020": {
+    "docs": [
+     "ydwc-2020-1",
+     "ydwc-2020-2",
+     "ydwc-2020-3",
+     "ydwc-2020-4"
+    ],
+    "articles": 5556,
+    "source": "GitHub flyrae/PPRC docx（OCR 镜像）"
+   },
+   "2025": {
+    "docs": [
+     "ydwc-2025-1",
+     "ydwc-2025-2",
+     "ydwc-2025-3",
+     "ydwc-2025-4"
+    ],
+    "articles": 6337,
+    "source": "2025.chp.org.cn front-api（官方电子稿）"
+   },
+   "notices": {
+    "docs": [
+     "tz-ydwc-02",
+     "tz-ydwc-03",
+     "tz-ydwc-04",
+     "tz-ydwc-05",
+     "tz-ydwc-06",
+     "tz-ydwc-07"
+    ],
+    "nos": [
+     "2015年第67号（颁布）",
+     "2015年第105号（实施）",
+     "2018年第41号（2015第一增补本）",
+     "2020年第78号（颁布）",
+     "2020年第80号（实施）",
+     "2023年第126号（2020第一增补本）"
+    ]
+   }
+  },
+  "checklist": {
+   "kg_ranges": {
+    "一部": "49155-51433",
+    "二部": "51439-54215",
+    "三部": "54384-54599 + 品种正文",
+    "四部": "54610-55469"
+   },
+   "ours_sections": {
+    "一部": 2279,
+    "二部": 2776,
+    "三部": 368,
+    "四部": 860
+   },
+   "statement": "KnowledgeGraph 构建顺序v1 docid 分区口径 6,281 件（2278/2776/368/859）；本批全目录遍历实收 6,283 件 品种/通则（2279/2776/368/860），逐区覆盖 100%，±1 件差异＝分区头条目口径"
+  },
+  "files": {
+   "checks/typing-untyped-dump-ydwc.jsonl": {
+    "sha256": "58b2ad3e18deb56869580eb27b51dbf349e8678c7a67c31978676bdc1ccc27a5",
+    "bytes": 57505801,
+    "records": 11899
+   }
+  }
  }
 }

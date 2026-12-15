@@ -133,6 +133,10 @@ FAMILIES = [
     ('B4', '省级·办法裁量程序', lambda lv, pfx: lv == '省级文件' and pfx == 'sj'),
     ('B5', '省级·炮制规范品种', lambda lv, pfx: lv == '省级文件' and pfx == 'pzhz'),
     ('B6', '办事流程·指南公示', lambda lv, pfx: lv == '办事指南/流程文件'),
+    # 药典三缺口取源批（item 178）：法定标准 药典 独立成族——
+    # 不入 families_completed，11,899 条 待类型化 另册登记
+    # （typing-untyped-dump-ydwc.jsonl），rules.jsonl 零扰动。
+    ('B7', '药典·法定标准', lambda lv, pfx: lv == '药典'),
 ]
 
 

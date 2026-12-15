@@ -4,6 +4,31 @@
 
 ## Unreleased
 
+- feat(corpus): 药典三缺口取源批——2020/2025 两版正文 8 件 + 公告 6 件
+  入库（item 178，2026-12-15，分支 phase-pharmacopoeia-sources）。2025年版
+  走 药典委官方电子稿 2025.chp.org.cn/front-api 全目录遍历，取源命中
+  6,337/6,337 = 100% 零失败（4 件 6,337 条 品种/通则）；2020年版 无官方
+  电子稿，走 GitHub flyrae/PPRC 镜像 docx 解析 4 件 5,556 条（OCR 噪声
+  如实保留）；颁布/实施/增补本 公告 6 件（2015年第67/105号、2018年第41号
+  增补本〔新发现〕、2020年第78/80号、2023年第126号增补本）。documents
+  2,055→2,069、articles 20,738→32,637、xrefs 7,863→64,575（+56,712 依据
+  引法：语料内命中 55,063 / 悬空 1,625 如实 / 公告→书 22 / 外部 2）。新
+  档位「药典」先行入 ALLOWED_DOC_LEVELS；通则/指导原则 1,193 条 四位码
+  补 article_no/art_index 使引法可指。rules.jsonl 20,731 零扰动（19,527
+  现行 + 1,204 历史 不动），新采 11,899 条待类型化另册
+  checks/typing-untyped-dump-ydwc.jsonl（item 170 先例）；B7 药典·法定
+  标准 家族只挂 FAMILIES 不入 families_completed。恒等式 重钉 按 `\n` 数；
+  triage-baseline 随批 重算（S001 17→1,664 悬空+公告 结构节引法、S002 208
+  不变、S004 待采 1,205→1,207、shards 2,055→2,069，2,069 件 × 3 定理 全证）。
+  监测 随动：2015→2020 更替链 经 67/78 号公告 验实 转 confirmed（predecessor
+  unknown 清零）；2020 僵尸引法 24 处 逐条锚定 在档条目（可锚 6 处维持 中，
+  未锚 3 处 正文区 降 弱），superseded_alerts 附逐件引称锚。KnowledgeGraph
+  清单 对照 逐区覆盖 100%（±1 件 分区头条目口径 差异 如实 记 statement）。
+  缺口 4 项 如实 记 CORRECTIONS C-028（2015 正文 五册 无 电子稿 通道 /
+  增补本 正文 与 附件 未采 / 2020 镜像 OCR 噪声 / 公告 附件 未采）；
+  任务指针 memory/drug-report-draft-1215.md 三处 未寻得 亦 如实 记。
+  门禁 全绿 并排 在案；双推 github+gitea 不开 PR。
+
 - merge: 排队两项统一合 main——phase-logic-defs-repin（item 175）→
   phase-history-read-accept（item 176）（item 179，2026-12-23，分支
   merge-queue-179）。合并图：main ef70408（含 171 指南 lint 销项、

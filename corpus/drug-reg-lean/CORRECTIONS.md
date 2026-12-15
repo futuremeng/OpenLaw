@@ -794,3 +794,80 @@
   stats 字节恒等；只碰 logic 裁决与 023–063 对账面（rules.jsonl /
   registry / 语料不碰）。新盲区如实：短于 8 字门槛的断行截尾不获
   机检标注（如 6 字「市场监督管理」），靠二读兜底。
+
+### C-028 药典三缺口取源批（2026-12-15，item 178，分支 phase-pharmacopoeia-sources）
+
+- 三缺口收口：2020年版正文 4 件 5,556 条（PPRC 镜像 docx 解析，OCR 噪声
+  如实保留）、2025年版正文 4 件 6,337 条（药典委官方电子稿 front-api
+  全目录遍历，**取源命中 6,337/6,337 = 100%，0 失败**）、颁布/实施/增补本
+  公告 6 件（2015/2020 两版 + 第一增补本，含新发现的 2018年第41号）。
+  documents 2,055→2,069、articles 20,738→32,637（+11,899）、
+  xrefs 7,863→64,575（+56,712 依据引法）。新档位「药典」先行入
+  ALLOWED_DOC_LEVELS 再入库；公告沿用「直属单位文件」。
+- rules.jsonl 20,731 零扰动（19,527 现行 + 1,204 历史 不动）：新采
+  11,899 条待类型化另册 checks/typing-untyped-dump-ydwc.jsonl（item 170
+  先例）；B7 家族「药典·法定标准」只挂 FAMILIES 不入 families_completed
+  （11,893 药典条不强制 1:1），只有 6 条公告条进 untyped_new 排除位。
+- 恒等式重钉按 `\n` 数：新 14 件 全部 section 结构（#S 序），通则/指导
+  原则 1,193 条 四位码 通则 补 article_no/art_index 使引法可指；引法
+  56,712 处 = 语料内命中 55,063（品种→通则 四位码 依 同版 三/四部 表
+  解析，未命中 1,625 归 intra-dangling 悬空 如实）+ 公告→书 22 处
+  resolved + 2015 正文 外部引法 2 处 external。台账 triage-baseline 随批
+  重算：S001 17→1,664（悬空 1,625 + 公告→书 结构节引法 14 无条号可指）、
+  S002 208 不变、S004 待采 1,205→1,207、shards 2,055→2,069，2,069 件 ×
+  3 定理全证。
+- 监测随动：药典 2015→2020 更替链由 67/78 号公告 逐件验实 转
+  confirmed（edition_predecessor_unknown 清零）；2020年版僵尸引法 24 处
+  逐条锚定 2020 在档条目——可锚 6 处维持 中（如 1101无菌检查法→
+  ydwc-2020-3），未锚 3 处 正文区 中→弱 降档，书目区 弱 不变；
+  superseded_alerts 附逐件引称锚。formalisation.json sources 2,027→2,035
+  钉死 8 处新源；manifest.procedural 例外件登记 4→0 随 item 170 销项。
+- KnowledgeGraph 核对：构建顺序v1 docid 分区 6,281 件（2278/2776/368/859）
+  对照本批实收 6,283 件（2279/2776/368/860），逐区覆盖 100%，±1 件差异
+  为分区头条目口径，statement 入 manifest.phase_ydwc。
+
+#### 取源 通道 记录
+
+- 2025年版：`2025.chp.org.cn/front-api/`（indexBooks → directoryTree →
+  children → entry 四级 纯 curl 可采；children type 兼有 "directory" 与
+  "目录" 两种写法 均已收）。www.chp.org.cn 旧 view 通道 404 废弃、neo 对
+  chp.org.cn 连接被拒，webpack config.js 挖出 2025/ydz 主机 后 curl 全通。
+- 2020年版：官方电子稿 无 通道（2015/2025 主机 之外 无 2020 电子稿）——
+  走 GitHub flyrae/PPRC 镜像 四部 docx（OCR 转出），本地 段落 解析 固化
+  进 scripts/build_ydwc_corpus.py（拉 丁文 标题 判定 / 目次 假阳 抑制 /
+  页尾 残题 并回 前条 保 `\n` 恒等），覆盖 无缝 无 空洞。
+- 公告 6 件：nmpa.gov.cn（curl 412 反爬）经 BrowserOS neo 捕获 4 件 HTML，
+  gov.cn 直取 2 件（80号/126号 政策库 页）。
+
+#### 新旧 并排 表 14 件
+
+| 件 | 取源 | 新 条数 | 新 字符 | 结构 | 缺口 在案 |
+|---|---|---|---|---|---|
+| ydwc-2020-1 一部 | PPRC 镜像 docx | 2,196 | 4,392,311 | section | OCR 标题噪声 如实保留 |
+| ydwc-2020-2 二部 | PPRC 镜像 docx | 2,435 | 3,915,057 | section | 同上 |
+| ydwc-2020-3 三部 | PPRC 镜像 docx | 295 | 1,193,773 | section | 总论/通则 按 部内 标记 切分 |
+| ydwc-2020-4 四部 | PPRC 镜像 docx | 630 | 1,790,797 | section | 同上 |
+| ydwc-2025-1 一部 | front-api 电子稿 | 2,290 | 4,277,623 | section | 无 |
+| ydwc-2025-2 二部 | front-api 电子稿 | 2,786 | 3,853,356 | section | 无 |
+| ydwc-2025-3 三部 | front-api 电子稿 | 391 | 1,273,279 | section | 无 |
+| ydwc-2025-4 四部 | front-api 电子稿 | 870 | 2,013,252 | section | 无 |
+| tz-ydwc-02 2015年第67号 颁布 | nmpa via neo | 1 | 209 | section | 附件 目录 doc 未采 |
+| tz-ydwc-03 2015年第105号 实施 | nmpa via neo | 1 | 1,601 | section | 无 |
+| tz-ydwc-04 2018年第41号 增补本 | nmpa via neo | 1 | 167 | section | 增补本 正文 未采 |
+| tz-ydwc-05 2020年第78号 颁布 | nmpa via neo | 1 | 282 | section | 附件 目录 doc 未采 |
+| tz-ydwc-06 2020年第80号 实施 | gov.cn 直取 | 1 | 1,439 | section | 无 |
+| tz-ydwc-07 2023年第126号 增补本 | gov.cn 直取 | 1 | 183 | section | 增补本 正文 未采 |
+
+#### 缺口 如实 记 4 项
+
+1. 2015年版正文（五册）：无 官方 电子稿 通道（2015/ydz/biaozhun 主机 全
+   无 解析），仅 公告 4 件 在档——正文 待 人工 通道 或 后续 源。
+2. 增补本 正文（2015 第一增补本 / 2020 第一增补本 品种 与 目录 附件）
+   未采——公告 在档 而 附件 未 采。
+3. 2020年版 无 官方 电子稿（镜像 docx 代用，OCR 噪声 标题级 比对 受限，
+   正文 整段 保留 恒等式 不破）。
+4. 公告 附件（2015/2020 目录 doc/docx、增补本 目录 pdf、增修订 与 不再
+   收载 品种 目录）未采。
+
+另记：任务指针 `memory/drug-report-draft-1215.md` 在 工作区 / 数据仓 /
+git 历史 三处 皆 未寻得——遗留表 不可读，如实 登记 不 臆补。

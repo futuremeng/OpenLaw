@@ -329,10 +329,15 @@ def main():
         for fam in sorted(completed):
             fam_arts = {k for k in b_arts_all if fam_of_doc[arts[k]['doc_id']] == fam}
             # 挂账销项批（item 170）补采新条文 7 条待类型化另册登记，
-            # 不入 rules.jsonl 1:1——如实从 miss 集剔除，缺口记于 CORRECTIONS C-020
+            # 不入 rules.jsonl 1:1——如实从 miss 集剔除，缺口记于 CORRECTIONS C-020。
+            # 药典三缺口取源批（item 178）：药典委 公告 6 件（直属单位文件，
+            # B2 族）新采 6 条 待类型化 另册登记（同批 药典 11,893 条 归 B7
+            # 未完成族不另剔除），记于 CORRECTIONS C-028。
             untyped_new = {
                 'sj-ah-11#S002','sj-gx-12#S002','sj-ha-17#S002','sj-ha-18#S002',
                 'sj-jl-12#S002','sj-nm-17#S002','sj-xz-13#S002',
+                'tz-ydwc-02#S001','tz-ydwc-03#S001','tz-ydwc-04#S001',
+                'tz-ydwc-05#S001','tz-ydwc-06#S001','tz-ydwc-07#S001',
             }
             miss = (fam_arts - seen_aid_b) - untyped_new
             if miss:
@@ -585,11 +590,13 @@ def main():
         # 全语料 1:1 声明（item 116 尾批收口时为 19,527；修法史第二批
         # item 155 续写后分账口径由 §11 的 split_identity 接管；item 170
         # 挂账销项批补采新条文 7 条待类型化另册（typing-untyped-dump-
-        # procbackfill.jsonl），articles 随动 20,738，rules 20,731 零扰动）
+        # procbackfill.jsonl）；item 178 药典三缺口取源批新采 11,899 条
+        # 待类型化另册（typing-untyped-dump-ydwc.jsonl），articles 随动
+        # 32,637，rules 20,731 零扰动）
         fci = ph.get('full_corpus_identity') or {}
         n_rules_total = sum(1 for _ in open(rules_path, encoding='utf-8'))
-        if fci.get('rules') != 19527 or fci.get('articles') != 20738:
-            err('修法历史收口恒等声明不符：%s（应 19,527 / 20,738）'
+        if fci.get('rules') != 19527 or fci.get('articles') != 32637:
+            err('修法历史收口恒等声明不符：%s（应 19,527 / 32,637）'
                 % (fci,))
         if n_rules_total != 20731:
             err('rules.jsonl 记录数 %d != 20,731' % n_rules_total)

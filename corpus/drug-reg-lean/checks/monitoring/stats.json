@@ -14,19 +14,18 @@
   "reprint": 5,
   "part_series": 2,
   "issuance_notice": 111,
-  "edition_supersession": 1,
-  "edition_predecessor_unknown": 1
+  "edition_supersession": 2
  },
  "unknown": {
   "predecessor_external": 201,
   "issuance_notice_target_unresolved": 10,
-  "edition_predecessor": 1
+  "edition_predecessor": 0
  },
  "zombie_findings": {
   "by_severity": {
    "强": 1,
-   "弱": 20,
-   "中": 4
+   "弱": 21,
+   "中": 3
   },
   "by_family": {
    "Z2-器械注册备案办法旧名": 1,
@@ -58,33 +57,278 @@
    "tz-ypdwq-542",
    "tz-ypdwq-544"
   ],
-  "note": "2025年版自2025-10-01收载品种条件性废止2020年版——仍引用件已入僵尸发现清单，不裁决其是否违规"
+  "citation_anchors": {
+   "tz-ylcsj-1112": [
+    {
+     "id": "ZOMBIE-002",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "-2021,一次性使用宫腔压迫球囊[S].[30]中华人民共和国药典（2020版）.附件30-1产品主要危险（源）（举例）危险（源）可预见的事件序列",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1140": [
+    {
+     "id": "ZOMBIE-003",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "81《无菌医疗器械包装试验方法》系列标准[S].《中华人民共和国药典》2020版[S].附件表1.产品性能验证与产品技术要求项目组件建议的性能研究项",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1158": [
+    {
+     "id": "ZOMBIE-004",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "1部分：风险管理过程中的评价与试验[S].[10]中华人民共和国药典（2020版）[S].[11]GB15810-2019，一次性使用无菌注射器[S",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1166": [
+    {
+     "id": "ZOMBIE-005",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "标准食品添加剂白油（又名液体石蜡）[S].[29]中华人民共和国药典（2020版）[S].附表产品主要危险危险可预见的事件序列危险的形成因素可能的后",
+     "corpus_anchor": {
+      "doc": "石蜡",
+      "entry": "ydwc-2020-4"
+     }
+    }
+   ],
+   "tz-ylcsj-1192": [
+    {
+     "id": "ZOMBIE-006",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "通告2020年第36号）[Z].2020.[23]中国药典（2020版）[Z].[24]GB/T42062-2022,医疗器械风险管理对医",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1195": [
+    {
+     "id": "ZOMBIE-007",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "编写指导原则的通告2022年第8号[Z].[14]中华人民共和国药典（2020版）[Z].[15]U.S.DepartmentofHealthand",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1221": [
+    {
+     "id": "ZOMBIE-008",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "ume62,April2009[Z].2009.《中华人民共和国药典》2020版[S].国家药品监督管理局.医疗器械临床试验质量管理规范:国家药品监",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1222": [
+    {
+     "id": "ZOMBIE-009",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "组织情况的研究资料。5.1.8微生物限度，需参照《中华人民共和国药典》（2020年版）四部1105~1107非无菌产品微生物限度检查法提交微生物限度验",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1228": [
+    {
+     "id": "ZOMBIE-010",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "1]YY/T1272，透析液过滤器[S].[12]中华人民共和国药典（2020版）[S].[13]YY/T0242，医用输液、输血、注射器具用聚丙烯",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1231": [
+    {
+     "id": "ZOMBIE-011",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "理总局通告2017年第187号）[Z].[10]《中华人民共和国药典》（2020版）[Z].[11]国家药品监督管理局.医疗器械临床评价技术指导原则2",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1240": [
+    {
+     "id": "ZOMBIE-012",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "聚合物医疗器械降解产物的定性与定量[S].[21]中华人民共和国药典（2020版）[S].[22]YY/T0729.1-2009，组织粘合剂粘接性能",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1250": [
+    {
+     "id": "ZOMBIE-013",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "7,组织工程医疗器械产品透明质酸钠[S].[34]中华人民共和国药典（2020版）[S].附表产品主要危险（源）危险（源）可预见的事件序列危险（源）",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1283": [
+    {
+     "id": "ZOMBIE-014",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "设备圆锥接头第1部分：螺纹承重接头[S].[37]中华人民共和国药典（2020版）[S].附件产品主要危险危险可预见的事件序列危险的形成因素可能的后",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1286": [
+    {
+     "id": "ZOMBIE-015",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "18,急性创面用敷贴、创贴通用要求[S].[21]中华人民共和国药典（2020版）[S].附表产品主要危险危险类型事件和情形示例可能发生的伤害生物学",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1291": [
+    {
+     "id": "ZOMBIE-016",
+     "zone": "正文",
+     "severity": "中",
+     "words": "和呼吸设备雾化系统和组件》（YY/T1743）或《中华人民共和国药典》2020年版四部“吸入制剂微细粒子空气动力学特性测定法”中“吸入液体制剂”（装",
+     "corpus_anchor": {
+      "doc": "吸入制剂",
+      "entry": "ydwc-2020-4"
+     }
+    },
+    {
+     "id": "ZOMBIE-017",
+     "zone": "正文",
+     "severity": "中",
+     "words": "和呼吸设备雾化系统和组件》（YY/T1743）或《中华人民共和国药典》2020年版四部“吸入制剂微细粒子空气动力学特性测定法”中“吸入液体制剂”（装",
+     "corpus_anchor": {
+      "doc": "吸入制剂",
+      "entry": "ydwc-2020-4"
+     }
+    },
+    {
+     "id": "ZOMBIE-018",
+     "zone": "正文",
+     "severity": "中",
+     "words": "及控制菌检测方法的确定依据进行说明，如无菌检测按照中华人民共和国药典2020年版四部1101无菌检查法进行，微生物限度检测按照1105微生物限度检",
+     "corpus_anchor": {
+      "doc": "1101无菌检查法",
+      "entry": "ydwc-2020-3"
+     }
+    },
+    {
+     "id": "ZOMBIE-019",
+     "zone": "正文",
+     "severity": "弱",
+     "words": "疗器材的要求，确定微生物限度的性能指标，并可参照《中华人民共和国药典》2020年版四部，规定对控制菌的要求。3.4.2若产品组件非一次性使用（一般包",
+     "corpus_anchor": null
+    },
+    {
+     "id": "ZOMBIE-020",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "用要求并列标准：电磁兼容要求和试验[S].[21]中华人民共和国药典2020年版四部[S].[22]食品药品监管总局.医用雾化器注册技术审查指导原",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1450": [
+    {
+     "id": "ZOMBIE-021",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "3]YY/T1849,重组胶原蛋白[S].[34]中华人民共和国药典（2020版）[S].附表产品主要危险（源）危险（源）可预见的事件序列危险（源）",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1461": [
+    {
+     "id": "ZOMBIE-022",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "及相关治疗用浓缩物包装材料通用要求[S].[13]中华人民共和国药典（2020版）[S].[14]GB/T42062-2022，医疗器械风险管理对医",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ylcsj-1473": [
+    {
+     "id": "ZOMBIE-023",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "透析滤过器、血液滤过器和血液浓缩器[S].[12]中华人民共和国药典（2020版）[S].[13]YY/T0242-2007，医用输液、输血、注射器",
+     "corpus_anchor": null
+    }
+   ],
+   "tz-ypdwq-542": [
+    {
+     "id": "ZOMBIE-024",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "-亚硝基、环氧基以及氧化偶氮基等。七、参考文献1.中国药典2020年版四部通则9102药品杂质分析指导原则.2.国家药品监督管理局.化学",
+     "corpus_anchor": {
+      "doc": "9102药品杂质分析指导原则",
+      "entry": "ydwc-2020-4"
+     }
+    }
+   ],
+   "tz-ypdwq-544": [
+    {
+     "id": "ZOMBIE-025",
+     "zone": "书目",
+     "severity": "弱",
+     "words": "仿制药的稳定性应不低于参比制剂。六、参考文献1.《中国药典》2020年版四部通则0125膜剂.2.ICHQ8(R2):Pharmaceut",
+     "corpus_anchor": {
+      "doc": "0125膜剂",
+      "entry": "ydwc-2020-4"
+     }
+    }
+   ]
+  },
+  "note": "2025年版自2025-10-01收载品种条件性废止2020年版——仍引用件已入僵尸发现清单，不裁决其是否违规；2020年版正文入库后逐件附引称锚（item 178）"
  },
  "pharmacopoeia": {
   "editions_tracked": 3,
   "supersessions": 2,
   "gaps": [
-   "各版药典正文均不在语料（体量所限，取源层未收全文）",
-   "2020年版第一增补本品种是否全数被2025年版收载未逐品种核对",
-   "2015年版及更早（2010年版）颁布公告无档"
+   "2015年版正文（五册）不在语料——无官方电子稿通道，颁布/实施/增补本 公告 4 件在档",
+   "2020年版第一增补本（2023年第126号）品种正文与目录附件未入库",
+   "2020年版 OCR 镜像源标题字符噪声——标题级比对受限，正文整段保留（恒等式不破）",
+   "公告附件（2015/2020 目录 doc/docx、增补本目录 pdf、增修订与不再收载品种目录）未采"
   ],
   "editions": [
    {
     "edition": "2015年版",
-    "anchor_doc": null,
-    "in_corpus": false,
-    "gap": "颁布公告与正文均不在语料（语料起点 2023 取源批次）"
+    "anchor_doc": "tz-ydwc-02",
+    "in_corpus": "partial",
+    "notice_docs": [
+     "tz-ydwc-02",
+     "tz-ydwc-03",
+     "tz-ydwc-04"
+    ],
+    "gap": "正文（五册）与增补本正文不在档（无官方电子稿通道，item 178 探查 2015.chp.org.cn 等域无解析）；颁布 67 号 / 实施 105 号 / 增补本 41 号 公告在档"
    },
    {
     "edition": "2020年版",
-    "anchor_doc": "tz-ypdwq-466",
-    "in_corpus": "partial",
-    "gap": "在档仅第一增补本公告；2020年版颁布公告（2020年第78号）与正文不在档"
+    "anchor_doc": "ydwc-2020-1",
+    "in_corpus": true,
+    "body_docs": [
+     "ydwc-2020-1",
+     "ydwc-2020-2",
+     "ydwc-2020-3",
+     "ydwc-2020-4"
+    ],
+    "notice_docs": [
+     "tz-ydwc-05",
+     "tz-ydwc-06",
+     "tz-ydwc-07"
+    ],
+    "gap": "正文已入库（PPRC 镜像 docx 解析，OCR 源字符噪声如实保留）；第一增补本（126 号）品种正文与目录附件未入库"
    },
    {
     "edition": "2025年版",
     "anchor_doc": "tz-ydwc-01",
-    "in_corpus": "partial",
+    "in_corpus": true,
     "mirror_docs": [
      "tz-ylcsj-830",
      "tz-ydc-153",
@@ -95,7 +339,13 @@
      "tz-ydc-154",
      "tz-ypdwq-388"
     ],
-    "gap": "颁布/实施公告在档，正文（凡例+品种）不在档"
+    "body_docs": [
+     "ydwc-2025-1",
+     "ydwc-2025-2",
+     "ydwc-2025-3",
+     "ydwc-2025-4"
+    ],
+    "gap": "正文已入库（官方电子稿 front-api 全目录 6,337 条 100% 覆盖，含前言/变更名单/索引 54 条辅助条目）"
    }
   ]
  }
