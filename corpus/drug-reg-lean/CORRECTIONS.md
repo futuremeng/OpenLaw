@@ -568,7 +568,7 @@
   文档（两批 3+24），gaps 并集保留。
 ## 阶段六（2026-12-15，item 146，办事流程结构层，分支 phase-procedural-structure）
 
-### C-024 办事流程 70 件门户残留清洗（49 件 50 条 + 4 件例外如实保留）
+### C-025 办事流程 70 件门户残留清洗（49 件 50 条 + 4 件例外如实保留）
 
 - 对象＝sj-* 码系「办事指南/流程文件」70 件 227 条中首都之窗类整页抓取件：
   页面导航/页脚/分享控件混进正文。清洗规则成文 scripts/procedural_common.py
@@ -647,7 +647,7 @@
   清洗前后 diff 与 4 件例外全文；规则闭集与逐件行集登记见
   scripts/procedural_common.py（闭集，不泛化）。
 
-### C-025 办事流程 70 件事项级结构化 matters.jsonl（item 146 第 2 块）
+### C-026 办事流程 70 件事项级结构化 matters.jsonl（item 146 第 2 块）
 
 - 新增 matters.jsonl：与 70 件「办事指南/流程文件」文档 1:1（每件一条
   #MT01 记录）。字段：事项名称/文种/材料清单/受理条件/时限 4 档＋公示期档
@@ -723,7 +723,7 @@
 - 复核：worker ctx_8974e5033768（item 171 dispatch，逐处裁决 7+9+1，
   归属 7 处全文互证核读、材料 9 项原文命中逐处摘录、裸条号 1 处 3-3 先例
   对照）；操作者＝本 worker。
-### C-026 办事流程 挂账 销项 批（2026-12-15，item 170，分支 phase-proc-backfill）
+### C-027 办事流程 挂账 销项 批（2026-12-15，item 170，分支 phase-proc-backfill）
 
 - 17 件 补采 入库（10 件 替换 重洗 + 7 件 新增 子页 入库），4 例外 件 清零
   （PURE_RESIDUE_EXCEPTIONS 4→0），3 件 缺口 维持 原状 如实 记。
@@ -774,3 +774,23 @@
   语料 条文 sj-sd-15#S003 采集 时 截断 未 含 该 段，文本 缺口 如实 记 note。
 - 复核：worker d6ee6e45（item 170 挂账 销项 批 dispatch ctx_806b0991f0ec）
   逐件 核读 转写/整页 文本 比对 原文，清洗 闭集 命中 行 逐件 核读 确认 残留 行 复查 0。
+
+### C-024 logic 二读裁决 defs 重钉对账（2026-12-16，item 175，分支 phase-logic-defs-repin）
+
+- 编号避让：item 171 指南 lint 批已先行落 main 占用 C-023（并钉入
+  lint-spec 字节锚），本条并 main 时顺延为 C-024，两处 C-023 撞号就此并集。
+- 挂账销项：151 defs 重置重钉 41 个 id（LOG-CONF-023…063）致前两波
+  裁决失配 43 行（41 真重钉 + 005/006 字面重导），按重钉后内容对照
+  条文原文逐簇重裁 right 34 / wrong 9（误报＝括号转录差 3 + 断行截尾
+  4 + 截尾碎片与定语伪影 2）；005 unsure→wrong、006 维持 wrong。
+- 并集纪律：旧 43 行归档 checks/logic-second-read-repin-archive.jsonl，
+  三裁决文件就地覆盖失配行（行数恒等 82/4/17，第十段并集恒等不破）；
+  复跑脚本 scripts/repin_logic_verdicts.py，对账报告
+  checks/logic-repin-reconcile-report.md。
+- 错率（三波并排不合并）：82 件 32.9%→31.7%、4 件 50.0%→0.0%、
+  17 件 70.6% 不变；全库 103 件 38 wrong / 0 unsure，conflictingDefinition
+  通道 80 件 57/23/0（旧 52/26/2 并排入档）。
+- 语料与发现零改动：check_logic_family 全新跑复现 103 件，findings /
+  stats 字节恒等；只碰 logic 裁决与 023–063 对账面（rules.jsonl /
+  registry / 语料不碰）。新盲区如实：短于 8 字门槛的断行截尾不获
+  机检标注（如 6 字「市场监督管理」），靠二读兜底。

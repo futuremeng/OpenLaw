@@ -490,12 +490,12 @@
   }
  },
  "rules_registry": {
-  "scope_statement": "规则块登记册：20,731 条（分账 19,527 现行 + 1,204 修法史第二批历史，item 155 收口）按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配），零语料扰动",
+  "scope_statement": "规则块登记册：20,731 条（分账 19,527 现行 + 1,204 修法史第二批历史，item 155 收口；修法历史 3 块沿 item 176 二读收口）按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配），零语料扰动",
   "blocks": 72,
   "status_totals": {
-   "done": 69,
+   "done": 72,
    "verified": 0,
-   "unclaimed": 3
+   "unclaimed": 0
   },
   "full_corpus_identity": {
    "registry_rules": 20731,
@@ -507,13 +507,13 @@
   "claim_discipline": "FIFO 记功（照 lean-canadian-law 版），认领台账见 rules-registry.md",
   "files": {
    "checks/rules-registry.jsonl": {
-    "sha256": "26f2cabaa656f61ce64ad664c7b7dc3946391176cde8abfb3a1c803fb0ebfec2",
-    "bytes": 72258,
+    "sha256": "97750a14e0e2b0bcb20aa863e608d5ddb416a664525e446e7c7b2b4411ff5551",
+    "bytes": 73238,
     "records": 72
    },
    "checks/rules-registry.md": {
-    "sha256": "42d9561bbcecf19e1988dd6673037564a45e83ccabc8836b194f0afe47dda5d7",
-    "bytes": 13560
+    "sha256": "6f4b56115220a0d9a7c19bf62a6f737de48946de719cccd2f4c370a64bddf8db",
+    "bytes": 14335
    }
   }
  },
@@ -624,33 +624,22 @@
   "caliber": "恒等式现行计数口径不动（counts.documents 2031 全量含 DRAFT 态，现行有效 1611 件经 doc_status 字段有无与 DRAFT 态可区分）；results/faults.jsonl DRAFT 行 417 与本登记同源；门禁 check_drug_corpus 第 11 段验恒等"
  },
  "procedural": {
-  "cleaned_documents": 66,
-  "cleaned_articles": 67,
+  "cleaned_documents": 49,
+  "cleaned_articles": 50,
   "rules_excerpt_synced": 35,
   "rules_retyped": 1,
-  "pure_residue_exceptions": [],
+  "pure_residue_exceptions": [
+   "sj-bj-12#S001",
+   "sj-hn-11#S001",
+   "sj-sx-13#S001",
+   "sj-sx-14#S001"
+  ],
   "cleaned_at": "2026-12-15",
   "rule_reference": "CORRECTIONS C-016 / scripts/procedural_common.py",
   "matters": {
-   "file": "matters.jsonl",
-   "scope": "70 件「办事指南/流程文件」文档 1:1 事项记录",
-   "records": 70,
-   "structure_totals": {
-    "unknown": 1,
-    "structured": 20,
-    "partial": 49
-   },
-   "sha256": "7bd1af8b5c271b805cd563d8f1e17c951d95a7fafb133e195b587e9f802768c8",
-   "bytes": 108519,
-   "reviewed_by": "worker d6ee6e45（item 170 挂账销项批 dispatch ctx_806b0991f0ec）",
-   "extracted_at": "2026-12-15",
-   "untyped_new": {
-    "file": "checks/typing-untyped-dump-procbackfill.jsonl",
-    "records": 7,
-    "sha256": "adc3aebbfda0814383d1badd6c6364eb7a0fc8c978640c94fe3db7f98ba4947d",
-    "bytes": 31060,
-    "statement": "挂账销项批（item 170）补采新条文 7 条待类型化另册登记（rules.jsonl 零扰动）"
-   }
+   "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede",
+   "bytes": 113401,
+   "records": 70
   }
  },
  "phase4_typing_hist2": {
@@ -688,6 +677,42 @@
    "rules": 20731,
    "articles": 20738,
    "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1；articles 20,738 = 20,731 + 7 挂账销项批新采待类型化另册"
+  }
+ },
+ "phase_hist_second_read": {
+  "scope_statement": "修法历史（尾批，item 116）3 件 185 条的独立二读收口（item 176）：异上下文复核人·件×类型条文分层抽样 44 行，登记册 3 块 append-only 认领销为 done，零语料扰动（rules.jsonl 与四文件只读）",
+  "sample_rows": 44,
+  "bad_rows": 4,
+  "field_error_rate": "9.1%",
+  "ledger": [
+   "32.9%（27/82，logic 首跑波）",
+   "50.0%（2/4，logic 收尾批）",
+   "70.6%（12/17，logic 新出发现波）",
+   "5.8%（7/120，修法史第二批波）",
+   "9.1%（4/44，修法历史尾批波，本批）"
+  ],
+  "ledger_note": "五波分母不同，并排续记不合并（沿 report-10/12 纪律）",
+  "files": {
+   "checks/typing-sample-hist.jsonl": {
+    "sha256": "3bc7fe16fc34026c197bed963fc13e7d6bedb1f8e0af45656c6292084233995e",
+    "bytes": 88067
+   },
+   "checks/typing-sample-hist-meta.json": {
+    "sha256": "1a23b003d8acbd3f8d4856c89743c017a8a6bf1a1fd9022e741c8d6a29139225",
+    "bytes": 1409
+   },
+   "checks/typing-second-read-hist.jsonl": {
+    "sha256": "fe9bcaccbc091cadf8876d885a1d5d3c1bfd40cb04469f0b8c31ffa65aaf5396",
+    "bytes": 8850
+   },
+   "checks/typing-second-read-result-hist.json": {
+    "sha256": "ac029ff4aa3bdbd7c8790087d08606f184893536bf6828fb52b1d9fb0bb60163",
+    "bytes": 714
+   },
+   "checks/report-13.md": {
+    "sha256": "ec2758c8be1c3362007033d046d95cf6743f82cb8036a437a2c3e2d72c29cc41",
+    "bytes": 8545
+   }
   }
  },
  "articles.jsonl": {

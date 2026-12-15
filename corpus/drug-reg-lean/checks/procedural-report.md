@@ -2,11 +2,11 @@
 
 分支 phase-procedural-structure，2026-12-15。复核：worker cc012b88
 （dispatch ctx_645d9ea9afdb）。对象：sj-* 码系「办事指南/流程文件」70 件
-227 条。三块工作：门户残留清洗（CORRECTIONS C-024）、事项级结构化
+227 条。三块工作：门户残留清洗（CORRECTIONS C-025）、事项级结构化
 （matters.jsonl，C-025）、时限算术检查（本报告 §3）。门禁：
 `scripts/check_procedural.py`（独立脚本，不动既有门禁段）。
 
-## 1. 门户残留清洗（第 1 块，已随 C-024 落盘）
+## 1. 门户残留清洗（第 1 块，已随 C-025 落盘）
 
 - 清洗规则闭集成文 `scripts/procedural_common.py`：头部锚裁除＋残留行注册表
   ＋逐件家具区块＋逐件行集＋单行拼接件行内页脚截断＋空行收束；闭集外一律

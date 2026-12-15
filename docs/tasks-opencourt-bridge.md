@@ -1542,6 +1542,39 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
   main 不动。挂账：归属存疑 7 处、材料无锚点 9 项、裸条号 1 处、
   容器页 12 件程序正文采集（采到后复跑本 lint 销 L4 输入面）。
 
+## 阶段进展 · 排队两项统一合 main（2026-12-23，item 179，分支 merge-queue-179）
+
+- 排队两臂按序合入 main 最新态 ef70408（含 171 指南 lint 销项、553f604
+  xrefs 补钉、150 双语对读；170 办事流程补采未落 main，不随动）：
+  先并 175 臂 74a8aa9（7e811b8），再并 176 臂 0b7ee3b（b0d52c6），
+  末恒等重钉 9e0e1bd。双推 github+gitea 不开 PR，只碰自己的新工作区。
+- 冲突处置清单：①CHANGELOG 两臂均只追加，三段并存（175／171＋150／
+  176）；②tasks 台账同只追加，四节并存；③CORRECTIONS 撞号避让：
+  171 已先行占用 C-023 并钉入 lint-spec 字节锚不可动，175 臂条目
+  顺延为 C-024 并移册尾（编号避让随条记档）；④report-10（175 三波
+  错率续记）与 report-13（176 修法历史尾批续记）并排不合并；
+  ⑤manifest 自动并集（176 的 rules_registry 段＋phase_hist_second_read
+  挂段与恒等式段零交叠）无手工冲突。
+- 合并态恒等重钉两枚（复跑时检出，均为 main 先carry 而非合并引入）：
+  ①manifest.procedural.matters 重钉为实算 sha 0139d7d3…／101,597 B
+  （171 改 matters 后 553f604 只重钉了 xrefs，check_procedural 在 main
+  上已红）；②bilingual-spec-2026-12-15.json xrefs 字节锚重钉为
+  97f1f9ed…／2,272,793 B（150 的零扰动锚先于 171 落盘，check_bilingual
+  在 main 上已红）。两锚均按合并态字节实算，既有段零改动。
+- 恒等式口径：2,055 件 / 20,731 条（19,527 现行 + 1,204 历史）分账
+  核对；xrefs 7,848、rules 19,527 条 1:1 不破；170 未落 main 故无新
+  语料口径随动。
+- 合并态门禁全绿：backfill（幂等零扰动）→reconcile→build_standards 链
+  ；check_drug_corpus 全段；check_logic_family（103 件复现）；
+  check_rules_typing（含 176 扩 §10b）；check_rules_registry（72 块
+  done／unclaimed 0）；check_monitoring／check_procedural（重钉后绿）；
+  check_guide_lint（22 项对账＋负控制 N1-N3）；议案 lint（hard 0）＋
+  指南 lint（强错误 0／slips 0）；check_bilingual（重钉后绿）；
+  test_recall_seeded；lake 2,055 件 × 3 定理全证（check_drug_lean）；
+  gofmt／go build／go vet／go test 全绿；node --check；桌面双构建
+  （production／devtools）成功。链复跑后工作树零脏（两 lint 台账重产
+  字节恒等）。
+
 ## 阶段进展 · 指南 lint 挂账销项批（2026-12-22，item 171，分支 phase-guide-backlog）
 
 - 对象：item 147 指南引法验实 lint 的三档人工挂账一次销项（7+9+1）。
@@ -1640,3 +1673,57 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
 - 复核：worker d6ee6e45（item 170 挂账 销项 批 dispatch ctx_806b0991f0ec）
   逐件 核读 转写/整页 文本 比对 原文，清洗 闭集 命中 行 逐件 核读 确认 残留 行
   复查 0。双推 不开 PR，main 不动。
+
+## 阶段进展 · logic 二读裁决 defs 重钉对账（2026-12-16，item 175，分支 phase-logic-defs-repin）
+
+- 挂账「前两波裁决文件 id 重钉对账」（151/154 登记）销项：逐行对账
+  失配 43 行＝41 件真重钉（LOG-CONF-023…063 整体换簇）+ 005/006 字面
+  重导（截断候补标注）；按重钉后内容对照条文原文逐簇重裁
+  right 34 / wrong 9（误报 9＝括号转录差 3 + 断行截尾 4 + 截尾碎片
+  与定语伪影 2）；005 严重伤害裁决变更 unsure→wrong（9 字短形严格
+  前缀命中 ≥8 字截断候补），006 维持 wrong。
+- 并集纪律：旧 43 行归档 checks/logic-second-read-repin-archive.jsonl
+  （right 29 / wrong 12 / unsure 2）；三裁决文件就地覆盖失配行，
+  行数恒等 82/4/17 不变；复跑脚本 scripts/repin_logic_verdicts.py；
+  对账报告 checks/logic-repin-reconcile-report.md；CORRECTIONS C-024
+  （171 已先行占用 C-023，撞号避让顺延）。
+- 错率（三波并排不合并）：82 件 32.9%→31.7%、4 件 50.0%→0.0%、
+  17 件 70.6% 不变；全库 103 件 65 right / 38 wrong / 0 unsure；
+  conflictingDefinition 通道 80 件 57/23/0（旧 52/26/2 并排入档）。
+- 门禁：check_logic_family 全新跑复现 103 件（findings/stats sha256
+  字节恒等，自稳）＋check_drug_corpus 第十段三裁决文件校验全绿。
+  语料 / rules.jsonl / registry 零改动。
+- 剩余挂账：contradiction/impossibleRule 语义盲区待 rules 层建表；
+  invertedRule 待形式化开检；predictive power 剩余待圈范围不动；
+  新盲区如实：短于 8 字门槛的断行截尾不获机检标注，靠二读兜底。
+
+## 阶段进展 · 修法历史尾批二读收口（2026-12-17，item 176，分支 phase-history-read-accept）
+
+- 挂账「修法历史 3 块二读未做（unclaimed）」销项：item 116 尾批 3 件
+  185 条（ypfl-2015 104 / ypstl-2024 80 / ypsd-2024 1）异上下文独立
+  二读（复核人 pi-coding-agent，复核人≠起草者——起草为 item 116 会话
+  脚本模式＋LLM 判读），件×类型 条文分层抽样 44 行（seed 20261217，
+  ypfl-2015 24 / ypstl-2024 19 / ypsd-2024 全量 1），产物
+  checks/typing-second-read-hist.jsonl＋report-13.md＋
+  typing-second-read-result-hist.json 续记 report-12 之后。
+- 行级字段错率总体 9.1%（4/44），分件 LAW 8.3% / REG 10.5% /
+  RULE 0.0%，成本与错率两道止损线未触发（ypsd-2024 全量复读如实记）。
+  4 行分歧均**同文先例可稽**的机器主导信号漏取（ypstl-2024#A067≡
+  ypstl-2016#A067 罚则、ypfl-2015#A044≡ypfl-2001#A044 非规则、
+  ypfl-2015#A021≡ypfl-1984#A015 义务、ypstl-2024#A075 处分主导
+  罚则），机器稿类型分歧保留、复核并排在案。
+- 错率续记台账五波并排不合并（分母不同）：82 件 32.9%（27/82）、
+  4 件 50.0%（2/4）、17 件 70.6%（12/17）、120 行 5.8%（7/120）、
+  44 行 9.1%（4/44，本波）；A/B 层类型化 10.7% 两波另册在案。
+- 登记册 3 块 append-only 认领销为 done（done 69→72 / unclaimed 0，
+  格式不重构；FIFO 认领台账首登 order 1-3，认领写回 claim 四字段）。
+  门禁扩口径：check_rules_typing 新增 §10b（样本/meta 恒等、类型与
+  LLM 保底、悬空/逐字、行序对齐、verdict 合法、result 实算一致、
+  report-13 并排表与续记台账校验）、check_rules_registry 扩 HIST 二读
+  口径（44 行恒等＋悬空＋manifest.phase_hist_second_read 段校验＋
+  负控制增修法历史伪造未覆盖 1 例），既有段零回归；零语料扰动
+  （rules.jsonl 与四文件只读，manifest 恒等式段不动，只动
+  rules_registry 段＋新增挂段）。脚本：make_typing_sample_hist /
+  make_hist_verdicts / make_typing_report_hist（三脚本幂等）。
+  双推 origin+github 不开 PR。剩余挂账：二读 4 行类型分歧机器稿保留
+  并排待全量复核、前波裁决文件 id 重钉对账不动。

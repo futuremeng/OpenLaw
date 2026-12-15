@@ -4,6 +4,43 @@
 
 ## Unreleased
 
+- merge: 排队两项统一合 main——phase-logic-defs-repin（item 175）→
+  phase-history-read-accept（item 176）（item 179，2026-12-23，分支
+  merge-queue-179）。合并图：main ef70408（含 171 指南 lint 销项、
+  553f604 xrefs 补钉、150 双语对读）→ 并 175 臂 74a8aa9 → 并 176 臂
+  0b7ee3b → 恒等重钉 9e0e1bd。冲突处置：CHANGELOG 与 tasks 台账只追加；
+  CORRECTIONS 撞号避让——171 已占 C-023 并钉入 lint-spec 字节锚，
+  175 臂条目顺延 C-024 并移册尾；report-10（175 续记）与 report-13
+  （176 续记）并排不合并；manifest 自动并集（rules_registry 段 176 与
+  恒等式段零交叠）。合并态恒等重钉两枚（均为 main 上已红的先carry）：
+  manifest.procedural.matters 随 171 实算（sha 0139d7d3…／101,597 B，
+  171 改 matters 后只重钉了 xrefs）、bilingual-spec xrefs 字节锚随 171
+  实算（97f1f9ed…／2,272,793 B，150 锚先于 171 落盘）。恒等式口径
+  2,055 件 / 20,731 条（19,527 现行 + 1,204 历史）分账核对；170 办事
+  流程补采未落 main，口径不随动。合并态门禁全绿：backfill→reconcile→
+  build_standards 链＋check_drug_corpus 全段＋check_logic_family＋
+  check_rules_typing＋check_rules_registry＋check_monitoring／
+  check_procedural＋check_guide_lint＋议案/指南两 lint＋check_bilingual＋
+  test_recall_seeded＋lake 2,055 件 × 3 定理＋go 套件（gofmt/vet/test）
+  ＋node --check＋桌面双构建。双推 github+gitea 不开 PR。
+
+- fix(checks): logic 二读裁决 defs 重钉对账——失配 43 行重裁
+  right 34 / wrong 9 + 旧裁决归档并集 + 三波错率续记（item 175，
+  2026-12-16，分支 phase-logic-defs-repin）。151 defs 重置重钉 41 个 id
+  （LOG-CONF-023…063）致前两波裁决失配 43 行（41 真重钉 + 005/006
+  截断候补标注字面重导），按重钉后内容对照条文原文逐簇重裁：
+  误报 9＝括号转录差 3 + 断行截尾 4 + 截尾碎片与定语伪影 2；005
+  严重伤害 unsure→wrong（9 字短形严格前缀命中截断候补）、006 维持
+  wrong。并集纪律：旧 43 行归档 logic-second-read-repin-archive.jsonl，
+  三裁决文件就地覆盖（行数恒等 82/4/17，第十段并集恒等不破）；
+  复跑脚本 scripts/repin_logic_verdicts.py、对账报告
+  logic-repin-reconcile-report.md、CORRECTIONS C-024（171 已先行占用
+  C-023，撞号避让顺延）。错率三波并排
+  不合并：32.9%→31.7%、50.0%→0.0%、70.6% 不变；全库 103 件 38 wrong /
+  0 unsure。门禁：check_logic_family 复现 103 件字节恒等 +
+  check_drug_corpus 第十段全绿；语料 / rules.jsonl / registry 零改动。
+  双推 github+gitea 不开 PR。
+
 - fix(corpus): 挂账销项批——指南 lint 人工处置 7+9+1（item 171，2026-12-22，
   分支 phase-guide-backlog）。G10 归属存疑 7 处简称补全销项（sj-sd-01
   原文简称「药品经营和使用质量管理办法」缺「监督」，target_title 补全
@@ -40,6 +77,31 @@
   挂账：2019→2026 条号映射未判、tz-ypdwq-385 按名引 79 条未标注、
   84 vs 65 口径差待主人核对。
 - feat(corpus): 办事流程 挂账 销项 批——17 件 补采 入库 + 4 例外 清零 + 3 缺口 记入 + sd-15 期限 补录（item 170，2026-12-15，分支 phase-proc-backfill）——12 容器/例外 件 的 事项 正文 与 8 残片 的 整页 正文 经 子页 补采 / 图片 正文 双引擎 OCR 转写 / 附件 全文 随动 入库 / 例外 替换 重洗 四路 销项 17 件；4 件 纯残留 例外 清零（PURE_RESIDUE_EXCEPTIONS 4→0，4 件 替换 后 达 清洗 恒等）；3 件 缺口 维持 原状 如实 记（sj-nm-19 栏目 渲染 后 无 事项 正文 维持 unknown、sj-xj-19 质量 公告 正文 真空 维持 partial、sj-sc-14 视频 无 文本 维持 partial）；sj-sd-15 依申请 答复 期限 20 工作日 可 延长 20 补录 入 matters 时限 档（raw 照录 原页 整页 文本，语料 条文 截断 文本 缺口 如实 记 note）。matters 升档 如实：structured 13→20、partial 45→49、unknown 12→1；7 新增 件 的 新条 待类型化 另册 登记（checks/typing-untyped-dump-procbackfill.jsonl，rules.jsonl 4,033 sj rules / 19,527 现行 + 1,204 历史 零扰动）。恒等式 重钉 按 `\n` 数：articles 20,731→20,738、documents 2,055 件 恒等 不变、xrefs 7,848 处 不变、manifest counts/files/phase4_typing_hist/split_identity/procedural 节 随动 更新；既有门禁 零回归：check_procedural 绿（70 件 恒等 + 0 例外 + 6 对 时限 算术 0 违例）、check_drug_corpus 绿（2055/20738/7848 恒等）、check_rules_typing 绿（19527+1204 1:1 + 7 待类型化 另册）、check_guide_lint 绿（口径 随动 131/70 + 负控制 N1-N3 全检出 + 三 spec 回归 零变化）。双推 github+gitea 不开 PR。
+
+- feat(checks): 修法历史（尾批）3 件 185 条独立二读收口——登记册 3 块
+  unclaimed 认领销为 done（item 176，2026-12-17，分支
+  phase-history-read-accept）——异上下文复核人（pi-coding-agent，
+  复核人≠起草者：起草为 item 116 会话脚本模式＋LLM 判读）·件×类型
+  条文分层抽样 44 行（ypfl-2015 24 / ypstl-2024 19 / ypsd-2024 全量 1，
+  seed 20261217 可复现），裁决行序键控落盘
+  `checks/typing-second-read-hist.jsonl`；行级字段错率总体 9.1%
+  （4/44），分件 LAW 8.3% / REG 10.5% / RULE 0.0%，两道止损线未触发
+  （ypsd 全量复读如实记）；4 行分歧均同文先例可稽的机器主导信号漏取
+  （ypstl-2024#A067≡ypstl-2016#A067 罚则、ypfl-2015#A044≡ypfl-2001#A044
+  非规则、ypfl-2015#A021≡ypfl-1984#A015 义务、ypstl-2024#A075 处分主导
+  罚则），机器稿类型分歧保留、复核并排在案；错率续记台账五波并排
+  不合并（32.9% / 50.0% / 70.6% / 5.8% / 9.1%，续记 `checks/report-13.md`）。
+  登记册 3 块 append-only 收口（done 69→72 / unclaimed 0，格式不重构，
+  FIFO 认领台账首登 order 1-3 写回 claim 四字段）；产物
+  report-13.md＋typing-second-read-result-hist.json＋typing-sample-hist
+  {,-meta}.jsonl；生成器 make_typing_sample_hist / make_hist_verdicts /
+  make_typing_report_hist（三脚本幂等）；门禁 check_rules_typing 扩
+  §10b（样本恒等/行序/verdict/result 实算/report-13 并排与台账）、
+  check_rules_registry 扩 HIST 二读口径（44 行恒等＋悬空＋
+  manifest.phase_hist_second_read 段校验＋负控制增 1 例），既有段零
+  回归；零语料扰动（rules.jsonl 与四文件只读，manifest 恒等式段不动，
+  只动 rules_registry 段＋新增 phase_hist_second_read 挂段）。双推
+  origin+github 不开 PR。
 
 - merge: 「要」批两臂统一合入 main——phase-logic-read2-item154（item 154）
   + phase-rules-history（item 155）（item 168，2026-12-15，分支

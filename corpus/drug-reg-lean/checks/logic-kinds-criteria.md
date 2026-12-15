@@ -100,6 +100,19 @@
 52 right / 26 wrong / 2 unsure。产物 `checks/logic-second-read3.jsonl`、
 输入样本 `checks/logic-second-read-sample-3.jsonl`。
 
+续记 item 175（defs 重钉对账，挂账销项）：151 defs 重置重钉的 41 个 id
+（LOG-CONF-023…063）致前两波裁决失配 43 行（41 真重钉 + 005/006
+字面重导），按重钉后内容逐簇重裁 right 34 / wrong 9（误报 9＝括号
+全/半角转录差 3 + 断行截尾 4 + 断行截尾碎片＋定语归属伪影 2；005
+严重伤害 unsure→wrong，9 字短形严格前缀命中截断候补）。重钉后三波
+错率 31.7%（26/82）/ 0.0%（0/4）/ 70.6%（12/17）；全库 103 件 65 right
+/ 38 wrong / 0 unsure，conflictingDefinition 通道 80 件 57 right /
+23 wrong / 0 unsure（旧口径并排入档不并算）。旧 43 行归档
+`checks/logic-second-read-repin-archive.jsonl`，对账报告
+`checks/logic-repin-reconcile-report.md`，重裁脚本
+`scripts/repin_logic_verdicts.py`。新盲区如实：短于 8 字门槛的断行
+截尾（如 6 字「市场监督管理」）不获机检标注，须二读兜底。
+
 ## 三、负控制
 
 - 门禁第十段内置：伪造非法 kind 行，验证器必须拒（拒绝=门禁实作有效）；
