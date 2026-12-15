@@ -34,13 +34,13 @@
  },
  "files": {
   "documents.jsonl": {
-   "sha256": "7653a736df58b93ffa1566ba4778a198b906fe8fabc96be3738bc5dab90a6ac6",
-   "bytes": 30867594,
+   "sha256": "a16221e2280320a43123de022df35ae63111c5943061b31586e7ced83d17fcb8",
+   "bytes": 30798667,
    "records": 2031
   },
   "articles.jsonl": {
-   "sha256": "3d1c20f5db7ddfcf639d6cd7ed983b55aea4209a0ab08aa72f8a92ccda6e39f9",
-   "bytes": 63078865,
+   "sha256": "85bde44a90fa5115e7f006967000e73cda082b5b1b2e01fc8265ed835f8c9977",
+   "bytes": 62943805,
    "records": 19527
   },
   "xrefs.jsonl": {
@@ -76,8 +76,8 @@
   "articles_typed": 6540,
   "files": {
    "rules.jsonl": {
-    "sha256": "77d33926655035b95320937ff12fde76987f9fd437b9d31d96c88b9ddeb6607d",
-    "bytes": 11405166,
+    "sha256": "7d7dcd6bd7726074ae4ceb7676ab628329a34963c0d738db79f48668db655122",
+    "bytes": 11410642,
     "records": 19527
    },
    "checks/typing-coverage.json": {
@@ -201,13 +201,13 @@
   "type_totals": {
    "非规则": 7142,
    "定义": 538,
-   "义务": 4029,
+   "义务": 4028,
    "罚则": 1006,
-   "许可": 87
+   "许可": 88
   },
   "files": {
    "checks/typing-coverage-b.json": {
-    "sha256": "5d6fb418b17c855ac1bfc47367a0cd10e07ec87b2932555bc4ce5f898b9dfbef",
+    "sha256": "bc038c6b1acf336e00b33105c8d09a7c3cfa7eb0d50d650310509d85383ad4d3",
     "bytes": 100633,
     "records": 7072
    },
@@ -217,8 +217,8 @@
     "records": 7152
    },
    "rules.jsonl": {
-    "sha256": "77d33926655035b95320937ff12fde76987f9fd437b9d31d96c88b9ddeb6607d",
-    "bytes": 11405166,
+    "sha256": "7d7dcd6bd7726074ae4ceb7676ab628329a34963c0d738db79f48668db655122",
+    "bytes": 11410642,
     "records": 19527
    }
   }
@@ -234,8 +234,8 @@
   },
   "files": {
    "rules.jsonl": {
-    "sha256": "77d33926655035b95320937ff12fde76987f9fd437b9d31d96c88b9ddeb6607d",
-    "bytes": 11405166,
+    "sha256": "7d7dcd6bd7726074ae4ceb7676ab628329a34963c0d738db79f48668db655122",
+    "bytes": 11410642,
     "records": 19527
    },
    "checks/typing-coverage-hist.json": {
@@ -261,5 +261,19 @@
    "articles": 19527,
    "statement": "rules.jsonl 19,527 条 = 全语料 1:1（A 层 6,540 + B 层 12,802 + 修法历史 185）"
   }
+ },
+ "procedural": {
+  "cleaned_documents": 49,
+  "cleaned_articles": 50,
+  "rules_excerpt_synced": 35,
+  "rules_retyped": 1,
+  "pure_residue_exceptions": [
+   "sj-bj-12#S001",
+   "sj-hn-11#S001",
+   "sj-sx-13#S001",
+   "sj-sx-14#S001"
+  ],
+  "cleaned_at": "2026-12-15",
+  "rule_reference": "CORRECTIONS C-016 / scripts/procedural_common.py"
  }
 }
