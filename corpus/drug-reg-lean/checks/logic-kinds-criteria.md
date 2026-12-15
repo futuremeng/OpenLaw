@@ -92,10 +92,20 @@
 不合并计算（分母与任务不同：阶段四为类型化字段错率，本次为 logic 发现
 真伪率）。逐行见 `checks/logic-second-read.jsonl`、
 汇总见 `checks/logic-second-read-result.json`。
+续记三波（并排不合并，分母不同）：82 件首跑波 32.9%（27/82）、
+4 件波（item 143）50.0%（2/4）、17 件波（item 154，挂账批合并态
+新出 LOG-CONF-064…080）70.6%（12/17）——17 件波误报集中于截断候补
+（批发/零售企业 12 件全为 tz-ypdwq-467 定义内断行截尾）。全库 103 件
+发现二读覆盖 103/103；conflictingDefinition 通道 80 件全数二读：
+52 right / 26 wrong / 2 unsure。产物 `checks/logic-second-read3.jsonl`、
+输入样本 `checks/logic-second-read-sample-3.jsonl`。
 
 ## 三、负控制
 
-- 门禁第十段内置：伪造非法 kind 行，验证器必须拒（拒绝=门禁实作有效）。
+- 门禁第十段内置：伪造非法 kind 行，验证器必须拒（拒绝=门禁实作有效）；
+  二读裁决文件合法性同段校验（item 154 起：三份 verdict 文件 id ⊆ findings、
+  kind 恒等、verdict 枚举、判据必填（disagree 必填，82 件波最短判据 4 字）、
+  行数并集恒等 findings_total（82+4+17），伪造非法 verdict/空判据行必须拒）。
 - 召回测试 NC-5：未改动语料副本重跑检查器，发现数恒等于基线
   （检查器自稳、无随机漂移）。
 - 埋错召回：seed-L1…L4 四 kind 各 1 例，捕获 4/4（test_recall_seeded.py）。

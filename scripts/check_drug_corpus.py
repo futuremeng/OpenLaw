@@ -471,6 +471,54 @@ def main():
         else:
             err('负控制失效：非法 kind 竟未拒（第十段空转）')
 
+        # item 154：二读裁决文件合法性——三份 verdict 文件 id ⊆ findings + kind 恒等 +
+        # verdict 枚举 + 非 right 判据必填 + 行数并集恒等 findings_total（82+4+17）
+        sr_files = [('checks/logic-second-read.jsonl', 82),
+                    ('checks/logic-second-read2.jsonl', 4),
+                    ('checks/logic-second-read3.jsonl', 17)]
+        fids = {r['id']: r for r in lfind}
+        seen_sr = {}
+
+        def sr_row_ok(r):
+            """单行裁决合法性（抽成函数供内置负控制复用）。"""
+            problems = []
+            if r.get('id') not in fids:
+                problems.append('id 不在 findings：%s' % r.get('id'))
+            elif fids[r['id']].get('kind') != r.get('kind'):
+                problems.append('kind 与 findings 行不恒等：%s' % r.get('id'))
+            if r.get('verdict') not in ('right', 'wrong', 'unsure'):
+                problems.append('非法 verdict：%s' % r.get('verdict'))
+            note = (r.get('note') or '').strip()
+            if not note:
+                problems.append('判据为空（disagree 必填）：%s' % r.get('id'))
+            return problems
+
+        sr_total = 0
+        for rel, expect in sr_files:
+            srp = os.path.join(C, rel)
+            if not os.path.exists(srp):
+                err('二读裁决文件缺失：%s' % rel)
+                continue
+            srows = [json.loads(l) for l in open(srp, encoding='utf-8')]
+            if len(srows) != expect:
+                err('%s 行数 ≠ %d：%d' % (rel, expect, len(srows)))
+            sr_total += len(srows)
+            for r in srows:
+                for sp in sr_row_ok(r):
+                    err('二读裁决 %s：%s' % (rel, sp))
+                if r.get('id') in seen_sr:
+                    err('二读裁决 id 重复：%s（%s / %s）' % (r['id'], seen_sr[r['id']], rel))
+                seen_sr[r['id']] = rel
+        if sr_total != len(lfind) or set(seen_sr) != set(fids):
+            err('二读行数并集恒等失配：%d 行 / id 并集 %d vs findings %d'
+                % (sr_total, len(set(seen_sr) & set(fids)), len(lfind)))
+        # 内置负控制：非法 verdict + 判据空的行必须被拒（本小节实作有效非空转）
+        fake_sr1 = {'id': 'LOG-NC-998', 'kind': 'circular', 'verdict': 'maybe', 'note': 'x'}
+        fake_sr2 = {'id': 'LOG-CONF-064', 'kind': 'circular', 'verdict': 'wrong', 'note': ' '}
+        fake_sr3 = {'id': 'LOG-CONF-064', 'kind': 'conflictingDefinition', 'verdict': 'wrong', 'note': '判据非空'}
+        if not sr_row_ok(fake_sr1) or not sr_row_ok(fake_sr2) or sr_row_ok(fake_sr3):
+            err('负控制失效：非法二读行竟未拒（第十段二读节空转）')
+
     # 11. 阶段五收尾（item 143）：DRAFT 状态登记恒等——公示/征求意见态 417 件
     # 带 doc_status/doc_status_reason，现行态无字段；与 results DRAFT 行、
     # manifest draft_registry 节三方恒等。恒等式现行计数口径（counts.*）不随动：

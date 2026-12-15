@@ -4,6 +4,18 @@
 
 ## Unreleased
 
+- feat(checks): 17 件 logic 新发现异上下文独立二读——真错销项 + 门禁并入
+  裁决文件校验（item 154，2026-12-16，分支 phase-logic-read2-item154）。
+  挂账批合并态新出 LOG-CONF-064…080 二读销项：5 right（药品簇 064–066
+  真异文 + 裁量基准 079/080 与 143 波裁决一致）/ 12 wrong（批发/零售
+  企业截断候补：tz-ypdwq-467 定义内断行截尾）/ 0 unsure，错率 70.6% 与
+  前两波（32.9%/50.0%）并排续记不合并；全库 103 件发现二读覆盖 103/103。
+  产物 checks/logic-second-read3.jsonl + sample-3 输入 + result 续记_item154
+  节；id 复用注记（151 重置 41 个 id）入档，前两波裁决文件逐行重钉对账
+  列剩余挂账；check_drug_corpus 第十段并入三份裁决文件合法性校验
+  （id/kind 恒等 + 判据必填 + 82+4+17 并集恒等 + 负控制），全段绿。
+  双推不开 PR。
+
 - merge: 挂账批两臂统一合入 main——phase5-closure（item 143）+
   phase-law-history-2（item 144）（item 151，2026-12-16，分支
   merge-item-151-two）。合并图：main e50bb58（含 148/149）→ 并
