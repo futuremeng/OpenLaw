@@ -19,6 +19,15 @@ import json, os, sys, hashlib, argparse, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 TYPES = ['义务', '许可', '定义', '罚则', '非规则']
 HIST_DOCS = ('ypfl-2015', 'ypstl-2024', 'ypsd-2024')
+# 修法史第二批 24 件（item 144，挂账批 item 151 并册）：历史版本与部门
+# 规章修改决定另册，1,204 条待类型化（0 规则行），沿 HIST 同口径 unclaimed。
+HIST2_DOCS = (
+    'ypfl-1984', 'ypfl-2001', 'ypfl-2013', 'ypfl-dec-2013', 'ypfl-dec-2015',
+    'ypstl-2002-1', 'ypstl-2016', 'ypstl-dec-2016', 'ypstl-dec-2019',
+    'gzjd-2017', 'ypjyxk-2017', 'hlwy-2017', 'ypsc-2017',
+    'ylqxsc-2017', 'ylqxjy-2017', 'ypjyxk-2004', 'hlwy-2004', 'ypsc-2004',
+    'ylqxsc-2014', 'ylqxjy-2014', 'ypjg-2003', 'ypgsp-2013',
+    'ypjgjd-2012', 'ypgspjd-2016')
 A_LEVELS = {'法律', '行政法规', '部门规章'}
 
 # B4 省级办法：doc_id 省码 → 省显示名（ISO 3166-2 码，来源原文照录纪律：
@@ -86,6 +95,9 @@ def classify(docs):
         if did in HIST_DOCS:
             out[did] = ('HIST', 'HIST-%s' % did.upper().replace('-', '_'),
                         '修法历史（沿母法族文体）')
+        elif did in HIST2_DOCS:
+            out[did] = ('HIST2', 'HIST2-%s' % did.upper().replace('-', '_'),
+                        '修法史第二批·历史版本与修改决定（待类型化）')
         elif lv in A_LEVELS:
             code, name = a_theme(did, d['title'])
             out[did] = ('A', code, 'A 层·' + name)
@@ -180,6 +192,7 @@ def main():
              'B1', 'B2-CDE', 'B2-QX', 'B2-QT', 'B3', 'B6', 'B5']
     order += ['B4-%s' % PROV[p] for p in sorted(PROV)]
     order += ['HIST-%s' % d.upper().replace('-', '_') for d in HIST_DOCS]
+    order += ['HIST2-%s' % d.upper().replace('-', '_') for d in HIST2_DOCS]
     assert sorted(order) == sorted(blocks), '块集合不齐'
 
     registry = []
@@ -209,7 +222,9 @@ def main():
             sr['report'] = report
             sr['method'] = '异上下文异家族复核人·分层抽样（族级覆盖，块内行数为该块落样）'
         else:
-            sr['pending'] = '185 条修法历史已 1:1 起草、独立二读未做（沿 report-09 口径待认领）'
+            sr['pending'] = ('185 条修法历史已 1:1 起草、独立二读未做（沿 report-09 口径待认领）'
+                            if fam == 'HIST' else
+                            '修法史第二批 1,204 条待类型化（item 144 另册，认领后沿 §10 口径收口）')
         registry.append({
             'block_id': b['block_id'], 'family': fam, 'theme': b['theme'],
             'doc_ids': sorted(b['doc_ids']), 'docs': b['docs'], 'rules': b['rules'],
@@ -256,8 +271,9 @@ def main():
     md.append('  （错率已实测、止损线未触发；类型分歧机器稿保留、复核并排在案）；')
     md.append('- **verified**＝全量复核或内核级验证完成，由认领人署名升格（当前 0 块，')
     md.append('  下一批全量复核的修正议题销项后即可升格）；')
-    md.append('- **unclaimed**＝起草或二读未收口且无人认领（当前仅修法历史 3 块：')
-    md.append('  185 条已 1:1 起草、独立二读未做）。\n')
+    md.append('- **unclaimed**＝起草或二读未收口且无人认领（修法历史 3 块：')
+    md.append('  185 条已 1:1 起草、独立二读未做；修法史第二批 24 块：')
+    md.append('  1,204 条待类型化，item 144 另册）。\n')
     md.append('## 认领纪律（照加拿大版 FIFO 记功）\n')
     md.append('1. 认领按**先后顺序**记功：认领人按块顺序登记（本 md 认领台账表），')
     md.append('   先登记者得该块 credit；后到者不得改写前序次序（FIFO）；')
@@ -288,7 +304,7 @@ def main():
     md.append('## 恒等式\n')
     md.append('| 段 | 条数 | 二读行数 | 状态 |')
     md.append('|---|---|---|---|')
-    for fam in ('A', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'HIST'):
+    for fam in ('A', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'HIST', 'HIST2'):
         blist = fam_rows.get(fam, [])
         md.append('| %s | %d | %d | %s |' % (
             fam, sum(b['rules'] for b in blist),
@@ -299,7 +315,8 @@ def main():
     md.append('')
     md.append('A 层二读 %d 行（checks/typing-second-read-result.json），' % a_sum)
     md.append('B 层二读 %d 行（checks/typing-second-read-result-b.json），' % b_sum)
-    md.append('修法历史 0 行（未二读）。二读覆盖为**文体族级分层抽样**：')
+    md.append('修法历史 0 行（未二读）。修法史第二批 24 件 1,204 条待类型化'
+              '（0 规则行，HIST2 另册如实登记）。二读覆盖为**文体族级分层抽样**：')
     md.append('块内落样行数 ≠ 0 非块完整性判据，族级抽样在位即覆盖成立；')
     md.append('B4 按省分块后部分省块落样 0 行属抽样随机性，如实登记。\n')
     md.append('## 复跑\n')

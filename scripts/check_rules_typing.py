@@ -56,14 +56,24 @@ def main():
         d = json.loads(l)
         docs[d['doc_id']] = d
     PHASE5_VERSION_DOCS = ('ypfl-2015', 'ypstl-2024', 'ypsd-2024')
-    a_docs = {k for k, d in docs.items()
-              if d['level'] in ('法律', '行政法规', '部门规章')
-              and k not in PHASE5_VERSION_DOCS}
     # 阶段五（item 112）：修法历史新版本文档不入 A 层类型化圈定——它们是
     # 历史版本而非新立法；既有四件版本文档（ypfl-2019 等）本就在 89 件内，
     # 只排除本批新入库的三件。
+    # 挂账批（item 151）：修法史第二批 24 件（item 144）沿同一另册纪律——
+    # 历史版本与修改决定不入 A 层圈定，1,204 条待类型化在 §11 如实登记。
+    LAW_HISTORY2_IDS = (
+        'ypfl-1984', 'ypfl-2001', 'ypfl-2013', 'ypfl-dec-2013', 'ypfl-dec-2015',
+        'ypstl-2002-1', 'ypstl-2016', 'ypstl-dec-2016', 'ypstl-dec-2019',
+        'gzjd-2017', 'ypjyxk-2017', 'hlwy-2017', 'ypsc-2017',
+        'ylqxsc-2017', 'ylqxjy-2017', 'ypjyxk-2004', 'hlwy-2004', 'ypsc-2004',
+        'ylqxsc-2014', 'ylqxjy-2014', 'ypjg-2003', 'ypgsp-2013',
+        'ypjgjd-2012', 'ypgspjd-2016')
+    a_docs = {k for k, d in docs.items()
+              if d['level'] in ('法律', '行政法规', '部门规章')
+              and k not in PHASE5_VERSION_DOCS
+              and k not in LAW_HISTORY2_IDS}
     if len(a_docs) != 89:
-        err('A 层应为 89 件（item 94 扩量后，阶段五版本文档另册），实为 %d' % len(a_docs))
+        err('A 层应为 89 件（item 94 扩量后，阶段五/修法史第二批版本文档另册），实为 %d' % len(a_docs))
 
     arts = {}
     for l in open(os.path.join(C, 'articles.jsonl'), encoding='utf-8'):
@@ -565,6 +575,20 @@ def main():
             err('rule_id 全局唯一性不符：%d 行 / 去重 %d' % (
                 len(rules), len(hist_rid)))
 
+    # 11. 修法史第二批 24 件（item 144，挂账批并册）：历史版本与部门规章
+    #     修改决定沿阶段五版本文档另册——1,204 条待类型化，0 规则行如实
+    #     登记（不假装 1:1），待 FIFO 认领后沿 §10 口径收口。
+    hist2_docs = {k for k in docs if k in LAW_HISTORY2_IDS}
+    if hist2_docs != set(LAW_HISTORY2_IDS):
+        err('修法史第二批 24 件不全：%s' % (set(LAW_HISTORY2_IDS) - hist2_docs,))
+    else:
+        h2_arts = {k for k, a in arts.items() if a['doc_id'] in hist2_docs}
+        h2_rules = [r for r in rules if r['doc_id'] in hist2_docs]
+        if len(h2_arts) != 1204:
+            err('修法史第二批条文数不符：%d != 1204' % len(h2_arts))
+        if h2_rules:
+            err('修法史第二批不应有规则行（待类型化）：%d' % len(h2_rules))
+
     if errors:
         print('FAIL %d 项：' % len(errors))
         for e in errors[:40]:
@@ -583,6 +607,9 @@ def main():
     n_h = sum(1 for r in rules if r['doc_id'] in HIST_IDS)
     print('修法历史：%d 件 / %d 条 1:1（全语料 %d 条 1:1）' % (
         len(HIST_IDS), n_h, len(rules)))
+    n_h2a = sum(1 for a in arts.values() if a['doc_id'] in LAW_HISTORY2_IDS)
+    print('修法史第二批：%d 件 / %d 条待类型化（0 规则行，沿阶段五版本文档另册）' % (
+        len(LAW_HISTORY2_IDS), n_h2a))
     print('四类计数：%s' % dict(tot))
 
 

@@ -540,3 +540,29 @@
   S002:208}。
 - lake build 2,055 件 × 3 定理全证（danglingInternal / externalIndex /
   designationsUnique）。
+### C-022 挂账批两臂统一合入 main（2026-12-16，item 151，分支 merge-item-151-two）
+
+- 合并图：main（e50bb58，含 item 148/149）→ 并 phase5-closure（f50a96a，
+  item 143）→ 并 phase-law-history-2（526b587，item 144）。冲突三处均
+  按并集处置：CHANGELOG 与 tasks 台账只追加不改写；manifest 并立
+  draft_registry（143）与 rules_registry/monitoring（148/149）三节，
+  `files.documents.jsonl` 以合并态实算恒等重钉（sha256 c45066b7… /
+  2055 件）。
+- 并册后的口径处置（只追加）：修法史第二批 24 件沿阶段五版本文档
+  另册纪律入 HIST2 族（`check_rules_typing.py` §11：24 件 / 1,204 条
+  待类型化 / 0 规则行如实登记；A 层圈定 89 件不随动）；登记册
+  `build_rules_registry.py` 增 HIST2 24 块 unclaimed（48→72 块，
+  done 45 不变）；`check_rules_registry.py` 文体族口径扩 HIST2=24；
+  manifest `phase4_typing_hist.full_corpus_identity` 重钉为
+  articles 20,731 = 19,527 + 1,204（rules 19,527 不动，登记册恒等
+  不随动）。
+- 合并态复跑（全绿）：backfill→reconcile→build_standards 链（results/*
+  与 formalisation.json 按 2,055 件并集重算入档）；check_drug_corpus
+  全段（含第十段 logic 合法性、第十一段 DRAFT 三方恒等 417）；
+  check_logic_family 全语料（86 件发现零丢失，修法史第二批新出 17 件
+  发现续记 report-10，二读待做）；check_rules_typing / check_rules_registry /
+  check_monitoring / test_recall_seeded / Lean 门禁 2,055 件 × 3 定理。
+- 恒等式最终口径：语料 2,055 件 / 20,731 条 / 7,848 xrefs / rules
+  19,527 条 1:1（A 6,540 + B 12,802 + 修法历史 185）+ 修法史第二批
+  1,204 条待类型化；formalisation history 源 23 URL 钉 27 件版本
+  文档（两批 3+24），gaps 并集保留。

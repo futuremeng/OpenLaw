@@ -4,6 +4,22 @@
 
 ## Unreleased
 
+- merge: 挂账批两臂统一合入 main——phase5-closure（item 143）+
+  phase-law-history-2（item 144）（item 151，2026-12-16，分支
+  merge-item-151-two）。合并图：main e50bb58（含 148/149）→ 并
+  f50a96a → 并 526b587。冲突三处并集处置（C-022）：CHANGELOG 与
+  tasks 台账只追加；manifest draft_registry / rules_registry /
+  monitoring 三节并立，documents.jsonl 恒等按合并态实算重钉
+  （2,055 件）。并册口径：修法史第二批 24 件沿阶段五版本文档另册
+  入 HIST2 族，1,204 条待类型化如实登记（check_rules_typing 新增
+  第 11 段，A 层圈定 89 件不随动）；登记册 48→72 块（HIST2 24 块
+  unclaimed，done 45 不随动）；恒等式重钉 20,731 = 19,527 + 1,204。
+  合并态门禁全绿：backfill→reconcile→build_standards 链 + check_drug_corpus
+  全段 + check_logic_family 全语料（86 件零丢失，新出 17 件续记
+  report-10 二读挂账）+ check_rules_typing / check_rules_registry /
+  check_monitoring + test_recall_seeded + lake 2,055 件 × 3 定理。
+  双推不开 PR。
+
 - feat(corpus): C 监测层——指导原则版本更替 + 药典标准失效（item 149，
   2026-12-16，分支 phase-c-monitoring，主人 12-15 拍板顺序第 4 条）
   ——对 690 件指导原则建版本链/同题替代关系，入档

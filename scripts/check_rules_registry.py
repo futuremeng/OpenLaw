@@ -13,8 +13,9 @@
    manifest.phase4_typing_hist.full_corpus_identity.rules；
    每块 rules/docs/type_totals/draft_source 与 rules.jsonl 实算一致；
 3. 分块不重不漏：doc_id 集合两两不交，并集 == rules.jsonl 全体 doc_id
-   == documents.jsonl 全体（2,031 件）；文体族归类与 manifest 阶段段
-   的 scope 口径一致（A 89 / B 1,939 / HIST 3）；
+   == documents.jsonl 全体（2,055 件，item 144 后）；文体族归类与
+   manifest 阶段段的 scope 口径一致（A 89 / B 1,939 / HIST 3 /
+   HIST2 24 修法史第二批待类型化另册）；
 4. 状态合法：status ∈ {done, verified, unclaimed}；done/verified 必须
    二读 covered；claim 非空时四字段齐备且 order 全库唯一；
 5. 二读标记与 result 文件一致：A 块落样行数合计 == typing-second-read
@@ -98,13 +99,21 @@ def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors):
         if b.get('status') in ('done', 'verified') and not sr.get('covered'):
             err('done/verified 但二读未覆盖：%s' % b['block_id'])
 
-    # 文体族口径（A 89 / B 1,939 / HIST 3）
+    # 文体族口径（A 89 / B 1,939 / HIST 3 / HIST2 24，item 144 后）
     A_LEVELS = {'法律', '行政法规', '部门规章'}
     HIST = {'ypfl-2015', 'ypstl-2024', 'ypsd-2024'}
+    HIST2 = {'ypfl-1984', 'ypfl-2001', 'ypfl-2013', 'ypfl-dec-2013',
+             'ypfl-dec-2015', 'ypstl-2002-1', 'ypstl-2016', 'ypstl-dec-2016',
+             'ypstl-dec-2019', 'gzjd-2017', 'ypjyxk-2017', 'hlwy-2017',
+             'ypsc-2017', 'ylqxsc-2017', 'ylqxjy-2017', 'ypjyxk-2004',
+             'hlwy-2004', 'ypsc-2004', 'ylqxsc-2014', 'ylqxjy-2014',
+             'ypjg-2003', 'ypgsp-2013', 'ypjgjd-2012', 'ypgspjd-2016'}
     fam_docs = collections.Counter()
     for did, d in docs.items():
         if did in HIST:
             fam_docs['HIST'] += 1
+        elif did in HIST2:
+            fam_docs['HIST2'] += 1
         elif d['level'] in A_LEVELS:
             fam_docs['A'] += 1
         else:
@@ -113,8 +122,9 @@ def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors):
     for b in registry:
         fam = str(b.get('family', '?'))
         reg_fam['B' if fam.startswith('B') else fam] += b.get('docs', 0)
-    if (reg_fam.get('A', 0), reg_fam.get('B', 0), reg_fam.get('HIST', 0)) != \
-       (fam_docs['A'], fam_docs['B'], fam_docs['HIST']):
+    if (reg_fam.get('A', 0), reg_fam.get('B', 0), reg_fam.get('HIST', 0),
+            reg_fam.get('HIST2', 0)) != \
+       (fam_docs['A'], fam_docs['B'], fam_docs['HIST'], fam_docs['HIST2']):
         err('文体族件数口径不齐：%s vs %s' % (dict(reg_fam), dict(fam_docs)))
 
     # 二读标记与 result 文件一致
@@ -149,8 +159,9 @@ def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors):
         if sr.get('sample_rows', 0) != n:
             err('二读落样行数不符：%s（登记 %s 实算 %d）'
                 % (b['block_id'], sr.get('sample_rows'), n))
-        if b.get('family') == 'HIST' and (sr.get('sample_rows', 0) != 0 or sr.get('covered')):
-            err('修法历史块不应有二读覆盖：%s' % b['block_id'])
+        if b.get('family') in ('HIST', 'HIST2') and \
+                (sr.get('sample_rows', 0) != 0 or sr.get('covered')):
+            err('修法历史/第二批块不应有二读覆盖：%s' % b['block_id'])
     # B 层行 family 与块一致
     fam_of_block = {did: b.get('family') for b in registry for did in b.get('doc_ids', [])}
     for r in sr_b:

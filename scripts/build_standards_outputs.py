@@ -365,8 +365,8 @@ def build_formalisation(docs, mapping, hist_urls=frozenset()):
                          "checks/source-reconciliation.json。"),
         "levels": ["structure", "references"],
         "levels_note": ("按实际：structure（条/款/目编号与条文结构）+ references"
-                        "（7,581 处交叉引用图 + 悬空/待采故障检出）已 Lean 化"
-                        "（2,031 分片 × 3 定理 by decide）；rules（罚则倍数/兜底口径"
+                        "（7,848 处交叉引用图 + 悬空/待采故障检出）已 Lean 化"
+                        "（2,055 分片 × 3 定理 by decide）；rules（罚则倍数/兜底口径"
                         "等规则语义）已抽取建表但未经内核证明，不虚报。"),
         "prover": "lean 4.36.0",
         "results": "corpus/drug-reg-lean/results/",

@@ -1417,3 +1417,20 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
   （C-020）；回归门基线重算 + lake 2,055×3 全证（C-021）。
 - 残留缺口：互联网办法 2021 修正决定未钉、蛋白同化/食品许可三办法修正本
   未采（语料外）、84 号附则未单采、其余部门规章修改决定未逐件排查。
+
+## 阶段进展 · 挂账批两臂统一合入 main（2026-12-16，item 151，分支 merge-item-151-two）
+
+- 合并图：main e50bb58（含 148 登记册 / 149 监测层）→ 并 phase5-closure
+  f50a96a（item 143）→ 并 phase-law-history-2 526b587（item 144）。
+  冲突三处并集处置（C-022）：CHANGELOG/tasks 只追加；manifest 三节
+  并立，documents.jsonl 恒等按合并态实算重钉。
+- 并册口径：修法史第二批 24 件入 HIST2 另册（沿阶段五版本文档纪律），
+  1,204 条待类型化如实登记；登记册 48→72 块（HIST2 24 块 unclaimed，
+  done 45 不随动）；恒等式重钉 20,731 = 19,527 + 1,204。
+- 合并态门禁全绿：backfill→reconcile→build_standards 链 + check_drug_corpus
+  全段 + check_logic_family 全语料（86 件零丢失 + 新出 17 件续记
+  report-10）+ check_rules_typing / registry / monitoring + test_recall_seeded
+  + lake 2,055 件 × 3 定理。双推不开 PR。
+- 剩余挂账（并集不丢）：修法史第二批 1,204 条待类型化（FIFO 认领）、
+  新出 17 件 logic 发现二读未做、144 原缺口（互联网办法 2021 修正决定
+  等）与 143 原挂账（contradiction/impossibleRule 语义盲区等）不动。

@@ -292,3 +292,14 @@ report-11 本体已在位），故本文件按 HEAD 侧保留（item 110/111 叙
 建表（S-009 同源）；invertedRule 不可机检待形式化开检；二读 unsure
 2 例保留；predictive power 剩余待圈范围（ypfl/ypstl 本文与部门规章
 修改决定 flk 无档）不动。
+
+## 挂账批合并态复跑续记（item 151，2026-12-16，两臂统一合入 main 后）
+
+- 合并图：main（含 item 148/149）→ phase5-closure（item 143）→
+  phase-law-history-2（item 144）。并册后 `check_logic_family.py` 对
+  全语料 2,055 件复跑：既有 86 件发现**零丢失**（并集保留），修法史
+  第二批 24 件（HIST2 另册）新出 17 件发现（LOG-CONF-064 起，
+  findings_total 86→103，slip 85 / 强错误 18），入
+  `checks/logic-findings-01.jsonl` 与 `logic-check-stats.json` 自动续记。
+- 新出 17 件发现二读未做——沿本报告独立二读口径挂账（与 143 波
+  4 件、82 件首跑波并排续记不合并）。

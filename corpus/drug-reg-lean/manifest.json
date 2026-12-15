@@ -485,17 +485,17 @@
   },
   "full_corpus_identity": {
    "rules": 19527,
-   "articles": 19527,
-   "statement": "rules.jsonl 19,527 条 = 全语料 1:1（A 层 6,540 + B 层 12,802 + 修法历史 185）"
+   "articles": 20731,
+   "statement": "rules.jsonl 19,527 条 1:1（A 层 6,540 + B 层 12,802 + 修法历史 185）；修法史第二批（item 144）1,204 条待类型化另册——articles 20,731 = 19,527 + 1,204"
   }
  },
  "rules_registry": {
   "scope_statement": "规则块登记册：19,527 条按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配），零语料扰动",
-  "blocks": 48,
+  "blocks": 72,
   "status_totals": {
    "done": 45,
    "verified": 0,
-   "unclaimed": 3
+   "unclaimed": 27
   },
   "full_corpus_identity": {
    "registry_rules": 19527,
@@ -505,13 +505,13 @@
   "claim_discipline": "FIFO 记功（照 lean-canadian-law 版），认领台账见 rules-registry.md",
   "files": {
    "checks/rules-registry.jsonl": {
-    "sha256": "4d33fa34a5361d38a58f9834cfaf07d9538e35518e9ce78f62eb822afc3378f8",
-    "bytes": 56671,
-    "records": 48
+    "sha256": "63ec13b4bca04fb95cc060dd17a5bb9fb494610e72abca7422f5a6b9088a90b3",
+    "bytes": 68703,
+    "records": 72
    },
    "checks/rules-registry.md": {
-    "sha256": "9bb666e79eac41485249b0f8e393b479b0ef40ddbc3e0d38e890bf66201e186e",
-    "bytes": 9516
+    "sha256": "25c7e0978820e33d6b873f7b749b93aae902f2a508e3eaf6e92693c321f7dbca",
+    "bytes": 13252
    }
   }
  },

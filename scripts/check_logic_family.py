@@ -290,6 +290,10 @@ def main():
         ck = json.load(open(ck_path, encoding='utf-8'))
         done_upto = ck.get('last_art')
     if done_upto is None:
+        # 挂账批（item 151）：全新跑先重置检查点定义暂存——否则上一波
+        # defs 残留会让 conflictingDefinition 归并重数膨胀（复跑 86→149
+        # 在 143 臂语料复现，两臂合并前既有）；全新跑语义＝空定义簇重扫。
+        json.dump({DEF_CK_KEY: {}}, open(ck_path, 'w', encoding='utf-8'))
         # 全新跑：环检查先算先写，随后条文路增量追加
         fh = open(out_path, 'w', encoding='utf-8')
         art_index = {}

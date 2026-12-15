@@ -5,18 +5,18 @@
   "file": "checks/fault-family-mapping.json",
   "version": "1"
  },
- "rows_total": 2056,
+ "rows_total": 2189,
  "rows_by_route": {
-  "external": 1086,
+  "external": 1200,
   "internal": 224,
-  "doc": 734,
+  "doc": 753,
   "ledger": 12
  },
  "counts_by_family": {
   "(未映射)": 5,
-  "numbering": 315,
-  "outdated": 421,
-  "reference": 1314,
+  "numbering": 317,
+  "outdated": 438,
+  "reference": 1428,
   "wording": 1
  },
  "counts_by_kind": {
@@ -25,37 +25,37 @@
   "S-007": 1,
   "S-009": 1,
   "S-010": 1,
-  "danglingRef": 1313,
+  "danglingRef": 1427,
   "designationGap": 1,
   "draftStatus": 418,
-  "duplicateDesignation": 314,
-  "expired": 3,
+  "duplicateDesignation": 316,
+  "expired": 20,
   "missingWord": 1,
   "wrongReference": 1
  },
  "counts_by_basis": {
-  "mechanical": 1518,
-  "proved": 537,
+  "mechanical": 1649,
+  "proved": 539,
   "reading": 1
  },
  "matrix_family_x_basis": {
   "(未映射)×mechanical": 5,
   "numbering×mechanical": 2,
-  "numbering×proved": 313,
-  "outdated×mechanical": 421,
-  "reference×mechanical": 1090,
+  "numbering×proved": 315,
+  "outdated×mechanical": 438,
+  "reference×mechanical": 1204,
   "reference×proved": 224,
   "wording×reading": 1
  },
  "counts_by_tag": {
   "DRAFT": 417,
-  "DUP": 313,
+  "DUP": 315,
   "ERR": 12,
-  "EXPIRED": 3,
+  "EXPIRED": 20,
   "GAP": 1,
   "S001": 16,
   "S002": 217,
-  "S004": 1077
+  "S004": 1191
  },
  "ledger": {
   "mapped": [
@@ -79,11 +79,11 @@
   "seed": 97,
   "per_stratum": 100,
   "strata_sizes": {
-   "('reference', 'mechanical')": 1090,
+   "('reference', 'mechanical')": 1204,
    "('reference', 'proved')": 224,
-   "('numbering', 'proved')": 313,
+   "('numbering', 'proved')": 315,
    "('numbering', 'mechanical')": 2,
-   "('outdated', 'mechanical')": 421,
+   "('outdated', 'mechanical')": 438,
    "('wording', 'reading')": 1
   },
   "checked": 403,
