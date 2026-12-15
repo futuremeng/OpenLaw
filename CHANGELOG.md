@@ -4,6 +4,46 @@
 
 ## Unreleased
 
+- merge: 「要」批两臂统一合入 main——phase-logic-read2-item154（item 154）
+  + phase-rules-history（item 155）（item 168，2026-12-15，分支
+  merge-yao-arms-to）。合并图：main b808e71（含 146 办事流程结构层）→
+  并 154 臂 ed2b974 → 并 155 臂 c2d86f6。冲突三处并集处置：CHANGELOG 与
+  tasks 台账只追加；manifest 五段冲突并集处置——三处 rules.jsonl 恒等
+  按合并态实算重钉（20,731 条 sha256 2ec7414…）、登记册两文件并集后
+  实算、146 的 procedural 段与 155 的 phase4_typing_hist2 段并立不删；
+  rules-registry.jsonl 自动并集保住 146 复算改判（B6 义务→许可 1 条）
+  与 155 的 HIST2 收口（done 69）两侧。恒等式口径 2,055 件 / 20,731 条
+  （19,527 现行 + 1,204 历史）分账核对。合并态门禁全绿：backfill→
+  reconcile→build_standards 链 + check_drug_corpus 全段（含第十段三份
+  裁决文件并集校验）+ check_logic_family + check_rules_typing +
+  check_rules_registry + test_recall_seeded + lake 2,055 件 × 3 定理 +
+  go 套件。双推 github+gitea 不开 PR。
+
+- feat(corpus): 修法史第二批 1,204 条类型化收口（item 155，2026-12-16，
+  分支 phase-rules-history）——HIST2 另册 24 件（历史版本 17 + 修改决定 7）
+  按阶段四同口径 1:1 类型化：机器起草＝母法族模式优先（复用 A 层段级
+  信号与首段主导裁决，义务含推荐性技术课予判法照抄 B 层波）+ LLM 判读补
+  （无信号 235 + 修改决定覆写 5 = 240 条逐条登记理由，新增
+  `scripts/typing_llm_decisions_hist2.py` 与
+  `checks/typing-llm-drafts-h2.jsonl`；修改决定 7 件沿 ypsd-2024#A001 先例
+  覆写为非规则·SX）。类型分布 义务 803 / 许可 50 / 定义 28 / 罚则 154 /
+  非规则 169；起草来源 规则模式 964 / LLM 240。独立二读＝异上下文复核人
+  （opencode/Qwen4-35B-A3B，与 A/B 层同一复核人），三文体族（H2-LAW 法律 /
+  H2-REG 行政法规 / H2-RULE 部门规章）分层抽样 120 行 24 件全覆盖
+  （seed 20261216），行级字段错率 总体 5.8%（低于 B 层波 10.7%），分族
+  LAW 11.4% / REG 2.8% / RULE 4.1%；两道止损线（成本：二读>手标一半；
+  错率：超 B 层波 1.5 倍即 16.05%）三族均未触发；机器稿修一轮定稿
+  （修改决定取证锚回正文 + 1 处理由键 JS→SX，8 受影响行复二读全 agree），
+  续记 `checks/report-12.md`。rules.jsonl 续写不重写至 20,731 条＝全语料
+  1:1（**分账 19,527 现行 + 1,204 历史**）；登记册 HIST2 24 块 append-only
+  收口为 done（done 45→69，格式不重构，与 148 并集合并），恒等式重钉
+  20,731；门禁 `check_rules_typing` 扩到 HIST2 口径（§10 恒等钉 19,527/20,731、
+  §11 改 1:1+分账+二读+report-12 并排）、`check_rules_registry` 同步 H2 二读
+  口径；manifest 新增 phase4_typing_hist2 段并 resync 三段 rules.jsonl 恒等式；
+  语料 README 构成行更新至 2,055 件 / 20,731 条 / 7,848 xrefs。剩余挂账：
+  修法历史 3 块二读未做（unclaimed 不变）、二读 7 行类型分歧机器稿保留
+  并排在案待全量复核。双推 phase-rules-history 不开 PR，main 不动。
+
 - feat(checks): 17 件 logic 新发现异上下文独立二读——真错销项 + 门禁并入
   裁决文件校验（item 154，2026-12-16，分支 phase-logic-read2-item154）。
   挂账批合并态新出 LOG-CONF-064…080 二读销项：5 right（药品簇 064–066

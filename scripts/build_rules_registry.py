@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """规则块登记册生成器（item 148）。
 
-把 rules.jsonl 全语料 19,527 条按 文体族 × 制度主题 分块，立完成度台账：
+把 rules.jsonl 全语料 20,731 条（item 155 后，分账 19,527 现行 + 1,204
+修法史第二批历史）按 文体族 × 制度主题 分块，立完成度台账：
   checks/rules-registry.jsonl（机读，一块一行）+ checks/rules-registry.md（人读）。
 路线＝lean-canadian-law 规则块登记册模式（88 块 done 67 / claimed 2 /
 unclaimed 19），认领纪律照加拿大版 FIFO 记功适配我方；分块以 doc_id 为界，
-块间不重不漏，块恒等式 = 19,527。
+块间不重不漏，块恒等式 = 20,731。
 
 零语料扰动：rules.jsonl 与 documents/articles/xrefs/CORRECTIONS 四文件
 只读不改；本脚本只新增 checks/rules-registry.* 并给 manifest 加法式挂段。
@@ -19,8 +20,8 @@ import json, os, sys, hashlib, argparse, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 TYPES = ['义务', '许可', '定义', '罚则', '非规则']
 HIST_DOCS = ('ypfl-2015', 'ypstl-2024', 'ypsd-2024')
-# 修法史第二批 24 件（item 144，挂账批 item 151 并册）：历史版本与部门
-# 规章修改决定另册，1,204 条待类型化（0 规则行），沿 HIST 同口径 unclaimed。
+# 修法史第二批 24 件（item 144 入库，item 155 类型化收口）：历史版本与
+# 部门规章修改决定另册，1,204 条 1:1 已起草并三文体族二读收口。
 HIST2_DOCS = (
     'ypfl-1984', 'ypfl-2001', 'ypfl-2013', 'ypfl-dec-2013', 'ypfl-dec-2015',
     'ypstl-2002-1', 'ypstl-2016', 'ypstl-dec-2016', 'ypstl-dec-2019',
@@ -97,7 +98,7 @@ def classify(docs):
                         '修法历史（沿母法族文体）')
         elif did in HIST2_DOCS:
             out[did] = ('HIST2', 'HIST2-%s' % did.upper().replace('-', '_'),
-                        '修法史第二批·历史版本与修改决定（待类型化）')
+                        '修法史第二批·历史版本与修改决定（item 155 已类型化）')
         elif lv in A_LEVELS:
             code, name = a_theme(did, d['title'])
             out[did] = ('A', code, 'A 层·' + name)
@@ -155,16 +156,24 @@ def main():
             open(os.path.join(C, 'checks/typing-second-read.jsonl'), encoding='utf-8')]
     sr_b = [json.loads(l) for l in
             open(os.path.join(C, 'checks/typing-second-read-b.jsonl'), encoding='utf-8')]
+    sr_h2_path = os.path.join(C, 'checks/typing-second-read-h2.jsonl')
+    sr_h2 = ([json.loads(l) for l in open(sr_h2_path, encoding='utf-8')]
+             if os.path.exists(sr_h2_path) else [])
+    res_h2_path = os.path.join(C, 'checks/typing-second-read-result-h2.json')
+    res_h2 = (json.load(open(res_h2_path, encoding='utf-8'))
+              if os.path.exists(res_h2_path) else None)
     res_a = json.load(open(os.path.join(C, 'checks/typing-second-read-result.json'), encoding='utf-8'))
     res_b = json.load(open(os.path.join(C, 'checks/typing-second-read-result-b.json'), encoding='utf-8'))
     sr_a_by_doc = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_a)
     sr_b_by_doc = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_b)
-    sr_a_bad = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_a
-                                   if r['verdict'] != 'agree' or not r.get('excerpt_faithful', True)
-                                   or not r.get('basis_sufficient', True))
-    sr_b_bad = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_b
-                                   if r['verdict'] != 'agree' or not r.get('excerpt_faithful', True)
-                                   or not r.get('basis_sufficient', True))
+    sr_h2_by_doc = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_h2)
+    def _bad(r):
+        return (r['verdict'] != 'agree'
+                or not r.get('excerpt_faithful', True)
+                or not r.get('basis_sufficient', True))
+    sr_a_bad = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_a if _bad(r))
+    sr_b_bad = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_b if _bad(r))
+    sr_h2_bad = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_h2 if _bad(r))
 
     cls = classify(docs)
     blocks = collections.OrderedDict()
@@ -187,6 +196,8 @@ def main():
 
     # 二读覆盖与状态：起草 1:1 + 抽样二读收口（该文体族已做分层抽样且
     # 错率已实测）= done；修法历史 185 条只起草未二读、无人认领 = unclaimed；
+    # 修法史第二批 24 块沿 item 155 收口（三文体族分层抽样 120 行异上下文
+    # 二读，错率已实测、两道止损线未触发）= done；
     # verified 留给全量复核/内核级验证完成后由认领人署名升格（当前 0 块）。
     order = ['A-ZH', 'A-YP', 'A-QX', 'A-HZ', 'A-YM', 'A-JD', 'A-ZY',
              'B1', 'B2-CDE', 'B2-QX', 'B2-QT', 'B3', 'B6', 'B5']
@@ -209,6 +220,11 @@ def main():
             covered = True
             basis = 'checks/typing-second-read-result-b.json'
             report = 'checks/report-11.md'
+        elif fam == 'HIST2' and sr_h2:
+            rows, bad = sr_h2_by_doc, sr_h2_bad
+            covered = True
+            basis = 'checks/typing-second-read-result-h2.json'
+            report = 'checks/report-12.md'
         else:
             rows, bad = collections.Counter(), collections.Counter()
             covered = False
@@ -220,11 +236,13 @@ def main():
         if covered:
             sr['basis'] = basis
             sr['report'] = report
-            sr['method'] = '异上下文异家族复核人·分层抽样（族级覆盖，块内行数为该块落样）'
+            sr['method'] = ('异上下文异家族复核人·三文体族分层抽样（H2-LAW/H2-REG/'
+                            'H2-RULE，120 行，块内行数为该块落样）' if fam == 'HIST2' else
+                            '异上下文异家族复核人·分层抽样（族级覆盖，块内行数为该块落样）')
         else:
             sr['pending'] = ('185 条修法历史已 1:1 起草、独立二读未做（沿 report-09 口径待认领）'
                             if fam == 'HIST' else
-                            '修法史第二批 1,204 条待类型化（item 144 另册，认领后沿 §10 口径收口）')
+                            '修法史第二批 24 块待二读收口（沿 report-11 口径）')
         registry.append({
             'block_id': b['block_id'], 'family': fam, 'theme': b['theme'],
             'doc_ids': sorted(b['doc_ids']), 'docs': b['docs'], 'rules': b['rules'],
@@ -242,8 +260,11 @@ def main():
     assert all_docs == sorted(docs), 'doc 集合不重不漏校验失败'
     a_sum = sum(b['second_read']['sample_rows'] for b in registry if b['family'] == 'A')
     b_sum = sum(b['second_read']['sample_rows'] for b in registry if b['family'].startswith('B'))
+    h2_sum = sum(b['second_read']['sample_rows'] for b in registry if b['family'] == 'HIST2')
     assert a_sum == res_a['sample_rows'] == len(sr_a), 'A 层二读行数不齐'
     assert b_sum == res_b['sample_rows'] == len(sr_b), 'B 层二读行数不齐'
+    if sr_h2:
+        assert h2_sum == res_h2['sample_rows'] == len(sr_h2), '修法史第二批二读行数不齐'
 
     # 机读档
     reg_path = os.path.join(C, 'checks/rules-registry.jsonl')
@@ -257,14 +278,17 @@ def main():
     for b in registry:
         fam_rows.setdefault(b['family'], []).append(b)
     md = []
-    md.append('# rules-registry — 规则块登记册（item 148，2026-12-15）\n')
+    md.append('# rules-registry — 规则块登记册（item 148，2026-12-15；'
+              'item 155 收口修法史第二批 24 块）\n')
     md.append('## 范围声明\n')
-    md.append('把 rules.jsonl 全语料 **%d 条**（= A 层 6,540 + B 层 12,802 + 修法历史 185）'
+    md.append('把 rules.jsonl 全语料 **%d 条**（= 现行 19,527【A 层 6,540 + '
+              'B 层 12,802 + 修法历史 185】+ 修法史第二批历史 1,204）'
               % total)
     md.append('按 文体族 × 制度主题 分块立完成度台账；路线＝lean-canadian-law')
     md.append('规则块登记册模式（88 块 done 67 / claimed 2 / unclaimed 19）适配我方。')
     md.append('分块以 doc_id 为界（doc_id 集合即块范围），块间不重不漏，')
-    md.append('**块恒等式 = 19,527**。零语料扰动：rules.jsonl 与四文件只读不改，')
+    md.append('**块恒等式 = 20,731（分账 19,527 现行 + 1,204 历史）**。'
+              '零语料扰动：rules.jsonl 与四文件只读不改，')
     md.append('本登记册只新增 checks/rules-registry.* 与 manifest 挂段。\n')
     md.append('## 状态口径\n')
     md.append('- **done**＝块 1:1 起草收口，且所属文体族的独立抽样二读已闭卷')
@@ -272,8 +296,8 @@ def main():
     md.append('- **verified**＝全量复核或内核级验证完成，由认领人署名升格（当前 0 块，')
     md.append('  下一批全量复核的修正议题销项后即可升格）；')
     md.append('- **unclaimed**＝起草或二读未收口且无人认领（修法历史 3 块：')
-    md.append('  185 条已 1:1 起草、独立二读未做；修法史第二批 24 块：')
-    md.append('  1,204 条待类型化，item 144 另册）。\n')
+    md.append('  185 条已 1:1 起草、独立二读未做；修法史第二批 24 块已沿')
+    md.append('  item 155 收口为 done：1,204 条 1:1 + 三文体族二读 120 行）。\n')
     md.append('## 认领纪律（照加拿大版 FIFO 记功）\n')
     md.append('1. 认领按**先后顺序**记功：认领人按块顺序登记（本 md 认领台账表），')
     md.append('   先登记者得该块 credit；后到者不得改写前序次序（FIFO）；')
@@ -311,12 +335,13 @@ def main():
             sum(b['second_read']['sample_rows'] for b in blist),
             ' / '.join(sorted(set(b['status'] for b in blist)))))
     md.append('| **合计** | **%d** | **%d** | done %d / verified %d / unclaimed %d |' % (
-        total, a_sum + b_sum, st.get('done', 0), st.get('verified', 0), st.get('unclaimed', 0)))
+        total, a_sum + b_sum + h2_sum, st.get('done', 0), st.get('verified', 0),
+        st.get('unclaimed', 0)))
     md.append('')
     md.append('A 层二读 %d 行（checks/typing-second-read-result.json），' % a_sum)
     md.append('B 层二读 %d 行（checks/typing-second-read-result-b.json），' % b_sum)
-    md.append('修法历史 0 行（未二读）。修法史第二批 24 件 1,204 条待类型化'
-              '（0 规则行，HIST2 另册如实登记）。二读覆盖为**文体族级分层抽样**：')
+    md.append('修法史第二批二读 %d 行（checks/typing-second-read-result-h2.json）。' % h2_sum)
+    md.append('修法历史 0 行（未二读）。二读覆盖为**文体族级分层抽样**：')
     md.append('块内落样行数 ≠ 0 非块完整性判据，族级抽样在位即覆盖成立；')
     md.append('B4 按省分块后部分省块落样 0 行属抽样随机性，如实登记。\n')
     md.append('## 复跑\n')
@@ -332,12 +357,16 @@ def main():
     man_path = os.path.join(C, 'manifest.json')
     man = json.load(open(man_path, encoding='utf-8'))
     man['rules_registry'] = {
-        'scope_statement': '规则块登记册：19,527 条按 文体族×制度主题 分块立完成度台账'
-                           '（lean-canadian-law 登记册模式适配），零语料扰动',
+        'scope_statement': '规则块登记册：20,731 条（分账 19,527 现行 + 1,204 '
+                           '修法史第二批历史，item 155 收口）按 文体族×制度主题 '
+                           '分块立完成度台账（lean-canadian-law 登记册模式适配），'
+                           '零语料扰动',
         'blocks': len(registry),
         'status_totals': {k: st.get(k, 0) for k in ('done', 'verified', 'unclaimed')},
         'full_corpus_identity': {'registry_rules': total, 'rules': total,
-                                 'statement': '块恒等式 19,527 = rules.jsonl 1:1'},
+                                 'current_rules': 19527, 'history2_rules': 1204,
+                                 'statement': '块恒等式 20,731 = rules.jsonl 1:1'
+                                               '（分账 19,527 现行 + 1,204 历史）'},
         'claim_discipline': 'FIFO 记功（照 lean-canadian-law 版），认领台账见 rules-registry.md',
         'files': {
             'checks/rules-registry.jsonl': {

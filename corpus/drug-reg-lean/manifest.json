@@ -76,9 +76,9 @@
   "articles_typed": 6540,
   "files": {
    "rules.jsonl": {
-    "sha256": "7d7dcd6bd7726074ae4ceb7676ab628329a34963c0d738db79f48668db655122",
-    "bytes": 11410642,
-    "records": 19527
+    "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b",
+    "bytes": 12138051,
+    "records": 20731
    },
    "checks/typing-coverage.json": {
     "sha256": "771bad750463000c66fd5ca34f4114434c5d8f4bfc9fc80b9a6a8e8adb2098ce",
@@ -444,9 +444,9 @@
     "records": 7152
    },
    "rules.jsonl": {
-    "sha256": "7d7dcd6bd7726074ae4ceb7676ab628329a34963c0d738db79f48668db655122",
-    "bytes": 11410642,
-    "records": 19527
+    "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b",
+    "bytes": 12138051,
+    "records": 20731
    }
   }
  },
@@ -461,9 +461,9 @@
   },
   "files": {
    "rules.jsonl": {
-    "sha256": "7d7dcd6bd7726074ae4ceb7676ab628329a34963c0d738db79f48668db655122",
-    "bytes": 11410642,
-    "records": 19527
+    "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b",
+    "bytes": 12138051,
+    "records": 20731
    },
    "checks/typing-coverage-hist.json": {
     "sha256": "f1c1e32ad640dab70b3cc8b0c30535afabb7df9c76aac0b8b0520a75ffd75b2d",
@@ -490,28 +490,30 @@
   }
  },
  "rules_registry": {
-  "scope_statement": "规则块登记册：19,527 条按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配），零语料扰动",
+  "scope_statement": "规则块登记册：20,731 条（分账 19,527 现行 + 1,204 修法史第二批历史，item 155 收口）按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配），零语料扰动",
   "blocks": 72,
   "status_totals": {
-   "done": 45,
+   "done": 69,
    "verified": 0,
-   "unclaimed": 27
+   "unclaimed": 3
   },
   "full_corpus_identity": {
-   "registry_rules": 19527,
-   "rules": 19527,
-   "statement": "块恒等式 19,527 = rules.jsonl 1:1"
+   "registry_rules": 20731,
+   "rules": 20731,
+   "current_rules": 19527,
+   "history2_rules": 1204,
+   "statement": "块恒等式 20,731 = rules.jsonl 1:1（分账 19,527 现行 + 1,204 历史）"
   },
   "claim_discipline": "FIFO 记功（照 lean-canadian-law 版），认领台账见 rules-registry.md",
   "files": {
    "checks/rules-registry.jsonl": {
-    "sha256": "7407ea99e4c07b6a3c2b34fc77fae0508ff52ecbde567946338e676ade507a55",
-    "bytes": 68703,
+    "sha256": "26f2cabaa656f61ce64ad664c7b7dc3946391176cde8abfb3a1c803fb0ebfec2",
+    "bytes": 72258,
     "records": 72
    },
    "checks/rules-registry.md": {
-    "sha256": "03f75fbb9dbde8cf9b59f28706b9afec157856c1a1db7a0814c7ef5ce1ed4ee1",
-    "bytes": 13252
+    "sha256": "42d9561bbcecf19e1988dd6673037564a45e83ccabc8836b194f0afe47dda5d7",
+    "bytes": 13560
    }
   }
  },
@@ -647,6 +649,43 @@
    "bytes": 96715,
    "reviewed_by": "worker cc012b88（阶段六 dispatch ctx_645d9ea9afdb）",
    "extracted_at": "2026-12-15"
+  }
+ },
+ "phase4_typing_hist2": {
+  "scope_statement": "修法史第二批 24 件沿 A 层「起草+二读」判断层口径与母法族文体；证明只覆盖 art_id 实在与恒等式",
+  "docs": 24,
+  "articles_typed": 1204,
+  "mother_law": "历史版本沿母法文体（ypfl 沿法律 / ypstl 沿行政法规 / 部门规章沿规章）；修改决定 7 件正文主导功能，沿 ypsd-2024#A001 覆写先例",
+  "files": {
+   "rules.jsonl": {
+    "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b",
+    "bytes": 12138051,
+    "records": 20731
+   },
+   "checks/typing-coverage-h2.json": {
+    "sha256": "a6af3b1633938977c97f2ca69512f58b8c82e22b94285413cae1e3c87ead9800",
+    "bytes": 2394,
+    "records": 154
+   },
+   "checks/typing-llm-drafts-h2.jsonl": {
+    "sha256": "3b70ad5ace289d1308df79d90631cad5b6b5bfd95c8633a9f0d16177aa07f79e",
+    "bytes": 34354,
+    "records": 240
+   }
+  },
+  "type_totals": {
+   "非规则": 169,
+   "定义": 28,
+   "义务": 803,
+   "许可": 50,
+   "罚则": 154
+  },
+  "split_identity": {
+   "current_rules": 19527,
+   "history2_rules": 1204,
+   "rules": 20731,
+   "articles": 20731,
+   "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1"
   }
  }
 }
