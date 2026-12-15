@@ -1,0 +1,1183 @@
+{
+ "spec": "checks/lint-spec-guide-2026-12-15.json",
+ "scope": {
+  "procedural_level": "办事指南/流程文件",
+  "procedural_expected": 70,
+  "guide_docs": [
+   "sj-bj-13",
+   "sj-cq-12",
+   "sj-fj-11",
+   "sj-gd-14",
+   "sj-ha-16",
+   "sj-hl-12",
+   "sj-hn-12",
+   "sj-sd-15",
+   "sj-sn-15",
+   "sj-sx-12",
+   "sj-fj-12",
+   "sj-gz-17",
+   "sj-sh-15"
+  ],
+  "guide_scope_note": "指南 13 件＝matter structure=structured 的 13 件：信息公开指南 10 件＋申报指南（sj-fj-12）＋申报公告（sj-gz-17）＋工作指南（sj-sh-15）；依据锚点验实覆盖 matters 全量 33 件 115 处（指南 13 件含 39 处）"
+ },
+ "file_anchors": {
+  "documents.jsonl": {
+   "bytes": 31530679,
+   "sha256": "92925833c89eb8c50a4bdd69b1db90eea0b7ce4e0208cbc8af693e26d46cf2a2"
+  },
+  "articles.jsonl": {
+   "bytes": 64401383,
+   "sha256": "8ccab1a48b6291462c3d324210f968700c48eccf306025c45cead46d872d05c9"
+  },
+  "xrefs.jsonl": {
+   "bytes": 2272471,
+   "sha256": "1dd99c9b32afce8b7cff5280cc69cca6a0021ef14a36ce2dcc09fef1dcebe5af"
+  },
+  "rules.jsonl": {
+   "bytes": 11410642,
+   "sha256": "7d7dcd6bd7726074ae4ceb7676ab628329a34963c0d738db79f48668db655122"
+  },
+  "matters.jsonl": {
+   "bytes": 96715,
+   "sha256": "04ecf5c939493cb9d26b05eb685d62813c77778fd5c2b03ab9fe8466a99dc4c5"
+  }
+ },
+ "anchor_ok": true,
+ "identities": {
+  "procedural_1to1": true,
+  "guide_subset_of_procedural": true,
+  "sj_xref_status_sum": true,
+  "sj_xref_plus_others": true,
+  "g11_total_sum": true,
+  "g10_family_matches_spec": true,
+  "g3_eq_l1": true,
+  "g4_eq_l2": true
+ },
+ "recomputed": {
+  "procedural_docs": 70,
+  "proc_docs_expected": 70,
+  "guide_docs": 13,
+  "guide_docs_total": 13,
+  "proc_articles": 227,
+  "proc_articles_without_no": 150,
+  "g1_bad_docs": [],
+  "proc_xrefs": 53,
+  "proc_family": 49,
+  "proc_dangling": 0,
+  "proc_validity_anomaly": 0,
+  "proc_attr_doubt": 0,
+  "proc_attr_doubt_items": [],
+  "xrefs_total": 7848,
+  "sj_xrefs": 6889,
+  "xref_status": {
+   "intra-resolved": 351,
+   "resolved": 3438,
+   "external": 294,
+   "resolved-alias": 2020,
+   "external-named": 771,
+   "unresolved-thislaw": 9,
+   "intra-dangling": 6
+  },
+  "g3_dangling": 31,
+  "l1_resolved_dangling": 25,
+  "l1_intra_dangling": 6,
+  "g4_validity_anomaly": 41,
+  "l2_by_target": {
+   "ypstl-2002": 38,
+   "sj-sc-03": 2,
+   "sj-jl-02": 1
+  },
+  "g5_intra_resolved": 351,
+  "g5_intra_dangling": 6,
+  "g5_unresolved_thislaw": 9,
+  "g7": {
+   "doc_id": "bcfl-11",
+   "articles": 56,
+   "anchor_missing": [],
+   "validity": "现行有效",
+   "validity_ok": true
+  },
+  "g8": {
+   "bridge_doc": "ypstl-2026",
+   "bridge_exists": true,
+   "links": {
+    "ypstl-2002": {
+     "count": 38,
+     "successor_in_corpus": "ypstl-2026"
+    },
+    "sj-sc-03": {
+     "count": 2,
+     "successor_in_corpus": null
+    },
+    "sj-jl-02": {
+     "count": 1,
+     "successor_in_corpus": null
+    }
+   }
+  },
+  "g9_conflicts": [
+   {
+    "matter_id": "sj-nx-11#MT01",
+    "raw": "《中华人民共和国药品管理法实施条例》",
+    "target_doc": "ypstl-2002",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "enacted_successor": "ypstl-2026"
+   }
+  ],
+  "g10": {
+   "family": 5458,
+   "dangling": 25,
+   "attr_doubt": 7,
+   "attr_doubt_items": [
+    {
+     "source_art": "sj-sd-01#S001",
+     "target_title": "药品经营和使用质量管理办法",
+     "target_doc": "gz-5ed51048bf2e"
+    },
+    {
+     "source_art": "sj-sd-01#S001",
+     "target_title": "药品经营和使用质量管理办法",
+     "target_doc": "gz-5ed51048bf2e"
+    },
+    {
+     "source_art": "sj-sd-01#S001",
+     "target_title": "药品经营和使用质量管理办法",
+     "target_doc": "gz-5ed51048bf2e"
+    },
+    {
+     "source_art": "sj-sd-01#S001",
+     "target_title": "药品经营和使用质量管理办法",
+     "target_doc": "gz-5ed51048bf2e"
+    },
+    {
+     "source_art": "sj-sd-01#S001",
+     "target_title": "药品经营和使用质量管理办法",
+     "target_doc": "gz-5ed51048bf2e"
+    },
+    {
+     "source_art": "sj-sd-01#S001",
+     "target_title": "药品经营和使用质量管理办法",
+     "target_doc": "gz-5ed51048bf2e"
+    },
+    {
+     "source_art": "sj-sd-01#S001",
+     "target_title": "药品经营和使用质量管理办法",
+     "target_doc": "gz-5ed51048bf2e"
+    }
+   ]
+  },
+  "g11": {
+   "total": 115,
+   "matters": 33,
+   "in_corpus": 68,
+   "out_of_corpus": 47,
+   "passed": 67,
+   "doc_missing": 0,
+   "article_missing": 0,
+   "validity_flags": [
+    {
+     "matter_id": "sj-nx-11#MT01",
+     "target_doc": "ypstl-2002",
+     "validity": "已修改（2025-01-20 第三次修改决定施行）",
+     "raw": "《中华人民共和国药品管理法实施条例》"
+    }
+   ],
+   "attr_doubt": []
+  },
+  "g12": {
+   "matters": 13,
+   "materials_total": 29,
+   "cited": 13,
+   "uncited": 16,
+   "cited_items": [
+    {
+     "matter_id": "sj-bj-13#MT01",
+     "material": "《北京市政府信息公开申请表》（申请人为公民）",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-bj-13#MT01",
+     "material": "《北京市政府信息公开申请表》（申请人为法人或其他组织）",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-cq-12#MT01",
+     "material": "《重庆市应急管理局信息公开申请表》",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-fj-11#MT01",
+     "material": "《福建省药品监督管理局政府信息公开申请表》",
+     "in_basis_anchors": true
+    },
+    {
+     "matter_id": "sj-gd-14#MT01",
+     "material": "《广东省药品监督管理局政府信息公开申请表》",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-gd-14#MT01",
+     "material": "《广东省药品监督管理局依申请公开流程图》（附件2）",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-gz-17#MT01",
+     "material": "《贵州省职业化专业化药品检查员实训基地申报材料清单》（附件1）",
+     "in_basis_anchors": true
+    },
+    {
+     "matter_id": "sj-gz-17#MT01",
+     "material": "《贵州省职业化专业化药品检查员实训基地申报表》（附件2）",
+     "in_basis_anchors": true
+    },
+    {
+     "matter_id": "sj-hl-12#MT01",
+     "material": "《政府信息公开申请表》",
+     "in_basis_anchors": true
+    },
+    {
+     "matter_id": "sj-hn-12#MT01",
+     "material": "《政府信息公开申请表》",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-sd-15#MT01",
+     "material": "《山东省药品监督管理局政府信息公开申请表》",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-sn-15#MT01",
+     "material": "《政府信息公开申请表》",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-sx-12#MT01",
+     "material": "《山西省药品监督管理局政府信息公开申请表》（附件2）",
+     "in_basis_anchors": false
+    }
+   ],
+   "uncited_items": [
+    {
+     "matter_id": "sj-fj-12#MT01",
+     "material": "申请表"
+    },
+    {
+     "matter_id": "sj-fj-12#MT01",
+     "material": "医疗器械相关资料"
+    },
+    {
+     "matter_id": "sj-fj-12#MT01",
+     "material": "医疗器械使用必要性评估资料"
+    },
+    {
+     "matter_id": "sj-fj-12#MT01",
+     "material": "医疗器械使用可行性评估资料"
+    },
+    {
+     "matter_id": "sj-fj-12#MT01",
+     "material": "证明性文件"
+    },
+    {
+     "matter_id": "sj-fj-12#MT01",
+     "material": "承诺书"
+    },
+    {
+     "matter_id": "sj-ha-16#MT01",
+     "material": "河南省药品监督管理局政府信息公开申请表"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "哨点医院申请表"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "医疗机构等级证书复印件"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "自评报告"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "其他需要报送的材料"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "哨点药房申请表"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "经营企业营业执照复印件"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "自评报告（哨点药房）"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "其他需要报送的材料（哨点药房）"
+    },
+    {
+     "matter_id": "sj-sx-12#MT01",
+     "material": "山西省药品监督管理局依申请公开流程图（附件1）"
+    }
+   ]
+  },
+  "z": {
+   "L1_dangling": 31,
+   "L2_validity_anomaly": 41,
+   "L3_attr_doubt": 7,
+   "L4_repealed_docno_hits": 0,
+   "L4_repealed_hits": [],
+   "L4_docno_files": 13,
+   "L4_docno_detail": {
+    "sj-bj-13": [
+     "令第711号",
+     "国办函〔2020〕109号"
+    ],
+    "sj-cq-12": [
+     "国办函〔2020〕109号",
+     "渝财综〔2021〕3号"
+    ],
+    "sj-fj-11": [
+     "国办函〔2020〕109号",
+     "闽财非税函〔2021〕1号"
+    ],
+    "sj-gx-12": [
+     "通告〔2026〕43号"
+    ],
+    "sj-gz-16": [
+     "令第47号",
+     "令第48号",
+     "黔发改价格〔2024〕787号"
+    ],
+    "sj-ha-16": [
+     "国办函〔2020〕109号"
+    ],
+    "sj-hl-12": [
+     "令第711号"
+    ],
+    "sj-hn-12": [
+     "令第711号",
+     "国办函〔2020〕109号"
+    ],
+    "sj-nm-17": [
+     "内药监函〔2026〕565号",
+     "内药监通告〔2026〕50号",
+     "内药监通告〔2026〕51号",
+     "内药监通告〔2026〕52号",
+     "内药监通告〔2026〕53号"
+    ],
+    "sj-nx-11": [
+     "令第84号"
+    ],
+    "sj-nx-12": [
+     "令第84号",
+     "宁药监发〔2024〕48号"
+    ],
+    "sj-sd-15": [
+     "令第492号",
+     "令第711号",
+     "国办函〔2020〕109号",
+     "鲁政办字〔2020〕179号"
+    ],
+    "sj-sh-24": [
+     "沪药监通告〔2026〕8号"
+    ]
+   },
+   "L4_repealed_docs": [
+    {
+     "doc_id": "ypjyxk-2017",
+     "title": "药品经营许可证管理办法",
+     "validity": "已废止（2024-01-01 药品经营和使用质量监督管理办法施行，总局令第84号附则废止）"
+    }
+   ]
+  },
+  "guide_xrefs": 19
+ },
+ "detail": {
+  "g6_bare": [
+   {
+    "source_doc": "sj-gz-17",
+    "article_no": "第三条",
+    "context": "单位）应符合《贵州省职业化专业化药品检查员实训基地遴选方案》第三条规定的基本条件：⏎（一）为依照中华人民共和国相关法律法规合法设立并规范运作"
+   }
+  ],
+  "g4_validity_anomaly_items": [
+   {
+    "source_art": "sj-sd-01#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第四十条"
+   },
+   {
+    "source_art": "sj-sd-01#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第三十九条"
+   },
+   {
+    "source_art": "sj-sd-01#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第四十条"
+   },
+   {
+    "source_art": "sj-sd-01#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第四十条"
+   },
+   {
+    "source_art": "sj-sc-03#A024.2",
+    "target_doc": "sj-sc-03",
+    "target_title": "四川省药品监督管理局关于公开征求《四川省药品上市后变更管理实施细则（征求意见稿）》意见的通知",
+    "validity": "征求意见中",
+    "raw": "第五条"
+   },
+   {
+    "source_art": "sj-sc-03#A024.2",
+    "target_doc": "sj-sc-03",
+    "target_title": "四川省药品监督管理局关于公开征求《四川省药品上市后变更管理实施细则（征求意见稿）》意见的通知",
+    "validity": "征求意见中",
+    "raw": "第十八条"
+   },
+   {
+    "source_art": "sj-jl-02#A026",
+    "target_doc": "sj-jl-02",
+    "target_title": "吉林省开办药品零售企业验收实施标准",
+    "validity": "征求意见中",
+    "raw": "第九条"
+   },
+   {
+    "source_art": "sj-sx-16#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第二十条"
+   },
+   {
+    "source_art": "sj-sx-16#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第四条"
+   },
+   {
+    "source_art": "sj-sx-16#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第八条"
+   },
+   {
+    "source_art": "sj-sx-16#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第五条"
+   },
+   {
+    "source_art": "sj-sx-16#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第二十一条"
+   },
+   {
+    "source_art": "sj-sx-16#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第五十三条"
+   },
+   {
+    "source_art": "sj-sx-16#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第十一条"
+   },
+   {
+    "source_art": "sj-sx-16#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第十六条"
+   },
+   {
+    "source_art": "sj-sx-16#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第十三条"
+   },
+   {
+    "source_art": "sj-sx-16#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第四十二条"
+   },
+   {
+    "source_art": "sj-sx-16#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第三十三条"
+   },
+   {
+    "source_art": "sj-sx-17#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第二十条"
+   },
+   {
+    "source_art": "sj-sx-17#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第四条"
+   },
+   {
+    "source_art": "sj-sx-17#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第八条"
+   },
+   {
+    "source_art": "sj-sx-17#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第五条"
+   },
+   {
+    "source_art": "sj-sx-17#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第二十一条"
+   },
+   {
+    "source_art": "sj-sx-17#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第五十三条"
+   },
+   {
+    "source_art": "sj-sx-17#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第十一条"
+   },
+   {
+    "source_art": "sj-sx-17#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第十六条"
+   },
+   {
+    "source_art": "sj-sx-17#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第十三条"
+   },
+   {
+    "source_art": "sj-sx-17#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第四十二条"
+   },
+   {
+    "source_art": "sj-sx-17#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第三十三条"
+   },
+   {
+    "source_art": "sj-sd-13#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第四十条"
+   },
+   {
+    "source_art": "sj-sd-13#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第三十九条"
+   },
+   {
+    "source_art": "sj-hi-14#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第三十六条"
+   },
+   {
+    "source_art": "sj-hi-14#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第三十六条"
+   },
+   {
+    "source_art": "sj-hi-14#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第四十六条"
+   },
+   {
+    "source_art": "sj-hi-14#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第三十九条"
+   },
+   {
+    "source_art": "sj-hi-14#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第四十条"
+   },
+   {
+    "source_art": "sj-hi-14#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第四十条"
+   },
+   {
+    "source_art": "sj-gs-13#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第二条"
+   },
+   {
+    "source_art": "sj-gs-13#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第三条"
+   },
+   {
+    "source_art": "sj-gs-13#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第四条"
+   },
+   {
+    "source_art": "sj-gs-13#S001",
+    "target_doc": "ypstl-2002",
+    "target_title": "中华人民共和国药品管理法实施条例",
+    "validity": "已修改（2025-01-20 第三次修改决定施行）",
+    "raw": "第五条"
+   }
+  ],
+  "g10_attr_doubt_items": [
+   {
+    "source_art": "sj-sd-01#S001",
+    "target_title": "药品经营和使用质量管理办法",
+    "target_doc": "gz-5ed51048bf2e"
+   },
+   {
+    "source_art": "sj-sd-01#S001",
+    "target_title": "药品经营和使用质量管理办法",
+    "target_doc": "gz-5ed51048bf2e"
+   },
+   {
+    "source_art": "sj-sd-01#S001",
+    "target_title": "药品经营和使用质量管理办法",
+    "target_doc": "gz-5ed51048bf2e"
+   },
+   {
+    "source_art": "sj-sd-01#S001",
+    "target_title": "药品经营和使用质量管理办法",
+    "target_doc": "gz-5ed51048bf2e"
+   },
+   {
+    "source_art": "sj-sd-01#S001",
+    "target_title": "药品经营和使用质量管理办法",
+    "target_doc": "gz-5ed51048bf2e"
+   },
+   {
+    "source_art": "sj-sd-01#S001",
+    "target_title": "药品经营和使用质量管理办法",
+    "target_doc": "gz-5ed51048bf2e"
+   },
+   {
+    "source_art": "sj-sd-01#S001",
+    "target_title": "药品经营和使用质量管理办法",
+    "target_doc": "gz-5ed51048bf2e"
+   }
+  ],
+  "g12_cited_items": [
+   {
+    "matter_id": "sj-bj-13#MT01",
+    "material": "《北京市政府信息公开申请表》（申请人为公民）",
+    "in_basis_anchors": false
+   },
+   {
+    "matter_id": "sj-bj-13#MT01",
+    "material": "《北京市政府信息公开申请表》（申请人为法人或其他组织）",
+    "in_basis_anchors": false
+   },
+   {
+    "matter_id": "sj-cq-12#MT01",
+    "material": "《重庆市应急管理局信息公开申请表》",
+    "in_basis_anchors": false
+   },
+   {
+    "matter_id": "sj-fj-11#MT01",
+    "material": "《福建省药品监督管理局政府信息公开申请表》",
+    "in_basis_anchors": true
+   },
+   {
+    "matter_id": "sj-gd-14#MT01",
+    "material": "《广东省药品监督管理局政府信息公开申请表》",
+    "in_basis_anchors": false
+   },
+   {
+    "matter_id": "sj-gd-14#MT01",
+    "material": "《广东省药品监督管理局依申请公开流程图》（附件2）",
+    "in_basis_anchors": false
+   },
+   {
+    "matter_id": "sj-gz-17#MT01",
+    "material": "《贵州省职业化专业化药品检查员实训基地申报材料清单》（附件1）",
+    "in_basis_anchors": true
+   },
+   {
+    "matter_id": "sj-gz-17#MT01",
+    "material": "《贵州省职业化专业化药品检查员实训基地申报表》（附件2）",
+    "in_basis_anchors": true
+   },
+   {
+    "matter_id": "sj-hl-12#MT01",
+    "material": "《政府信息公开申请表》",
+    "in_basis_anchors": true
+   },
+   {
+    "matter_id": "sj-hn-12#MT01",
+    "material": "《政府信息公开申请表》",
+    "in_basis_anchors": false
+   },
+   {
+    "matter_id": "sj-sd-15#MT01",
+    "material": "《山东省药品监督管理局政府信息公开申请表》",
+    "in_basis_anchors": false
+   },
+   {
+    "matter_id": "sj-sn-15#MT01",
+    "material": "《政府信息公开申请表》",
+    "in_basis_anchors": false
+   },
+   {
+    "matter_id": "sj-sx-12#MT01",
+    "material": "《山西省药品监督管理局政府信息公开申请表》（附件2）",
+    "in_basis_anchors": false
+   }
+  ],
+  "g12_uncited_items": [
+   {
+    "matter_id": "sj-fj-12#MT01",
+    "material": "申请表"
+   },
+   {
+    "matter_id": "sj-fj-12#MT01",
+    "material": "医疗器械相关资料"
+   },
+   {
+    "matter_id": "sj-fj-12#MT01",
+    "material": "医疗器械使用必要性评估资料"
+   },
+   {
+    "matter_id": "sj-fj-12#MT01",
+    "material": "医疗器械使用可行性评估资料"
+   },
+   {
+    "matter_id": "sj-fj-12#MT01",
+    "material": "证明性文件"
+   },
+   {
+    "matter_id": "sj-fj-12#MT01",
+    "material": "承诺书"
+   },
+   {
+    "matter_id": "sj-ha-16#MT01",
+    "material": "河南省药品监督管理局政府信息公开申请表"
+   },
+   {
+    "matter_id": "sj-sh-15#MT01",
+    "material": "哨点医院申请表"
+   },
+   {
+    "matter_id": "sj-sh-15#MT01",
+    "material": "医疗机构等级证书复印件"
+   },
+   {
+    "matter_id": "sj-sh-15#MT01",
+    "material": "自评报告"
+   },
+   {
+    "matter_id": "sj-sh-15#MT01",
+    "material": "其他需要报送的材料"
+   },
+   {
+    "matter_id": "sj-sh-15#MT01",
+    "material": "哨点药房申请表"
+   },
+   {
+    "matter_id": "sj-sh-15#MT01",
+    "material": "经营企业营业执照复印件"
+   },
+   {
+    "matter_id": "sj-sh-15#MT01",
+    "material": "自评报告（哨点药房）"
+   },
+   {
+    "matter_id": "sj-sh-15#MT01",
+    "material": "其他需要报送的材料（哨点药房）"
+   },
+   {
+    "matter_id": "sj-sx-12#MT01",
+    "material": "山西省药品监督管理局依申请公开流程图（附件1）"
+   }
+  ]
+ },
+ "gaps": {
+  "G1-条号连续": {
+   "status": "green",
+   "scope": "70 件流程件有 article_no 的条（77 条），断档/重号件 0",
+   "bad_docs": [],
+   "articles_without_no": 150,
+   "disposition": "无条号条（S/P 段式）150 条如实记档不硬判"
+  },
+  "G2-条头结构": {
+   "status": "green",
+   "scope": "13 件指南件原文结构（段式 一、二、…（一）（二）…）",
+   "disposition": "指南件无条头属结构常态（40 条全段式），议案模板条头 tag 档在指南语境记 略，不判"
+  },
+  "G3-引法存在": {
+   "status": "green",
+   "scope": "70 件主口径引法 53 处（法名归属族 49 处）；参照族＝sj 码系全量 6889 处",
+   "refs_70": 53,
+   "dangling_70": 0,
+   "refs_family": 6889,
+   "dangling_family": 31,
+   "disposition": "70 件悬空 0；参照族悬空 31 处与 Z-L1 同源分级记档，发现分级不裁决"
+  },
+  "G4-引法有效性": {
+   "status": "green",
+   "anomalies_70": 0,
+   "targets_family": {
+    "ypstl-2002": 38,
+    "sj-sc-03": 2,
+    "sj-jl-02": 1
+   },
+   "anomalies_family": 41,
+   "disposition": "70 件效力异常 0；参照族 41 处（已修改/征求意见中）与 Z-L2 同源记档"
+  },
+  "G5-内部引用": {
+   "status": "green",
+   "intra_resolved": 351,
+   "intra_dangling": 6,
+   "unresolved_thislaw": 9,
+   "disposition": "本法内悬空 6 处＋本法未解 9 处如实记档"
+  },
+  "G6-裸条号": {
+   "status": "slip",
+   "count": 1,
+   "items": [
+    {
+     "source_doc": "sj-gz-17",
+     "article_no": "第三条",
+     "context": "单位）应符合《贵州省职业化专业化药品检查员实训基地遴选方案》第三条规定的基本条件：⏎（一）为依照中华人民共和国相关法律法规合法设立并规范运作"
+    }
+   ],
+   "disposition": "机器不猜归属，逐条列上下文待人工复核"
+  },
+  "G7-目标现行法锚点": {
+   "status": "green",
+   "doc_id": "bcfl-11",
+   "articles": 56,
+   "anchor_missing": [],
+   "validity": "现行有效"
+  },
+  "G8-新旧对账": {
+   "status": "green",
+   "bridge_doc": "ypstl-2026",
+   "links": {
+    "ypstl-2002": {
+     "count": 38,
+     "successor_in_corpus": "ypstl-2026"
+    },
+    "sj-sc-03": {
+     "count": 2,
+     "successor_in_corpus": null
+    },
+    "sj-jl-02": {
+     "count": 1,
+     "successor_in_corpus": null
+    }
+   },
+   "disposition": "药品管理法实施条例 2002（国务院令第360号）已修改（2025-01-20 第三次修改决定施行）；2026-01-16 国务院令第 828 号第四次修订（89 条保号式）现行版见 ypstl-2026。sj 引法 38 处与事项级依据 1 处（sj-nx-11）指向旧版＝新旧并存记档，分级不裁决"
+  },
+  "G9-新旧冲突": {
+   "status": "green",
+   "conflicts": [
+    {
+     "matter_id": "sj-nx-11#MT01",
+     "raw": "《中华人民共和国药品管理法实施条例》",
+     "target_doc": "ypstl-2002",
+     "validity": "已修改（2025-01-20 第三次修改决定施行）",
+     "enacted_successor": "ypstl-2026"
+    }
+   ],
+   "disposition": "依据引法指向旧版且施行版在档 1 处，新旧并存记档不裁决"
+  },
+  "G10-台账族处置": {
+   "status": "green",
+   "code": "G10",
+   "family": 5458,
+   "expected": 5458,
+   "dangling": 25,
+   "attr_doubt": 7,
+   "attr_doubt_items": [
+    {
+     "source_art": "sj-sd-01#S001",
+     "target_title": "药品经营和使用质量管理办法",
+     "target_doc": "gz-5ed51048bf2e"
+    },
+    {
+     "source_art": "sj-sd-01#S001",
+     "target_title": "药品经营和使用质量管理办法",
+     "target_doc": "gz-5ed51048bf2e"
+    },
+    {
+     "source_art": "sj-sd-01#S001",
+     "target_title": "药品经营和使用质量管理办法",
+     "target_doc": "gz-5ed51048bf2e"
+    },
+    {
+     "source_art": "sj-sd-01#S001",
+     "target_title": "药品经营和使用质量管理办法",
+     "target_doc": "gz-5ed51048bf2e"
+    },
+    {
+     "source_art": "sj-sd-01#S001",
+     "target_title": "药品经营和使用质量管理办法",
+     "target_doc": "gz-5ed51048bf2e"
+    },
+    {
+     "source_art": "sj-sd-01#S001",
+     "target_title": "药品经营和使用质量管理办法",
+     "target_doc": "gz-5ed51048bf2e"
+    },
+    {
+     "source_art": "sj-sd-01#S001",
+     "target_title": "药品经营和使用质量管理办法",
+     "target_doc": "gz-5ed51048bf2e"
+    }
+   ],
+   "scope_70": "70 件归属族 49 处，存疑 0 处（items 无）",
+   "disposition": "归属族 5458 处：悬空 25 处（与 G3 同源）、归属存疑 7 处（sj-sd-01 简称「药品经营和使用质量管理办法」缺「监督」二字，照录记档不裁决）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
+  },
+  "G11-依据法条锚点验实": {
+   "status": "green",
+   "total": 115,
+   "matters": 33,
+   "in_corpus": 68,
+   "out_of_corpus": 47,
+   "passed": 67,
+   "doc_missing": 0,
+   "article_missing": 0,
+   "validity_flags": [
+    {
+     "matter_id": "sj-nx-11#MT01",
+     "target_doc": "ypstl-2002",
+     "validity": "已修改（2025-01-20 第三次修改决定施行）",
+     "raw": "《中华人民共和国药品管理法实施条例》"
+    }
+   ],
+   "attr_doubt": [],
+   "disposition": "语料外引法 47 处照录不机验；效力记档 1 处分级不裁决"
+  },
+  "G12-材料-依据对应": {
+   "status": "slip",
+   "matters": 13,
+   "materials_total": 29,
+   "cited_no_anchor": [
+    {
+     "matter_id": "sj-bj-13#MT01",
+     "material": "《北京市政府信息公开申请表》（申请人为公民）",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-bj-13#MT01",
+     "material": "《北京市政府信息公开申请表》（申请人为法人或其他组织）",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-cq-12#MT01",
+     "material": "《重庆市应急管理局信息公开申请表》",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-gd-14#MT01",
+     "material": "《广东省药品监督管理局政府信息公开申请表》",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-gd-14#MT01",
+     "material": "《广东省药品监督管理局依申请公开流程图》（附件2）",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-hn-12#MT01",
+     "material": "《政府信息公开申请表》",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-sd-15#MT01",
+     "material": "《山东省药品监督管理局政府信息公开申请表》",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-sn-15#MT01",
+     "material": "《政府信息公开申请表》",
+     "in_basis_anchors": false
+    },
+    {
+     "matter_id": "sj-sx-12#MT01",
+     "material": "《山西省药品监督管理局政府信息公开申请表》（附件2）",
+     "in_basis_anchors": false
+    }
+   ],
+   "uncited_items": [
+    {
+     "matter_id": "sj-fj-12#MT01",
+     "material": "申请表"
+    },
+    {
+     "matter_id": "sj-fj-12#MT01",
+     "material": "医疗器械相关资料"
+    },
+    {
+     "matter_id": "sj-fj-12#MT01",
+     "material": "医疗器械使用必要性评估资料"
+    },
+    {
+     "matter_id": "sj-fj-12#MT01",
+     "material": "医疗器械使用可行性评估资料"
+    },
+    {
+     "matter_id": "sj-fj-12#MT01",
+     "material": "证明性文件"
+    },
+    {
+     "matter_id": "sj-fj-12#MT01",
+     "material": "承诺书"
+    },
+    {
+     "matter_id": "sj-ha-16#MT01",
+     "material": "河南省药品监督管理局政府信息公开申请表"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "哨点医院申请表"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "医疗机构等级证书复印件"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "自评报告"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "其他需要报送的材料"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "哨点药房申请表"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "经营企业营业执照复印件"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "自评报告（哨点药房）"
+    },
+    {
+     "matter_id": "sj-sh-15#MT01",
+     "material": "其他需要报送的材料（哨点药房）"
+    },
+    {
+     "matter_id": "sj-sx-12#MT01",
+     "material": "山西省药品监督管理局依申请公开流程图（附件1）"
+    }
+   ],
+   "disposition": "材料名书名号引法 13 项（表书名≠法名引法），无依据锚点记 gap 不硬判；无引法 16 项如实列出"
+  },
+  "Z-僵尸援引分级": {
+   "status": "green",
+   "scope_70": "L1 悬空 0 ／ L2 效力 0 ／ L3 归属 0 ／ L4 已废止文号命中 0（文号照录 13 件）——70 件主口径",
+   "family_L1_dangling": 31,
+   "family_L2_validity_anomaly": 41,
+   "family_L3_attr_doubt": 7,
+   "L4_repealed_docno_hits": 0,
+   "L4_docno_files_transcribed": 13,
+   "disposition": "发现分级不裁决（cn-law-lean 691 僵尸援引同族）：70 件主口径全零；参照族（sj 码系 277 件省级文件）L1 31／L2 41／L3 7 记档；L4 已废止文号 0 命中＋文号照录 13 件＋程序正文挂账 12 件如实"
+  }
+ },
+ "regression": [
+  {
+   "spec": "lint-spec-regulation-draft-2022-05-09.json",
+   "rerun_exit": 0,
+   "outputs_unchanged": true,
+   "changed": [],
+   "sha256": {}
+  },
+  {
+   "spec": "lint-spec-yqxwl-draft-2026-07-27.json",
+   "rerun_exit": 0,
+   "outputs_unchanged": true,
+   "changed": [],
+   "sha256": {}
+  },
+  {
+   "spec": "lint-spec-zypfy-draft-2026-09-01.json",
+   "rerun_exit": 0,
+   "outputs_unchanged": true,
+   "changed": [],
+   "sha256": {}
+  }
+ ],
+ "hard_errors": [],
+ "slips": [],
+ "verdict": "PASS",
+ "hard_error_codes": [],
+ "reviewed_by": "worker（item 147 dispatch，指南引法验实 lint）",
+ "linted_at": "2026-12-16"
+}
