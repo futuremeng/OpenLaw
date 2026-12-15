@@ -4,6 +4,31 @@
 
 ## Unreleased
 
+- feat(checks): 修法历史（尾批）3 件 185 条独立二读收口——登记册 3 块
+  unclaimed 认领销为 done（item 176，2026-12-17，分支
+  phase-history-read-accept）——异上下文复核人（pi-coding-agent，
+  复核人≠起草者：起草为 item 116 会话脚本模式＋LLM 判读）·件×类型
+  条文分层抽样 44 行（ypfl-2015 24 / ypstl-2024 19 / ypsd-2024 全量 1，
+  seed 20261217 可复现），裁决行序键控落盘
+  `checks/typing-second-read-hist.jsonl`；行级字段错率总体 9.1%
+  （4/44），分件 LAW 8.3% / REG 10.5% / RULE 0.0%，两道止损线未触发
+  （ypsd 全量复读如实记）；4 行分歧均同文先例可稽的机器主导信号漏取
+  （ypstl-2024#A067≡ypstl-2016#A067 罚则、ypfl-2015#A044≡ypfl-2001#A044
+  非规则、ypfl-2015#A021≡ypfl-1984#A015 义务、ypstl-2024#A075 处分主导
+  罚则），机器稿类型分歧保留、复核并排在案；错率续记台账五波并排
+  不合并（32.9% / 50.0% / 70.6% / 5.8% / 9.1%，续记 `checks/report-13.md`）。
+  登记册 3 块 append-only 收口（done 69→72 / unclaimed 0，格式不重构，
+  FIFO 认领台账首登 order 1-3 写回 claim 四字段）；产物
+  report-13.md＋typing-second-read-result-hist.json＋typing-sample-hist
+  {,-meta}.jsonl；生成器 make_typing_sample_hist / make_hist_verdicts /
+  make_typing_report_hist（三脚本幂等）；门禁 check_rules_typing 扩
+  §10b（样本恒等/行序/verdict/result 实算/report-13 并排与台账）、
+  check_rules_registry 扩 HIST 二读口径（44 行恒等＋悬空＋
+  manifest.phase_hist_second_read 段校验＋负控制增 1 例），既有段零
+  回归；零语料扰动（rules.jsonl 与四文件只读，manifest 恒等式段不动，
+  只动 rules_registry 段＋新增 phase_hist_second_read 挂段）。双推
+  origin+github 不开 PR。
+
 - merge: 「要」批两臂统一合入 main——phase-logic-read2-item154（item 154）
   + phase-rules-history（item 155）（item 168，2026-12-15，分支
   merge-yao-arms-to）。合并图：main b808e71（含 146 办事流程结构层）→

@@ -21,13 +21,15 @@
    二读 covered；claim 非空时四字段齐备且 order 全库唯一；
 5. 二读标记与 result 文件一致：A 块落样行数合计 == typing-second-read
    行数 == typing-second-read-result.json sample_rows；B 块同口径对
-   result-b；修法史第二批块（item 155 收口）同口径对 result-h2；
+   result-b；修法史第二批块（item 155 收口）同口径对 result-h2；修法
+   历史 3 块（item 176 收口）同口径对 result-hist（44 行且已覆盖）；
    每行 rule_id 的 doc_id 必落在某块的 doc 集合内（无块外行）；
-   行 family（B 层产物）与所在块 family 一致；HIST 块 0 行且未覆盖；
+   行 family（B 层产物）与所在块 family 一致；
 6. 零语料扰动：rules.jsonl sha256/bytes == manifest 全量恒等式登记值；
-   登记册两产物 sha256 与 manifest.rules_registry.files 一致；
-7. 内置负控制：伪造非法状态 / 重复 block_id / 块外二读行必须被拒
-   （拒绝 = 本门禁实作有效）。
+   登记册两产物 sha256 与 manifest.rules_registry.files 一致；尾批二读
+   产物恒等与 manifest.phase_hist_second_read.files 一致；
+7. 内置负控制：伪造非法状态 / 重复 block_id / 块外二读行 / 修法历史块
+   伪造未覆盖必须被拒（拒绝 = 本门禁实作有效）。
 """
 import json, os, sys, hashlib, argparse, collections
 
@@ -42,7 +44,7 @@ def sha256_file(p):
 
 
 def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
-             sr_h2=None, res_h2=None):
+             sr_h2=None, res_h2=None, sr_hist=None, res_hist=None):
     """登记册合法性判定（负控制复用同一函数）。返回 True = 零违例。"""
     err = errors.append
     before = len(errors)
@@ -137,12 +139,19 @@ def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
     a_rows = collections.Counter(doc_of(r['rule_id']) for r in sr_a)
     b_rows = collections.Counter(doc_of(r['rule_id']) for r in sr_b)
     h2_rows = collections.Counter(doc_of(r['rule_id']) for r in (sr_h2 or []))
+    hist_rows = collections.Counter(doc_of(r['rule_id']) for r in (sr_hist or []))
     h2_sum = sum(b.get('second_read', {}).get('sample_rows', 0)
                  for b in registry if b.get('family') == 'HIST2')
+    hist_sum = sum(b.get('second_read', {}).get('sample_rows', 0)
+                   for b in registry if b.get('family') == 'HIST')
     if sr_h2 is not None:
         if h2_sum != res_h2.get('sample_rows') or h2_sum != len(sr_h2):
             err('修法史第二批二读行数不齐：块合计 %d / result %s / 文件 %d'
                 % (h2_sum, res_h2.get('sample_rows'), len(sr_h2)))
+    if sr_hist is not None:
+        if hist_sum != (res_hist or {}).get('sample_rows') or hist_sum != len(sr_hist):
+            err('修法历史二读行数不齐：块合计 %d / result %s / 文件 %d'
+                % (hist_sum, (res_hist or {}).get('sample_rows'), len(sr_hist)))
     a_sum = sum(b.get('second_read', {}).get('sample_rows', 0)
                 for b in registry if b.get('family') == 'A')
     b_sum = sum(b.get('second_read', {}).get('sample_rows', 0)
@@ -163,19 +172,28 @@ def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
     for r in (sr_h2 or []):
         if doc_of(r['rule_id']) not in all_doc_set:
             err('修法史第二批二读行块外悬空：%s' % r['rule_id'])
+    for r in (sr_hist or []):
+        if doc_of(r['rule_id']) not in all_doc_set:
+            err('修法历史二读行块外悬空：%s' % r['rule_id'])
     for b in registry:
         sr = b.get('second_read', {})
         n = 0
         for did in b.get('doc_ids', []):
             n += a_rows.get(did, 0) if b.get('family') == 'A' else \
                 (h2_rows.get(did, 0) if b.get('family') == 'HIST2' else
-                 (b_rows.get(did, 0) if str(b.get('family', '')).startswith('B') else 0))
+                 (hist_rows.get(did, 0) if b.get('family') == 'HIST' else
+                  (b_rows.get(did, 0) if str(b.get('family', '')).startswith('B') else 0)))
         if sr.get('sample_rows', 0) != n:
             err('二读落样行数不符：%s（登记 %s 实算 %d）'
                 % (b['block_id'], sr.get('sample_rows'), n))
-        if b.get('family') == 'HIST' and \
-                (sr.get('sample_rows', 0) != 0 or sr.get('covered')):
-            err('修法历史块不应有二读覆盖：%s' % b['block_id'])
+        if b.get('family') == 'HIST':
+            if sr_hist is not None:
+                # item 176 收口：修法历史 3 块应已覆盖（条文分层 44 行）
+                if not sr.get('covered'):
+                    err('修法历史块二读未覆盖（item 176 应已收口）：%s'
+                        % b['block_id'])
+            elif sr.get('sample_rows', 0) != 0 or sr.get('covered'):
+                err('修法历史块不应有二读覆盖：%s' % b['block_id'])
         if b.get('family') == 'HIST2' and sr_h2 is not None and not sr.get('covered'):
             err('修法史第二批块二读未覆盖（item 155 应已收口）：%s' % b['block_id'])
     # B 层行 family 与块一致
@@ -215,6 +233,12 @@ def main():
     res_h2_path = os.path.join(C, 'checks/typing-second-read-result-h2.json')
     res_h2 = (json.load(open(res_h2_path, encoding='utf-8'))
               if os.path.exists(res_h2_path) else None)
+    sr_hist_path = os.path.join(C, 'checks/typing-second-read-hist.jsonl')
+    sr_hist = ([json.loads(l) for l in open(sr_hist_path, encoding='utf-8')]
+               if os.path.exists(sr_hist_path) else None)
+    res_hist_path = os.path.join(C, 'checks/typing-second-read-result-hist.json')
+    res_hist = (json.load(open(res_hist_path, encoding='utf-8'))
+                if os.path.exists(res_hist_path) else None)
     reg_path = os.path.join(C, 'checks/rules-registry.jsonl')
     md_path = os.path.join(C, 'checks/rules-registry.md')
     if not os.path.isfile(reg_path) or not os.path.isfile(md_path):
@@ -222,7 +246,7 @@ def main():
     registry = [json.loads(l) for l in open(reg_path, encoding='utf-8')]
 
     ok = validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
-                  sr_h2=sr_h2, res_h2=res_h2)
+                  sr_h2=sr_h2, res_h2=res_h2, sr_hist=sr_hist, res_hist=res_hist)
 
     # manifest 挂段与恒等
     rr = man.get('rules_registry')
@@ -245,13 +269,36 @@ def main():
             if os.path.getsize(p) != meta.get('bytes'):
                 errors.append('产物字节不符：%s' % name)
 
+    # 尾批二读挂段恒等（item 176）：产物 sha 与错率台账在案
+    if sr_hist:
+        pshr = man.get('phase_hist_second_read')
+        if not pshr:
+            errors.append('manifest 缺 phase_hist_second_read 段（尾批二读应已挂账）')
+        else:
+            if '并排' not in pshr.get('ledger_note', '') or \
+                    '不合并' not in pshr.get('ledger_note', ''):
+                errors.append('phase_hist_second_read 缺错率续记台账口径（并排不合并）')
+            if len(pshr.get('ledger', [])) < 5:
+                errors.append('phase_hist_second_read 台账不足五波（32.9/50.0/70.6/5.8/本波）')
+            if pshr.get('sample_rows') != res_hist.get('sample_rows'):
+                errors.append('phase_hist_second_read 行数与 result 不符')
+            for name, meta in pshr.get('files', {}).items():
+                p = os.path.join(C, name)
+                if not os.path.isfile(p):
+                    errors.append('manifest 尾批二读产物缺失：%s' % name)
+                    continue
+                if sha256_file(p) != meta.get('sha256'):
+                    errors.append('尾批二读产物 sha 不符：%s' % name)
+                if os.path.getsize(p) != meta.get('bytes'):
+                    errors.append('尾批二读产物字节不符：%s' % name)
+
     # 零语料扰动：rules.jsonl 恒等式未破
     ref = man.get('phase4_typing_b', {}).get('files', {}).get('rules.jsonl', {})
     rp = os.path.join(C, 'rules.jsonl')
     if sha256_file(rp) != ref.get('sha256') or os.path.getsize(rp) != ref.get('bytes'):
         errors.append('rules.jsonl 恒等式破（登记册批不应改语料）')
 
-    # 内置负控制：三种伪造必须被同一 validate 拒
+    # 内置负控制：四种伪造必须被同一 validate 拒
     for label, mutate in (
         ('非法状态', lambda reg: reg[0].update({'status': 'claimed'})),
         ('重复块', lambda reg: reg.append(json.loads(json.dumps(reg[0])))),
@@ -259,24 +306,35 @@ def main():
         fake = json.loads(json.dumps(registry))
         mutate(fake)
         errs = []
-        validate(fake, docs, rules, sr_a, sr_b, res_a, res_b, man, errs)
+        validate(fake, docs, rules, sr_a, sr_b, res_a, res_b, man, errs,
+                 sr_h2=sr_h2, res_h2=res_h2, sr_hist=sr_hist, res_hist=res_hist)
         if not errs:
             errors.append('负控制失效：%s未被拒' % label)
     fake = json.loads(json.dumps(registry))
     fake[0]['second_read']['sample_rows'] = fake[0]['second_read']['sample_rows'] + 1
     errs = []
-    validate(fake, docs, rules, sr_a, sr_b, res_a, res_b, man, errs)
+    validate(fake, docs, rules, sr_a, sr_b, res_a, res_b, man, errs,
+             sr_h2=sr_h2, res_h2=res_h2, sr_hist=sr_hist, res_hist=res_hist)
     if not errs:
         errors.append('负控制失效：二读落样行伪造未被拒')
+    if sr_hist:
+        fake = json.loads(json.dumps(registry))
+        hist_blk = next(b for b in fake if b.get('family') == 'HIST')
+        hist_blk['second_read']['covered'] = False
+        errs = []
+        validate(fake, docs, rules, sr_a, sr_b, res_a, res_b, man, errs,
+                 sr_h2=sr_h2, res_h2=res_h2, sr_hist=sr_hist, res_hist=res_hist)
+        if not errs:
+            errors.append('负控制失效：修法历史块伪造未覆盖未被拒')
 
     if errors:
         for e in errors:
             print('FAIL', e)
         sys.exit(1)
     print('OK 规则块登记册门禁：%d 块 / 恒等式 %d 条（分账 19,527 现行 + 1,204 历史）'
-          ' / 二读 A %d + B %d + H2 %d 行 / 状态 %s'
+          ' / 二读 A %d + B %d + H2 %d + HIST %d 行 / 状态 %s'
           % (len(registry), len(rules), res_a['sample_rows'], res_b['sample_rows'],
-             len(sr_h2 or []),
+             len(sr_h2 or []), len(sr_hist or []),
              dict(collections.Counter(b['status'] for b in registry))))
 
 

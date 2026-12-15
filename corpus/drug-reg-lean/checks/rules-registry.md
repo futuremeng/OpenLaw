@@ -1,4 +1,4 @@
-# rules-registry — 规则块登记册（item 148，2026-12-15；item 155 收口修法史第二批 24 块）
+# rules-registry — 规则块登记册（item 148，2026-12-15；item 155 收口修法史第二批 24 块；item 176 收口修法历史 3 块）
 
 ## 范围声明
 
@@ -15,8 +15,9 @@
   （错率已实测、止损线未触发；类型分歧机器稿保留、复核并排在案）；
 - **verified**＝全量复核或内核级验证完成，由认领人署名升格（当前 0 块，
   下一批全量复核的修正议题销项后即可升格）；
-- **unclaimed**＝起草或二读未收口且无人认领（修法历史 3 块：
-  185 条已 1:1 起草、独立二读未做；修法史第二批 24 块已沿
+- **unclaimed**＝起草或二读未收口且无人认领（当前 0 块：
+  修法历史 3 块已沿 item 176 收口为 done：185 条 1:1 +
+  条文分层二读 44 行；修法史第二批 24 块已沿
   item 155 收口为 done：1,204 条 1:1 + 三文体族二读 120 行）。
 
 ## 认领纪律（照加拿大版 FIFO 记功）
@@ -32,7 +33,9 @@
 
 | order | block_id | 复核人 | 认领时间 | 目的 |
 |---|---|---|---|---|
-| —（空台账，待认领） | | | | |
+| 1 | HIST-YPFL_2015 | pi-coding-agent（异上下文复核人） | 2026-12-17 | 修法历史 3 块二读收口认领（item 176，条文分层抽样 44 行） |
+| 2 | HIST-YPSTL_2024 | pi-coding-agent（异上下文复核人） | 2026-12-17 | 修法历史 3 块二读收口认领（item 176，条文分层抽样 44 行） |
+| 3 | HIST-YPSD_2024 | pi-coding-agent（异上下文复核人） | 2026-12-17 | 修法历史 3 块二读收口认领（item 176，条文分层抽样 44 行） |
 
 ## 分块总表
 
@@ -127,9 +130,9 @@
 
 | block_id | 主题 | 件 | 条 | 义务 | 许可 | 定义 | 罚则 | 非规则 | 二读落样 | 二读错行 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| HIST-YPFL_2015 | 修法历史（沿母法族文体） | 1 | 104 | 60 | 6 | 1 | 22 | 15 | 0 | 0 | unclaimed |
-| HIST-YPSTL_2024 | 修法历史（沿母法族文体） | 1 | 80 | 53 | 3 | 3 | 16 | 5 | 0 | 0 | unclaimed |
-| HIST-YPSD_2024 | 修法历史（沿母法族文体） | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | unclaimed |
+| HIST-YPFL_2015 | 修法历史（沿母法族文体） | 1 | 104 | 60 | 6 | 1 | 22 | 15 | 24 | 2 | done |
+| HIST-YPSTL_2024 | 修法历史（沿母法族文体） | 1 | 80 | 53 | 3 | 3 | 16 | 5 | 19 | 2 | done |
+| HIST-YPSD_2024 | 修法历史（沿母法族文体） | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | done |
 | **小计** | | **3** | **185** | | | | | | | | |
 
 ### 文体族 HIST2
@@ -173,14 +176,15 @@
 | B4 | 3806 | 35 | done |
 | B5 | 2825 | 27 | done |
 | B6 | 227 | 20 | done |
-| HIST | 185 | 0 | unclaimed |
+| HIST | 185 | 44 | done |
 | HIST2 | 1204 | 120 | done |
-| **合计** | **20731** | **410** | done 69 / verified 0 / unclaimed 3 |
+| **合计** | **20731** | **454** | done 72 / verified 0 / unclaimed 0 |
 
 A 层二读 140 行（checks/typing-second-read-result.json），
 B 层二读 150 行（checks/typing-second-read-result-b.json），
 修法史第二批二读 120 行（checks/typing-second-read-result-h2.json）。
-修法历史 0 行（未二读）。二读覆盖为**文体族级分层抽样**：
+修法历史二读 44 行（checks/typing-second-read-result-hist.json，item 176）。
+二读覆盖为**文体族级分层抽样**：
 块内落样行数 ≠ 0 非块完整性判据，族级抽样在位即覆盖成立；
 B4 按省分块后部分省块落样 0 行属抽样随机性，如实登记。
 
@@ -189,4 +193,7 @@ B4 按省分块后部分省块落样 0 行属抽样随机性，如实登记。
 ```sh
 python3 scripts/build_rules_registry.py   # 本档（幂等）
 python3 scripts/check_rules_registry.py   # 独立门禁
+python3 scripts/make_typing_sample_hist.py   # 尾批抽样（幂等）
+python3 scripts/make_hist_verdicts.py        # 尾批裁决（幂等）
+python3 scripts/make_typing_report_hist.py   # 尾批报告（幂等）
 ```
