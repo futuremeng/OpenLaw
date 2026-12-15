@@ -110,6 +110,9 @@ python3 scripts/make_typing_report.py     # report-09 并排报告（二读交�
 python3 scripts/check_rules_typing.py     # 类型化独立门禁
 # 阶段五 logic 族检查（item 111，不改动上面既有段）：
 python3 scripts/check_logic_family.py    # logic 六 kind 机检（出 logic-findings-01；增量落盘断点续跑）
+# 阶段六·指南引法验实 lint（item 147，不改动上面既有段，五文件只读）：
+python3 scripts/lint_guide_anchors.py --spec corpus/drug-reg-lean/checks/lint-spec-guide-2026-12-15.json  # 指南 lint（出 guide-lint.{json,md}，内嵌三 spec 回归复跑）
+python3 scripts/check_guide_lint.py    # 指南 lint 独立门禁（恒等／分级对账／负控制 N1-N3）
 ```
 
 ## 挂账总账（挂账清理批次后 2026-12-10；阶段四后 2026-12-14；阶段五收尾后 2026-12-15）

@@ -1446,3 +1446,30 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
 - 剩余挂账（并集不丢）：修法史第二批 1,204 条待类型化（FIFO 认领）、
   新出 17 件 logic 发现二读未做、144 原缺口（互联网办法 2021 修正决定
   等）与 143 原挂账（contradiction/impossibleRule 语义盲区等）不动。
+
+## 阶段进展 · 指南引法验实 lint（2026-12-16，item 147，分支 phase-guide-lint）
+
+- 对象：sj-* 码系办事流程 70 件（matters 1:1），指南档 13 件（信息公开
+  指南 10 件＋受理/申报类 3 件：sj-fj-12 申报指南／sj-gz-17 申报公告／
+  sj-sh-15 工作指南）。模板：议案 lint（item 96 泛化）推广到指南类。
+- 新建 `scripts/lint_guide_anchors.py`：spec 驱动（`checks/lint-spec-guide-
+  2026-12-15.json` 版本锚＝五文件字节恒等，任一不符整体重跑）；G1-G10
+  复用＋G11 依据法条锚点验实（115 处逐处验：在档 68 处通过 67、效力记档
+  1 处、语料外照录 47 处，条/归属 0 缺失）＋G12 材料-依据对应（13 件材料
+  29 项，书名号引法 13 项无锚点 9 项记 gap 不硬判）。全程对 documents/
+  articles/xrefs/rules/matters 只读，零扰动经门禁字节锚证明。
+- 引法验实双口径：70 件主口径 53 处（归属族 49）悬空/效力/归属全零；
+  参照族＝sj 码系全量 6,889 处（含 277 件省级文件）悬空 31、效力异常 41
+  （条例 2002 已修改 38＋征求意见中 3）、归属存疑 7（sj-sd-01 简称缺
+  「监督」二字）——发现分级不裁决（cn-law-lean 691 僵尸援引同族）。
+- 僵尸援引分级：70 件主口径 L1-L4 全零＋已废止文号命中 0＋文号照录 13 件
+  ＋容器页 12 件程序正文挂账（沿 item 146，采到后复跑）；参照族分级
+  L1 31／L2 41／L3 7 记档。裸条号 1 处（sj-gz-17 第三条）未处置-人工。
+- 产出 `checks/guide-lint-report.md`＋`checks/guide-lint.json` 台账；
+  独立门禁 `scripts/check_guide_lint.py`（五文件零扰动恒等／分级对账 21
+  项＋口径钉死 21 项／负控制 N1 依据改指不存文档・N2 台账计数篡改・N3
+  条表挖洞全检出）。既有三 spec 回归产出台账字节恒等零变化；
+  check_procedural／check_drug_corpus／check_rules_typing 零回归。
+- 门禁登记 AGENTS.md 验证门禁段＋语料 README 复跑段。双推不开 PR，
+  main 不动。挂账：归属存疑 7 处、材料无锚点 9 项、裸条号 1 处、
+  容器页 12 件程序正文采集（采到后复跑本 lint 销 L4 输入面）。
