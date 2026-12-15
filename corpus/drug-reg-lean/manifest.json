@@ -645,8 +645,8 @@
     "structured": 13,
     "partial": 45
    },
-   "sha256": "04ecf5c939493cb9d26b05eb685d62813c77778fd5c2b03ab9fe8466a99dc4c5",
-   "bytes": 96715,
+   "sha256": "0139d7d388972933a7b44f35f28ccd1136deec5b1a42feab88a0c2486e6cec6b",
+   "bytes": 101597,
    "reviewed_by": "worker cc012b88（阶段六 dispatch ctx_645d9ea9afdb）",
    "extracted_at": "2026-12-15"
   }
