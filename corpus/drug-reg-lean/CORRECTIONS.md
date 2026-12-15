@@ -568,7 +568,7 @@
   文档（两批 3+24），gaps 并集保留。
 ## 阶段六（2026-12-15，item 146，办事流程结构层，分支 phase-procedural-structure）
 
-### C-016 办事流程 70 件门户残留清洗（49 件 50 条 + 4 件例外如实保留）
+### C-024 办事流程 70 件门户残留清洗（49 件 50 条 + 4 件例外如实保留）
 
 - 对象＝sj-* 码系「办事指南/流程文件」70 件 227 条中首都之窗类整页抓取件：
   页面导航/页脚/分享控件混进正文。清洗规则成文 scripts/procedural_common.py
@@ -647,7 +647,7 @@
   清洗前后 diff 与 4 件例外全文；规则闭集与逐件行集登记见
   scripts/procedural_common.py（闭集，不泛化）。
 
-### C-017 办事流程 70 件事项级结构化 matters.jsonl（item 146 第 2 块）
+### C-025 办事流程 70 件事项级结构化 matters.jsonl（item 146 第 2 块）
 
 - 新增 matters.jsonl：与 70 件「办事指南/流程文件」文档 1:1（每件一条
   #MT01 记录）。字段：事项名称/文种/材料清单/受理条件/时限 4 档＋公示期档
@@ -723,3 +723,54 @@
 - 复核：worker ctx_8974e5033768（item 171 dispatch，逐处裁决 7+9+1，
   归属 7 处全文互证核读、材料 9 项原文命中逐处摘录、裸条号 1 处 3-3 先例
   对照）；操作者＝本 worker。
+### C-026 办事流程 挂账 销项 批（2026-12-15，item 170，分支 phase-proc-backfill）
+
+- 17 件 补采 入库（10 件 替换 重洗 + 7 件 新增 子页 入库），4 例外 件 清零
+  （PURE_RESIDUE_EXCEPTIONS 4→0），3 件 缺口 维持 原状 如实 记。
+- 恒等式 重钉 按 `\n` 数：articles 20,731→20,738、documents 2,055 件 恒等 不变、
+  xrefs 7,848 处 不变、manifest counts/files/phase4_typing_hist/split_identity/
+  procedural 节 随动 更新；rules.jsonl 4,033 sj rules / 19,527 现行 + 1,204 历史
+  零扰动（7 新条 待类型化 另册 checks/typing-untyped-dump-procbackfill.jsonl）。
+- 新旧 并排 表 17 件 逐件 登记（取源 通道 / 新旧 字符数 / 结构 升档 / 缺口 在案）。
+
+#### 取源 通道 记录
+
+- curl 直取 成功 12 件（官网原页 文本 层 可采）：ah11/bj12(子页 经 neo 辅助)/
+  gx12/ha17/ha18/hn11/jl12(带 浏览器 UA 后 curl 通)/nm17/xz13/xz15/sc14(视频 无 文本)/
+  sd15(期限 补录 源)；新疆 站 curl 已 解封（前 期 403 反爬 解除）。
+- BrowserOS neo 走 JS 渲染 / 反爬 4 件：sx13/sx14（山西 办事大厅 事项子页 经
+  dept 筛选 + 七 板块 标签 逐 tab 捕获）、bj12 事项子页（首都之窗 办事指南）、
+  sj-xj 系 图片 正文 双引擎 OCR（Vision 主 + tesseract chi_sim 交叉 参照）。
+- 缺口 记入 3 件：sj-nm-19 栏目 渲染 后 仍 无 事项 正文（维持 unknown）、
+  sj-xj-19 质量 公告 正文 区 渲染 后 真空（维持 partial）、
+  sj-sc-14 培训 课件 正文 为 视频 无 文本（维持 partial）。
+
+#### 新旧 并排 表 17 件
+
+| 件 | 取源 | 新 art_id | 新 字符 | 结构 升档 | 缺口 在案 |
+|---|---|---|---|---|---|
+| sj-ah-11 | 子页 补采 #S002 | sj-ah-11#S002 | 490 | unknown→partial | 无 办理 结构（公示件） |
+| sj-bj-12 | 例外 替换 重洗 | sj-bj-12#S001 | 1359 | unknown→structured | 流程 图 未 文本化；材料 清单 未 逐条 采全 |
+| sj-gx-12 | 子页 补采 #S002 | sj-gx-12#S002 | 3821 | unknown→partial | 无 办理 期限 数字 |
+| sj-ha-17 | 子页 补采 #S002 | sj-ha-17#S002 | 3715 | unknown→partial | 制度 文本 完整 无 办理 结构 |
+| sj-ha-18 | 子页 补采 #S002 | sj-ha-18#S002 | 1654 | unknown→partial | 无 办理 期限 数字 |
+| sj-hn-11 | 例外 替换 重洗 | sj-hn-11#S001 | 337 | unknown→partial | 无 办理 期限 数字（目录 公告） |
+| sj-jl-12 | 子页 补采 #S002 | sj-jl-12#S002 | 632 | unknown→partial | 无 办理 结构（公示件） |
+| sj-nm-17 | 子页 补采 #S002 | sj-nm-17#S002 | 519 | unknown→partial | 无 办理 结构（公示件） |
+| sj-sx-13 | 例外 替换 重洗 | sj-sx-13#S001 | 3518 | unknown→structured | 材料 清单 第 2-3 页 未 采；流程 图 未 文本化 |
+| sj-sx-14 | 例外 替换 重洗 | sj-sx-14#S001 | 2500 | unknown→structured | 流程 图 未 文本化 |
+| sj-xj-12 | 图片 正文 转写 替换 | sj-xj-12#S001 | 3522 | partial→structured | 无 法条 引用；无 数字 办理 时限 |
+| sj-xj-13 | 图片 正文 转写 替换 | sj-xj-13#S001 | 1071 | partial→partial | 无 办理 步骤/时限/材料 |
+| sj-xj-14 | 图片 正文 转写 替换 | sj-xj-14#S001 | 2189 | partial→partial | 再注册 窗口 期 非 数字 时限 |
+| sj-xj-15 | 附件 全文 补全 替换 | sj-xj-15#S001 | 14145 | partial→structured | 征求 意见 稿 无 数字 办理 时限 |
+| sj-xj-17 | 附件 全文 补全 替换 | sj-xj-17#S001 | 5493 | partial→structured | 征求 意见 稿 无 数字 办理 时限 |
+| sj-xz-13 | 子页 补采 #S002 | sj-xz-13#S002 | 1712 | unknown→partial | 无 办理 期限 数字 |
+| sj-xz-15 | 指南 整页 补全 替换 | sj-xz-15#S001 | 2288 | partial→structured | 无（指南 三档 结构 完整） |
+
+- 维持 原状 如实 记 缺口 3 件：sj-nm-19 维持 unknown、sj-xj-19 维持 partial、
+  sj-sc-14 维持 partial（取源 通道 与 缺口 原因 见 上 节 取源 记录）。
+- sd-15 期限 补录：依申请 答复 20 工作日 可 延长 20 入 matters 时限 档
+  statutory 的 依申请 答复 元素（raw 照录 原页 （三）申请办理 的 有关 说明 段）；
+  语料 条文 sj-sd-15#S003 采集 时 截断 未 含 该 段，文本 缺口 如实 记 note。
+- 复核：worker d6ee6e45（item 170 挂账 销项 批 dispatch ctx_806b0991f0ec）
+  逐件 核读 转写/整页 文本 比对 原文，清洗 闭集 命中 行 逐件 核读 确认 残留 行 复查 0。

@@ -7,8 +7,9 @@
 2. 事项记录结构：必填字段在位、structure 三档合法、deadlines 档键与元素
    结构合法（days 整数或 null、unit 白名单、date ISO 形）、basis_refs 状态
    合法且 target_doc 实在。
-3. 清洗后恒等：49 件清洗件条文 clean_text 幂等（已清洗）且残留行复查 0；
-   4 件纯残留例外件原文如实保留（clean_text 与原文明殊 → 未清洗是有意的）。
+3. 清洗后恒等：66 件清洗件条文 clean_text 幂等（已清洗）且残留行复查 0；
+   4 件纯残留例外件已于 item 170 替换重洗销项（例外表清零，历史见
+   CORRECTIONS C-016 例外表与 C-020 新旧并排表）。
 4. manifest 恒等：procedural 节清洗数字与实算一致；matters.jsonl 的
    sha256/bytes/records 恒等式成立。
 5. 时限算术：法定≤承诺（同 scope 同单位，承诺加严方向）；违例逐条列出，
@@ -138,8 +139,9 @@ def main():
             err('清洗件 %s 残留行复查非 0：%s' % (did, hits[:3]))
         n_cleaned_docs += 1
 
-    # 4. manifest 恒等（覆盖恒等：达清洗恒等的 66 件 + 例外 4 件 = 70 件；
-    # 其中实际触及 49 件，其余 17 件本无残留——如实登记，不硬凑）
+    # 4. manifest 恒等（覆盖恒等：达清洗恒等的 70 件 + 例外 0 件 = 70 件；
+    # 其中实际触及 66 件——原 49 件 + item 170 销项 17 件（4 例外转达恒等 +
+    # 13 替换/新增触及）——如实登记，不硬凑）
     mf = json.load(open(os.path.join(C, 'manifest.json'), encoding='utf-8'))
     proc_sec = mf.get('procedural') or {}
     if n_cleaned_docs + len(PURE_RESIDUE_EXCEPTIONS) != 70:
@@ -148,7 +150,7 @@ def main():
     if not (0 < proc_sec.get('cleaned_documents', -1) <= n_cleaned_docs):
         err('manifest procedural.cleaned_documents %s 越界（应 ≤ 达恒等件 %d）'
             % (proc_sec.get('cleaned_documents'), n_cleaned_docs))
-    if len(PURE_RESIDUE_EXCEPTIONS) != 4 or \
+    if len(PURE_RESIDUE_EXCEPTIONS) != 0 or \
             sorted(proc_sec.get('pure_residue_exceptions', [])) != sorted(PURE_RESIDUE_EXCEPTIONS):
         err('manifest 例外件登记与 procedural_common 不符')
     mm = proc_sec.get('matters') or {}
@@ -195,7 +197,7 @@ def finish(errs, C, stats=None):
         for e in errs:
             print('  - ' + e)
     else:
-        print('OK 办事流程结构层：matters 1:1 70 件、清洗恒等 %d 件+例外 4 件、'
+        print('OK 办事流程结构层：matters 1:1 70 件、清洗恒等 %d 件+例外 0 件、'
               '时限算术比对 %d 对 0 违例、manifest 恒等全绿'
               % ((stats or {}).get('n_cleaned_docs', 0),
                  (stats or {}).get('compared', 0)))

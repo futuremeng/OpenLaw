@@ -31,24 +31,24 @@ from lint_guide_anchors import load_corpus, recompute  # noqa: E402
 KEY_IDENTITY = {
     'procedural_docs': 70,
     'guide_docs_total': 13,
-    'proc_xrefs': 53,
-    'proc_family': 49,
-    'proc_dangling': 0,
+    'proc_xrefs': 68,
+    'proc_family': 50,
+    'proc_dangling': 14,
     'proc_validity_anomaly': 0,
     'proc_attr_doubt': 0,
-    'sj_xrefs': 6889,
-    'xrefs_total': 7848,
-    'g3_dangling': 31,
+    'sj_xrefs': 6904,
+    'xrefs_total': 7863,
+    'g3_dangling': 45,
     'g4_validity_anomaly': 41,
-    'g10_family': 5458,
-    'g10_attr_doubt': 0,  # item 171 简称补全销项后口径（旧 7）
-    'g12_cited_no_anchor': 0,  # item 171 材料事项级锚销项后口径（旧 9）
-    'g11_total': 115,
-    'g11_matters': 33,
-    'g11_in_corpus': 68,
-    'g11_out_of_corpus': 47,
-    'g11_passed': 67,
+    'g10_family': 5459,
+    'g10_attr_doubt': 0,  # 171 简称补全销项
+    'g11_total': 131,
+    'g11_matters': 43,
+    'g11_in_corpus': 71,
+    'g11_out_of_corpus': 60,
+    'g11_passed': 70,
     'g11_validity_flags': 1,
+    'g12_cited_no_anchor': 0,  # 171 材料锚销项
     'g12_materials_total': 29,
     'g12_cited': 13,
 }

@@ -2,7 +2,7 @@
  "name": "guide-lint",
  "out_prefix": "guide",
  "corpus": "corpus/drug-reg-lean",
- "scope_note": "指南引法验实 lint（item 147，主人 12-15 拍板顺序第 2 条）：对象＝sj-* 码系「办事指南/流程文件」70 件（matters 1:1），指南档＝13 件结构化指南（信息公开指南 10 件＋受理/申报类 3 件）。议案 lint 模板（lint_regulation_draft.py）G1-G10 缺口模式推广到指南类＋两档指南特有缺口（G11 依据法条锚点验实 / G12 材料-依据对应）＋僵尸援引分级（Z 族，发现分级不裁决）。 item 171 裸条号销项登记：值＝印发载体（通知）在档；方案正文挂账未采（sj-gz-18 全文 6,251 字无第三条条文），第三条条文级照录不机验",
+ "scope_note": "指南引法验实 lint（item 147，主人 12-15 拍板顺序第 2 条）：对象＝sj-* 码系「办事指南/流程文件」70 件（matters 1:1），指南档＝13 件结构化指南（信息公开指南 10 件＋受理/申报类 3 件）。议案 lint 模板（lint_regulation_draft.py）G1-G10 缺口模式推广到指南类＋两档指南特有缺口（G11 依据法条锚点验实 / G12 材料-依据对应）＋僵尸援引分级（Z 族，发现分级不裁决）。",
  "scope": {
   "procedural_level": "办事指南/流程文件",
   "procedural_expected": 70,
@@ -24,31 +24,30 @@
   "guide_scope_note": "指南 13 件＝matter structure=structured 的 13 件：信息公开指南 10 件＋申报指南（sj-fj-12）＋申报公告（sj-gz-17）＋工作指南（sj-sh-15）；依据锚点验实覆盖 matters 全量 33 件 115 处（指南 13 件含 39 处）"
  },
  "file_anchors": {
-  "note": "spec 即版本锚（议案模板同款纪律）：五文件字节恒等，任一不符＝强错误整体重跑，不做增量修补。本 lint 对五文件只读。 item 168 合并态重钉：rules.jsonl 由 155 臂合法续写（19,527→20,731 条分账口径），其余四文件字节锚不变；lint 只读纪律不变。 item 171 挂账销项批重钉：xrefs.jsonl 7 行简称归属修正（target_title 补全「监督」，raw 照录不动，attrib 记 item171-简称归属销项）＋matters.jsonl 7 件 9 项加法式新字段 material_anchors（材料事项级锚，指南原文显名引法自引）；documents/articles/rules 三文件字节锚不变；lint 只读纪律不变。",
+  "note": "spec 即版本锚（议案模板同款纪律）：五文件字节恒等，任一不符＝强错误整体重跑，不做增量修补。本 lint 对五文件只读。 item 168 合并态重钉：rules.jsonl 由 155 臂合法续写（19,527→20,731 条分账口径），其余四文件字节锚不变；lint 只读纪律不变。 item 170 挂账销项批随动：documents/articles/matters 三文件字节锚重钉（17 件 补采 替换/新增 + matters 升档 销项），lint 五文件只读纪律不变 item 170 挂账销项批随动：xrefs.jsonl 字节锚重钉（7 新条 引法 入 15 处），lint 五文件只读纪律不变",
   "documents.jsonl": {
-   "bytes": 31530679,
-   "sha256": "92925833c89eb8c50a4bdd69b1db90eea0b7ce4e0208cbc8af693e26d46cf2a2"
+   "bytes": 31651210,
+   "sha256": "46098d312db49dcb207434e47c3ffcefbb3ee0f20f8a582bc842ec00436b3ee9"
   },
   "articles.jsonl": {
-   "bytes": 64401383,
-   "sha256": "8ccab1a48b6291462c3d324210f968700c48eccf306025c45cead46d872d05c9"
+   "bytes": 64643532,
+   "sha256": "69ae496cb0dc8f235a522417451d89a30881a23f29b614e8be872d65c9385733"
   },
   "xrefs.jsonl": {
-   "bytes": 2272793,
-   "sha256": "97f1f9ed2ec174ec52b999fbd57c458da4883f472f0055089577b2bd33dbc9db"
+   "sha256": "d59843eb3dc13ef702d68d7511a4e7b891ad6be5cd3398756fadd482d15920b1",
+   "bytes": 2277759
   },
   "rules.jsonl": {
    "bytes": 12138051,
    "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b"
   },
   "matters.jsonl": {
-   "bytes": 101597,
-   "sha256": "0139d7d388972933a7b44f35f28ccd1136deec5b1a42feab88a0c2486e6cec6b"
+   "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede",
+   "bytes": 113401
   }
  },
  "cited_laws": {
-  "中华人民共和国政府信息公开条例": "bcfl-11",
-  "贵州省职业化专业化药品检查员实训基地遴选方案": "sj-gz-18"
+  "中华人民共和国政府信息公开条例": "bcfl-11"
  },
  "law_aliases": {
   "条例": "中华人民共和国政府信息公开条例",
@@ -68,8 +67,8 @@
  "ledger": {
   "code": "G10",
   "family": "法名归属族：70 件 sj 引法中带条号已解析引法（resolved/resolved-alias）",
-  "expected_count": 5458,
-  "disposition": "归属族 5458 处：悬空 25 处（与 G3 同源）、归属存疑 7 处已销项（item 171 简称补全：sj-sd-01 原文 7 处简称「药品经营和使用质量管理办法」缺「监督」二字，同文他处以全称引同法同条号互证，target_title 补全为全称，raw 照录不动，CORRECTIONS C-023 并排记新旧）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
+  "expected_count": 5459,
+  "disposition": "归属族 5458 处：悬空 25 处（与 G3 同源）、归属存疑 7 处（sj-sd-01 简称「药品经营和使用质量管理办法」缺「监督」二字，照录记档不裁决）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
  },
  "regression_specs": [
   "lint-spec-regulation-draft-2022-05-09.json",

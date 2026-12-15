@@ -498,7 +498,7 @@ def main():
         'sj_xref_status_sum': st_sum == R['sj_xrefs'],
         'sj_xref_plus_others': R['sj_xrefs'] + (R['xrefs_total'] - R['sj_xrefs'])
                                == R['xrefs_total'],
-        'g11_total_sum': g11_sum == R['g11']['total'] == 115,
+        'g11_total_sum': g11_sum == R['g11']['total'] == 131,
         'g10_family_matches_spec': R['g10']['family'] ==
                                    (spec.get('ledger') or {}).get('expected_count'),
         'g3_eq_l1': R['g3_dangling'] == R['z']['L1_dangling'],

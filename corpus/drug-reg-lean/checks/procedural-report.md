@@ -2,11 +2,11 @@
 
 分支 phase-procedural-structure，2026-12-15。复核：worker cc012b88
 （dispatch ctx_645d9ea9afdb）。对象：sj-* 码系「办事指南/流程文件」70 件
-227 条。三块工作：门户残留清洗（CORRECTIONS C-016）、事项级结构化
-（matters.jsonl，C-017）、时限算术检查（本报告 §3）。门禁：
+227 条。三块工作：门户残留清洗（CORRECTIONS C-024）、事项级结构化
+（matters.jsonl，C-025）、时限算术检查（本报告 §3）。门禁：
 `scripts/check_procedural.py`（独立脚本，不动既有门禁段）。
 
-## 1. 门户残留清洗（第 1 块，已随 C-016 落盘）
+## 1. 门户残留清洗（第 1 块，已随 C-024 落盘）
 
 - 清洗规则闭集成文 `scripts/procedural_common.py`：头部锚裁除＋残留行注册表
   ＋逐件家具区块＋逐件行集＋单行拼接件行内页脚截断＋空行收束；闭集外一律
@@ -66,12 +66,12 @@
 ## 4. 门禁与恒等
 
 - `scripts/check_procedural.py` 全绿：matters 1:1 70 件、事项记录结构与状态
-  档合法、清洗恒等 66 件＋例外 4 件、manifest procedural 节恒等
-  （cleaned_documents=49 ≤ 达恒等 66 件，覆盖恒等 66+4=70）、
-  时限算术 3 对比对 0 违例。
-- 既有门禁零回归：check_drug_corpus.py OK（2031/19527/7581 恒等）、
-  check_rules_typing.py OK（19527 条 1:1，四类计数与清洗前同源，
-  仅 R-sj-ha-18#S001 判定随动改 1 条）。
+  档合法、清洗恒等 70 件＋例外 0 件、manifest procedural 节恒等
+  （cleaned_documents=66 ≤ 达恒等 70 件，覆盖恒等 70+0=70）、
+  时限算术 6 对比对 0 违例。
+- 既有门禁零回归：check_drug_corpus.py OK（2055/20738/7848 恒等）、
+  check_rules_typing.py OK（19527 条 1:1 + 1204 历史 1:1 + 7 待类型化另册，
+  四类计数与清洗前同源）、check_guide_lint.py OK（口径随动 131/70）。
 - manifest 新增：procedural 节（清洗登记＋matters 恒等式 sha256/bytes/
   records/结构分布/复核署名）。
 
@@ -81,3 +81,22 @@
 - 8 件单行列表残片的正文补采（sj-xj 系 6 件、sj-sc-14、sj-xz-15）。
 - sj-sd-15 依申请答复期限数字缺失：补救＝依《条例》第二十九条复核补录。
 - 4 件纯残留例外件的原文保留是取证性保留，若后续采得正文应替换重洗。
+
+## 6. 挂账 销项 批（item 170，2026-12-15，分支 phase-proc-backfill）
+
+- 17 件 补采 入库：10 件 替换 重洗（sj-xj-12/13/14/15/17 图片 正文 转写 +
+  sj-xz-15 指南 整页 + sj-hn-11/sj-bj-12/sj-sx-13/sj-sx-14 例外 替换 重洗）+
+  7 件 新增 子页 入库（sj-ah-11/sj-gx-12/sj-ha-17/sj-ha-18/sj-jl-12/sj-nm-17/
+  sj-xz-13 子页 事项 正文 作为 #S002 新增 条文）。
+- 4 例外 件 清零：PURE_RESIDUE_EXCEPTIONS 4→0（4 件 替换 后 达 清洗 恒等）。
+- 3 件 缺口 维持 原状 如实 记：sj-nm-19 维持 unknown（栏目 渲染 后 无 事项 正文）、
+  sj-xj-19 维持 partial（质量 公告 正文 真空）、sj-sc-14 维持 partial（视频 无 文本）。
+- sd-15 期限 补录：依申请 答复 20 工作日 可 延长 20 入 matters 时限 档 statutory
+  的 依申请 答复 元素（raw 照录）；语料 条文 截断 文本 缺口 如实 记 note。
+- matters 升档 如实：structured 13→20、partial 45→49、unknown 12→1；
+  7 新增 件 的 新条 待类型化 另册 登记（rules.jsonl 零扰动）。
+- 恒等式 重钉 按 `\n` 数：articles 20,731→20,738、documents 2,055 件 恒等 不变、
+  xrefs 7,848 处 不变、manifest counts/files/phase4_typing_hist/split_identity/
+  procedural 节 随动 更新。
+- 复核：worker d6ee6e45（item 170 挂账 销项 批 dispatch ctx_806b0991f0ec）
+  逐件 核读 转写/整页 文本 比对 原文。

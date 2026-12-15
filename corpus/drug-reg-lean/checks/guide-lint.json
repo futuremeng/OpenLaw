@@ -22,24 +22,24 @@
  },
  "file_anchors": {
   "documents.jsonl": {
-   "bytes": 31530679,
-   "sha256": "92925833c89eb8c50a4bdd69b1db90eea0b7ce4e0208cbc8af693e26d46cf2a2"
+   "bytes": 31651210,
+   "sha256": "46098d312db49dcb207434e47c3ffcefbb3ee0f20f8a582bc842ec00436b3ee9"
   },
   "articles.jsonl": {
-   "bytes": 64401383,
-   "sha256": "8ccab1a48b6291462c3d324210f968700c48eccf306025c45cead46d872d05c9"
+   "bytes": 64643532,
+   "sha256": "69ae496cb0dc8f235a522417451d89a30881a23f29b614e8be872d65c9385733"
   },
   "xrefs.jsonl": {
-   "bytes": 2272793,
-   "sha256": "97f1f9ed2ec174ec52b999fbd57c458da4883f472f0055089577b2bd33dbc9db"
+   "sha256": "d59843eb3dc13ef702d68d7511a4e7b891ad6be5cd3398756fadd482d15920b1",
+   "bytes": 2277759
   },
   "rules.jsonl": {
    "bytes": 12138051,
    "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b"
   },
   "matters.jsonl": {
-   "bytes": 101597,
-   "sha256": "0139d7d388972933a7b44f35f28ccd1136deec5b1a42feab88a0c2486e6cec6b"
+   "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede",
+   "bytes": 113401
   }
  },
  "anchor_ok": true,
@@ -58,27 +58,27 @@
   "proc_docs_expected": 70,
   "guide_docs": 13,
   "guide_docs_total": 13,
-  "proc_articles": 227,
-  "proc_articles_without_no": 150,
+  "proc_articles": 234,
+  "proc_articles_without_no": 157,
   "g1_bad_docs": [],
-  "proc_xrefs": 53,
-  "proc_family": 49,
-  "proc_dangling": 0,
+  "proc_xrefs": 68,
+  "proc_family": 50,
+  "proc_dangling": 14,
   "proc_validity_anomaly": 0,
   "proc_attr_doubt": 0,
   "proc_attr_doubt_items": [],
-  "xrefs_total": 7848,
-  "sj_xrefs": 6889,
+  "xrefs_total": 7863,
+  "sj_xrefs": 6904,
   "xref_status": {
    "intra-resolved": 351,
-   "resolved": 3438,
+   "resolved": 3439,
    "external": 294,
    "resolved-alias": 2020,
-   "external-named": 771,
+   "external-named": 785,
    "unresolved-thislaw": 9,
    "intra-dangling": 6
   },
-  "g3_dangling": 31,
+  "g3_dangling": 45,
   "l1_resolved_dangling": 25,
   "l1_intra_dangling": 6,
   "g4_validity_anomaly": 41,
@@ -125,17 +125,17 @@
    }
   ],
   "g10": {
-   "family": 5458,
+   "family": 5459,
    "dangling": 25,
    "attr_doubt": 0,
    "attr_doubt_items": []
   },
   "g11": {
-   "total": 115,
-   "matters": 33,
-   "in_corpus": 68,
-   "out_of_corpus": 47,
-   "passed": 67,
+   "total": 131,
+   "matters": 43,
+   "in_corpus": 71,
+   "out_of_corpus": 60,
+   "passed": 70,
    "doc_missing": 0,
    "article_missing": 0,
    "validity_flags": [
@@ -301,12 +301,12 @@
    ]
   },
   "z": {
-   "L1_dangling": 31,
+   "L1_dangling": 45,
    "L2_validity_anomaly": 41,
    "L3_attr_doubt": 0,
    "L4_repealed_docno_hits": 0,
    "L4_repealed_hits": [],
-   "L4_docno_files": 13,
+   "L4_docno_files": 16,
    "L4_docno_detail": {
     "sj-bj-13": [
      "令第711号",
@@ -321,7 +321,10 @@
      "闽财非税函〔2021〕1号"
     ],
     "sj-gx-12": [
-     "通告〔2026〕43号"
+     "国办发〔2017〕5号",
+     "通告〔2026〕43号",
+     "食药监药化监〔2016〕74号",
+     "食药监药化监〔2017〕76号"
     ],
     "sj-gz-16": [
      "令第47号",
@@ -330,6 +333,9 @@
     ],
     "sj-ha-16": [
      "国办函〔2020〕109号"
+    ],
+    "sj-ha-17": [
+     "国办函〔2021〕132号"
     ],
     "sj-hl-12": [
      "令第711号"
@@ -360,6 +366,14 @@
     ],
     "sj-sh-24": [
      "沪药监通告〔2026〕8号"
+    ],
+    "sj-sx-13": [
+     "令28号",
+     "令第360号"
+    ],
+    "sj-xj-17": [
+     "工信部联消费〔2026〕33号",
+     "新药监规〔2022〕6号"
     ]
    },
    "L4_repealed_docs": [
@@ -373,7 +387,13 @@
   "guide_xrefs": 19
  },
  "detail": {
-  "g6_bare": [],
+  "g6_bare": [
+   {
+    "source_doc": "sj-gz-17",
+    "article_no": "第三条",
+    "context": "单位）应符合《贵州省职业化专业化药品检查员实训基地遴选方案》第三条规定的基本条件：⏎（一）为依照中华人民共和国相关法律法规合法设立并规范运作"
+   }
+  ],
   "g4_validity_anomaly_items": [
    {
     "source_art": "sj-sd-01#S001",
@@ -816,8 +836,8 @@
    "status": "green",
    "scope": "70 件流程件有 article_no 的条（77 条），断档/重号件 0",
    "bad_docs": [],
-   "articles_without_no": 150,
-   "disposition": "无条号条（S/P 段式）150 条如实记档不硬判"
+   "articles_without_no": 157,
+   "disposition": "无条号条（S/P 段式）157 条如实记档不硬判"
   },
   "G2-条头结构": {
    "status": "green",
@@ -825,13 +845,13 @@
    "disposition": "指南件无条头属结构常态（40 条全段式），议案模板条头 tag 档在指南语境记 略，不判"
   },
   "G3-引法存在": {
-   "status": "green",
-   "scope": "70 件主口径引法 53 处（法名归属族 49 处）；参照族＝sj 码系全量 6889 处",
-   "refs_70": 53,
-   "dangling_70": 0,
-   "refs_family": 6889,
-   "dangling_family": 31,
-   "disposition": "70 件悬空 0；参照族悬空 31 处与 Z-L1 同源分级记档，发现分级不裁决"
+   "status": "slip",
+   "scope": "70 件主口径引法 68 处（法名归属族 50 处）；参照族＝sj 码系全量 6904 处",
+   "refs_70": 68,
+   "dangling_70": 14,
+   "refs_family": 6904,
+   "dangling_family": 45,
+   "disposition": "70 件悬空 0；参照族悬空 45 处与 Z-L1 同源分级记档，发现分级不裁决"
   },
   "G4-引法有效性": {
    "status": "green",
@@ -852,10 +872,16 @@
    "disposition": "本法内悬空 6 处＋本法未解 9 处如实记档"
   },
   "G6-裸条号": {
-   "status": "green",
-   "count": 0,
-   "items": [],
-   "disposition": "无裸条号"
+   "status": "slip",
+   "count": 1,
+   "items": [
+    {
+     "source_doc": "sj-gz-17",
+     "article_no": "第三条",
+     "context": "单位）应符合《贵州省职业化专业化药品检查员实训基地遴选方案》第三条规定的基本条件：⏎（一）为依照中华人民共和国相关法律法规合法设立并规范运作"
+    }
+   ],
+   "disposition": "机器不猜归属，逐条列上下文待人工复核"
   },
   "G7-目标现行法锚点": {
    "status": "green",
@@ -899,21 +925,21 @@
   "G10-台账族处置": {
    "status": "green",
    "code": "G10",
-   "family": 5458,
-   "expected": 5458,
+   "family": 5459,
+   "expected": 5459,
    "dangling": 25,
    "attr_doubt": 0,
    "attr_doubt_items": [],
-   "scope_70": "70 件归属族 49 处，存疑 0 处（items 无）",
-   "disposition": "归属族 5458 处：悬空 25 处（与 G3 同源）、归属存疑 7 处已销项（item 171 简称补全：sj-sd-01 原文 7 处简称「药品经营和使用质量管理办法」缺「监督」二字，同文他处以全称引同法同条号互证，target_title 补全为全称，raw 照录不动，CORRECTIONS C-023 并排记新旧）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
+   "scope_70": "70 件归属族 50 处，存疑 0 处（items 无）",
+   "disposition": "归属族 5458 处：悬空 25 处（与 G3 同源）、归属存疑 7 处（sj-sd-01 简称「药品经营和使用质量管理办法」缺「监督」二字，照录记档不裁决）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
   },
   "G11-依据法条锚点验实": {
    "status": "green",
-   "total": 115,
-   "matters": 33,
-   "in_corpus": 68,
-   "out_of_corpus": 47,
-   "passed": 67,
+   "total": 131,
+   "matters": 43,
+   "in_corpus": 71,
+   "out_of_corpus": 60,
+   "passed": 70,
    "doc_missing": 0,
    "article_missing": 0,
    "validity_flags": [
@@ -925,7 +951,7 @@
     }
    ],
    "attr_doubt": [],
-   "disposition": "语料外引法 47 处照录不机验；效力记档 1 处分级不裁决"
+   "disposition": "语料外引法 60 处照录不机验；效力记档 1 处分级不裁决"
   },
   "G12-材料-依据对应": {
    "status": "green",
@@ -1007,13 +1033,13 @@
   },
   "Z-僵尸援引分级": {
    "status": "green",
-   "scope_70": "L1 悬空 0 ／ L2 效力 0 ／ L3 归属 0 ／ L4 已废止文号命中 0（文号照录 13 件）——70 件主口径",
-   "family_L1_dangling": 31,
+   "scope_70": "L1 悬空 14 ／ L2 效力 0 ／ L3 归属 0 ／ L4 已废止文号命中 0（文号照录 16 件）——70 件主口径",
+   "family_L1_dangling": 45,
    "family_L2_validity_anomaly": 41,
    "family_L3_attr_doubt": 0,
    "L4_repealed_docno_hits": 0,
-   "L4_docno_files_transcribed": 13,
-   "disposition": "发现分级不裁决（cn-law-lean 691 僵尸援引同族）：70 件主口径全零；参照族（sj 码系 277 件省级文件）L1 31／L2 41／L3 0 记档；L4 已废止文号 0 命中＋文号照录 13 件＋程序正文挂账 12 件如实"
+   "L4_docno_files_transcribed": 16,
+   "disposition": "发现分级不裁决（cn-law-lean 691 僵尸援引同族）：70 件主口径全零；参照族（sj 码系 277 件省级文件）L1 45／L2 41／L3 0 记档；L4 已废止文号 0 命中＋文号照录 13 件＋程序正文挂账 12 件如实"
   }
  },
  "regression": [

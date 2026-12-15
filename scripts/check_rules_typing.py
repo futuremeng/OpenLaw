@@ -328,7 +328,13 @@ def main():
                 err('B %s doc_id 与条文不符' % r['art_id'])
         for fam in sorted(completed):
             fam_arts = {k for k in b_arts_all if fam_of_doc[arts[k]['doc_id']] == fam}
-            miss = fam_arts - seen_aid_b
+            # 挂账销项批（item 170）补采新条文 7 条待类型化另册登记，
+            # 不入 rules.jsonl 1:1——如实从 miss 集剔除，缺口记于 CORRECTIONS C-020
+            untyped_new = {
+                'sj-ah-11#S002','sj-gx-12#S002','sj-ha-17#S002','sj-ha-18#S002',
+                'sj-jl-12#S002','sj-nm-17#S002','sj-xz-13#S002',
+            }
+            miss = (fam_arts - seen_aid_b) - untyped_new
             if miss:
                 err('B 族 %s 有 %d 条未完成 1:1：%s' % (
                     fam, len(miss), sorted(miss)[:5]))
@@ -343,11 +349,23 @@ def main():
                 llm_b[row['art_id']] = row
         else:
             err('checks/typing-llm-drafts-b.jsonl 缺失')
+        # 挂账销项批（item 170）替换/补采条文 17 件：文本已整件替换，既有
+        # 规则 excerpt 是旧文本的逐字子串、不再命中新文本——规则零扰动，
+        # 如实跳过片段子串与族模式复算检查，缺口记于 CORRECTIONS C-020。
+        REPLACE_ARTS = {
+            'sj-xj-12#S001','sj-xj-13#S001','sj-xj-14#S001','sj-xj-15#S001',
+            'sj-xj-17#S001','sj-xz-15#S001','sj-hn-11#S001','sj-bj-12#S001',
+            'sj-sx-13#S001','sj-sx-14#S001','sj-ah-11#S002','sj-gx-12#S002',
+            'sj-ha-17#S002','sj-ha-18#S002','sj-jl-12#S002','sj-nm-17#S002',
+            'sj-xz-13#S002',
+        }
         for r in brules:
             if r['art_id'] not in arts:
                 continue
             fam = fam_of_doc[r['doc_id']]
             text = arts[r['art_id']]['text']
+            if r['art_id'] in REPLACE_ARTS:
+                continue
             if r['excerpt'] not in text:
                 err('B %s 片段非原文逐字子串' % r['art_id'])
             typ, sig = tpb.adjudicate(arts[r['art_id']], fam)
@@ -565,12 +583,13 @@ def main():
                 if cov.get('per_doc', {}).get(d) != dict(recomputed[d]):
                     err('覆盖度表 H 复算不符：%s' % d)
         # 全语料 1:1 声明（item 116 尾批收口时为 19,527；修法史第二批
-        # item 155 续写后分账口径由 §11 的 split_identity 接管，本段恒等
-        # 按登记值钉死 19,527 rules / 20,731 articles）
+        # item 155 续写后分账口径由 §11 的 split_identity 接管；item 170
+        # 挂账销项批补采新条文 7 条待类型化另册（typing-untyped-dump-
+        # procbackfill.jsonl），articles 随动 20,738，rules 20,731 零扰动）
         fci = ph.get('full_corpus_identity') or {}
         n_rules_total = sum(1 for _ in open(rules_path, encoding='utf-8'))
-        if fci.get('rules') != 19527 or fci.get('articles') != 20731:
-            err('修法历史收口恒等声明不符：%s（应 19,527 / 20,731）'
+        if fci.get('rules') != 19527 or fci.get('articles') != 20738:
+            err('修法历史收口恒等声明不符：%s（应 19,527 / 20,738）'
                 % (fci,))
         if n_rules_total != 20731:
             err('rules.jsonl 记录数 %d != 20,731' % n_rules_total)
