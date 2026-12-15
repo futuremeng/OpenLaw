@@ -4,6 +4,23 @@
 
 ## Unreleased
 
+- fix(checks): logic 二读裁决 defs 重钉对账——失配 43 行重裁
+  right 34 / wrong 9 + 旧裁决归档并集 + 三波错率续记（item 175，
+  2026-12-16，分支 phase-logic-defs-repin）。151 defs 重置重钉 41 个 id
+  （LOG-CONF-023…063）致前两波裁决失配 43 行（41 真重钉 + 005/006
+  截断候补标注字面重导），按重钉后内容对照条文原文逐簇重裁：
+  误报 9＝括号转录差 3 + 断行截尾 4 + 截尾碎片与定语伪影 2；005
+  严重伤害 unsure→wrong（9 字短形严格前缀命中截断候补）、006 维持
+  wrong。并集纪律：旧 43 行归档 logic-second-read-repin-archive.jsonl，
+  三裁决文件就地覆盖（行数恒等 82/4/17，第十段并集恒等不破）；
+  复跑脚本 scripts/repin_logic_verdicts.py、对账报告
+  logic-repin-reconcile-report.md、CORRECTIONS C-024（171 已先行占用
+  C-023，撞号避让顺延）。错率三波并排
+  不合并：32.9%→31.7%、50.0%→0.0%、70.6% 不变；全库 103 件 38 wrong /
+  0 unsure。门禁：check_logic_family 复现 103 件字节恒等 +
+  check_drug_corpus 第十段全绿；语料 / rules.jsonl / registry 零改动。
+  双推 github+gitea 不开 PR。
+
 - fix(corpus): 挂账销项批——指南 lint 人工处置 7+9+1（item 171，2026-12-22，
   分支 phase-guide-backlog）。G10 归属存疑 7 处简称补全销项（sj-sd-01
   原文简称「药品经营和使用质量管理办法」缺「监督」，target_title 补全
@@ -39,6 +56,7 @@
   N2 翻分级全检出）。既有门禁链全绿零回归。双推 github+gitea 不开 PR。
   挂账：2019→2026 条号映射未判、tz-ypdwq-385 按名引 79 条未标注、
   84 vs 65 口径差待主人核对。
+
 - merge: 「要」批两臂统一合入 main——phase-logic-read2-item154（item 154）
   + phase-rules-history（item 155）（item 168，2026-12-15，分支
   merge-yao-arms-to）。合并图：main b808e71（含 146 办事流程结构层）→
