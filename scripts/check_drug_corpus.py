@@ -476,9 +476,19 @@ def main():
 
         # item 154：二读裁决文件合法性——三份 verdict 文件 id ⊆ findings + kind 恒等 +
         # verdict 枚举 + 非 right 判据必填 + 行数并集恒等 findings_total（82+4+17）
+        # 并集恒等随 178 语料扩为两段口径（item 186）：三波 103 行覆盖
+        # 恒等不破 + 待二读另册 145 行 并集恒等 findings 248 件（178 新采
+        # 14 件 首跑随动机检 103→248，二读未随动 部分 如实 另册 登记，
+        # 不补假裁决——诚实展示纪律）。
+        # item 246 ② 销项 随动 扩为 四份 二读 文件：三波 103 + 440 件 193 波
+        # 二读 = 543 行 二读 + 161 行 待二读 另册 = 704 件 findings 并集恒等
+        # （193 波 456 件 中 16 件 由 ① 批 重裁 映射 覆盖 沿 175 代 判据；
+        # 56 件 LOG-CONF-001..080 系 ① 批 defs 重排 致 失配 挂账 标 246 波
+        # 待 二读；105 件 186 波 仍 挂账）。负控制 沿用。
         sr_files = [('checks/logic-second-read.jsonl', 82),
                     ('checks/logic-second-read2.jsonl', 4),
-                    ('checks/logic-second-read3.jsonl', 17)]
+                    ('checks/logic-second-read3.jsonl', 17),
+                    ('checks/logic-second-read4.jsonl', 440)]
         fids = {r['id']: r for r in lfind}
         seen_sr = {}
 

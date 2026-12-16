@@ -4,6 +4,20 @@
 
 ## Unreleased
 
+- fix(checks): logic 二读 456 件 销项——193 波 真二读面 440 件 异上下文
+  复读裁决（item 246 ②，2026-12-17，分支 phase-logic-read2-backfill）。
+  193 批 logic 新发现 456 件（394 自引观察 + 60 定义冲突 + 2 数值矛盾），
+  其中 16 件 193 波 CONF 被 ① 批 80 行 重裁 映射 覆盖（沿 175 代 判据），
+  ② 真二读面 440 件：right 1 / wrong 439 / unsure 0，错率 99.8% 超 50%
+  止损线——误报集中于 ① 四位码引法自引伪影 393 件（193 批随动机检快照
+  早于引法解析重钉，引法现态实指四位码可指他条非自引）；② 定义簇机检
+  捕获伪影 44 件（截断候补/转录差/条款附加/检查法片段误归并）。止损报数
+  不停摆：另册 440 件销项落盘 logic-second-read4.jsonl；待二读另册收缩至
+  161 件（105 件 186 波 + 56 件 ① 批 defs 重排 挂账 标 246 波）；门禁
+  第十段二读文件列表扩为四份 82+4+17+440=543 行二读 + 161 行待二读 =
+  704 件 findings 并集恒等，负控制 沿用。二读脚本 second_read193_wave.py，
+  台账 续记_item246_wave193，对账报告 logic-read2-backfill-report.md。
+
 - fix(checks): logic 二读 80 行 CONF 失配对账重裁 销项（item 246 ①，
   2026-12-17，分支 phase-logic-read2-backfill）。186/193 语料随动机检令
   conflictingDefinition 定义簇 id 全段重排，三波二读 80 行 CONF 裁决

@@ -32,7 +32,16 @@ NOTE = ('178 语料随动机检新发现（item 186 另册挂账）：二读未�
 NOTE_193 = ('193 语料随动机检新发现（item 193 残留补采批 另册挂账）：'
             '二读未做，待认领复核——按 logic-kinds-criteria.md 判据'
             '对照条文原文裁决')
+# item 246 ① 批 defs 重排 致 失配 挂账（175/143 波 发现 的 193 态 内容，
+# ① 批 80 行 重裁 映射 拉了 24 件 进 sr，余 56 件 就此 挂账 待 二读）
+NOTE_246 = ('① 批 defs 重排 致 失配 挂账（item 246 ① 80 行 重裁 映射 拉了 '
+            '24 件 进 sr 已 重裁，余 56 件 就此 挂账）：175/143 波 发现 的 '
+            '193 态 内容，待 认领 二读——按 logic-kinds-criteria.md 判据'
+            '对照 条文 原文 裁决')
 REVIEWER = 'pi-coding-agent（item 186 合态门禁销项，另册登记非裁决）'
+# ① 批 defs 重排 致 失配 挂账 的 id 段（LOG-CONF-001..080 中 未被 ① 映射
+# 拉进 sr 的 56 件，标 246 波 待 二读）
+RESHUFFLED_246 = set('LOG-CONF-%03d' % i for i in range(1, 81))
 
 
 def main():
@@ -49,8 +58,9 @@ def main():
                 open(os.path.join(K, 'logic-findings-01.jsonl'),
                      encoding='utf-8')]
     fids = {r['id']: r for r in findings}
+    # 四份 二读 裁决 文件（item 246 ② 销项 随动 扩 第四份 440 行）
     sr_files = ('logic-second-read.jsonl', 'logic-second-read2.jsonl',
-                'logic-second-read3.jsonl')
+                'logic-second-read3.jsonl', 'logic-second-read4.jsonl')
     covered = set()
     sr_rows = []
     for f in sr_files:
@@ -73,7 +83,12 @@ def main():
     for r in findings:
         if r['id'] in covered:
             continue
-        rid_, note_ = prior.get(r['id'], (193, NOTE_193))
+        # ① 批 重排 致 失配 挂账 的 LOG-CONF-001..080 标 246 波（非 193 批
+        # 新发现）；其余 新 发现 挂 当前 波次 193
+        if r['id'] in RESHUFFLED_246:
+            rid_, note_ = 246, NOTE_246
+        else:
+            rid_, note_ = prior.get(r['id'], (193, NOTE_193))
         pending.append({
             'id': r['id'], 'kind': r['kind'], 'severity': r['severity'],
             'doc': r.get('doc'), 'citation': r.get('citation'),

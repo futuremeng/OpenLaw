@@ -106,5 +106,30 @@
   "并集处置": "旧 80 行原样归档 checks/logic-second-read-conf80-archive.jsonl（旧裁决并排入档不删）；三裁决文件就地覆盖失配行，行数恒等 82/4/17 不变，第十段门禁并集恒等不破；对账报告 checks/logic-read2-backfill-report.md",
   "错率续记": "conflictingDefinition 通道 80 行覆盖后 verdict 分布：right 57 / wrong 23 / unsure 0（76 行 175 代判据沿用 + 4 行真异文维持，verdict 零变更）",
   "续记口径": "三波并排续记不合并（82 件 31.7%、4 件 0.0%、17 件 70.6%）；全库 103 件二读覆盖 103/103 维持；续记_item186 「80 行 CONF 失配挂账」就此销项"
+ },
+ "续记_item246_wave193": {
+  "as_of": "2026-12-17",
+  "scope": "挂账销项②（item 246）：193 批 logic 随动机检新发现 456 件（394 自引观察 + 60 定义冲突 + 2 数值矛盾，波次 193 另册 logic-second-read-pending.jsonl 分记）异上下文复读裁决；其中 16 件 193 波 CONF 新发现 被 ① 批 80 行 重裁 映射 拉进 sr 已 重裁（沿 175 代 判据），② 真二读面 440 件",
+  "reviewer": "pi/Claude dispatch worker（item 246 挂账销项②，456 件二读，异上下文异会话，非 193 起草系谱）",
+  "input": "checks/logic-findings-01.jsonl 440 行 + checks/xrefs.jsonl 现态 + checks/articles.jsonl 条文原文 + checks/logic-kinds-criteria.md 判据（共享规则书，未读 193 起草侧推理）",
+  "reviewed": 440,
+  "right": 1,
+  "wrong": 439,
+  "unsure": 0,
+  "error_rate": "99.8%",
+  "by_kind": {
+   "circular": {
+    "wrong": 393
+   },
+   "conflictingDefinition": {
+    "wrong": 44
+   },
+   "contradiction": {
+    "wrong": 2
+   }
+  },
+  "止损": "错率 99.8% 超 50% 止损线——误报集中于两类机检伪影：① 四位码引法自引伪影 393 件（193 批随动机检快照早于引法解析重钉，引法现态实指四位码可指他条非自引）；② 定义簇机检捕获伪影 44 件（截断候补/转录差/条款附加/检查法片段误归并）。止损报数不停摆：另册 440 件销项落盘，门禁随动绿",
+  "disposal": "440 件二读产物 checks/logic-second-read4.jsonl；16 件 193 波 CONF 新发现 由 ① 批 重裁 覆盖（沿 175 代 判据）；待二读 另册 logic-second-read-pending.jsonl 收缩至 161 件（105 件 186 波 仍挂账 + 56 件 LOG-CONF-001..080 系 ① 批 defs 重排 致 失配 挂账 标 246 波 待 二读）；门禁第十段二读文件列表扩为四份 82+4+17+440=543 行二读 + 161 行待二读 = 704 件 findings 并集恒等，负控制沿用",
+  "续记口径": "四波并排续记不合并（82 件 31.7%、4 件 0.0%、17 件 70.6%、440 件 99.8%）；全库 704 件发现二读覆盖 543/704，待二读 161/704 挂账；456 件 193 波 二读 440 ② + 16 ① 销项 就此收口"
  }
 }
