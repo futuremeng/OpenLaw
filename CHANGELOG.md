@@ -4,6 +4,18 @@
 
 ## Unreleased
 
+- fix(checks): logic 二读 80 行 CONF 失配对账重裁 销项（item 246 ①，
+  2026-12-17，分支 phase-logic-read2-backfill）。186/193 语料随动机检令
+  conflictingDefinition 定义簇 id 全段重排，三波二读 80 行 CONF 裁决
+  finding 文本与重钉后发现失配（续记_item186 挂账）。按 175 先例逐行
+  对账重裁：80→80 双射映射（72 行按 citation+文本唯一命中，8 行人工
+  对账），76 行定义簇恒等 175 代判据沿用，4 行（加盟门店 021/022、
+  直营门店 061/062）定义簇 2→3 字面实核条文原文后真异文维持——verdict
+  零变更。旧 80 行归档 logic-second-read-conf80-archive.jsonl；三裁决
+  文件就地覆盖行数恒等 82/4/17 不变；门禁第十段失配校验随动为
+  续记_item246 销项声明（实算失配 0）。对账报告
+  logic-read2-backfill-report.md，重裁脚本 reconcile_conf80_retrial.py。
+
 - feat(corpus): 药典残留 2 处 补采批——2025 实施公告 新采 + 2015年版 正文
   4 部 入库（item 193，2026-12-18，分支 phase-pharmacopoeia-backfill）。
   ① 2025年版 颁布 公告 2 件 齐：29号 即 在档 tz-ydwc-01（核验 销项 零

@@ -551,20 +551,21 @@ def main():
                 set(seen_sr) | set(seen_p) != set(fids):
             err('二读+待二读并集恒等失配：%d 行二读 + %d 行待二读 '
                 'vs findings %d' % (sr_total, pend_total, len(lfind)))
-        # 失配挂账台账（内容层对账面，175 先例再失配）：三波裁决 finding
-        # 文本与重钉后发现文本失配行实算恒等 result 台账续记_item186 段
-        # 声明（80 行 CONF 重钉待对账重裁，挂账不补裁）。
+        # 失配销项台账（内容层对账面，175 先例→246 销项）：186 批 80 行
+        # CONF 失配挂账经 246 对账重裁销项——result 台账续记_item246 段
+        # 声明失配 80 行已对账重裁，销项后实算失配应为 0。续记_item186 段
+        # 为历史挂账声明（不再门禁校验，销项后 n_mis 已归零）。
         res10 = json.load(open(os.path.join(C, 'checks',
                                             'logic-second-read-result.json'),
                                encoding='utf-8'))
-        mis186 = res10.get('续记_item186', {})
+        res246 = res10.get('续记_item246', {})
         n_mis = sum(1 for r in all_sr if r['id'] in fids
                     and fids[r['id']].get('finding') != r.get('finding'))
-        if not mis186:
-            err('result 缺续记_item186 段（178 语料失配挂账应已声明）')
-        elif mis186.get('mismatched_rows') != n_mis:
-            err('失配挂账台账失实：声明 %s / 实算 %d'
-                % (mis186.get('mismatched_rows'), n_mis))
+        if not res246:
+            err('result 缺续记_item246 段（80 行 CONF 失配销项应已声明）')
+        elif res246.get('失配行数') != 80 or n_mis != 0:
+            err('失配销项台账失实：声明失配 %s 行 / 销项后实算失配 %d'
+                % (res246.get('失配行数'), n_mis))
         # 内置负控制：非法 verdict + 判据空的行必须被拒（本小节实作有效非空转）
         fake_sr1 = {'id': 'LOG-NC-998', 'kind': 'circular', 'verdict': 'maybe', 'note': 'x'}
         fake_sr2 = {'id': 'LOG-CONF-064', 'kind': 'circular', 'verdict': 'wrong', 'note': ' '}
