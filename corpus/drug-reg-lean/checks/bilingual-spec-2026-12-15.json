@@ -11,20 +11,24 @@
  },
  "file_anchors": {
   "documents.jsonl": {
-   "bytes": 88057529,
-   "sha256": "73fd803010626062944b145694496012507f774e29776dacbe94d96eb07e6d30"
+   "bytes": 111340781,
+   "sha256": "4bc1043c371cbd7f528574b69575027c3faeea76915e960d6f6e73b509fe95bd"
   },
   "articles.jsonl": {
-   "bytes": 198574003,
-   "sha256": "bcc3493ad3de27ec80b5ec5dd145506f0b10d2841cb0bdf32721c39da307b7bf"
+   "bytes": 250646886,
+   "sha256": "98c7aa9d68d2b861b6ebcf13a5f335852528e3089d9ccc93fcfc4f545bfc9488"
   },
   "xrefs.jsonl": {
-   "bytes": 17730691,
-   "sha256": "7772cb683c4228e8b7cbb55e8476253a0ad3bc54116a5c5bb7691dcb6348ef3c"
+   "bytes": 24770355,
+   "sha256": "8dcbb0e26468f6e6ed38410687d9263936818b6c9ac3624256fcc3af09034575"
   },
   "rules.jsonl": {
    "bytes": 12138051,
    "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b"
+  },
+  "matters.jsonl": {
+   "bytes": 113401,
+   "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede"
   }
  },
  "key_identity": {
@@ -42,5 +46,6 @@
   "amend_2016": 14,
   "amend_2019": 1,
   "xrefs_noted": 65
- }
+ },
+ "repin_note": "item 193 药典残留 2 处 补采批 随动：documents/articles/xrefs 三文件字节锚重钉（2015 年版 4 部 与 2025 实施公告 新采 + 四位码 引法 入册），rules/matters 字节锚不变，对读 只读 语料 纪律 不变"
 }

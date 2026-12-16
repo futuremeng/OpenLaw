@@ -333,11 +333,15 @@ def main():
             # 药典三缺口取源批（item 178）：药典委 公告 6 件（直属单位文件，
             # B2 族）新采 6 条 待类型化 另册登记（同批 药典 11,893 条 归 B7
             # 未完成族不另剔除），记于 CORRECTIONS C-028。
+            # 残留 2 处 补采批（item 193）：实施 公告 32号 1 件 1 条 另册
+            # 登记（typing-untyped-dump-backfill193.jsonl，含 2015 四部
+            # 5,673 条 归 B7 未完成族 不另剔除），记于 CORRECTIONS C-030。
             untyped_new = {
                 'sj-ah-11#S002','sj-gx-12#S002','sj-ha-17#S002','sj-ha-18#S002',
                 'sj-jl-12#S002','sj-nm-17#S002','sj-xz-13#S002',
                 'tz-ydwc-02#S001','tz-ydwc-03#S001','tz-ydwc-04#S001',
                 'tz-ydwc-05#S001','tz-ydwc-06#S001','tz-ydwc-07#S001',
+                'tz-ydwc-08#S001',
             }
             miss = (fam_arts - seen_aid_b) - untyped_new
             if miss:

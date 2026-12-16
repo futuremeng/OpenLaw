@@ -37,7 +37,7 @@ KEY_IDENTITY = {
     'proc_validity_anomaly': 0,
     'proc_attr_doubt': 0,
     'sj_xrefs': 6904,
-    'xrefs_total': 64575,  # item 178 药典批：+56,712 通则/公告 引法
+    'xrefs_total': 90548,  # item 178 药典批 +56,712；item 193 补采批 再 +25,973 四位码 引法
     'g3_dangling': 45,
     'g4_validity_anomaly': 41,
     'g10_family': 5459,

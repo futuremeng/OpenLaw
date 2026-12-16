@@ -4,6 +4,25 @@
 
 ## Unreleased
 
+- feat(corpus): 药典残留 2 处 补采批——2025 实施公告 新采 + 2015年版 正文
+  4 部 入库（item 193，2026-12-18，分支 phase-pharmacopoeia-backfill）。
+  ① 2025年版 颁布 公告 2 件 齐：29号 即 在档 tz-ydwc-01（核验 销项 零
+  扰动，残次 文本 如实 保留）；32号 实施 公告 新采 1 件 tz-ydwc-08
+  （nmpa 官网 实采，front-api 无 公告 节点 经 逐路 探实）。② 2015年版
+  一/二/三/四部 正文 入库（目标 3 件 之外 四部 随批 第 4 件 采到即入库）：
+  GitHub yijieshi/ChP-2015-Scrapy-Spider 转录 实采 5,673 条，双源核对
+  （67号 官方 目录 附件 本批 nmpa 附采 四位码 码表 311 条 逐名 对账 +
+  2025 电子稿 恒等 抽验 4,717 对）；截断/空文 40 条 如实 保留。documents
+  2,069→2,074、articles 32,637→38,311、xrefs 64,575→90,548（四位码 引法
+  25,965 行 实指 25,789 悬空 176 如实 ；67号 目录 引法 external 1 行 替换
+  为 4 部 可指 4 行）。rules.jsonl 20,731 零扰动；待类型化 另册
+  typing-untyped-dump-backfill193.jsonl 5,674 行；登记册 B7 12 件 /
+  B2-YDWC 8 件 随动 待认领；logic findings 248→704 件 待二读 另册 456 件
+  波次 193 分记；监测 2015 版次 in_corpus partial→true；台账 基线 重算
+  新旧 并排（2074 分片 全证）。门禁：check_drug_corpus / check_rules_registry /
+  check_monitoring 三绿 + 负控制 沿用；CORRECTIONS C-030。双推
+  github+gitea 不开 PR。
+
 - fix(checks): 合态门禁销项批——178 新采 14 件 归族建块 + logic 机检
   随动 二读 另册（item 186，2026-12-17，分支 phase-pharmacopoeia-sources）。
   ① check_rules_registry 红 销项：classify 随动扩——药典 8 件 → 新文体族

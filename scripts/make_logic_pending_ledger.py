@@ -29,6 +29,9 @@ import collections
 
 NOTE = ('178 语料随动机检新发现（item 186 另册挂账）：二读未做，'
         '待认领复核——按 logic-kinds-criteria.md 判据对照条文原文裁决')
+NOTE_193 = ('193 语料随动机检新发现（item 193 残留补采批 另册挂账）：'
+            '二读未做，待认领复核——按 logic-kinds-criteria.md 判据'
+            '对照条文原文裁决')
 REVIEWER = 'pi-coding-agent（item 186 合态门禁销项，另册登记非裁决）'
 
 
@@ -56,15 +59,26 @@ def main():
         sr_rows.extend(rows)
         covered |= {r['id'] for r in rows}
 
+    # 随动 沿 186 先例：既挂 另册 的 id 保留 其 登记 波次（186），
+    # 新 发现 挂 当前 波次（193 残留 补采批 随动）——沿 波次 分记 如实 口径。
+    prior = {}
+    pend_path0 = os.path.join(K, 'logic-second-read-pending.jsonl')
+    if os.path.exists(pend_path0):
+        for l in open(pend_path0, encoding='utf-8'):
+            r = json.loads(l)
+            prior[r['id']] = (r.get('registered_item', 186),
+                              r.get('note', NOTE))
+
     pending = []
     for r in findings:
         if r['id'] in covered:
             continue
+        rid_, note_ = prior.get(r['id'], (193, NOTE_193))
         pending.append({
             'id': r['id'], 'kind': r['kind'], 'severity': r['severity'],
             'doc': r.get('doc'), 'citation': r.get('citation'),
             'finding': r.get('finding'), 'status': '待二读',
-            'registered_item': 186, 'note': NOTE,
+            'registered_item': rid_, 'note': note_,
         })
     pending.sort(key=lambda x: x['id'])
 

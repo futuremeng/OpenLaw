@@ -10237,6 +10237,16 @@
    "url": "https://www.nmpa.gov.cn/xxgk/ggtg/ypggtg/ypbzhgg/20231012171156191.html",
    "retrieved": "2026-12-16",
    "sha256": ""
+  },
+  {
+   "url": "https://github.com/yijieshi/ChP-2015-Scrapy-Spider",
+   "retrieved": "2026-12-16",
+   "sha256": "7c1acb4564d2687d22133a4654bd47222563d20c1f451563ca0b7f13b0ce8677"
+  },
+  {
+   "url": "https://www.nmpa.gov.cn/xxgk/fgwj/gzwj/gzwjyp/20250325184202175.html",
+   "retrieved": "2026-12-16",
+   "sha256": ""
   }
  ],
  "sources_note": "逐件映射自 documents.jsonl provenance 字段（source_url/retrieved_at/source_sha256）；277 件源文件 sha 缺失记 null（阶段五item 110 补录 28 件后），兜底策略定案见checks/source-reconciliation.json fallback_policy；逐件留证回补台账OpenLawData/provenance/corpus/，对账见 checks/source-reconciliation.json。",

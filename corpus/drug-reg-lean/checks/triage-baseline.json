@@ -48,12 +48,12 @@
   }
  },
  "lean_faults": {
-  "S001": 1664,
+  "S001": 1673,
   "S002": 208
  },
  "lean_pending": {
   "S002": 9,
-  "S004": 1207
+  "S004": 1382
  },
  "lean_refs": {
   "internal": 63359,
@@ -65,7 +65,7 @@
   "generator": "scripts/gen_lean_corpus.py",
   "generator_version": "1",
   "toolchain": "leanprover/lean4:v4.36.0",
-  "shards": 2069,
+  "shards": 2074,
   "theorems_per_shard": 3,
   "theorem_names": [
    "danglingInternal",
@@ -108,9 +108,14 @@
     "value": 2055,
     "as_of": "2026-12-15（item 170 后基线）",
     "superseded_by": "C-028 药典三缺口取源批（item 178）"
+   },
+   {
+    "value": 2069,
+    "as_of": "2026-12-16（item 178 后基线）",
+    "superseded_by": "C-030 药典残留 2 处 补采批（item 193）"
    }
   ],
-  "revision": "C-021（2026-12-15 item 144 修法史第二批：24 件新语料 2,055 分片；修正案决定/办法合文本 xrefs 展开新增待采 114 处 1077→1191、索引 359→398；refs 7581→7848；faults 恒等 224）"
+  "revision": "C-030（2026-12-16 item 193 药典残留 2 处 补采批：2015 年版 4 部 5,673 条 + 2025 实施公告 1 条 2,074 分片；四位码 引法 悬空 如实 计 fault 1664→1673 待采 1207→1382；refs 89974→90548；S002 208 恒等）"
  },
  "disposals_stage2": [
   "E001",

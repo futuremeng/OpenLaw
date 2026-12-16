@@ -15,18 +15,18 @@
   "zhishu_phase4": "阶段四（item 88）：NMPA 官网直属单位栏（BrowserOS neo 渲染，www.nmpa.gov.cn 412 反爬）+ 中国药学会官网；无独立发文栏目/检索无果的 4 家记「无公开发文」（checks/report-07.md）"
  },
  "counts": {
-  "documents": 2069,
-  "articles": 32637,
-  "xrefs": 64575,
+  "documents": 2074,
+  "articles": 38311,
+  "xrefs": 90548,
   "levels": {
    "法律": 46,
    "行政法规": 27,
    "部门规章": 43,
    "指导原则": 690,
    "省级文件": 552,
-   "直属单位文件": 633,
+   "直属单位文件": 634,
    "办事指南/流程文件": 70,
-   "药典": 8
+   "药典": 12
   },
   "article_docs": 92,
   "guideline_docs": 690,
@@ -35,19 +35,19 @@
  },
  "files": {
   "documents.jsonl": {
-   "sha256": "73fd803010626062944b145694496012507f774e29776dacbe94d96eb07e6d30",
-   "bytes": 88057529,
-   "records": 2069
+   "sha256": "4bc1043c371cbd7f528574b69575027c3faeea76915e960d6f6e73b509fe95bd",
+   "bytes": 111340781,
+   "records": 2074
   },
   "articles.jsonl": {
-   "sha256": "bcc3493ad3de27ec80b5ec5dd145506f0b10d2841cb0bdf32721c39da307b7bf",
-   "bytes": 198574003,
-   "records": 32637
+   "sha256": "98c7aa9d68d2b861b6ebcf13a5f335852528e3089d9ccc93fcfc4f545bfc9488",
+   "bytes": 250646886,
+   "records": 38311
   },
   "xrefs.jsonl": {
-   "sha256": "7772cb683c4228e8b7cbb55e8476253a0ad3bc54116a5c5bb7691dcb6348ef3c",
-   "bytes": 17730691,
-   "records": 64575
+   "sha256": "8dcbb0e26468f6e6ed38410687d9263936818b6c9ac3624256fcc3af09034575",
+   "bytes": 24770355,
+   "records": 90548
   }
  },
  "numbering": {
@@ -491,7 +491,7 @@
   }
  },
  "rules_registry": {
-  "scope_statement": "规则块登记册：20,731 条（分账 19,527 现行 + 1,204 修法史第二批历史，item 155 收口；修法历史 3 块沿 item 176 二读收口）按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配），零语料扰动；item 186 归族建块 B7-YDWC / B2-YDWC 2 块（item 178 新采 14 件入册，恒等 2,069 件不重不漏）",
+  "scope_statement": "规则块登记册：20,731 条（分账 19,527 现行 + 1,204 修法史第二批历史，item 155 收口；修法历史 3 块沿 item 176 二读收口）按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配），零语料扰动；item 186 归族建块 B7-YDWC / B2-YDWC 2 块（item 178 新采 14 件 + item 193 补采 5 件随动入册，恒等 2,074 件不重不漏）",
   "blocks": 74,
   "status_totals": {
    "done": 72,
@@ -508,18 +508,18 @@
   "claim_discipline": "FIFO 记功（照 lean-canadian-law 版），认领台账见 rules-registry.md",
   "files": {
    "checks/rules-registry.jsonl": {
-    "sha256": "c069def570fb7733599c7db8392aa120eb6eccd59bc2b57e0f6ddbe901313011",
-    "bytes": 74575,
+    "sha256": "eca23e59d093f90fd071d5b0d388da1d53dd9d4bef5eee8ed6973ad2a8b973a1",
+    "bytes": 74778,
     "records": 74
    },
    "checks/rules-registry.md": {
-    "sha256": "eb031900a60064e65dc67eb055aa06bf6d7001a3b7cda0a6b162b2769a332d99",
-    "bytes": 15314
+    "sha256": "f9e8b3ca5ad2eafe6bd3c1e278a65ddfb7c89ba8609c04f52aefdc0e01fd801d",
+    "bytes": 15517
    }
   }
  },
  "monitoring": {
-  "scope_statement": "C 监测层（item 149；item 178 更新）：指导原则 690 件版本更替关系 + 僵尸引用发现（2020年版正文入库后逐条锚定核对/重分级）+ 药典版次失效监测（2015→2020 由 67/78 号公告逐件验实 confirmed）——只加新档，guideline-versions/zombie-references 随动，四文件与 rules/registry 已随 item 178 批更新",
+  "scope_statement": "C 监测层（item 149；item 178/193 更新）：指导原则 690 件版本更替关系 + 僵尸引用发现（2020年版正文入库后逐条锚定核对/重分级）+ 药典版次失效监测（2015→2020 由 67/78 号公告逐件验实 confirmed）——只加新档，guideline-versions/zombie-references 随动，四文件与 rules/registry 已随 item 178 批更新",
   "as_of": "2026-12-16",
   "builder": "scripts/build_monitoring.py",
   "gate": "scripts/check_monitoring.py",
@@ -815,22 +815,29 @@
    "editions_tracked": 3,
    "supersessions": 2,
    "gaps": [
-    "2015年版正文（五册）不在语料——无官方电子稿通道，颁布/实施/增补本 公告 4 件在档",
+    "2015年版 正文 4 部 已 入库（转录 实采 5,673 条，截断/空文 40 条 如实 保留，2020 镜像 可稽 22 条 未 混版 补录）；卷首（前言/索引）与 第一增补本 品种 正文 未采；三部 通则 167 条 目录 未列 而 正文 在档（item 193 销 残留 2 处 第 1 处）",
+    "2025年版 实施 公告（2025年第32号）官网 原件 已 采 在档（tz-ydwc-08，item 193 销 残留 2 处 第 2 处 之 颁布/实施 公告）；颁布 公告 tz-ydwc-01 核验 销项 零扰动",
     "2020年版第一增补本（2023年第126号）品种正文与目录附件未入库",
     "2020年版 OCR 镜像源标题字符噪声——标题级比对受限，正文整段保留（恒等式不破）",
-    "公告附件（2015/2020 目录 doc/docx、增补本目录 pdf、增修订与不再收载品种目录）未采"
+    "公告附件 已 采 并 解析 在案：2015 第 67号 目录 附件（四位码 码表 311 条 自 此 可指 2015 四部 通则）；2020 目录 与 增补本 目录 等 其余 附件 未采"
    ],
    "editions": [
     {
      "edition": "2015年版",
      "anchor_doc": "tz-ydwc-02",
-     "in_corpus": "partial",
+     "in_corpus": true,
      "notice_docs": [
       "tz-ydwc-02",
       "tz-ydwc-03",
       "tz-ydwc-04"
      ],
-     "gap": "正文（五册）与增补本正文不在档（无官方电子稿通道，item 178 探查 2015.chp.org.cn 等域无解析）；颁布 67 号 / 实施 105 号 / 增补本 41 号 公告在档"
+     "body_docs": [
+      "ydwc-2015-1",
+      "ydwc-2015-2",
+      "ydwc-2015-3",
+      "ydwc-2015-4"
+     ],
+     "gap": "正文 4 部 已 入库（item 193 补采 批：GitHub yijieshi/ChP-2015-Scrapy-Spider 转录 实采 5,673 条，双源核对 67号 官方 目录 附件 + 2025 电子稿 恒等 过；截断/空文 40 条 如实 保留）；卷首（前言/索引）未采；三部 通则 167 条 目录 未列 而 正文 在档；增补本 正文 未采"
     },
     {
      "edition": "2020年版",
@@ -875,16 +882,16 @@
   },
   "files": {
    "checks/monitoring/guideline-versions.jsonl": {
-    "sha256": "c0e2935bb5f0500f5192a21dfa172091dfaf77972c03bd954f979da276e28137",
-    "bytes": 398257
+    "sha256": "ada7cbb438d87e87aa34b8da0954fa5bbcf00de5d0a2d1b5296fa31880804043",
+    "bytes": 398258
    },
    "checks/monitoring/zombie-references.jsonl": {
     "sha256": "c5c7c1dbc98059a68168b893527ed1851bbf293464a8d76f7d5515d64f21bc03",
     "bytes": 19220
    },
    "checks/monitoring/stats.json": {
-    "sha256": "76685825df2183a6ba396cf0a1235fc7fc3bd9486f17cfb18225bdd954a058c3",
-    "bytes": 11446
+    "sha256": "ee6373be19be7ae73f17187c44d51b9d47b6bd7f6b300ae9a46a9d53db6edd60",
+    "bytes": 12181
    }
   }
  },
@@ -948,8 +955,8 @@
    "current_rules": 19527,
    "history2_rules": 1204,
    "rules": 20731,
-   "articles": 32637,
-   "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1；articles 20,738 = 20,731 + 7 挂账销项批新采待类型化另册"
+   "articles": 38311,
+   "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1；articles 38,311 = 20,731 + 待类型化 另册 三批 并案（挂账销项批 7 条 item 170 + 药典批 11,899 条 item 178 + 残留补采批 5,674 条 item 193，恒等 随动 重钉 按 `\\n` 数 沿 既有 口径）"
   }
  },
  "phase_hist_second_read": {
@@ -989,9 +996,9 @@
   }
  },
  "articles.jsonl": {
-  "sha256": "bcc3493ad3de27ec80b5ec5dd145506f0b10d2841cb0bdf32721c39da307b7bf",
-  "bytes": 198574003,
-  "records": 32637
+  "sha256": "98c7aa9d68d2b861b6ebcf13a5f335852528e3089d9ccc93fcfc4f545bfc9488",
+  "bytes": 250646886,
+  "records": 38311
  },
  "phase_ydwc": {
   "scope_statement": "药典三缺口取源批（item 178，分支 phase-pharmacopoeia-sources）：2020年版正文（PPRC 镜像 docx 解析 4 件 5,556 条）、2025年版正文（药典委官方电子稿 front-api 全目录 6,337 条 100% 覆盖）、2015/2020/增补本 公告 6 件；新增 level 药典（四部 ×2 版 8 件）；依据引法 56,712 处入 xrefs；rules.jsonl 20,731 零扰动，新采 11,899 条待类型化另册",
@@ -1058,6 +1065,49 @@
     "sha256": "58b2ad3e18deb56869580eb27b51dbf349e8678c7a67c31978676bdc1ccc27a5",
     "bytes": 57505801,
     "records": 11899
+   }
+  }
+ },
+ "phase_backfill193": {
+  "scope_statement": "药典残留 2 处 补采批（item 193，分支 phase-pharmacopoeia-backfill）：① 2025年版 2025年 颁布/实施 公告 2 件 齐——颁布 公告 29号 tz-ydwc-01 核验 销项（零扰动 残次 文本 如实 保留），实施 公告 32号 新采 1 件 tz-ydwc-08（nmpa 官网 原件 实采）；② 2015年版 正文 4 部 入库（GitHub yijieshi 转录 实采 5,673 条，双源核对 67号 目录 附件 + 2025 电子稿 恒等 过），三缺口 目标 一/二/三部 之外 四部 随批 第 4 件 入库（四位码 引法 可指 2015 通则 311 条 码表）；依据引法 25,970 处 入 xrefs 另 67号 目录 引法 4 行 替换 1 行；rules.jsonl 20,731 零扰动，新采 5,674 条 待类型化 另册",
+  "docs_new": 5,
+  "articles_new": 5674,
+  "xrefs_new": 25973,
+  "xrefs_note": "25,970 新增 + 4 新增（67号 目录 引法 按部 4 行）− 1 删除（178 批 external 行 被 4 行 可指 行 替换）",
+  "editions": {
+   "2015": {
+    "docs": [
+     "ydwc-2015-1",
+     "ydwc-2015-2",
+     "ydwc-2015-3",
+     "ydwc-2015-4"
+    ],
+    "articles": 5673,
+    "source": "GitHub yijieshi/ChP-2015-Scrapy-Spider 转录 实采（yaobiaozhun.com 死站 存档 转录，5,673 条；截断/空文 40 条 如实 保留）"
+   }
+  },
+  "notices": {
+   "docs": [
+    "tz-ydwc-08"
+   ],
+   "nos": [
+    "2025年第32号（2025年版实施）"
+   ],
+   "verified": [
+    "tz-ydwc-01（2025年第29号 颁布 公告 已在档 核验 销项 零扰动）"
+   ]
+  },
+  "tongze_code_table": {
+   "code": "67号 公告 官方 目录 附件 四位码 码表 311 条",
+   "resolved": 25789,
+   "dangling": 176,
+   "note": "2015 品种 引法 四位码 → 2015 四部 通则 码表 实指 25,789 处、悬空 176 处（按 同源×原文×目标 去重后 计入 xrefs 25,965 行；去重前 实指 31,906 / 悬空 205）"
+  },
+  "files": {
+   "checks/typing-untyped-dump-backfill193.jsonl": {
+    "sha256": "4025736f683501020afdb6b55048020082320c59992abae9c95f9d935a887c9c",
+    "bytes": 23808332,
+    "records": 5674
    }
   }
  }
