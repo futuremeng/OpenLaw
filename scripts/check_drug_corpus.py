@@ -604,7 +604,8 @@ def main():
         n_mis = sum(1 for r in all_sr if r['id'] in fids
                     and fids[r['id']].get('finding') != r.get('finding'))
         res292 = res10.get('续记_item292', {})
-        n_huan = res292.get('环缩换簇行数', 0)
+        res293 = res10.get('续记_item293', {})
+        n_huan = res292.get('环缩换簇行数', 0) + res293.get('失配对账行数', 0)
         if not res246:
             err('result 缺续记_item246 段（80 行 CONF 失配销项应已声明）')
         elif res246.get('失配行数') != 80 or n_mis != n_huan:
