@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""规则块登记册生成器（item 148）。
+"""规则块登记册生成器（item 148；item 247 待类型化批两块 认领销项）。
 
-把 rules.jsonl 全语料 20,731 条（item 155 后，分账 19,527 现行 + 1,204
-修法史第二批历史）按 文体族 × 制度主题 分块，立完成度台账：
+把 rules.jsonl 全语料 38,304 条（item 247 后，分账 19,527 现行 + 1,204
+修法史第二批历史 + 17,573 待类型化批）按 文体族 × 制度主题 分块，立
+完成度台账：
   checks/rules-registry.jsonl（机读，一块一行）+ checks/rules-registry.md（人读）。
-路线＝lean-canadian-law 规则块登记册模式（88 块 done 67 / claimed 2 /
-unclaimed 19），认领纪律照加拿大版 FIFO 记功适配我方；分块以 doc_id 为界，
-块间不重不漏，块恒等式 = 20,731。
+路线＝lean-canadian-law 规则块登记册模式适配我方；分块以 doc_id 为界，
+块间不重不漏，块恒等式 = 38,304。
 
 零语料扰动：rules.jsonl 与 documents/articles/xrefs/CORRECTIONS 四文件
 只读不改；本脚本只新增 checks/rules-registry.* 并给 manifest 加法式挂段。
@@ -60,20 +60,12 @@ A_THEMES = [
 ]
 A_FALLBACK = ('A-ZH', '综合通用立法')
 
-# 建块 待认领 两块（item 186 归族建块，178 新采 14 件 入册）：待类型化
-# 另册登记在案、1:1 起草与二读未做，pending 如实入册。
-PENDING_NEW_BLOCKS = {
-    'B7-YDWC': ('药典 12 件 17,566 条 待类型化另册登记'
-                '（typing-untyped-dump-ydwc.jsonl 11,893 条，item 178 '
-                'C-028 + typing-untyped-dump-backfill193.jsonl 5,673 条，'
-                'item 193 C-030），1:1 起草与二读未做，待认领'
-                '（item 186 归族建块）'),
-    'B2-YDWC': ('药典委公告 8 件：tz-ydwc-01 1 条已 1:1 起草'
-                '（沿 B2 族二读口径，块内落样 0 行）；2020/2025 两版新采'
-                '公告 7 件 7 条 待类型化另册登记（item 178 C-028 6 件 +'
-                ' item 193 C-030 实施公告 32 号 1 件），'
-                '块未收口，待认领（item 186 归族建块）'),
-}
+# 待类型化批（item 247）认领销项两块（item 186 归族建块、item 178/193
+# 新采）：B7-YDWC 药典 12 件 17,566 条 + B2-YDWC 药典委公告 8 件 8 条
+# （含 tz-ydwc-01 已起草 1 条 在 B 层 12,802 口径内）——1:1 起草 17,573 条
+# 新销 + 异上下文二读（B7 分层 120 行 + B2-YDWC 全量 8 行）收口，两块
+# done + FIFO 认领。B2-YDWC 块 族字段 为 B2，块号判定 必须在 族判定 之前。
+BACKFILL_BLOCKS = ('B7-YDWC', 'B2-YDWC')
 
 # B2 直属单位·通告公示 按机构分块（doc_id 前缀判机构）
 B2_GROUPS = [
@@ -200,12 +192,20 @@ def main():
     res_hist_path = os.path.join(C, 'checks/typing-second-read-result-hist.json')
     res_hist = (json.load(open(res_hist_path, encoding='utf-8'))
                 if os.path.exists(res_hist_path) else None)
+    # 待类型化批二读产物（item 247 收口，异上下文复核人 128 行）
+    sr_b7_path = os.path.join(C, 'checks/typing-second-read-backfill.jsonl')
+    sr_b7 = ([json.loads(l) for l in open(sr_b7_path, encoding='utf-8')]
+              if os.path.exists(sr_b7_path) else [])
+    res_b7_path = os.path.join(C, 'checks/typing-second-read-result-backfill.json')
+    res_b7 = (json.load(open(res_b7_path, encoding='utf-8'))
+              if os.path.exists(res_b7_path) else None)
     res_a = json.load(open(os.path.join(C, 'checks/typing-second-read-result.json'), encoding='utf-8'))
     res_b = json.load(open(os.path.join(C, 'checks/typing-second-read-result-b.json'), encoding='utf-8'))
     sr_a_by_doc = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_a)
     sr_b_by_doc = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_b)
     sr_h2_by_doc = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_h2)
     sr_hist_by_doc = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_hist)
+    sr_b7_by_doc = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_b7)
     def _bad(r):
         return (r['verdict'] != 'agree'
                 or not r.get('excerpt_faithful', True)
@@ -214,6 +214,7 @@ def main():
     sr_b_bad = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_b if _bad(r))
     sr_h2_bad = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_h2 if _bad(r))
     sr_hist_bad = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_hist if _bad(r))
+    sr_b7_bad = collections.Counter(doc_of_rule(r['rule_id']) for r in sr_b7 if _bad(r))
 
     cls = classify(docs)
     blocks = collections.OrderedDict()
@@ -257,6 +258,14 @@ def main():
             covered = True
             basis = 'checks/typing-second-read-result.json'
             report = 'checks/report-09.md'
+        elif b['block_id'] in BACKFILL_BLOCKS and sr_b7:
+            # 待类型化批（item 247）：B7-YDWC 分层 120 行 + B2-YDWC
+            # 8 件 全量 8 行 异上下文二读 收口（B2-YDWC 块 族字段 为 B2，
+            # 块号判定 必须在 族判定 之前）
+            rows, bad = sr_b7_by_doc, sr_b7_bad
+            covered = True
+            basis = 'checks/typing-second-read-result-backfill.json'
+            report = 'checks/report-14.md'
         elif fam in ('B1', 'B2', 'B3', 'B4', 'B5', 'B6'):
             rows, bad = sr_b_by_doc, sr_b_bad
             covered = True
@@ -277,14 +286,8 @@ def main():
             covered = False
             basis = None
             report = None
-        # 建块 待认领（item 186 归族建块 + item 193 补采 随动）：
-        # 17,566 药典条 与 7 公告条 待类型化另册（item 178 C-028 +
-        # item 193 C-030），1:1 起草与二读 未做，两块如实 unclaimed。
-        if b['block_id'] in PENDING_NEW_BLOCKS:
-            rows, bad = collections.Counter(), collections.Counter()
-            covered = False
-            basis = None
-            report = None
+        # 待认领 两块已沿 item 247 收口（见上 BACKFILL_BLOCKS 分支）；
+        # 历史 pending 叙事保留在 md 状态口径 段。
         n_rows = sum(rows.get(d, 0) for d in b['doc_ids'])
         n_bad = sum(bad.get(d, 0) for d in b['doc_ids'])
         sr = {'covered': covered, 'sample_rows': n_rows, 'bad_rows': n_bad}
@@ -293,15 +296,18 @@ def main():
             sr['report'] = report
             sr['method'] = ('异上下文异家族复核人·三文体族分层抽样（H2-LAW/H2-REG/'
                             'H2-RULE，120 行，块内行数为该块落样）' if fam == 'HIST2' else
-                            ('异上下文复核人·件×类型 条文分层抽样（44 行，ypfl-2015 24 /'
-                             ' ypstl-2024 19 / ypsd-2024 1 全量，块内行数为该块落样）'
-                             if fam == 'HIST' else
-                             '异上下文异家族复核人·分层抽样（族级覆盖，块内行数为该块落样）'))
+                            ('异上下文复核人·B7 分层抽样 120 行 + B2-YDWC 8 件 全量 8 行'
+                             '（待类型化批，item 247，块内行数为该块落样）'
+                             if b['block_id'] in BACKFILL_BLOCKS else
+                             ('异上下文复核人·件×类型 条文分层抽样（44 行，ypfl-2015 24 /'
+                              ' ypstl-2024 19 / ypsd-2024 1 全量，块内行数为该块落样）'
+                              if fam == 'HIST' else
+                              '异上下文异家族复核人·分层抽样（族级覆盖，块内行数为该块落样）')))
         else:
-            sr['pending'] = (PENDING_NEW_BLOCKS.get(b['block_id']) or
-                            ('185 条修法历史已 1:1 起草、独立二读未做（沿 report-09 口径待认领）'
+            sr['pending'] = (
+                            '185 条修法历史已 1:1 起草、独立二读未做（沿 report-09 口径待认领）'
                              if fam == 'HIST' else
-                             '修法史第二批 24 块待二读收口（沿 report-11 口径）'))
+                             '修法史第二批 24 块待二读收口（沿 report-11 口径）')
         registry.append({
             'block_id': b['block_id'], 'family': fam, 'theme': b['theme'],
             'doc_ids': sorted(b['doc_ids']), 'docs': b['docs'], 'rules': b['rules'],
@@ -325,13 +331,31 @@ def main():
                 'order': CLAIM_ORDER,
             }
 
+    # 待类型化批 认领销项（item 247 首登：B7-YDWC / B2-YDWC 两块按块序
+    # 续登 FIFO，复核人≠起草者——起草为会话脚本+LLM 判读表）
+    for b in registry:
+        if b['block_id'] in BACKFILL_BLOCKS and b['second_read'].get('covered'):
+            CLAIM_ORDER += 1
+            b['claim'] = {
+                'reviewer': ('opencode/Qwen4-35B-A3B（异上下文复核人；'
+                             '8 行 空回 降级 opencode/deepseek-v4.1-flash-free）'),
+                'claimed_at': '2026-12-24',
+                'purpose': ('待类型化批认领销项（item 247，%s）' % (
+                    'B7 分层抽样 120 行' if b['block_id'] == 'B7-YDWC'
+                    else 'B2-YDWC 8 件 全量复核 8 行')),
+                'order': CLAIM_ORDER,
+            }
+
     # 恒等式自检（生成即验，不齐即拒）
     total = sum(b['rules'] for b in registry)
     assert total == len(rules), '块恒等式 %d != %d' % (total, len(rules))
     all_docs = sorted(d for b in registry for d in b['doc_ids'])
     assert all_docs == sorted(docs), 'doc 集合不重不漏校验失败'
     a_sum = sum(b['second_read']['sample_rows'] for b in registry if b['family'] == 'A')
-    b_sum = sum(b['second_read']['sample_rows'] for b in registry if b['family'].startswith('B'))
+    b_sum = sum(b['second_read']['sample_rows'] for b in registry
+                if b['family'].startswith('B') and b['block_id'] not in BACKFILL_BLOCKS)
+    bf_sum = sum(b['second_read']['sample_rows'] for b in registry
+                 if b['block_id'] in BACKFILL_BLOCKS)
     h2_sum = sum(b['second_read']['sample_rows'] for b in registry if b['family'] == 'HIST2')
     hist_sum = sum(b['second_read']['sample_rows'] for b in registry if b['family'] == 'HIST')
     assert a_sum == res_a['sample_rows'] == len(sr_a), 'A 层二读行数不齐'
@@ -340,6 +364,10 @@ def main():
         assert h2_sum == res_h2['sample_rows'] == len(sr_h2), '修法史第二批二读行数不齐'
     if sr_hist:
         assert hist_sum == res_hist['sample_rows'] == len(sr_hist), '修法历史二读行数不齐'
+    if sr_b7:
+        assert bf_sum == res_b7['sample_rows'] == len(sr_b7), \
+            '待类型化批二读行数不齐：块合计 %d / result %s / 文件 %d' \
+            % (bf_sum, res_b7.get('sample_rows'), len(sr_b7))
 
     # 机读档
     reg_path = os.path.join(C, 'checks/rules-registry.jsonl')
@@ -356,16 +384,20 @@ def main():
     md.append('# rules-registry — 规则块登记册（item 148，2026-12-15；'
               'item 155 收口修法史第二批 24 块；item 176 收口修法历史 3 块；'
               'item 186 归族建块 B7-YDWC / B2-YDWC 2 块；item 193 补采 随动'
-              ' B7 药典 12 件 / B2-YDWC 公告 8 件）\n')
+              ' B7 药典 12 件 / B2-YDWC 公告 8 件；item 247 待类型化批 '
+              '两块 认领销项 收口）\n')
     md.append('## 范围声明\n')
     md.append('把 rules.jsonl 全语料 **%d 条**（= 现行 19,527【A 层 6,540 + '
-              'B 层 12,802 + 修法历史 185】+ 修法史第二批历史 1,204）'
+              'B 层 12,802 + 修法历史 185】+ 修法史第二批历史 1,204'
+              '+ 待类型化批 17,573【B7 药典 17,566 + B2-YDWC 公告 7】）'
               % total)
     md.append('按 文体族 × 制度主题 分块立完成度台账；路线＝lean-canadian-law')
-    md.append('规则块登记册模式（88 块 done 67 / claimed 2 / unclaimed 19）适配我方。')
+    md.append('规则块登记册模式适配我方。')
     md.append('分块以 doc_id 为界（doc_id 集合即块范围），块间不重不漏，')
-    md.append('**块恒等式 = 20,731（分账 19,527 现行 + 1,204 历史）**。'
-              '零语料扰动：rules.jsonl 与四文件只读不改，')
+    md.append('**块恒等式 = 38,304（分账 19,527 现行 + 1,204 修法史第二批 + '
+              '17,573 待类型化批）**。'
+              '本批续写 rules.jsonl（item 247 起草 17,573 条），'
+              'documents/articles/xrefs/CORRECTIONS 四文件 零改动，')
     md.append('本登记册只新增 checks/rules-registry.* 与 manifest 挂段。\n')
     md.append('登记册 doc 覆盖 **%d 件**（含 item 178 新采 14 件随 item 186 '
               '归族建块入册 + item 193 补采 5 件随动：B7 药典 12 件 + '
@@ -377,16 +409,15 @@ def main():
     md.append('  （错率已实测、止损线未触发；类型分歧机器稿保留、复核并排在案）；')
     md.append('- **verified**＝全量复核或内核级验证完成，由认领人署名升格（当前 0 块，')
     md.append('  下一批全量复核的修正议题销项后即可升格）；')
-    md.append('- **unclaimed**＝起草或二读未收口且无人认领（当前 %d 块：'
-              'B7-YDWC 药典 12 件——17,566 条待类型化另册、1:1 起草未做'
-              '（含 item 193 补采 2015 年版 4 件 5,673 条）；'
-              'B2-YDWC 药典委公告 8 件——tz-ydwc-01 1 条已 1:1 起草，'
-              '新采 7 件 7 条待类型化另册（含 item 193 补采 32号 实施'
-              '公告 1 件）——两块为 item 178/193 新采、'
-              'item 186 归族建块待认领。此前 0 块：修法历史 3 块已沿 '
-              'item 176 收口为 done：185 条 1:1 + 条文分层二读 44 行；'
-              '修法史第二批 24 块已沿 item 155 收口为 done：'
-              '1,204 条 1:1 + 三文体族二读 120 行）。\n'
+    md.append('- **unclaimed**＝起草或二读未收口且无人认领（当前 %d 块。'
+              '此前 2 块已沿 item 247 收口：B7-YDWC 药典 12 件 17,566 条 '
+              '1:1 起草（含 item 193 补采 2015 年版 4 件 5,673 条）+ '
+              'B2-YDWC 药典委公告 8 件 新采 7 条 1:1 起草（含 item 193 '
+              '补采 32号 实施公告 1 件；tz-ydwc-01 已起草 在 B 层口径内）——'
+              '异上下文二读 B7 分层 120 行 + B2-YDWC 全量 8 行 收口，'
+              '错率 13.3%% / 0.0%% 均未触止损线。更早 0 块：修法历史 3 块已沿 '
+              'item 176 收口为 done；修法史第二批 24 块已沿 item 155 收口为 '
+              'done。）\n'
               % st.get('unclaimed', 0))
     md.append('## 认领纪律（照加拿大版 FIFO 记功）\n')
     md.append('1. 认领按**先后顺序**记功：认领人按块顺序登记（本 md 认领台账表），')
@@ -434,7 +465,7 @@ def main():
             sum(b['second_read']['sample_rows'] for b in blist),
             ' / '.join(sorted(set(b['status'] for b in blist)))))
     md.append('| **合计** | **%d** | **%d** | done %d / verified %d / unclaimed %d |' % (
-        total, a_sum + b_sum + h2_sum + hist_sum, st.get('done', 0),
+        total, a_sum + b_sum + h2_sum + hist_sum + bf_sum, st.get('done', 0),
         st.get('verified', 0), st.get('unclaimed', 0)))
     md.append('')
     md.append('A 层二读 %d 行（checks/typing-second-read-result.json），' % a_sum)
@@ -442,6 +473,8 @@ def main():
     md.append('修法史第二批二读 %d 行（checks/typing-second-read-result-h2.json）。' % h2_sum)
     md.append('修法历史二读 %d 行（checks/typing-second-read-result-hist.json，'
               'item 176）。' % hist_sum)
+    md.append('待类型化批二读 %d 行（checks/typing-second-read-result-backfill.json，'
+              'item 247：B7 分层 120 + B2-YDWC 全量 8）。' % bf_sum)
     md.append('二读覆盖为**文体族级分层抽样**：')
     md.append('块内落样行数 ≠ 0 非块完整性判据，族级抽样在位即覆盖成立；')
     md.append('B4 按省分块后部分省块落样 0 行属抽样随机性，如实登记。\n')
@@ -453,6 +486,11 @@ def main():
         md.append('python3 scripts/make_typing_sample_hist.py   # 尾批抽样（幂等）')
         md.append('python3 scripts/make_hist_verdicts.py        # 尾批裁决（幂等）')
         md.append('python3 scripts/make_typing_report_hist.py   # 尾批报告（幂等）')
+    if sr_b7:
+        md.append('python3 scripts/typing_llm_decisions_b7.py       # 判读表 B7（item 247）')
+        md.append('python3 scripts/typing_phase4_rules_backfill.py  # 起草+续写（item 247）')
+        md.append('python3 scripts/make_typing_sample_backfill.py   # 待类型化批抽样（幂等）')
+        md.append('python3 scripts/make_typing_report_backfill.py   # report-14（幂等）')
     md.append('```\n')
     md_path = os.path.join(C, 'checks/rules-registry.md')
     with open(md_path, 'w', encoding='utf-8') as f:
@@ -462,19 +500,22 @@ def main():
     man_path = os.path.join(C, 'manifest.json')
     man = json.load(open(man_path, encoding='utf-8'))
     man['rules_registry'] = {
-        'scope_statement': '规则块登记册：20,731 条（分账 19,527 现行 + 1,204 '
+        'scope_statement': '规则块登记册：38,304 条（分账 19,527 现行 + 1,204 '
                            '修法史第二批历史，item 155 收口；修法历史 3 块沿 '
-                           'item 176 二读收口）按 文体族×制度主题 '
-                           '分块立完成度台账（lean-canadian-law 登记册模式适配），'
-                           '零语料扰动；item 186 归族建块 B7-YDWC / B2-YDWC '
-                           '2 块（item 178 新采 14 件 + item 193 补采 5 件'
-                           '随动入册，恒等 2,074 件不重不漏）',
+                           'item 176 二读收口；待类型化批 17,573 条 B7-YDWC / '
+                           'B2-YDWC 两块 item 247 认领销项收口）按 文体族×制度主题 '
+                           '分块立完成度台账（lean-canadian-law 登记册模式适配）；'
+                           'item 247 续写 rules.jsonl 17,573 条（B7 药典 17,566 '
+                           '+ B2-YDWC 公告 7），四文件零改动；doc 恒等 2,074 件'
+                           '不重不漏',
         'blocks': len(registry),
         'status_totals': {k: st.get(k, 0) for k in ('done', 'verified', 'unclaimed')},
         'full_corpus_identity': {'registry_rules': total, 'rules': total,
                                  'current_rules': 19527, 'history2_rules': 1204,
-                                 'statement': '块恒等式 20,731 = rules.jsonl 1:1'
-                                               '（分账 19,527 现行 + 1,204 历史）'},
+                                 'backfill_rules': 17573,
+                                 'statement': '块恒等式 38,304 = rules.jsonl 1:1'
+                                               '（分账 19,527 现行 + 1,204 修法史'
+                                               '第二批 + 17,573 待类型化批）'},
         'claim_discipline': 'FIFO 记功（照 lean-canadian-law 版），认领台账见 rules-registry.md',
         'files': {
             'checks/rules-registry.jsonl': {
@@ -515,14 +556,53 @@ def main():
             'ledger_note': '五波分母不同，并排续记不合并（沿 report-10/12 纪律）',
             'files': hr_files,
         }
+    # 待类型化批二读挂段（item 247）：产物恒等 + 错率续记台账；产物由
+    # typing_llm_decisions_b7 / typing_phase4_rules_backfill /
+    # make_typing_sample_backfill / make_typing_report_backfill 产出。
+    if sr_b7 and res_b7:
+        bf_files = {}
+        for name in ('checks/typing-sample-backfill.jsonl',
+                     'checks/typing-sample-backfill-meta.json',
+                     'checks/typing-second-read-backfill.jsonl',
+                     'checks/typing-second-read-result-backfill.json',
+                     'checks/report-14.md',
+                     'checks/typing-coverage-b7.json',
+                     'checks/typing-llm-drafts-b7.jsonl'):
+            p = os.path.join(C, name)
+            bf_files[name] = {'sha256': sha256_file(p),
+                              'bytes': os.path.getsize(p)}
+        man['phase_backfill_second_read'] = {
+            'scope_statement': '待类型化批（item 247）：B7-YDWC 药典 12 件 17,566 条'
+                               ' + B2-YDWC 药典委公告 7 条 独立二读收口：异上下文'
+                               '复核人 opencode/Qwen4-35B-A3B（8 行 空回 降级 '
+                               'deepseek-v4.1-flash-free 如实记录），B7 分层抽样 120 行'
+                               ' + B2-YDWC 8 件 全量 8 行（10b 全量先例），登记册 2 块'
+                               ' append-only 认领销为 done；修一轮（许可 模式 移出 '
+                               'B7 族）后 重抽样 全量复跑 收口',
+            'sample_rows': res_b7['sample_rows'],
+            'bad_rows': res_b7['bad_rows'],
+            'field_error_rate': res_b7['overall_field_error_rate'],
+            'ledger': ['32.9%（27/82，logic 首跑波）',
+                       '50.0%（2/4，logic 收尾批）',
+                       '70.6%（12/17，logic 新出发现波）',
+                       '5.8%（7/120，修法史第二批波）',
+                       '%s（%d/%d，修法历史尾批波）' % (
+                           res_hist['field_error_rate'], res_hist['bad_rows'],
+                           res_hist['sample_rows']) if res_hist else None,
+                       '%s（%d/%d，待类型化批波，本批）' % (
+                           res_b7['overall_field_error_rate'], res_b7['bad_rows'],
+                           res_b7['sample_rows'])],
+            'ledger_note': '六波分母不同，并排续记不合并（沿 report-10/12 纪律）',
+            'files': bf_files,
+        }
     with open(man_path, 'w', encoding='utf-8') as f:
         json.dump(man, f, ensure_ascii=False, indent=1)
         f.write('\n')
 
     print('blocks=%d rules=%d done=%d verified=%d unclaimed=%d '
-          'second_read A=%d B=%d' % (
+          'second_read A=%d B=%d H2=%d HIST=%d BF=%d' % (
               len(registry), total, st.get('done', 0), st.get('verified', 0),
-              st.get('unclaimed', 0), a_sum, b_sum))
+              st.get('unclaimed', 0), a_sum, b_sum, h2_sum, hist_sum, bf_sum))
 
 
 if __name__ == '__main__':

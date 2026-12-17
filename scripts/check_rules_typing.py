@@ -279,7 +279,13 @@ def main():
     #    phase4_typing_b 在位即检（首批前缺失 = 尚未开工，跳过）；
     #    未完成族不得有规则行，已完成族必须 1:1 无悬空。
     fam_of_doc = tpb.b_docs(docs)
-    brules = [r for r in rules if r['doc_id'] in fam_of_doc]
+    # 待类型化批 B7 两块（item 247 收口）的 doc 在 §8 排除：药典 12 件
+    # （族 B7 未入 families_completed，归 §12 另检）；tz-ydwc 公告 8 件
+    # 属 B2 族（tz-ydwc-01 已起草 在 12,802 口径内，新采 7 件 随
+    # coverage-b 12,809 口径 保留在 §8 复检，§12 另检 1:1 与判读表）。
+    bf_docs_b7 = {k for k, d in docs.items() if d.get('level') == '药典'}
+    brules = [r for r in rules if r['doc_id'] in fam_of_doc
+              and r['doc_id'] not in bf_docs_b7]
     b_arts_all = {k for k, a in arts.items() if a['doc_id'] in fam_of_doc}
     p4b = mf.get('phase4_typing_b')
     if brules and not p4b:
@@ -602,8 +608,11 @@ def main():
         if fci.get('rules') != 19527 or fci.get('articles') != 32637:
             err('修法历史收口恒等声明不符：%s（应 19,527 / 32,637）'
                 % (fci,))
-        if n_rules_total != 20731:
-            err('rules.jsonl 记录数 %d != 20,731' % n_rules_total)
+        # rules.jsonl 全量钉数 随动：item 155 收口 20,731；item 247 待
+        # 类型化批续写 17,573 条后 38,304（分账见 §11 split_identity 校验）。
+        n_expected = 38304 if mf.get('phase4_typing_backfill') else 20731
+        if n_rules_total != n_expected:
+            err('rules.jsonl 记录数 %d != %d' % (n_rules_total, n_expected))
         hist_rid = {r['rule_id'] for r in rules}
         if len(hist_rid) != len(rules):
             err('rule_id 全局唯一性不符：%d 行 / 去重 %d' % (
@@ -754,10 +763,23 @@ def main():
                     err('phase4_typing_hist2 %s 字节数不符' % name)
                 if n != imeta['records']:
                     err('phase4_typing_hist2 %s 记录数不符' % name)
-            # 分账恒等（任务卡：19,527 现行 1:1 + 1,204 历史 1:1 分账）
+            # 分账恒等（任务卡：19,527 现行 1:1 + 1,204 历史 1:1 分账；
+            # item 247 续写后 全量分账 由 phase4_typing_backfill 接管 校验）
             si = p4h2.get('split_identity') or {}
             n_rules_total = sum(1 for _ in open(rules_path, encoding='utf-8'))
-            if (si.get('current_rules') != 19527
+            pbf_id = mf.get('phase4_typing_backfill', {}).get('split_identity') or {}
+            if pbf_id:
+                if (si.get('current_rules') != 19527
+                        or si.get('history2_rules') != 1204
+                        or si.get('rules') != 20731
+                        or pbf_id.get('backfill_rules') != 17573
+                        or pbf_id.get('rules') != n_rules_total
+                        or si.get('current_rules') + si.get('history2_rules')
+                        + pbf_id.get('backfill_rules') != pbf_id.get('rules')
+                        or si.get('articles') != len(arts)):
+                    err('分账恒等不符（含待类型化批续记）：%s / %s vs rules %d / articles %d'
+                        % (si, pbf_id, n_rules_total, len(arts)))
+            elif (si.get('current_rules') != 19527
                     or si.get('history2_rules') != 1204
                     or si.get('rules') != n_rules_total
                     or si.get('articles') != len(arts)
@@ -948,6 +970,189 @@ def main():
         else:
             err('H2 二读抽样 meta 缺失：checks/typing-sample-h2-meta.json')
 
+    # 12. 待类型化批 17,573 条 1:1 收口（item 247）：B7-YDWC 药典 12 件 +
+    #     B2-YDWC 公告 7 条（tz-ydwc-01 已起草 在 B 层 12,802 口径内，
+    #     本批不重起草不重计）；产物在位才检，续写 不重写 与 片段逐字
+    #     口径沿 §8/§11。
+    BF_IDS = bf_docs_b7 | {k for k in docs if k.startswith('tz-ydwc-')}
+    sample_bf_path = os.path.join(C, 'checks/typing-sample-backfill.jsonl')
+    bf_rows = [r for r in rules if r['doc_id'] in BF_IDS
+               and not (r['doc_id'] == 'tz-ydwc-01' and r['art_id'] == 'tz-ydwc-01#S001')]
+    bf_rows = [r for r in rules if r['doc_id'] in BF_IDS
+               and not (r['doc_id'] == 'tz-ydwc-01' and r['art_id'] == 'tz-ydwc-01#S001')]
+    if bf_rows:
+        if len(bf_rows) != 17573:
+            err('待类型化批条数 %d != 17,573' % len(bf_rows))
+        bf_rid, bf_aid = set(), set()
+        for r in bf_rows:
+            if r['rule_id'] in bf_rid or r['art_id'] in bf_aid:
+                err('待类型化批 rule/art 重复：%s' % r['rule_id'])
+            bf_rid.add(r['rule_id']); bf_aid.add(r['art_id'])
+            if r['type'] not in TYPES:
+                err('待类型化批非法类型：%s %s' % (r['rule_id'], r['type']))
+            a = arts.get(r['art_id'])
+            if a is None:
+                err('待类型化批悬空：%s' % r['art_id'])
+            elif r['excerpt'] not in a['text']:
+                err('待类型化批片段非原文子串：%s' % r['rule_id'])
+            if r.get('draft_source') not in ('rule-pattern', 'llm-draft'):
+                err('待类型化批非法起草来源：%s' % r['rule_id'])
+        # 判读表 B7（319 条 LLM 起草 一一对账）
+        ld_b7_path = os.path.join(C, 'checks/typing-llm-drafts-b7.jsonl')
+        ld_b7 = {}
+        if os.path.exists(ld_b7_path):
+            for l in open(ld_b7_path, encoding='utf-8'):
+                r = json.loads(l)
+                if r['art_id'] in ld_b7:
+                    err('判读表 B7 重复：%s' % r['art_id'])
+                if r['art_id'] not in bf_aid:
+                    err('判读表 B7 越界：%s' % r['art_id'])
+                if r.get('decision') not in TYPES:
+                    err('判读表 B7 非法类型：%s' % r['art_id'])
+                if not r.get('reason'):
+                    err('判读表 B7 缺理由：%s' % r['art_id'])
+                ld_b7[r['art_id']] = r
+            # 判读表 B（B2-YDWC 4 条 发布/增补本 公告 追加，item 247）
+            ld_b = {}
+            ldb_path = os.path.join(C, 'checks/typing-llm-drafts-b.jsonl')
+            if os.path.exists(ldb_path):
+                for l in open(ldb_path, encoding='utf-8'):
+                    d0 = json.loads(l)
+                    if d0.get('family') == 'B2' and d0['art_id'].startswith('tz-ydwc-'):
+                        ld_b[d0['art_id']] = d0
+            n_llm_b7 = 0
+            for r in bf_rows:
+                if r['draft_source'] != 'llm-draft':
+                    continue
+                if docs[r['doc_id']].get('level') == '药典':
+                    n_llm_b7 += 1
+                    d = ld_b7.get(r['art_id'])
+                    if d is None or d['decision'] != r['type'] \
+                            or d.get('reason') not in (r.get('draft_basis') or ''):
+                        err('待类型化批 %s 与 LLM 判读表 B7 不一致' % r['art_id'])
+                else:
+                    # tz-ydwc 4 条 发布/增补本 公告 非规则·SX 在 判读表 B
+                    d = ld_b.get(r['art_id'])
+                    if d is None or d['decision'] != r['type'] \
+                            or d.get('reason') not in (r.get('draft_basis') or ''):
+                        err('待类型化批 %s 与 LLM 判读表 B 不一致' % r['art_id'])
+            if n_llm_b7 != len(ld_b7):
+                err('B7 药典 LLM 起草行 %d != 判读表 B7 %d' % (n_llm_b7, len(ld_b7)))
+            n_llm_b2 = sum(1 for r in bf_rows if r['draft_source'] == 'llm-draft'
+                           and docs[r['doc_id']].get('level') != '药典')
+            if n_llm_b2 != 4:
+                err('B2-YDWC 公告 LLM 起草行 %d != 4（判读表 B 追加 口径）' % n_llm_b2)
+        else:
+            err('判读表 B7 缺失：checks/typing-llm-drafts-b7.jsonl')
+        # 覆盖度 B7 复算（分件类型分布与 rules.jsonl 实算一致）
+        cov_b7_path = os.path.join(C, 'checks/typing-coverage-b7.json')
+        if os.path.exists(cov_b7_path):
+            cov_b7 = json.load(open(cov_b7_path, encoding='utf-8'))
+            n_ydwc = sum(1 for r in bf_rows
+                         if docs[r['doc_id']].get('level') == '药典')
+            if cov_b7.get('articles_typed') != n_ydwc or n_ydwc != 17566:
+                err('覆盖度 B7 条数不符（应 17,566 实 %d）' % n_ydwc)
+            per_doc_real = collections.defaultdict(collections.Counter)
+            for r in bf_rows:
+                if docs[r['doc_id']].get('level') == '药典':
+                    per_doc_real[r['doc_id']][r['type']] += 1
+            for did, cnt in per_doc_real.items():
+                reg = cov_b7.get('per_doc', {}).get(did, {})
+                if {t: n for t, n in cnt.items()} != {k: v for k, v in reg.items() if v}:
+                    err('覆盖度 B7 分件复算不符：%s' % did); break
+            tt_b7 = collections.Counter(r['type'] for r in bf_rows
+                                        if docs[r['doc_id']].get('level') == '药典')
+            if {k: v for k, v in cov_b7.get('totals', {}).items() if v} != dict(tt_b7):
+                err('覆盖度 B7 合计复算不符')
+            ds_b7 = collections.Counter(r['draft_source'] for r in bf_rows
+                                        if docs[r['doc_id']].get('level') == '药典')
+            if {k: v for k, v in cov_b7.get('draft_source', {}).items() if v} != dict(ds_b7):
+                err('覆盖度 B7 起草来源复算不符')
+        else:
+            err('覆盖度 B7 缺失：checks/typing-coverage-b7.json')
+        # 二读抽样 128 行 + 异上下文二读 行序键控
+        if os.path.exists(sample_bf_path):
+            sample_bf = [json.loads(l) for l in
+                         open(sample_bf_path, encoding='utf-8')]
+            meta_bf_path = os.path.join(C,
+                                        'checks/typing-sample-backfill-meta.json')
+            meta_bf = (json.load(open(meta_bf_path, encoding='utf-8'))
+                       if os.path.exists(meta_bf_path) else None)
+            if len(sample_bf) != 128:
+                err('待类型化批二读样本 %d 行 != 128' % len(sample_bf))
+            bf_rid_set = {r['rule_id'] for r in rules if r['doc_id'] in BF_IDS}
+            seen_bf = set()
+            for s in sample_bf:
+                if s['rule_id'] in seen_bf:
+                    err('样本行重复：%s' % s['rule_id'])
+                seen_bf.add(s['rule_id'])
+                if s['rule_id'] not in bf_rid_set:
+                    err('样本行悬空：%s' % s['rule_id'])
+                    continue
+                if s['machine_excerpt'] not in s['article_text']:
+                    err('样本片段非原文子串：%s' % s['rule_id'])
+                if meta_bf and s.get('family') not in meta_bf.get('by_block', {}):
+                    err('样本行 family 越界：%s' % s['rule_id'])
+            if meta_bf and meta_bf.get('seed') != 20261224:
+                err('样本 meta seed 不符（应 20261224 可复现）')
+            # 异上下文二读 结论 行序键控
+            srb_bf_path = os.path.join(C,
+                                       'checks/typing-second-read-backfill.jsonl')
+            if os.path.exists(srb_bf_path):
+                srb_bf = [json.loads(l) for l in
+                          open(srb_bf_path, encoding='utf-8')]
+                if len(srb_bf) != len(sample_bf):
+                    err('二读行数 %d != 样本 %d' % (len(srb_bf), len(sample_bf)))
+                for i, (s, v) in enumerate(zip(sample_bf, srb_bf)):
+                    if v['rule_id'] != s['rule_id']:
+                        err('二读第 %d 行行序错位' % (i + 1)); continue
+                    if v.get('verdict') not in ('agree', 'disagree'):
+                        err('二读 %s verdict 非法' % s['rule_id'])
+                    if v['verdict'] == 'disagree' and \
+                            (not v.get('reviewer_type') or not v.get('comment')):
+                        err('二读 %s disagree 缺 reviewer_type/comment' % s['rule_id'])
+            else:
+                err('二读结论缺失：checks/typing-second-read-backfill.jsonl')
+            # report-14：分块并排表 + 错率 + 止损线 + 范围声明 + 分账恒等
+            rp_bf = os.path.join(C, 'checks', 'report-14.md')
+            if not os.path.exists(rp_bf):
+                err('checks/report-14.md 缺失')
+            else:
+                rep_bf = open(rp_bf, encoding='utf-8').read()
+                n_table_bf = sum(1 for l in rep_bf.splitlines()
+                                 if l.startswith('| R-'))
+                if n_table_bf < len(sample_bf):
+                    err('report-14 并排表行数 %d < 样本 %d' % (
+                        n_table_bf, len(sample_bf)))
+                if '16.05%' not in rep_bf:
+                    err('report-14 未含错率止损线 16.05%')
+                if '起草+二读' not in rep_bf or 'kernel 证明层' not in rep_bf:
+                    err('report-14 缺范围声明')
+                for tok in ('19,527', '38,304', '17,573', 'B7-YDWC', 'B2-YDWC'):
+                    if tok not in rep_bf:
+                        err('report-14 未含分账恒等/块号：%s' % tok)
+            # 错率台账 并排 不合并 在案（与既往波次 并排）
+            res_bf_path = os.path.join(C,
+                          'checks/typing-second-read-result-backfill.json')
+            if os.path.exists(res_bf_path):
+                res_bf = json.load(open(res_bf_path, encoding='utf-8'))
+                if res_bf.get('sample_rows') != len(sample_bf):
+                    err('result 行数与样本不符')
+                for b in ('B7-YDWC', 'B2-YDWC'):
+                    pb = res_bf.get('per_block', {}).get(b)
+                    if not pb:
+                        err('result 缺块：%s' % b); continue
+                    rate = '%.1f%%' % (pb['bad_rows'] / pb['sample_rows'] * 100)
+                    if pb.get('field_error_rate') != rate:
+                        err('result 块 %s 错率字段异常' % b)
+                    if ('%.1f%%' % (pb['bad_rows'] / pb['sample_rows'] * 100)) \
+                            not in open(rp_bf, encoding='utf-8').read():
+                        err('report-14 未含块 %s 实测错率 %s' % (b, rate))
+            else:
+                err('result 缺失：checks/typing-second-read-result-backfill.json')
+        else:
+            err('待类型化批二读样本缺失：checks/typing-sample-backfill.jsonl')
+
     if errors:
         print('FAIL %d 项：' % len(errors))
         for e in errors[:40]:
@@ -971,6 +1176,12 @@ def main():
     print('修法史第二批：%d 件 / %d 条 1:1（分账恒等 19,527 现行 + 1,204 历史 '
           '= 20,731 全语料；错率见 typing-second-read-result-h2.json）' % (
               len(LAW_HISTORY2_IDS), n_h2r))
+    n_bf = sum(1 for r in rules if r['doc_id'] in BF_IDS
+               and not (r['doc_id'] == 'tz-ydwc-01'
+                        and r['art_id'] == 'tz-ydwc-01#S001'))
+    print('待类型化批：%d 条 1:1（B7 药典 12 件 17,566 + B2-YDWC 公告 7 条；'
+          '分账 19,527 + 1,204 + 17,573 = 38,304 全语料；错率见 '
+          'typing-second-read-result-backfill.json，并排见 report-14）' % n_bf)
     print('四类计数：%s' % dict(tot))
 
 

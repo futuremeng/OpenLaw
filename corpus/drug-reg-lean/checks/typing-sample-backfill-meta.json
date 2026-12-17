@@ -1,0 +1,52 @@
+{
+ "n": 128,
+ "seed": 20261224,
+ "universe": 17574,
+ "by_block": {
+  "B2-YDWC": {
+   "typed": 8,
+   "sample": 8,
+   "full": true
+  },
+  "B7-YDWC": {
+   "typed": 17566,
+   "sample": 120,
+   "full": false
+  }
+ },
+ "by_type": {
+  "非规则": 25,
+  "义务": 78,
+  "定义": 25
+ },
+ "draft_source": {
+  "llm-draft": 25,
+  "rule-pattern": 103
+ },
+ "docs_covered": 20,
+ "stop_loss_per_block": {
+  "B2-YDWC": {
+   "second_read_rows": 8,
+   "half_manual": 4,
+   "full_coverage_exempt": true,
+   "triggered_cost": false
+  },
+  "B7-YDWC": {
+   "second_read_rows": 120,
+   "half_manual": 8783,
+   "full_coverage_exempt": false,
+   "triggered_cost": false
+  }
+ },
+ "stop_loss_error_rate": {
+  "basis": "B 层波总体 10.7%（16/150）",
+  "threshold_pct": 16.049999999999997,
+  "rule": "块行级字段错率 > 16.05% 即停该块查因（沿 155 预设）"
+ },
+ "floors": {
+  "义务": 60,
+  "定义": 25,
+  "非规则": 25
+ },
+ "llm_min": 15
+}

@@ -1,0 +1,34 @@
+{
+ "sample_rows": 128,
+ "bad_rows": 16,
+ "overall_field_error_rate": "12.5%",
+ "type_disagree": 14,
+ "excerpt_unfaithful": 2,
+ "basis_insufficient": 9,
+ "per_block": {
+  "B2-YDWC": {
+   "sample_rows": 8,
+   "bad_rows": 0,
+   "field_error_rate": "0.0%",
+   "typed": 8
+  },
+  "B7-YDWC": {
+   "sample_rows": 120,
+   "bad_rows": 16,
+   "field_error_rate": "13.3%",
+   "typed": 17566
+  }
+ },
+ "stop_loss": {
+  "B2-YDWC": {
+   "cost_triggered": false,
+   "full_coverage_exempt": true,
+   "error_rate_triggered": false
+  },
+  "B7-YDWC": {
+   "cost_triggered": false,
+   "full_coverage_exempt": false,
+   "error_rate_triggered": false
+  }
+ }
+}
