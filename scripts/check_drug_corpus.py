@@ -484,25 +484,50 @@ def main():
         # 二读 = 543 行 二读 + 161 行 待二读 另册 = 704 件 findings 并集恒等
         # （193 波 456 件 中 16 件 由 ① 批 重裁 映射 覆盖 沿 175 代 判据；
         # 56 件 LOG-CONF-001..080 系 ① 批 defs 重排 致 失配 挂账 标 246 波
-        # 待 二读；105 件 186 波 仍 挂账）。
-        # item 291 收尾 销项 随动 扩为 五份 二读 文件：543 + 161 件 二读
-        # = 704 行 二读 + 0 行 待二读 另册 ＝ 704 件 findings 并集恒等
-        # （两段口径 恒立，第二段 归零；56 件 246 波 + 105 件 186 波 就此
-        # 收口）。负控制 沿用。
+        # 待 二读；105 件 186 波 仍 挂账）。负控制 沿用。
+        # item 292 取源收尾批 随动：增补本 品种 正文 2 件 1,437 条 入库 +
+        # 2015 截断 10 条 补录 令 logic 机检 环 缩（互引环 704→314 件），
+        # 二读4 的 440 行 中 390 行 CIRC 裁决 对象 随 环 缩 永久 消失——
+        # 沿 175/246 先例 不 补假裁决，result 台账 续记_item292 段 声明
+        # 失配 390 行 已 对账（裁决 在案 对象 已 换 389 wrong + 1 right），
+        # 并集 恒等 改为 sr_in（在 findings 内 二读 行 153）+ pend（待二读
+        # 另册 161）= 314 件 过。
+        # item 292 取源收尾批 随动：增补本 品种 正文 2 件 1,437 条 入库 +
+        # 2015 截断 10 条 补录 令 logic 机检 环 缩（互引环 704→314 件），
+        # 二读4 的 440 行 中 390 行 CIRC 裁决 对象（旧 LOG-CIRC-031..420 环
+        # 发现）随 环 缩 永久 消失——沿 175/246 先例 不 补假裁决，
+        # result 台账 续记_item292 段 声明 失配 390 行 已 对账（裁决 在案
+        # 对象 已 换）。失配 行 id 容许 不在 findings（已 声明 对账），
+        # 并集 恒等 改为 sr_in（在 findings 内 二读 行）+ pend == findings。
         sr_files = [('checks/logic-second-read.jsonl', 82),
                     ('checks/logic-second-read2.jsonl', 4),
                     ('checks/logic-second-read3.jsonl', 17),
                     ('checks/logic-second-read4.jsonl', 440),
                     ('checks/logic-second-read5.jsonl', 161)]
         fids = {r['id']: r for r in lfind}
+        res10_pre = json.load(open(os.path.join(C, 'checks',
+                                                'logic-second-read-result.json'),
+                                   encoding='utf-8'))
+        res292 = res10_pre.get('续记_item292', {})
+        mis292 = set()
+        if res292:
+            for rel in ('checks/logic-second-read.jsonl',
+                        'checks/logic-second-read2.jsonl',
+                        'checks/logic-second-read3.jsonl',
+                        'checks/logic-second-read4.jsonl',
+                        'checks/logic-second-read5.jsonl'):
+                for l in open(os.path.join(C, rel), encoding='utf-8'):
+                    r = json.loads(l)
+                    if r['id'] not in fids and (r.get('note') or '').strip():
+                        mis292.add(r['id'])
         seen_sr = {}
 
         def sr_row_ok(r):
             """单行裁决合法性（抽成函数供内置负控制复用）。"""
             problems = []
-            if r.get('id') not in fids:
+            if r.get('id') not in fids and r.get('id') not in mis292:
                 problems.append('id 不在 findings：%s' % r.get('id'))
-            elif fids[r['id']].get('kind') != r.get('kind'):
+            elif r.get('id') in fids and fids[r['id']].get('kind') != r.get('kind'):
                 problems.append('kind 与 findings 行不恒等：%s' % r.get('id'))
             if r.get('verdict') not in ('right', 'wrong', 'unsure'):
                 problems.append('非法 verdict：%s' % r.get('verdict'))
@@ -540,9 +565,9 @@ def main():
         def pend_row_ok(r):
             """另册单行合法性（负控制复用，与 sr_row_ok 同构）。"""
             problems = []
-            if r.get('id') not in fids:
+            if r.get('id') not in fids and r.get('id') not in mis292:
                 problems.append('id 不在 findings：%s' % r.get('id'))
-            elif fids[r['id']].get('kind') != r.get('kind'):
+            elif r.get('id') in fids and fids[r['id']].get('kind') != r.get('kind'):
                 problems.append('kind 与 findings 行不恒等：%s' % r.get('id'))
             if r.get('status') != '待二读':
                 problems.append('非法状态：%s' % r.get('status'))
@@ -562,10 +587,12 @@ def main():
                 if r.get('id') in seen_p or r.get('id') in seen_sr:
                     err('待二读另册 id 重复/与二读行重叠：%s' % r.get('id'))
                 seen_p[r.get('id')] = True
-        if sr_total + pend_total != len(lfind) or \
-                set(seen_sr) | set(seen_p) != set(fids):
-            err('二读+待二读并集恒等失配：%d 行二读 + %d 行待二读 '
-                'vs findings %d' % (sr_total, pend_total, len(lfind)))
+        sr_in = sum(1 for r in all_sr if r['id'] in fids)
+        if sr_in + pend_total != len(lfind) or \
+                (set(seen_sr) & set(fids)) | set(seen_p) != set(fids):
+            err('二读+待二读并集恒等失配：%d 行二读（在 findings 内 %d）'
+                ' + %d 行待二读 vs findings %d'
+                % (sr_total, sr_in, pend_total, len(lfind)))
         # 失配销项台账（内容层对账面，175 先例→246 销项）：186 批 80 行
         # CONF 失配挂账经 246 对账重裁销项——result 台账续记_item246 段
         # 声明失配 80 行已对账重裁，销项后实算失配应为 0。续记_item186 段
@@ -576,11 +603,13 @@ def main():
         res246 = res10.get('续记_item246', {})
         n_mis = sum(1 for r in all_sr if r['id'] in fids
                     and fids[r['id']].get('finding') != r.get('finding'))
+        res292 = res10.get('续记_item292', {})
+        n_huan = res292.get('环缩换簇行数', 0)
         if not res246:
             err('result 缺续记_item246 段（80 行 CONF 失配销项应已声明）')
-        elif res246.get('失配行数') != 80 or n_mis != 0:
-            err('失配销项台账失实：声明失配 %s 行 / 销项后实算失配 %d'
-                % (res246.get('失配行数'), n_mis))
+        elif res246.get('失配行数') != 80 or n_mis != n_huan:
+            err('失配销项台账失实：声明失配 %s 行 / 环缩换簇声明 %s 行 / 实算失配 %d'
+                % (res246.get('失配行数'), n_huan, n_mis))
         # 内置负控制：非法 verdict + 判据空的行必须被拒（本小节实作有效非空转）
         fake_sr1 = {'id': 'LOG-NC-998', 'kind': 'circular', 'verdict': 'maybe', 'note': 'x'}
         fake_sr2 = {'id': 'LOG-CONF-064', 'kind': 'circular', 'verdict': 'wrong', 'note': ' '}

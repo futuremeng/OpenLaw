@@ -65,7 +65,7 @@
   "generator": "scripts/gen_lean_corpus.py",
   "generator_version": "1",
   "toolchain": "leanprover/lean4:v4.36.0",
-  "shards": 2074,
+  "shards": 2076,
   "theorems_per_shard": 3,
   "theorem_names": [
    "danglingInternal",
@@ -113,9 +113,14 @@
     "value": 2069,
     "as_of": "2026-12-16（item 178 后基线）",
     "superseded_by": "C-030 药典残留 2 处 补采批（item 193）"
+   },
+   {
+    "value": 2074,
+    "as_of": "2026-12-16（item 193 后基线）",
+    "superseded_by": "C-031 取源收尾批（item 292）"
    }
   ],
-  "revision": "C-030（2026-12-16 item 193 药典残留 2 处 补采批：2015 年版 4 部 5,673 条 + 2025 实施公告 1 条 2,074 分片；四位码 引法 悬空 如实 计 fault 1664→1673 待采 1207→1382；refs 89974→90548；S002 208 恒等）"
+  "revision": "C-031（2026-12-17 item 292 取源收尾批：增补本 品种 正文 2 件 1,437 条 2,076 分片；2015 截断 10 条 补录；refs 90548 恒等——增补本 引法 随 B7 待类型化 另册 不 入 rules；S001/S002 恒等）"
  },
  "disposals_stage2": [
   "E001",

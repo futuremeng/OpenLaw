@@ -145,9 +145,10 @@ def classify(docs):
             out[did] = ('B6', 'B6', 'B6 办事流程·指南公示')
         elif lv == '药典':
             # 药典三缺口取源批（item 178）+ 残留补采批（item 193 2015
-            # 年版 4 件）：法定标准 独立成族——沿
-            # typing_phase4_rules_b.FAMILIES 同名 B7；12 件 17,566 条
-            # 待类型化另册，item 186 归族建块 待认领。
+            # 年版 4 件）+ 取源收尾批（item 292 增补本 2 件）：法定标准
+            # 独立成族——沿 typing_phase4_rules_b.FAMILIES 同名 B7；
+            # 14 件 19,003 条＝17,566 已类型化 done（item 247）+ 1,437
+            # 待类型化另册（typing-untyped-dump-source-close292.jsonl）。
             out[did] = ('B7', 'B7-YDWC', 'B7 药典·法定标准')
         else:
             raise AssertionError('未归族层级 %s / %s' % (did, lv))

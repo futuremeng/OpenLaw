@@ -22,12 +22,12 @@
  },
  "file_anchors": {
   "documents.jsonl": {
-   "bytes": 111340781,
-   "sha256": "4bc1043c371cbd7f528574b69575027c3faeea76915e960d6f6e73b509fe95bd"
+   "bytes": 116850470,
+   "sha256": "9f7d67ad235ece1f926ec28287bf4cfa1530be11b8e5baedcaaebe6775db5e5f"
   },
   "articles.jsonl": {
-   "bytes": 250646886,
-   "sha256": "98c7aa9d68d2b861b6ebcf13a5f335852528e3089d9ccc93fcfc4f545bfc9488"
+   "bytes": 264559859,
+   "sha256": "834f6153f0c435d8b0d3ce47476eb12f1833770005946135979ccf4977866e8a"
   },
   "xrefs.jsonl": {
    "bytes": 24770355,
