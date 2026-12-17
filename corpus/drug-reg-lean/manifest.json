@@ -1,9 +1,9 @@
 {
  "dataset": "drug-reg-lean-corpus",
  "title": "中国药监法规 Lean 化·语料层（阶段二增量）",
- "version": "3",
+ "version": "4",
  "phase": 5,
- "generated_at": "2026-12-15T16:31:53",
+ "generated_at": "2026-12-17T00:00:00",
  "generator": "/tmp/drug/build_corpus.py（本仓 scripts/build_drug_corpus.py 可复跑）",
  "scope": "public",
  "source": {
@@ -15,8 +15,8 @@
   "zhishu_phase4": "阶段四（item 88）：NMPA 官网直属单位栏（BrowserOS neo 渲染，www.nmpa.gov.cn 412 反爬）+ 中国药学会官网；无独立发文栏目/检索无果的 4 家记「无公开发文」（checks/report-07.md）"
  },
  "counts": {
-  "documents": 2074,
-  "articles": 38311,
+  "documents": 2076,
+  "articles": 39748,
   "xrefs": 90548,
   "levels": {
    "法律": 46,
@@ -26,7 +26,7 @@
    "省级文件": 552,
    "直属单位文件": 634,
    "办事指南/流程文件": 70,
-   "药典": 12
+   "药典": 14
   },
   "article_docs": 92,
   "guideline_docs": 690,
@@ -35,14 +35,14 @@
  },
  "files": {
   "documents.jsonl": {
-   "sha256": "4bc1043c371cbd7f528574b69575027c3faeea76915e960d6f6e73b509fe95bd",
-   "bytes": 111340781,
-   "records": 2074
+   "sha256": "9f7d67ad235ece1f926ec28287bf4cfa1530be11b8e5baedcaaebe6775db5e5f",
+   "bytes": 116850470,
+   "records": 2076
   },
   "articles.jsonl": {
-   "sha256": "98c7aa9d68d2b861b6ebcf13a5f335852528e3089d9ccc93fcfc4f545bfc9488",
-   "bytes": 250646886,
-   "records": 38311
+   "sha256": "834f6153f0c435d8b0d3ce47476eb12f1833770005946135979ccf4977866e8a",
+   "bytes": 264559859,
+   "records": 39748
   },
   "xrefs.jsonl": {
    "sha256": "8dcbb0e26468f6e6ed38410687d9263936818b6c9ac3624256fcc3af09034575",
@@ -491,7 +491,7 @@
   }
  },
  "rules_registry": {
-  "scope_statement": "规则块登记册：20,731 条（分账 19,527 现行 + 1,204 修法史第二批历史，item 155 收口；修法历史 3 块沿 item 176 二读收口）按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配），零语料扰动；item 186 归族建块 B7-YDWC / B2-YDWC 2 块（item 178 新采 14 件 + item 193 补采 5 件随动入册，恒等 2,074 件不重不漏）",
+  "scope_statement": "规则块登记册：20,731 条（分账 19,527 现行 + 1,204 修法史第二批历史，item 155 收口；修法历史 3 块沿 item 176 二读收口）按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配），零语料扰动；item 186 归族建块 B7-YDWC / B2-YDWC 2 块（item 178 新采 14 件 + item 193 补采 5 件随动入册 + item 292 取源收尾批 增补本 2 件随动，恒等 2,076 件不重不漏）",
   "blocks": 74,
   "status_totals": {
    "done": 72,
@@ -508,19 +508,19 @@
   "claim_discipline": "FIFO 记功（照 lean-canadian-law 版），认领台账见 rules-registry.md",
   "files": {
    "checks/rules-registry.jsonl": {
-    "sha256": "eca23e59d093f90fd071d5b0d388da1d53dd9d4bef5eee8ed6973ad2a8b973a1",
-    "bytes": 74778,
+    "sha256": "c8bcad80bed28b95ee14dab42a3bbf72799a85985ab866eff90e5bdb74330a08",
+    "bytes": 74914,
     "records": 74
    },
    "checks/rules-registry.md": {
-    "sha256": "f9e8b3ca5ad2eafe6bd3c1e278a65ddfb7c89ba8609c04f52aefdc0e01fd801d",
-    "bytes": 15517
+    "sha256": "830e4622502e4dc83f6021e63654c83ac2a056d6bc9f23840ee50ac4a538b7fd",
+    "bytes": 15697
    }
   }
  },
  "monitoring": {
   "scope_statement": "C 监测层（item 149；item 178/193 更新）：指导原则 690 件版本更替关系 + 僵尸引用发现（2020年版正文入库后逐条锚定核对/重分级）+ 药典版次失效监测（2015→2020 由 67/78 号公告逐件验实 confirmed）——只加新档，guideline-versions/zombie-references 随动，四文件与 rules/registry 已随 item 178 批更新",
-  "as_of": "2026-12-16",
+  "as_of": "2026-12-17",
   "builder": "scripts/build_monitoring.py",
   "gate": "scripts/check_monitoring.py",
   "identity": {
@@ -882,15 +882,17 @@
   },
   "files": {
    "checks/monitoring/guideline-versions.jsonl": {
-    "sha256": "ada7cbb438d87e87aa34b8da0954fa5bbcf00de5d0a2d1b5296fa31880804043",
-    "bytes": 398258
+    "sha256": "8181495dfabbd7a21f87d7e5274bed031a7b790877dd8d39b1593f37ea66d183",
+    "bytes": 398258,
+    "records": 1058
    },
    "checks/monitoring/zombie-references.jsonl": {
-    "sha256": "c5c7c1dbc98059a68168b893527ed1851bbf293464a8d76f7d5515d64f21bc03",
-    "bytes": 19220
+    "sha256": "047202039e45604b15698e365f17166fc7e2566773e8ece64c88e80a16e4b83b",
+    "bytes": 19220,
+    "records": 25
    },
    "checks/monitoring/stats.json": {
-    "sha256": "ee6373be19be7ae73f17187c44d51b9d47b6bd7f6b300ae9a46a9d53db6edd60",
+    "sha256": "32b00c2e20898e5d8ca543010a4383247da2eeae10945a4f06072dcb7fa7e909",
     "bytes": 12181
    }
   }
@@ -955,8 +957,8 @@
    "current_rules": 19527,
    "history2_rules": 1204,
    "rules": 20731,
-   "articles": 38311,
-   "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1；articles 38,311 = 20,731 + 待类型化 另册 三批 并案（挂账销项批 7 条 item 170 + 药典批 11,899 条 item 178 + 残留补采批 5,674 条 item 193，恒等 随动 重钉 按 `\\n` 数 沿 既有 口径）"
+   "articles": 39748,
+   "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1；articles 39,748 = 20,731 + 待类型化 另册 三批 并案（挂账销项批 7 条 item 170 + 药典批 11,899 条 item 178 + 残留补采批 5,674 条 item 193，恒等 随动 重钉 按 `\\n` 数 沿 既有 口径）"
   }
  },
  "phase_hist_second_read": {
@@ -1109,6 +1111,26 @@
     "bytes": 23808332,
     "records": 5674
    }
+  }
+ },
+ "phase_source_close292": {
+  "scope_statement": "取源收尾批（item 292，分支 phase-source-close）：① 2015 版 40 条 转录 截断 销项——2020 镜像 可稽 10 条 品名 截断 未 混版 补录（六甲蜜胺 3 / 盐酸纳美芬 2 / 硝普钠 2 / 注射用硫酸普拉睾酮钠 / 氯贝丁酯 / 硼砂），余 30 条 再 寻源 如实 记 残留 升级（四部 见二部 互引 19 条 转录 设计 非 截断 / 目录 页 2 / 空文 1 / 镜像 不可锚 9 品名）；② 2015 卷首 采补——无 2015 专档 源，采不到 如实 记 残留 升级；③ 2015/2025 增补本 品种 正文 取源——2015 第一增补本 双验 镜像 1,203 条 + 2020 第一增补本 镜像 234 条 入库（ydwc-2015-supp1 / ydwc-2020-supp1，恒等 按 \\n 计）；④ 201 条 修订版 前一版本 无档 取源——采不到 如实 记 残留 升级；rules.jsonl 20,731 零扰动",
+  "docs_new": 2,
+  "articles_new": 1437,
+  "xrefs_new": 0,
+  "backfill2015": {
+   "trunc_total": 40,
+   "backfilled": 10,
+   "residual": 30
+  },
+  "supplements": {
+   "ydwc-2015-supp1": 1203,
+   "ydwc-2020-supp1": 234
+  },
+  "residual_upgrade": {
+   "①": "40 截断 余 30 条 再 寻源 残留 升级（互引 19 / 目录 2 / 空文 1 / 不可锚 9 品名）",
+   "②": "2015 卷首 无 专档 源 残留 升级",
+   "④": "201 修订版 前驱 无档 残留 升级（官网 寻源 无 公开 电子稿 通道）"
   }
  }
 }

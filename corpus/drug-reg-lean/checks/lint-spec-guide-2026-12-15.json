@@ -24,14 +24,14 @@
   "guide_scope_note": "指南 13 件＝matter structure=structured 的 13 件：信息公开指南 10 件＋申报指南（sj-fj-12）＋申报公告（sj-gz-17）＋工作指南（sj-sh-15）；依据锚点验实覆盖 matters 全量 33 件 115 处（指南 13 件含 39 处）"
  },
  "file_anchors": {
-  "note": "spec 即版本锚（议案模板同款纪律）：五文件字节恒等，任一不符＝强错误整体重跑，不做增量修补。本 lint 对五文件只读。 item 168 合并态重钉：rules.jsonl 由 155 臂合法续写（19,527→20,731 条分账口径），其余四文件字节锚不变；lint 只读纪律不变。 item 170 挂账销项批随动：documents/articles/matters 三文件字节锚重钉（17 件 补采 替换/新增 + matters 升档 销项），lint 五文件只读纪律不变 item 170 挂账销项批随动：xrefs.jsonl 字节锚重钉（7 新条 引法 入 15 处），lint 五文件只读纪律不变 item 193 药典残留 2 处 补采批 随动：documents/articles/xrefs 三文件字节锚重钉（2015 年版 4 部 5,673 条 + 实施公告 1 条 新采 与 四位码 引法 入册），rules/matters 字节锚不变（20,731 条 / 70 件 零扰动），lint 五文件只读纪律不变",
+  "note": "spec 即版本锚（议案模板同款纪律）：五文件字节恒等，任一不符＝强错误整体重跑，不做增量修补。本 lint 对五文件只读。 item 168 合并态重钉：rules.jsonl 由 155 臂合法续写（19,527→20,731 条分账口径），其余四文件字节锚不变；lint 只读纪律不变。 item 170 挂账销项批随动：documents/articles/matters 三文件字节锚重钉（17 件 补采 替换/新增 + matters 升档 销项），lint 五文件只读纪律不变 item 170 挂账销项批随动：xrefs.jsonl 字节锚重钉（7 新条 引法 入 15 处），lint 五文件只读纪律不变 item 193 药典残留 2 处 补采批 随动：documents/articles/xrefs 三文件字节锚重钉（2015 年版 4 部 5,673 条 + 实施公告 1 条 新采 与 四位码 引法 入册），rules/matters 字节锚不变（20,731 条 / 70 件 零扰动），lint 五文件只读纪律不变 item 292 取源收尾批 随动：documents/articles 两文件字节锚重钉（增补本 品种 正文 2 件 1,437 条 新采 + 2015 截断 10 条 补录），xrefs/rules/matters 字节锚不变，lint 只读纪律不变",
   "documents.jsonl": {
-   "bytes": 111340781,
-   "sha256": "4bc1043c371cbd7f528574b69575027c3faeea76915e960d6f6e73b509fe95bd"
+   "bytes": 116850470,
+   "sha256": "9f7d67ad235ece1f926ec28287bf4cfa1530be11b8e5baedcaaebe6775db5e5f"
   },
   "articles.jsonl": {
-   "bytes": 250646886,
-   "sha256": "98c7aa9d68d2b861b6ebcf13a5f335852528e3089d9ccc93fcfc4f545bfc9488"
+   "bytes": 264559859,
+   "sha256": "834f6153f0c435d8b0d3ce47476eb12f1833770005946135979ccf4977866e8a"
   },
   "xrefs.jsonl": {
    "bytes": 24770355,

@@ -63,11 +63,12 @@ A_FALLBACK = ('A-ZH', '综合通用立法')
 # 建块 待认领 两块（item 186 归族建块，178 新采 14 件 入册）：待类型化
 # 另册登记在案、1:1 起草与二读未做，pending 如实入册。
 PENDING_NEW_BLOCKS = {
-    'B7-YDWC': ('药典 12 件 17,566 条 待类型化另册登记'
+    'B7-YDWC': ('药典 14 件 19,003 条 待类型化另册登记'
                 '（typing-untyped-dump-ydwc.jsonl 11,893 条，item 178 '
                 'C-028 + typing-untyped-dump-backfill193.jsonl 5,673 条，'
-                'item 193 C-030），1:1 起草与二读未做，待认领'
-                '（item 186 归族建块）'),
+                'item 193 C-030 + typing-untyped-dump-source-close292.jsonl '
+                '1,437 条 增补本 品种，item 292 取源收尾批），1:1 起草与二读'
+                '未做，待认领（item 186 归族建块）'),
     'B2-YDWC': ('药典委公告 8 件：tz-ydwc-01 1 条已 1:1 起草'
                 '（沿 B2 族二读口径，块内落样 0 行）；2020/2025 两版新采'
                 '公告 7 件 7 条 待类型化另册登记（item 178 C-028 6 件 +'
@@ -110,9 +111,10 @@ def a_theme(did, title):
 def classify(docs):
     """doc_id → (family, block_id, theme)。A 层 89 件、B 层 1,958 件、历史 3 件。
 
-    B 层 含 item 186 归族建块：B7 药典·法定标准 12 件（item 178 新采 8 件
-    + item 193 新采 2015 年版 4 件）与 B2-YDWC 药典委公告 8 件（含 7 件
-    新采；08 = 32号 实施公告，item 193）——两块 unclaimed 待认领。
+    B 层 含 item 186 归族建块：B7 药典·法定标准 14 件（item 178 新采 8 件
+    + item 193 新采 2015 年版 4 件 + item 292 取源收尾批 增补本 2 件）与
+    B2-YDWC 药典委公告 8 件（含 7 件 新采；08 = 32号 实施公告，item 193）
+    ——两块 unclaimed 待认领。
     """
     out = {}
     for did, d in docs.items():
@@ -153,9 +155,9 @@ def classify(docs):
             out[did] = ('B6', 'B6', 'B6 办事流程·指南公示')
         elif lv == '药典':
             # 药典三缺口取源批（item 178）+ 残留补采批（item 193 2015
-            # 年版 4 件）：法定标准 独立成族——沿
-            # typing_phase4_rules_b.FAMILIES 同名 B7；12 件 17,566 条
-            # 待类型化另册，item 186 归族建块 待认领。
+            # 年版 4 件）+ 取源收尾批（item 292 增补本 2 件）：法定标准
+            # 独立成族——沿 typing_phase4_rules_b.FAMILIES 同名 B7；
+            # 14 件 19,003 条 待类型化另册，item 186 归族建块 待认领。
             out[did] = ('B7', 'B7-YDWC', 'B7 药典·法定标准')
         else:
             raise AssertionError('未归族层级 %s / %s' % (did, lv))
@@ -277,9 +279,10 @@ def main():
             covered = False
             basis = None
             report = None
-        # 建块 待认领（item 186 归族建块 + item 193 补采 随动）：
-        # 17,566 药典条 与 7 公告条 待类型化另册（item 178 C-028 +
-        # item 193 C-030），1:1 起草与二读 未做，两块如实 unclaimed。
+        # 建块 待认领（item 186 归族建块 + item 193 补采 随动 +
+        # item 292 取源收尾批 增补本 随动）：19,003 药典条 与 7 公告条
+        # 待类型化另册（item 178 C-028 + item 193 C-030 + item 292），
+        # 1:1 起草与二读 未做，两块如实 unclaimed。
         if b['block_id'] in PENDING_NEW_BLOCKS:
             rows, bad = collections.Counter(), collections.Counter()
             covered = False
@@ -356,7 +359,8 @@ def main():
     md.append('# rules-registry — 规则块登记册（item 148，2026-12-15；'
               'item 155 收口修法史第二批 24 块；item 176 收口修法历史 3 块；'
               'item 186 归族建块 B7-YDWC / B2-YDWC 2 块；item 193 补采 随动'
-              ' B7 药典 12 件 / B2-YDWC 公告 8 件）\n')
+              ' B7 药典 12 件 / B2-YDWC 公告 8 件；item 292 取源收尾批 随动'
+              ' B7 药典 14 件 / B2-YDWC 公告 8 件）\n')
     md.append('## 范围声明\n')
     md.append('把 rules.jsonl 全语料 **%d 条**（= 现行 19,527【A 层 6,540 + '
               'B 层 12,802 + 修法历史 185】+ 修法史第二批历史 1,204）'
@@ -368,8 +372,9 @@ def main():
               '零语料扰动：rules.jsonl 与四文件只读不改，')
     md.append('本登记册只新增 checks/rules-registry.* 与 manifest 挂段。\n')
     md.append('登记册 doc 覆盖 **%d 件**（含 item 178 新采 14 件随 item 186 '
-              '归族建块入册 + item 193 补采 5 件随动：B7 药典 12 件 + '
-              'B2-YDWC 药典委公告 8 件，块间仍不重不漏，恒等 %d 件）。\n'
+              '归族建块入册 + item 193 补采 5 件随动 + item 292 取源收尾批 '
+              '增补本 2 件随动：B7 药典 14 件 + B2-YDWC 药典委公告 8 件，'
+              '块间仍不重不漏，恒等 %d 件）。\n'
               % (sum(b['docs'] for b in registry),
                  sum(b['docs'] for b in registry)))
     md.append('## 状态口径\n')
@@ -378,11 +383,12 @@ def main():
     md.append('- **verified**＝全量复核或内核级验证完成，由认领人署名升格（当前 0 块，')
     md.append('  下一批全量复核的修正议题销项后即可升格）；')
     md.append('- **unclaimed**＝起草或二读未收口且无人认领（当前 %d 块：'
-              'B7-YDWC 药典 12 件——17,566 条待类型化另册、1:1 起草未做'
-              '（含 item 193 补采 2015 年版 4 件 5,673 条）；'
+              'B7-YDWC 药典 14 件——19,003 条待类型化另册、1:1 起草未做'
+              '（含 item 193 补采 2015 年版 4 件 5,673 条 + item 292 取源'
+              '收尾批 增补本 2 件 1,437 条）；'
               'B2-YDWC 药典委公告 8 件——tz-ydwc-01 1 条已 1:1 起草，'
               '新采 7 件 7 条待类型化另册（含 item 193 补采 32号 实施'
-              '公告 1 件）——两块为 item 178/193 新采、'
+              '公告 1 件）——两块为 item 178/193/292 新采、'
               'item 186 归族建块待认领。此前 0 块：修法历史 3 块已沿 '
               'item 176 收口为 done：185 条 1:1 + 条文分层二读 44 行；'
               '修法史第二批 24 块已沿 item 155 收口为 done：'
@@ -468,7 +474,8 @@ def main():
                            '分块立完成度台账（lean-canadian-law 登记册模式适配），'
                            '零语料扰动；item 186 归族建块 B7-YDWC / B2-YDWC '
                            '2 块（item 178 新采 14 件 + item 193 补采 5 件'
-                           '随动入册，恒等 2,074 件不重不漏）',
+                           '随动入册 + item 292 取源收尾批 增补本 2 件随动，'
+                           '恒等 2,076 件不重不漏）',
         'blocks': len(registry),
         'status_totals': {k: st.get(k, 0) for k in ('done', 'verified', 'unclaimed')},
         'full_corpus_identity': {'registry_rules': total, 'rules': total,

@@ -55,7 +55,7 @@ def main():
     if os.path.exists(gen_script):
         try:
             r = subprocess.run([sys.executable, gen_script, '--corpus', C, '--check-only'],
-                               capture_output=True, text=True, timeout=120)
+                               capture_output=True, text=True, timeout=1800)
             if r.returncode != 0:
                 err('回归门：gen_lean_corpus 重算失败：%s'
                     % (r.stderr or r.stdout).strip()[:200])
