@@ -77,9 +77,9 @@
   "articles_typed": 6540,
   "files": {
    "rules.jsonl": {
-    "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b",
-    "bytes": 12138051,
-    "records": 20731
+    "sha256": "7bb9da44bbc6e6eed2223e43731108b6258d40e7c84b8e2ab7d96f6b398de743",
+    "bytes": 24433524,
+    "records": 38304
    },
    "checks/typing-coverage.json": {
     "sha256": "771bad750463000c66fd5ca34f4114434c5d8f4bfc9fc80b9a6a8e8adb2098ce",
@@ -435,19 +435,19 @@
   },
   "files": {
    "checks/typing-coverage-b.json": {
-    "sha256": "bc038c6b1acf336e00b33105c8d09a7c3cfa7eb0d50d650310509d85383ad4d3",
-    "bytes": 100633,
-    "records": 7072
+    "sha256": "9eefaa164ba11861d36d228f3358dd497b01e7b93c6fae9fc36b5f0edba6a1df",
+    "bytes": 101143,
+    "records": 7093
    },
    "checks/typing-llm-drafts-b.jsonl": {
-    "sha256": "f386d0835259adf053642cb1c005d0f1e5d06dd2c6755b781bb2e9dfa284c7a8",
-    "bytes": 792536,
-    "records": 7152
+    "sha256": "627a7733f3a5bc77aa5d1f811619a5edd73ec7dc9f71e3aa463673094ab8f7eb",
+    "bytes": 793431,
+    "records": 7156
    },
    "rules.jsonl": {
-    "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b",
-    "bytes": 12138051,
-    "records": 20731
+    "sha256": "7bb9da44bbc6e6eed2223e43731108b6258d40e7c84b8e2ab7d96f6b398de743",
+    "bytes": 24433524,
+    "records": 38304
    }
   }
  },
@@ -462,9 +462,9 @@
   },
   "files": {
    "rules.jsonl": {
-    "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b",
-    "bytes": 12138051,
-    "records": 20731
+    "sha256": "7bb9da44bbc6e6eed2223e43731108b6258d40e7c84b8e2ab7d96f6b398de743",
+    "bytes": 24433524,
+    "records": 38304
    },
    "checks/typing-coverage-hist.json": {
     "sha256": "f1c1e32ad640dab70b3cc8b0c30535afabb7df9c76aac0b8b0520a75ffd75b2d",
@@ -491,30 +491,31 @@
   }
  },
  "rules_registry": {
-  "scope_statement": "规则块登记册：20,731 条（分账 19,527 现行 + 1,204 修法史第二批历史，item 155 收口；修法历史 3 块沿 item 176 二读收口）按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配），零语料扰动；item 186 归族建块 B7-YDWC / B2-YDWC 2 块（item 178 新采 14 件 + item 193 补采 5 件随动入册，恒等 2,074 件不重不漏）",
+  "scope_statement": "规则块登记册：38,304 条（分账 19,527 现行 + 1,204 修法史第二批历史，item 155 收口；修法历史 3 块沿 item 176 二读收口；待类型化批 17,573 条 B7-YDWC / B2-YDWC 两块 item 247 认领销项收口）按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配）；item 247 续写 rules.jsonl 17,573 条（B7 药典 17,566 + B2-YDWC 公告 7），四文件零改动；doc 恒等 2,074 件不重不漏",
   "blocks": 74,
   "status_totals": {
-   "done": 72,
+   "done": 74,
    "verified": 0,
-   "unclaimed": 2
+   "unclaimed": 0
   },
   "full_corpus_identity": {
-   "registry_rules": 20731,
-   "rules": 20731,
+   "registry_rules": 38304,
+   "rules": 38304,
    "current_rules": 19527,
    "history2_rules": 1204,
-   "statement": "块恒等式 20,731 = rules.jsonl 1:1（分账 19,527 现行 + 1,204 历史）"
+   "backfill_rules": 17573,
+   "statement": "块恒等式 38,304 = rules.jsonl 1:1（分账 19,527 现行 + 1,204 修法史第二批 + 17,573 待类型化批）"
   },
   "claim_discipline": "FIFO 记功（照 lean-canadian-law 版），认领台账见 rules-registry.md",
   "files": {
    "checks/rules-registry.jsonl": {
-    "sha256": "eca23e59d093f90fd071d5b0d388da1d53dd9d4bef5eee8ed6973ad2a8b973a1",
-    "bytes": 74778,
+    "sha256": "c5a41cddb5e57189672be39771e9834bffbf118af24310b5205b3d949164d4b6",
+    "bytes": 75241,
     "records": 74
    },
    "checks/rules-registry.md": {
-    "sha256": "f9e8b3ca5ad2eafe6bd3c1e278a65ddfb7c89ba8609c04f52aefdc0e01fd801d",
-    "bytes": 15517
+    "sha256": "845fdfd01e79c838ef5d977931cc6be25785d41e4db1d3467859e677ebd52af9",
+    "bytes": 16508
    }
   }
  },
@@ -929,9 +930,9 @@
   "mother_law": "历史版本沿母法文体（ypfl 沿法律 / ypstl 沿行政法规 / 部门规章沿规章）；修改决定 7 件正文主导功能，沿 ypsd-2024#A001 覆写先例",
   "files": {
    "rules.jsonl": {
-    "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b",
-    "bytes": 12138051,
-    "records": 20731
+    "sha256": "7bb9da44bbc6e6eed2223e43731108b6258d40e7c84b8e2ab7d96f6b398de743",
+    "bytes": 24433524,
+    "records": 38304
    },
    "checks/typing-coverage-h2.json": {
     "sha256": "a6af3b1633938977c97f2ca69512f58b8c82e22b94285413cae1e3c87ead9800",
@@ -1108,6 +1109,97 @@
     "sha256": "4025736f683501020afdb6b55048020082320c59992abae9c95f9d935a887c9c",
     "bytes": 23808332,
     "records": 5674
+   }
+  }
+ },
+ "phase4_typing_backfill": {
+  "scope_statement": "待类型化批（item 247）：B7-YDWC 药典 12 件 17,566 条 + B2-YDWC 药典委公告 7 条 沿「起草+二读」判断层口径与文体族模式（B7 法定标准 独立族 / B2-YDWC 沿 B2 族 tz-ydwc-01 先例）；证明只覆盖 art_id 实在与恒等式",
+  "docs": 20,
+  "articles_typed": 17573,
+  "split_identity": {
+   "current_rules": 19527,
+   "history2_rules": 1204,
+   "backfill_rules": 17573,
+   "rules": 38304,
+   "articles": 38311,
+   "untyped_remaining": 7,
+   "statement": "rules.jsonl 38,304 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 + 待类型化批 17,573（B7 药典 17,566 + B2-YDWC 公告 7）= 38,304；articles 38,311 = 38,304 + 挂账销项批 7 条 另册（typing-untyped-dump-procbackfill.jsonl，item 170，不在本批范围）"
+  },
+  "files": {
+   "rules.jsonl": {
+    "sha256": "7bb9da44bbc6e6eed2223e43731108b6258d40e7c84b8e2ab7d96f6b398de743",
+    "bytes": 24433524,
+    "records": 38304
+   },
+   "checks/typing-coverage-b7.json": {
+    "sha256": "2342f1d08684d4b4b8ba1ff120c5d492e0a3a20c0d0f2730081af2f52e4705d9",
+    "bytes": 1312,
+    "records": 75
+   },
+   "checks/typing-coverage-b.json": {
+    "sha256": "9eefaa164ba11861d36d228f3358dd497b01e7b93c6fae9fc36b5f0edba6a1df",
+    "bytes": 101143,
+    "records": 7093
+   },
+   "checks/typing-llm-drafts-b7.jsonl": {
+    "sha256": "681a751f5d50ddae8c892ae6ec1dbba8f24e977a00e6d9bb8016ef3a60193180",
+    "bytes": 47146,
+    "records": 319
+   },
+   "checks/typing-llm-drafts-b.jsonl": {
+    "sha256": "627a7733f3a5bc77aa5d1f811619a5edd73ec7dc9f71e3aa463673094ab8f7eb",
+    "bytes": 793431,
+    "records": 7156
+   }
+  },
+  "type_totals": {
+   "非规则": 323,
+   "义务": 16578,
+   "定义": 672
+  }
+ },
+ "phase_backfill_second_read": {
+  "scope_statement": "待类型化批（item 247）：B7-YDWC 药典 12 件 17,566 条 + B2-YDWC 药典委公告 7 条 独立二读收口：异上下文复核人 opencode/Qwen4-35B-A3B（8 行 空回 降级 deepseek-v4.1-flash-free 如实记录），B7 分层抽样 120 行 + B2-YDWC 8 件 全量 8 行（10b 全量先例），登记册 2 块 append-only 认领销为 done；修一轮（许可 模式 移出 B7 族）后 重抽样 全量复跑 收口",
+  "sample_rows": 128,
+  "bad_rows": 16,
+  "field_error_rate": "12.5%",
+  "ledger": [
+   "32.9%（27/82，logic 首跑波）",
+   "50.0%（2/4，logic 收尾批）",
+   "70.6%（12/17，logic 新出发现波）",
+   "5.8%（7/120，修法史第二批波）",
+   "9.1%（4/44，修法历史尾批波）",
+   "12.5%（16/128，待类型化批波，本批）"
+  ],
+  "ledger_note": "六波分母不同，并排续记不合并（沿 report-10/12 纪律）",
+  "files": {
+   "checks/typing-sample-backfill.jsonl": {
+    "sha256": "9979482a8de1dc9120bee3c6ee299059c538b66672b3853e6fb99215b7a07d09",
+    "bytes": 576772
+   },
+   "checks/typing-sample-backfill-meta.json": {
+    "sha256": "deafeea79eda8b7ba0d08551fd3df1593661dda92baa7b03bce5427be0f80e74",
+    "bytes": 935
+   },
+   "checks/typing-second-read-backfill.jsonl": {
+    "sha256": "e7c51742cacdc14454f7e4bbfedbbdd9143081271512cebb07c48895d99e334b",
+    "bytes": 30198
+   },
+   "checks/typing-second-read-result-backfill.json": {
+    "sha256": "064a3b60180f76d4dece135538281d196222aa33fb2917541fb2f0efd2dde8f6",
+    "bytes": 635
+   },
+   "checks/report-14.md": {
+    "sha256": "38cadb3f91ab1e695dc6ed5b4629d8c4fb735f3a949992cc12f608843e6e519a",
+    "bytes": 20709
+   },
+   "checks/typing-coverage-b7.json": {
+    "sha256": "2342f1d08684d4b4b8ba1ff120c5d492e0a3a20c0d0f2730081af2f52e4705d9",
+    "bytes": 1312
+   },
+   "checks/typing-llm-drafts-b7.jsonl": {
+    "sha256": "681a751f5d50ddae8c892ae6ec1dbba8f24e977a00e6d9bb8016ef3a60193180",
+    "bytes": 47146
    }
   }
  }

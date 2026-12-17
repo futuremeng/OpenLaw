@@ -93,6 +93,26 @@ B_TYPED = {
     'sj-nx-12#A003': ('非规则', 'JD 药品现代物流术语内涵说明'),
 }
 
+# 药典委 公告 4 件 发布/增补本 公告（item 178/193 新采，item 247 类型化
+# 随动；不在 B 层 dump 内，按块追加）：发布与增补本 发布施行 公告的
+# 发布行为本身 归 非规则·SX（沿 A 层 施行废止与解释 先例与 tz-ydwc-01
+# 同族口径；实施 公告 03/06/08 的 应当执行 课予 由 B2 族模式捕获 不入表）
+B2_YDWC_EXTRA = {
+    'tz-ydwc-02#S001': ('非规则',
+                        'SX 发布 公告 与 施行 条款（2015年版 现予发布 自 '
+                        '2015-12-01 起 施行，目录 附件 题录；发布行为本身，'
+                        '沿 A 层 施行废止与解释 先例）'),
+    'tz-ydwc-04#S001': ('非规则',
+                        'SX 增补本 发布施行 公告（2015年版 第一增补本 现予'
+                        '发布 自 2019-01-01 起 施行；发布行为本身）'),
+    'tz-ydwc-05#S001': ('非规则',
+                        'SX 发布 公告 与 施行 条款（2020年版 现予发布 自 '
+                        '2020-12-30 起 施行，目录 附件 题录；发布行为本身）'),
+    'tz-ydwc-07#S001': ('非规则',
+                        'SX 增补本 发布施行 公告（2020年版 第一增补本 现予'
+                        '发布 自 2024-03-12 起 施行；发布行为本身）'),
+}
+
 # —— 族特征规则（有序；首命中生效；全部登记为非规则+理由键）——
 NAV = re.compile(r'(当前位置|您所在位置|Toggle navigation|网站地图|站点地图|' 
                  r'联系我们|无障碍浏览|' 
@@ -212,10 +232,15 @@ def build():
         dec, reason = classify(r)
         out.append({'art_id': r['art_id'], 'family': r['family'],
                     'decision': dec, 'reason': reason})
+    # 药典委 公告 4 件 发布/增补本 公告（item 247 随动 按块追加）
+    for aid, (dec, reason) in B2_YDWC_EXTRA.items():
+        out.append({'art_id': aid, 'family': 'B2', 'decision': dec,
+                    'reason': reason})
     # 覆盖恒等：判读表恰好覆盖 dump 全部 art_id、无重复
     aids = [r['art_id'] for r in out]
     assert len(aids) == len(set(aids)), '判读表重复'
-    assert set(aids) == {r['art_id'] for r in rows}, '判读表覆盖不符'
+    assert set(aids) == ({r['art_id'] for r in rows}
+                         | set(B2_YDWC_EXTRA)), '判读表覆盖不符'
     # 手工表命中校验（防悬空键）
     hit = {r['art_id'] for r in out} & set(B_TYPED)
     dangling = set(B_TYPED) - hit

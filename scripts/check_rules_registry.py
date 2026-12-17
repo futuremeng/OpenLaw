@@ -9,9 +9,10 @@
 检查内容：
 1. 登记册在位：rules-registry.jsonl 每行合法、block_id 唯一、块数与
    manifest.rules_registry.blocks 恒等；
-2. 块恒等式：Σ 块条数 == rules.jsonl 记录数 == 20,731 ==
-   manifest.phase4_typing_hist2.split_identity.rules（分账 19,527 现行 +
-   1,204 历史，item 155）；
+2. 块恒等式：Σ 块条数 == rules.jsonl 记录数 == 38,304 ==
+   manifest.phase4_typing_hist2.split_identity.rules 同口径
+   （分账 19,527 现行 + 1,204 修法史第二批 + 17,573 待类型化批，
+   尾段 item 247 后钉 38,304）；
    每块 rules/docs/type_totals/draft_source 与 rules.jsonl 实算一致；
 3. 分块不重不漏：doc_id 集合两两不交，并集 == rules.jsonl 全体 doc_id
    == documents.jsonl 全体（2,069 件，item 178 新采 14 件随 item 186
@@ -25,18 +26,26 @@
    行数 == typing-second-read-result.json sample_rows；B 块同口径对
    result-b；修法史第二批块（item 155 收口）同口径对 result-h2；修法
    历史 3 块（item 176 收口）同口径对 result-hist（44 行且已覆盖）；
+   待类型化批 2 块（item 247 收口，B7-YDWC 分层 120 行 + B2-YDWC
+   全量 8 行）同口径对 result-backfill（128 行且已覆盖），且 块号判定
+   在 族判定 之前（B2-YDWC 块 族字段 为 B2）；
    每行 rule_id 的 doc_id 必落在某块的 doc 集合内（无块外行）；
-   行 family（B 层产物）与所在块 family 一致；
+   行 family（B 层产物）与所在块 family 一致；待类型化批二读行
+   family（= block_id）与所在块 block_id 一致；
 6. 零语料扰动：rules.jsonl sha256/bytes == manifest 全量恒等式登记值；
    登记册两产物 sha256 与 manifest.rules_registry.files 一致；尾批二读
    产物恒等与 manifest.phase_hist_second_read.files 一致；
 7. 内置负控制：伪造非法状态 / 重复 block_id / 块外二读行 / 修法历史块
-   伪造未覆盖必须被拒（拒绝 = 本门禁实作有效）。
+   伪造未覆盖 / 待类型化批块伪造未覆盖 必须被拒（拒绝 = 本门禁实作
+   有效）；待类型化批二读挂段（phase_backfill_second_read）台账 ≥ 六波
+   且 并排不合并 口径在案。
 """
 import json, os, sys, hashlib, argparse, collections
 
 TYPES = ['义务', '许可', '定义', '罚则', '非规则']
 STATUSES = {'done', 'verified', 'unclaimed'}
+# 待类型化批两块（item 247 认领销项）：块号判定在 族判定 之前
+BACKFILL = {'B7-YDWC', 'B2-YDWC'}
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -46,7 +55,8 @@ def sha256_file(p):
 
 
 def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
-             sr_h2=None, res_h2=None, sr_hist=None, res_hist=None):
+             sr_h2=None, res_h2=None, sr_hist=None, res_hist=None,
+             sr_b7=None, res_b7=None):
     """登记册合法性判定（负控制复用同一函数）。返回 True = 零违例。"""
     err = errors.append
     before = len(errors)
@@ -79,7 +89,8 @@ def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
     total = sum(b.get('rules', 0) for b in registry)
     if total != len(rules):
         err('块恒等式 %d != rules.jsonl %d' % (total, len(rules)))
-    ident = man.get('phase4_typing_hist2', {}).get('split_identity', {})
+    ident = (man.get('phase4_typing_backfill', {}).get('split_identity')
+             or man.get('phase4_typing_hist2', {}).get('split_identity', {}))
     if total != ident.get('rules'):
         err('恒等式 != manifest 分账声明 %s' % ident.get('rules'))
     if seen != set(docs):
@@ -144,6 +155,7 @@ def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
     b_rows = collections.Counter(doc_of(r['rule_id']) for r in sr_b)
     h2_rows = collections.Counter(doc_of(r['rule_id']) for r in (sr_h2 or []))
     hist_rows = collections.Counter(doc_of(r['rule_id']) for r in (sr_hist or []))
+    bf_rows = collections.Counter(doc_of(r['rule_id']) for r in (sr_b7 or []))
     h2_sum = sum(b.get('second_read', {}).get('sample_rows', 0)
                  for b in registry if b.get('family') == 'HIST2')
     hist_sum = sum(b.get('second_read', {}).get('sample_rows', 0)
@@ -159,7 +171,15 @@ def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
     a_sum = sum(b.get('second_read', {}).get('sample_rows', 0)
                 for b in registry if b.get('family') == 'A')
     b_sum = sum(b.get('second_read', {}).get('sample_rows', 0)
-                for b in registry if str(b.get('family', '')).startswith('B'))
+                for b in registry
+                if str(b.get('family', '')).startswith('B')
+                and b.get('block_id') not in BACKFILL)
+    bf_sum = sum(b.get('second_read', {}).get('sample_rows', 0)
+                 for b in registry if b.get('block_id') in BACKFILL)
+    if sr_b7 is not None:
+        if bf_sum != (res_b7 or {}).get('sample_rows') or bf_sum != len(sr_b7):
+            err('待类型化批二读行数不齐：块合计 %d / result %s / 文件 %d'
+                % (bf_sum, (res_b7 or {}).get('sample_rows'), len(sr_b7)))
     if a_sum != res_a.get('sample_rows') or a_sum != len(sr_a):
         err('A 层二读行数不齐：块合计 %d / result %s / 文件 %d'
             % (a_sum, res_a.get('sample_rows'), len(sr_a)))
@@ -179,14 +199,18 @@ def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
     for r in (sr_hist or []):
         if doc_of(r['rule_id']) not in all_doc_set:
             err('修法历史二读行块外悬空：%s' % r['rule_id'])
+    for r in (sr_b7 or []):
+        if doc_of(r['rule_id']) not in all_doc_set:
+            err('待类型化批二读行块外悬空：%s' % r['rule_id'])
     for b in registry:
         sr = b.get('second_read', {})
         n = 0
         for did in b.get('doc_ids', []):
-            n += a_rows.get(did, 0) if b.get('family') == 'A' else \
-                (h2_rows.get(did, 0) if b.get('family') == 'HIST2' else
-                 (hist_rows.get(did, 0) if b.get('family') == 'HIST' else
-                  (b_rows.get(did, 0) if str(b.get('family', '')).startswith('B') else 0)))
+            n += bf_rows.get(did, 0) if b.get('block_id') in BACKFILL else \
+                (a_rows.get(did, 0) if b.get('family') == 'A' else
+                 (h2_rows.get(did, 0) if b.get('family') == 'HIST2' else
+                  (hist_rows.get(did, 0) if b.get('family') == 'HIST' else
+                   (b_rows.get(did, 0) if str(b.get('family', '')).startswith('B') else 0))))
         if sr.get('sample_rows', 0) != n:
             err('二读落样行数不符：%s（登记 %s 实算 %d）'
                 % (b['block_id'], sr.get('sample_rows'), n))
@@ -200,12 +224,28 @@ def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
                 err('修法历史块不应有二读覆盖：%s' % b['block_id'])
         if b.get('family') == 'HIST2' and sr_h2 is not None and not sr.get('covered'):
             err('修法史第二批块二读未覆盖（item 155 应已收口）：%s' % b['block_id'])
+        if b.get('block_id') in BACKFILL and sr_b7 is not None:
+            # item 247 收口：待类型化批 2 块应已覆盖且已认领
+            if not sr.get('covered'):
+                err('待类型化批块二读未覆盖（item 247 应已收口）：%s'
+                    % b['block_id'])
+            if not b.get('claim'):
+                err('待类型化批块认领缺失（item 247 FIFO 应已登记）：%s'
+                    % b['block_id'])
     # B 层行 family 与块一致
     fam_of_block = {did: b.get('family') for b in registry for did in b.get('doc_ids', [])}
+    blk_of_block = {did: b.get('block_id') for b in registry for did in b.get('doc_ids', [])}
     for r in sr_b:
         want = fam_of_block.get(doc_of(r['rule_id']))
         if want and r.get('family') != want:
             err('二读行 family 与块不符：%s（行 %s / 块 %s）'
+                % (r['rule_id'], r.get('family'), want))
+            break
+    # 待类型化批二读行 family（= block_id）与块一致
+    for r in (sr_b7 or []):
+        want = blk_of_block.get(doc_of(r['rule_id']))
+        if want and r.get('family') != want:
+            err('待类型化批二读行 family 与块不符：%s（行 %s / 块 %s）'
                 % (r['rule_id'], r.get('family'), want))
             break
 
@@ -243,6 +283,12 @@ def main():
     res_hist_path = os.path.join(C, 'checks/typing-second-read-result-hist.json')
     res_hist = (json.load(open(res_hist_path, encoding='utf-8'))
                 if os.path.exists(res_hist_path) else None)
+    sr_b7_path = os.path.join(C, 'checks/typing-second-read-backfill.jsonl')
+    sr_b7 = ([json.loads(l) for l in open(sr_b7_path, encoding='utf-8')]
+              if os.path.exists(sr_b7_path) else None)
+    res_b7_path = os.path.join(C, 'checks/typing-second-read-result-backfill.json')
+    res_b7 = (json.load(open(res_b7_path, encoding='utf-8'))
+              if os.path.exists(res_b7_path) else None)
     reg_path = os.path.join(C, 'checks/rules-registry.jsonl')
     md_path = os.path.join(C, 'checks/rules-registry.md')
     if not os.path.isfile(reg_path) or not os.path.isfile(md_path):
@@ -250,7 +296,8 @@ def main():
     registry = [json.loads(l) for l in open(reg_path, encoding='utf-8')]
 
     ok = validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
-                  sr_h2=sr_h2, res_h2=res_h2, sr_hist=sr_hist, res_hist=res_hist)
+                  sr_h2=sr_h2, res_h2=res_h2, sr_hist=sr_hist, res_hist=res_hist,
+                  sr_b7=sr_b7, res_b7=res_b7)
 
     # manifest 挂段与恒等
     rr = man.get('rules_registry')
@@ -296,6 +343,32 @@ def main():
                 if os.path.getsize(p) != meta.get('bytes'):
                     errors.append('尾批二读产物字节不符：%s' % name)
 
+    # 待类型化批二读挂段恒等（item 247）：产物 sha 与错率台账在案
+    if sr_b7:
+        pbf = man.get('phase_backfill_second_read')
+        if not pbf:
+            errors.append('manifest 缺 phase_backfill_second_read 段（待类型化批二读应已挂账）')
+        else:
+            if '并排' not in pbf.get('ledger_note', '') or \
+                    '不合并' not in pbf.get('ledger_note', ''):
+                errors.append('phase_backfill_second_read 缺错率续记台账口径（并排不合并）')
+            if len(pbf.get('ledger', [])) < 6:
+                errors.append('phase_backfill_second_read 台账不足六波（32.9/50.0/70.6/5.8/'
+                              '9.1/本波 12.5）')
+            if pbf.get('sample_rows') != res_b7.get('sample_rows'):
+                errors.append('phase_backfill_second_read 行数与 result 不符')
+            if pbf.get('bad_rows') != res_b7.get('bad_rows'):
+                errors.append('phase_backfill_second_read 错行数与 result 不符')
+            for name, meta in pbf.get('files', {}).items():
+                p = os.path.join(C, name)
+                if not os.path.isfile(p):
+                    errors.append('manifest 待类型化批二读产物缺失：%s' % name)
+                    continue
+                if sha256_file(p) != meta.get('sha256'):
+                    errors.append('待类型化批二读产物 sha 不符：%s' % name)
+                if os.path.getsize(p) != meta.get('bytes'):
+                    errors.append('待类型化批二读产物字节不符：%s' % name)
+
     # 零语料扰动：rules.jsonl 恒等式未破
     ref = man.get('phase4_typing_b', {}).get('files', {}).get('rules.jsonl', {})
     rp = os.path.join(C, 'rules.jsonl')
@@ -311,14 +384,16 @@ def main():
         mutate(fake)
         errs = []
         validate(fake, docs, rules, sr_a, sr_b, res_a, res_b, man, errs,
-                 sr_h2=sr_h2, res_h2=res_h2, sr_hist=sr_hist, res_hist=res_hist)
+                 sr_h2=sr_h2, res_h2=res_h2, sr_hist=sr_hist, res_hist=res_hist,
+                 sr_b7=sr_b7, res_b7=res_b7)
         if not errs:
             errors.append('负控制失效：%s未被拒' % label)
     fake = json.loads(json.dumps(registry))
     fake[0]['second_read']['sample_rows'] = fake[0]['second_read']['sample_rows'] + 1
     errs = []
     validate(fake, docs, rules, sr_a, sr_b, res_a, res_b, man, errs,
-             sr_h2=sr_h2, res_h2=res_h2, sr_hist=sr_hist, res_hist=res_hist)
+             sr_h2=sr_h2, res_h2=res_h2, sr_hist=sr_hist, res_hist=res_hist,
+             sr_b7=sr_b7, res_b7=res_b7)
     if not errs:
         errors.append('负控制失效：二读落样行伪造未被拒')
     if sr_hist:
@@ -327,18 +402,39 @@ def main():
         hist_blk['second_read']['covered'] = False
         errs = []
         validate(fake, docs, rules, sr_a, sr_b, res_a, res_b, man, errs,
-                 sr_h2=sr_h2, res_h2=res_h2, sr_hist=sr_hist, res_hist=res_hist)
+                 sr_h2=sr_h2, res_h2=res_h2, sr_hist=sr_hist, res_hist=res_hist,
+                 sr_b7=sr_b7, res_b7=res_b7)
         if not errs:
             errors.append('负控制失效：修法历史块伪造未覆盖未被拒')
+    if sr_b7:
+        fake = json.loads(json.dumps(registry))
+        bf_blk = next(b for b in fake if b.get('block_id') == 'B7-YDWC')
+        bf_blk['second_read']['covered'] = False
+        errs = []
+        validate(fake, docs, rules, sr_a, sr_b, res_a, res_b, man, errs,
+                 sr_h2=sr_h2, res_h2=res_h2, sr_hist=sr_hist, res_hist=res_hist,
+                 sr_b7=sr_b7, res_b7=res_b7)
+        if not errs:
+            errors.append('负控制失效：待类型化批块伪造未覆盖未被拒')
+        fake = json.loads(json.dumps(registry))
+        bf_blk = next(b for b in fake if b.get('block_id') == 'B2-YDWC')
+        bf_blk['claim'] = None
+        errs = []
+        validate(fake, docs, rules, sr_a, sr_b, res_a, res_b, man, errs,
+                 sr_h2=sr_h2, res_h2=res_h2, sr_hist=sr_hist, res_hist=res_hist,
+                 sr_b7=sr_b7, res_b7=res_b7)
+        if not errs:
+            errors.append('负控制失效：待类型化批块认领缺失伪造未被拒')
 
     if errors:
         for e in errors:
             print('FAIL', e)
         sys.exit(1)
-    print('OK 规则块登记册门禁：%d 块 / 恒等式 %d 条（分账 19,527 现行 + 1,204 历史）'
-          ' / 二读 A %d + B %d + H2 %d + HIST %d 行 / 状态 %s'
+    print('OK 规则块登记册门禁：%d 块 / 恒等式 %d 条（分账 19,527 现行 + 1,204 修法史第二批'
+          ' + 17,573 待类型化批） / 二读 A %d + B %d + H2 %d + HIST %d + 待类型化批 %d 行'
+          ' / 状态 %s'
           % (len(registry), len(rules), res_a['sample_rows'], res_b['sample_rows'],
-             len(sr_h2 or []), len(sr_hist or []),
+             len(sr_h2 or []), len(sr_hist or []), len(sr_b7 or []),
              dict(collections.Counter(b['status'] for b in registry))))
 
 

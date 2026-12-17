@@ -1,12 +1,12 @@
-# rules-registry — 规则块登记册（item 148，2026-12-15；item 155 收口修法史第二批 24 块；item 176 收口修法历史 3 块；item 186 归族建块 B7-YDWC / B2-YDWC 2 块；item 193 补采 随动 B7 药典 12 件 / B2-YDWC 公告 8 件）
+# rules-registry — 规则块登记册（item 148，2026-12-15；item 155 收口修法史第二批 24 块；item 176 收口修法历史 3 块；item 186 归族建块 B7-YDWC / B2-YDWC 2 块；item 193 补采 随动 B7 药典 12 件 / B2-YDWC 公告 8 件；item 247 待类型化批 两块 认领销项 收口）
 
 ## 范围声明
 
-把 rules.jsonl 全语料 **20731 条**（= 现行 19,527【A 层 6,540 + B 层 12,802 + 修法历史 185】+ 修法史第二批历史 1,204）
+把 rules.jsonl 全语料 **38304 条**（= 现行 19,527【A 层 6,540 + B 层 12,802 + 修法历史 185】+ 修法史第二批历史 1,204+ 待类型化批 17,573【B7 药典 17,566 + B2-YDWC 公告 7】）
 按 文体族 × 制度主题 分块立完成度台账；路线＝lean-canadian-law
-规则块登记册模式（88 块 done 67 / claimed 2 / unclaimed 19）适配我方。
+规则块登记册模式适配我方。
 分块以 doc_id 为界（doc_id 集合即块范围），块间不重不漏，
-**块恒等式 = 20,731（分账 19,527 现行 + 1,204 历史）**。零语料扰动：rules.jsonl 与四文件只读不改，
+**块恒等式 = 38,304（分账 19,527 现行 + 1,204 修法史第二批 + 17,573 待类型化批）**。本批续写 rules.jsonl（item 247 起草 17,573 条），documents/articles/xrefs/CORRECTIONS 四文件 零改动，
 本登记册只新增 checks/rules-registry.* 与 manifest 挂段。
 
 登记册 doc 覆盖 **2074 件**（含 item 178 新采 14 件随 item 186 归族建块入册 + item 193 补采 5 件随动：B7 药典 12 件 + B2-YDWC 药典委公告 8 件，块间仍不重不漏，恒等 2074 件）。
@@ -17,7 +17,7 @@
   （错率已实测、止损线未触发；类型分歧机器稿保留、复核并排在案）；
 - **verified**＝全量复核或内核级验证完成，由认领人署名升格（当前 0 块，
   下一批全量复核的修正议题销项后即可升格）；
-- **unclaimed**＝起草或二读未收口且无人认领（当前 2 块：B7-YDWC 药典 12 件——17,566 条待类型化另册、1:1 起草未做（含 item 193 补采 2015 年版 4 件 5,673 条）；B2-YDWC 药典委公告 8 件——tz-ydwc-01 1 条已 1:1 起草，新采 7 件 7 条待类型化另册（含 item 193 补采 32号 实施公告 1 件）——两块为 item 178/193 新采、item 186 归族建块待认领。此前 0 块：修法历史 3 块已沿 item 176 收口为 done：185 条 1:1 + 条文分层二读 44 行；修法史第二批 24 块已沿 item 155 收口为 done：1,204 条 1:1 + 三文体族二读 120 行）。
+- **unclaimed**＝起草或二读未收口且无人认领（当前 0 块。此前 2 块已沿 item 247 收口：B7-YDWC 药典 12 件 17,566 条 1:1 起草（含 item 193 补采 2015 年版 4 件 5,673 条）+ B2-YDWC 药典委公告 8 件 新采 7 条 1:1 起草（含 item 193 补采 32号 实施公告 1 件；tz-ydwc-01 已起草 在 B 层口径内）——异上下文二读 B7 分层 120 行 + B2-YDWC 全量 8 行 收口，错率 13.3% / 0.0% 均未触止损线。更早 0 块：修法历史 3 块已沿 item 176 收口为 done；修法史第二批 24 块已沿 item 155 收口为 done。）
 
 ## 认领纪律（照加拿大版 FIFO 记功）
 
@@ -35,6 +35,8 @@
 | 1 | HIST-YPFL_2015 | pi-coding-agent（异上下文复核人） | 2026-12-17 | 修法历史 3 块二读收口认领（item 176，条文分层抽样 44 行） |
 | 2 | HIST-YPSTL_2024 | pi-coding-agent（异上下文复核人） | 2026-12-17 | 修法历史 3 块二读收口认领（item 176，条文分层抽样 44 行） |
 | 3 | HIST-YPSD_2024 | pi-coding-agent（异上下文复核人） | 2026-12-17 | 修法历史 3 块二读收口认领（item 176，条文分层抽样 44 行） |
+| 4 | B2-YDWC | opencode/Qwen4-35B-A3B（异上下文复核人；8 行 空回 降级 opencode/deepseek-v4.1-flash-free） | 2026-12-24 | 待类型化批认领销项（item 247，B2-YDWC 8 件 全量复核 8 行） |
+| 5 | B7-YDWC | opencode/Qwen4-35B-A3B（异上下文复核人；8 行 空回 降级 opencode/deepseek-v4.1-flash-free） | 2026-12-24 | 待类型化批认领销项（item 247，B7 分层抽样 120 行） |
 
 ## 分块总表
 
@@ -64,9 +66,9 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | B2-CDE | B2 药品审评系（药审中心及分中心） | 151 | 622 | 310 | 9 | 14 | 65 | 224 | 6 | 2 | done |
 | B2-QX | B2 医疗器械审评系（器审中心及分中心） | 178 | 1087 | 620 | 7 | 20 | 80 | 360 | 9 | 1 | done |
-| B2-YDWC | B2 药典委公告（三版颁布/实施/增补本） | 8 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | unclaimed |
+| B2-YDWC | B2 药典委公告（三版颁布/实施/增补本） | 8 | 8 | 3 | 0 | 0 | 0 | 5 | 8 | 0 | done |
 | B2-QT | B2 其他直属单位 | 297 | 1133 | 324 | 7 | 11 | 40 | 751 | 13 | 0 | done |
-| **小计** | | **634** | **2843** | | | | | | | | |
+| **小计** | | **634** | **2850** | | | | | | | | |
 
 ### 文体族 B3
 
@@ -93,8 +95,8 @@
 
 | block_id | 主题 | 件 | 条 | 义务 | 许可 | 定义 | 罚则 | 非规则 | 二读落样 | 二读错行 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| B7-YDWC | B7 药典·法定标准 | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | unclaimed |
-| **小计** | | **12** | **0** | | | | | | | | |
+| B7-YDWC | B7 药典·法定标准 | 12 | 17566 | 16575 | 0 | 672 | 0 | 319 | 120 | 16 | done |
+| **小计** | | **12** | **17566** | | | | | | | | |
 
 ### 文体族 B4
 
@@ -178,20 +180,21 @@
 |---|---|---|---|
 | A | 6540 | 140 | done |
 | B1 | 2948 | 23 | done |
-| B2 | 2843 | 28 | done / unclaimed |
+| B2 | 2850 | 36 | done |
 | B3 | 153 | 17 | done |
 | B4 | 3806 | 35 | done |
 | B5 | 2825 | 27 | done |
 | B6 | 227 | 20 | done |
-| B7 | 0 | 0 | unclaimed |
+| B7 | 17566 | 120 | done |
 | HIST | 185 | 44 | done |
 | HIST2 | 1204 | 120 | done |
-| **合计** | **20731** | **454** | done 72 / verified 0 / unclaimed 2 |
+| **合计** | **38304** | **582** | done 74 / verified 0 / unclaimed 0 |
 
 A 层二读 140 行（checks/typing-second-read-result.json），
 B 层二读 150 行（checks/typing-second-read-result-b.json），
 修法史第二批二读 120 行（checks/typing-second-read-result-h2.json）。
 修法历史二读 44 行（checks/typing-second-read-result-hist.json，item 176）。
+待类型化批二读 128 行（checks/typing-second-read-result-backfill.json，item 247：B7 分层 120 + B2-YDWC 全量 8）。
 二读覆盖为**文体族级分层抽样**：
 块内落样行数 ≠ 0 非块完整性判据，族级抽样在位即覆盖成立；
 B4 按省分块后部分省块落样 0 行属抽样随机性，如实登记。
@@ -204,4 +207,8 @@ python3 scripts/check_rules_registry.py   # 独立门禁
 python3 scripts/make_typing_sample_hist.py   # 尾批抽样（幂等）
 python3 scripts/make_hist_verdicts.py        # 尾批裁决（幂等）
 python3 scripts/make_typing_report_hist.py   # 尾批报告（幂等）
+python3 scripts/typing_llm_decisions_b7.py       # 判读表 B7（item 247）
+python3 scripts/typing_phase4_rules_backfill.py  # 起草+续写（item 247）
+python3 scripts/make_typing_sample_backfill.py   # 待类型化批抽样（幂等）
+python3 scripts/make_typing_report_backfill.py   # report-14（幂等）
 ```

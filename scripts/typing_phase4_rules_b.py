@@ -103,6 +103,23 @@ B3_ADD = [
 B5_ADD = [
     ('定义', re.compile(r'本品为')),
 ]
+# B7 药典·法定标准（item 178 归族建块，item 247 类型化）：品种正文系
+#   【来源】「本品为…」定义段主导、【性状】「本品为白色…」同系定义
+#   信号；通则/凡例以 应当/不得 课予，应符合/需符合 技术符合性与
+#   宜/建议 推荐性技术课予沿 B1 先例；药典无罚则章——罚则模式不入
+#   族（沿 B1，防 处…依法处理 在方法 prose 误中）；许可 不入族——
+#   二读 5 行 4 误中 1 改判义务（方可使用 系试剂/仪器 保存老化时限
+#   操作时序、可用于 系方法适用性描述，非发证/经批准 授予形态；
+#   药典 文体无 授予 语境，item 247 修一轮 如实销项）。
+B7_DEF_ADD = re.compile(r'(本品为|本品系|统称为|定义为|称为)')
+B7_OBL_ADD = re.compile(
+    r'(应符合|需符合|(?<![适均权])宜|(?<!值)(?<!和)建议)')
+# 应…课予 补强（沿 B4 先例口径：单字 应 防 相应/适应/对应 等名词用法；
+# 药典 方法学 文体 应+课予动词 系 技术课予：应滤过/应临用新制/应为标示量…）
+B7_OBL_YING = re.compile(
+    r'应(?!该|当|急|变|对|适|相|用|届|聘|试|付|答|效|援|征|标)'
+    r'[^。；\n]{0,12}(?:为|滤|保|标|涵|临|平|新|含|遵|大|小|多|少|无|'
+    r'生成|滴|终|得|一致)')
 # B6 办事流程：应当提交/须提交（材料课予已由 OBL 覆盖）之外，
 #   申请条件/办理流程等程序技术由 LLM 判读；无增补模式，沿基座。
 
@@ -114,6 +131,10 @@ FAMILY_PATTERNS = {
            ('许可', GRANT_NARROW)] + B4_ADD,
     'B5': BASE_PATTERNS + B5_ADD,
     'B6': [p if p[0] != '许可' else ('许可', GRANT_NARROW) for p in BASE_PATTERNS],
+    # B7 基座去罚则（药典无罚则章），定义/义务 增补见上
+    'B7': [p for p in BASE_PATTERNS if p[0] not in ('罚则', '许可')]
+          + [('定义', B7_DEF_ADD), ('义务', B7_OBL_ADD),
+             ('义务', B7_OBL_YING)],
 }
 # 段内同现主导裁决序：条文文体族沿 A（罚则>定义>义务>许可）；
 # B5 品种条目【炮制】操作课予优先于来源定义；B1 技术指导定义先行。
@@ -124,6 +145,10 @@ FAMILY_PRIORITY = {
     'B4': ['罚则', '定义', '义务', '许可'],
     'B5': ['罚则', '义务', '定义', '许可'],
     'B6': ['罚则', '定义', '义务', '许可'],
+    # B7 法定标准 定义先行（沿 B1 技术指导口径：品种正文 本品为 首段
+    # 定义主导；全文主导校正在场——通则 义务信号段数压过 定义信号段数
+    # 时翻判义务，见 adjudicate 校正分支）；药典无罚则，序内不立
+    'B7': ['定义', '义务', '许可'],
 }
 
 FAMILIES = [
@@ -409,14 +434,17 @@ def main():
     print('rules.jsonl 续写：保留 %d 条（剔旧 %d）+ 新起草 %d 条 = %d 条' % (
         len(keep), dropped, len(new_rules), len(all_rules)))
 
-    # 覆盖度 B（全 B 层口径，含已完成族）→ checks/typing-coverage-b.json
-    b_rules = [r for r in all_rules if r['doc_id'] in fam_of_doc]
+    # 覆盖度 B（全 B 层口径，含已完成族）→ checks/typing-coverage-b.json。
+    # B7 药典·法定标准 另册 typing-coverage-b7.json（item 247），不入本表。
+    b_rules = [r for r in all_rules if r['doc_id'] in fam_of_doc
+               and fam_of_doc[r['doc_id']] != 'B7']
     cover = collections.defaultdict(collections.Counter)
     for r in b_rules:
         cover[r['doc_id']][r['type']] += 1
     done_fams = sorted({fam_of_doc[d] for d in fam_of_doc
-                        if sum(1 for r in all_rules if r['doc_id'] == d) ==
-                           sum(1 for k, a in b_arts.items() if a['doc_id'] == d)})
+                        if fam_of_doc[d] != 'B7' and
+                        sum(1 for r in all_rules if r['doc_id'] == d) ==
+                        sum(1 for k, a in b_arts.items() if a['doc_id'] == d)})
     coverage = {
         'scope': 'B 层 %d 件 / %d 条（指导原则 690 + 直属单位 627 + 省级 552 + '
                  '办事流程 70），1:1 类型化' % (len(fam_of_doc), len(b_arts)),
