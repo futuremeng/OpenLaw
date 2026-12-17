@@ -484,11 +484,16 @@ def main():
         # 二读 = 543 行 二读 + 161 行 待二读 另册 = 704 件 findings 并集恒等
         # （193 波 456 件 中 16 件 由 ① 批 重裁 映射 覆盖 沿 175 代 判据；
         # 56 件 LOG-CONF-001..080 系 ① 批 defs 重排 致 失配 挂账 标 246 波
-        # 待 二读；105 件 186 波 仍 挂账）。负控制 沿用。
+        # 待 二读；105 件 186 波 仍 挂账）。
+        # item 291 收尾 销项 随动 扩为 五份 二读 文件：543 + 161 件 二读
+        # = 704 行 二读 + 0 行 待二读 另册 ＝ 704 件 findings 并集恒等
+        # （两段口径 恒立，第二段 归零；56 件 246 波 + 105 件 186 波 就此
+        # 收口）。负控制 沿用。
         sr_files = [('checks/logic-second-read.jsonl', 82),
                     ('checks/logic-second-read2.jsonl', 4),
                     ('checks/logic-second-read3.jsonl', 17),
-                    ('checks/logic-second-read4.jsonl', 440)]
+                    ('checks/logic-second-read4.jsonl', 440),
+                    ('checks/logic-second-read5.jsonl', 161)]
         fids = {r['id']: r for r in lfind}
         seen_sr = {}
 
