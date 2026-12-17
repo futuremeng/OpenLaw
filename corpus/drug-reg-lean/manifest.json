@@ -3,7 +3,7 @@
  "title": "中国药监法规 Lean 化·语料层（阶段二增量）",
  "version": "3",
  "phase": 5,
- "generated_at": "2026-12-15T16:31:53",
+ "generated_at": "2026-12-17T05:44:30Z",
  "generator": "/tmp/drug/build_corpus.py（本仓 scripts/build_drug_corpus.py 可复跑）",
  "scope": "public",
  "source": {
@@ -15,13 +15,13 @@
   "zhishu_phase4": "阶段四（item 88）：NMPA 官网直属单位栏（BrowserOS neo 渲染，www.nmpa.gov.cn 412 反爬）+ 中国药学会官网；无独立发文栏目/检索无果的 4 家记「无公开发文」（checks/report-07.md）"
  },
  "counts": {
-  "documents": 2074,
-  "articles": 38311,
+  "documents": 2096,
+  "articles": 39567,
   "xrefs": 90548,
   "levels": {
-   "法律": 46,
-   "行政法规": 27,
-   "部门规章": 43,
+   "法律": 50,
+   "行政法规": 32,
+   "部门规章": 56,
    "指导原则": 690,
    "省级文件": 552,
    "直属单位文件": 634,
@@ -35,18 +35,18 @@
  },
  "files": {
   "documents.jsonl": {
-   "sha256": "4bc1043c371cbd7f528574b69575027c3faeea76915e960d6f6e73b509fe95bd",
-   "bytes": 111340781,
-   "records": 2074
+   "sha256": "5e2db79e47ec4f36925577c331c32be7227606c584621011a8e79fa5fc4a75b9",
+   "bytes": 111884457,
+   "records": 2096
   },
   "articles.jsonl": {
-   "sha256": "98c7aa9d68d2b861b6ebcf13a5f335852528e3089d9ccc93fcfc4f545bfc9488",
-   "bytes": 250646886,
-   "records": 38311
+   "sha256": "cc90d353add6d7182c9f668cbf5abce8fb55d55ba9766cfcafb042801d60b3ea",
+   "bytes": 251990686,
+   "records": 39567
   },
   "xrefs.jsonl": {
-   "sha256": "8dcbb0e26468f6e6ed38410687d9263936818b6c9ac3624256fcc3af09034575",
-   "bytes": 24770355,
+   "sha256": "5397fe8537072d38d66a8af75e03312506ec299b050ebe51ffc0d6811a0e9c0e",
+   "bytes": 24773433,
    "records": 90548
   }
  },
@@ -508,13 +508,13 @@
   "claim_discipline": "FIFO 记功（照 lean-canadian-law 版），认领台账见 rules-registry.md",
   "files": {
    "checks/rules-registry.jsonl": {
-    "sha256": "eca23e59d093f90fd071d5b0d388da1d53dd9d4bef5eee8ed6973ad2a8b973a1",
-    "bytes": 74778,
+    "sha256": "a21b3363b8757993272cd11e3aee64c002c982190a59836edc71580f49418b56",
+    "bytes": 75020,
     "records": 74
    },
    "checks/rules-registry.md": {
-    "sha256": "f9e8b3ca5ad2eafe6bd3c1e278a65ddfb7c89ba8609c04f52aefdc0e01fd801d",
-    "bytes": 15517
+    "sha256": "09f6004eacaefcf6b5dd1e4eaf967e76282e6bda51b278215271be855a522572",
+    "bytes": 15518
    }
   }
  },
@@ -955,8 +955,8 @@
    "current_rules": 19527,
    "history2_rules": 1204,
    "rules": 20731,
-   "articles": 38311,
-   "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1；articles 38,311 = 20,731 + 待类型化 另册 三批 并案（挂账销项批 7 条 item 170 + 药典批 11,899 条 item 178 + 残留补采批 5,674 条 item 193，恒等 随动 重钉 按 `\\n` 数 沿 既有 口径）"
+   "articles": 39567,
+   "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1；articles 39,567 = 20,731 + 待类型化 另册 四批 并案（挂账销项批 7 条 item 170 + 药典批 11,899 条 item 178 + 残留补采批 5,674 条 item 193 + 880 待采分族批 1,256 条 item 293，恒等 随动 重钉 按 `\\n` 数 沿 既有 口径）"
   }
  },
  "phase_hist_second_read": {

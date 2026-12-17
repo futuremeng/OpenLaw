@@ -1823,3 +1823,37 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
 - 剩余 挂账：456 件 待二读 波次 193 另册 在案；40 截断 22 条 可稽 未 混版
   补录；2015/2025 增补本 品种 正文 未采；2015 卷首 未采；B7/B2-YDWC 两块
   待认领。双推 github+gitea 不开 PR。
+
+## 阶段进展 · 880 待采分族处置批（2026-12-17，item 293，分支 phase-backlog-families）
+
+- 背景：待采台账 1,382 处（880 口径 出自 item 94 C-012 挂账 169 法 880 处 如实
+  记台账 不硬凑）。划界 292（phase-source-close）在 2015 截断/卷首/增补本/201 条
+  无档 四块 领地——本批 避开，撞 manifest 恒等 则 292 交者 重钉。
+- 分族（scripts/make_backlog_families.py 只读 分族器 → checks/backlog-families.json
+  恒等 1,382）：A 挂账主体 745 处/58 法、B 修法史 134 处/1 法（292 划界 不碰）、
+  C 实名 非省级 167 处/56 法、D 省级 后加 158 处/76 法（880 台账 外 并册 不采）、
+  E 四位码 176 处/1 法（292 划界 不碰）、F backscan 2 处/1 法。
+- 逐族 处置（scripts/collect_backlog293.py → checks/batch-ledger293.json）：
+  采 22 法 1,256 条（flk 9 法：互联网信息服务管理办法 等 官方 docx 通道；官网
+  13 法：企业投资项目核准和备案管理办法 等，文号/令号/施行日期 双源 核对 在案
+  OFFICIAL_SOURCES 表；取件 一律 curl 防 chunked 截断；注册消防工程师管理规定
+  mem.gov.cn 页 未闭合 script 吞 正文 修复后 81 处 第X条 全出）；语料内同名闭合
+  3 法 4 处；复用 并册 4 法 20 处（异名 同源 归一 基底名 不重采）；豁免 28 法
+  （CERT_EXEMPT 在案）；残留 56 法 129 处 如实 记台账（宗教事务 办法 sara 官网
+  附件 404 云防护 页 正文 未 在档，不 硬闭）。
+- 数字：documents 2,074→2,096 / articles 38,311→39,567 / xrefs 90,548 恒等
+  （闭合 617 处 归属 重写：external 1,391→774 / internal 89,157→89,774）/ rules
+  20,731 零扰动；level 法律 47→50 / 行政法规 29→32 / 部门规章 43→56；待类型化
+  另册 typing-untyped-dump-backlog293.jsonl 1,256 行 在案（沿 178/193 先例 不 入
+  rules 1:1，1:1 起草 未做 如实 记 缺口）。
+- 随动：登记册 归族 89→111 件 入 既有 块，74 块 恒等式 不破，done 72 /
+  unclaimed 2 不变；A 层 类型化 圈定 89 件 口径 不破（BACKLOG293_UNTYPED_IDS
+  另册 圈定外 沿 112 先例）；台账 基线 重算 新旧 并排 续记（待采 1,382→765 /
+  S002 208→261 为 闭合目标 条文级 待核 入册 / 待采 索引 423→360 / 分片
+  2,074→2,096）；formalisation sources 2,037→2,059 逐件 映射；双语 spec 五锚 与
+  lint-spec 四锚 字节 随动 重钉；split_identity 扩 articles 39,567 另册 四批 并案；
+  指南 lint 口径 钉死 三项 随动 重钉（g3 45→96 闭 后 实指 新采 文档 条号 部分
+  悬空 如实 计 / g4 41→42 / g10 5,459→6,072 归属族 分母 扩），台账 PASS 重生成。
+- 门禁：check_rules_typing / check_rules_registry / check_monitoring /
+  check_procedural / check_bilingual / check_guide_lint 六绿 负控制 沿用 全检出；
+  check_drug_corpus 复算 恒等 全绿（OK 2096 docs）+ 回归门/Lean 段 见 提交 报数。

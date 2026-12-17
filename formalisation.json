@@ -6,7 +6,7 @@
   "regulations"
  ],
  "scope_note": "按实际：法律 2 / 行政法规 5 / 部门规章 28 属 statutes+regulations；指导原则 690、直属单位文件 627、省级文件 549、办事指南/流程文件 70 为规章的实施性/程序性文件，随 regulations 档（标准词表无 guidance/notices 项，档位说明见 docs/standards-alignment.md）。",
- "as_of": "2026-12-14",
+ "as_of": "2026-12-17",
  "sources": [
   {
    "url": "http://mpa.hubei.gov.cn/bmdt/zlgg/ypzlgg/",
@@ -10247,6 +10247,116 @@
    "url": "https://www.nmpa.gov.cn/xxgk/fgwj/gzwj/gzwjyp/20250325184202175.html",
    "retrieved": "2026-12-16",
    "sha256": ""
+  },
+  {
+   "url": "https://flk.npc.gov.cn/detail2.html?bbbs=ff8081819c230fa1019c2d0fca0b4b0a",
+   "retrieved": "2026-12-17",
+   "sha256": "a9ff9a594d9b68a35fc12065492033e6d0c715597cb166882af2ccbb82231e85"
+  },
+  {
+   "url": "https://flk.npc.gov.cn/detail2.html?bbbs=ff808081777d0c940177b849e10d2bd1",
+   "retrieved": "2026-12-17",
+   "sha256": "0b884afe88f0326779a483b8d354d73b1d46b6d3410d64d93b59659a5d283c59"
+  },
+  {
+   "url": "https://flk.npc.gov.cn/detail2.html?bbbs=ff8081819ff54ab801a0ae6d55d22b6e",
+   "retrieved": "2026-12-17",
+   "sha256": "6a1bc78a35fbf7c320fd384c776c4dbaf8d4145071268582a9b19ced17605a8b"
+  },
+  {
+   "url": "https://flk.npc.gov.cn/detail2.html?bbbs=2c909fdd678bf17901678bf5e05801ef",
+   "retrieved": "2026-12-17",
+   "sha256": "79a44b96032d3db9bc591fd11bbdf161f3293c734205e88f913b1cf0ffc9de1b"
+  },
+  {
+   "url": "https://flk.npc.gov.cn/detail2.html?bbbs=ff8081819c230ff2019c2d0fcd4a6436",
+   "retrieved": "2026-12-17",
+   "sha256": "412c4e4ea25eea63df5d41d5de1f443b70afdcc12761c69616f8a89dd3b4d487"
+  },
+  {
+   "url": "https://flk.npc.gov.cn/detail2.html?bbbs=ff8081819c230ff2019c2d0fca056411",
+   "retrieved": "2026-12-17",
+   "sha256": "d378a2552f5beaee38bd84767fe6c2c3ba8ea3d73947bd00ce085d7f24186942"
+  },
+  {
+   "url": "https://flk.npc.gov.cn/detail2.html?bbbs=ff8081818a21e6c3018a508d491a0c98",
+   "retrieved": "2026-12-17",
+   "sha256": "2af4439512c5ffafc8d40e4412e06636721d18410b0cb474301bc825c96a5dde"
+  },
+  {
+   "url": "https://flk.npc.gov.cn/detail2.html?bbbs=2c909fdd678bf17901678bf72f7a0613",
+   "retrieved": "2026-12-17",
+   "sha256": "d81290cda422913aaa8d567590053bd9b3e32da9f5e74f94d8af884f3ad181de"
+  },
+  {
+   "url": "https://flk.npc.gov.cn/detail2.html?bbbs=ff8080816f135f46016f216bf96b1ae6",
+   "retrieved": "2026-12-17",
+   "sha256": "ce59b6f49a9e1f5e322d9c9fb75979bd0e6b80de2b72ab9a4c9803faff2d26e0"
+  },
+  {
+   "url": "https://www.gov.cn/gongbao/content/2017/content_5225868.htm",
+   "retrieved": "2026-12-17",
+   "sha256": "db9a16b678b3e0bcad876d50a5200321e9d7d74ad5f0d14c25621099fe531ccd"
+  },
+  {
+   "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202109/t20210923_398961.shtml",
+   "retrieved": "2026-12-17",
+   "sha256": "2fb81bd1d3497972471baac4b38cdd2364cd88d8b199862ccfa860d13a1788c0"
+  },
+  {
+   "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/gz11/201703/t20170316_405724.shtml",
+   "retrieved": "2026-12-17",
+   "sha256": "ba5050726df1f6d1426297a13e130fdfcd8ea0b05ec35b38712957ec3ebdfb41"
+  },
+  {
+   "url": "https://www.gov.cn/gongbao/2023/issue_10526/202306/content_6887134.html",
+   "retrieved": "2026-12-17",
+   "sha256": "3e23b16fc213d8a10b79b938179094d49f3d9f90235041e9bbd732c5379650cc"
+  },
+  {
+   "url": "https://www.moe.gov.cn/jyb_xxgk/gk_gbgg/moe_0/moe_1/moe_162/tnull_2544.html",
+   "retrieved": "2026-12-17",
+   "sha256": "3c0b927f4d1065227a9f63bf274b835b0948f006d2a875cdf71c5b535d7358a7"
+  },
+  {
+   "url": "https://mpa.hlj.gov.cn/mpa/c113540/202402/31711951/files/药品监督管理行政处罚裁量适用规则.doc",
+   "retrieved": "2026-12-17",
+   "sha256": "0183a18dbbfa1976fa3676e3b13a183e6a070b3e050c4e18e44f29dac16d7bfa"
+  },
+  {
+   "url": "https://www.gov.cn/zhengce/2022-08/23/content_5722691.htm",
+   "retrieved": "2026-12-17",
+   "sha256": "a4bc9877c8064ee142550a8a833a286c0e0c61c3ea06cc2e4e9beb0690e7a3da"
+  },
+  {
+   "url": "https://www.moe.gov.cn/jyb_xxgk/xxgk/zhengce/guizhang/202112/t20211206_585109.html",
+   "retrieved": "2026-12-17",
+   "sha256": "10aaacad9c6f066e9ac2ad99bee1e78c826de423b92a7de3007a24d61f3a48cb"
+  },
+  {
+   "url": "https://www.gov.cn/gongbao/content/2021/content_5588831.htm",
+   "retrieved": "2026-12-17",
+   "sha256": "5b5bcc03c20e75ff51c77a407d33b7f91861d3c3561adefb8d61cba3728e6ed5"
+  },
+  {
+   "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_b51fc69fcdb04cc99fa0db20e8a70215.html",
+   "retrieved": "2026-12-17",
+   "sha256": "7bf8a05f366f3a7af5c676d4fa527e4f16aa9ea2d8b5b2c10ce76bece0099300"
+  },
+  {
+   "url": "https://www.mof.gov.cn/zcsjtsgb/gztsgb/201708/t20170820_3578384.htm",
+   "retrieved": "2026-12-17",
+   "sha256": "9bdae0d91695d336d34431cdc456c25a26514771f14e3260e924eb5329b75a4a"
+  },
+  {
+   "url": "https://www.gov.cn/zhengce/zhengceku/2019-11/05/content_5448970.htm",
+   "retrieved": "2026-12-17",
+   "sha256": "bc18106b4a2a18436ec20639d65a8e5d36eb5ef163594876e1ce8e5be6936be2"
+  },
+  {
+   "url": "https://www.moa.gov.cn/gk/nyncbgzk/gzk/202209/t20220929_6412252.htm",
+   "retrieved": "2026-12-17",
+   "sha256": "3aca5206ead90096c9175ffbf2d6b3055daaac7dae81747840dfe572847b6407"
   }
  ],
  "sources_note": "逐件映射自 documents.jsonl provenance 字段（source_url/retrieved_at/source_sha256）；277 件源文件 sha 缺失记 null（阶段五item 110 补录 28 件后），兜底策略定案见checks/source-reconciliation.json fallback_policy；逐件留证回补台账OpenLawData/provenance/corpus/，对账见 checks/source-reconciliation.json。",

@@ -1,0 +1,1593 @@
+{
+ "version": "1",
+ "task": "item 293 待采 880 处 分族处置（phase-backlog-families）",
+ "created": "2026-12-17",
+ "basis": "S004 待采 1,382 处 全量 分族（gen_lean_corpus 同源 口径：target_doc 空 且 非 unresolved-thislaw）",
+ "identity": {
+  "s004_total": 1382,
+  "partition": {
+   "A": 745,
+   "B": 134,
+   "C": 167,
+   "D": 158,
+   "E": 176,
+   "F": 2
+  },
+  "note": "880 台账 对应 A+C 挂账 主体 与 B 修法史 挂账 并册；E 划界 292 不碰；D 后加 待采 如实 并册"
+ },
+ "family_desc": {
+  "A": "发文语境挂账（item94 归属修正·部门规章/决定/方案类 挂账法散处，880 台账 主体）",
+  "B": "修法史无档挂账（历史版本 语料外 named 目标，flk 无档 如实 挂账）",
+  "C": "实名挂账法·非省级（批签发/进口药材/制剂配制 等 部门规章 挂账 法 散处）",
+  "D": "省级实名待采·后加（省级文件引本省法规，880 台账 外 如实 并册）",
+  "E": "2015 四位码 引法 待采（划界 292 phase-source-close 四块领地 投影，本批 不碰）",
+  "F": "backscan 挂账（进口药材管理办法 等 阶段二 反扫 挂账 残迹）"
+ },
+ "dispose_route": {
+  "A": "逐族处置：部门规章/条例 走 官网/官方API/转录双源 取源；决定汇编/方案/证照 标 豁免 或 如实 残留",
+  "B": "残留：历史版本 flk 无档 已 探明（C-015/C-021），如实 保留 不硬凑",
+  "C": "逐族处置：部门规章 官网 取源候选（采到即闭合）",
+  "D": "后加 待采 面 如实 并册：地方性法规 省人大/省政府官网 取源候选，取不到 记 残留",
+  "E": "划界 292：不碰（2015 截断/卷首/增补本/201 条无档 四块 的 待采面投影）",
+  "F": "并入 C 族 处置（进口药材管理办法 同源）"
+ },
+ "families": {
+  "A": [
+   {
+    "name": "企业投资项目核准和备案管理办法",
+    "refs": 160,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "社会消防技术服务管理规定",
+    "refs": 95,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "注册消防工程师管理规定",
+    "refs": 91,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "固定资产投资项目节能审查办法",
+    "refs": 61,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "国务院对确需保留的行政审批项目设定行政许可的决定",
+    "refs": 50,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "中华人民共和国中外合作办学条例实施办法",
+    "refs": 39,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "药品监督管理行政处罚裁量适用规则",
+    "refs": 25,
+    "docs": 4,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "<监控化学品管理条例>实施细则",
+    "refs": 23,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "高等学校章程制定暂行办法",
+    "refs": 20,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "总体方案",
+    "refs": 13,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "粤港澳大湾区药品医疗器械监管创新发展工作方案",
+    "refs": 13,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "医疗机构制剂注册批件",
+    "refs": 12,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "会计师事务所执业许可和监督管理办法",
+    "refs": 11,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "云南省医疗机构制剂研究技术指导原则",
+    "refs": 10,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "国家药监局药品监督管理行政处罚裁量适用规则",
+    "refs": 10,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "国务院关于修改〈国务院对确需保留的行政审批项目设定行政许可的决定〉的决定",
+    "refs": 8,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "律师事务所管理办法",
+    "refs": 8,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "动物防疫条件审查办法",
+    "refs": 7,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "清单",
+    "refs": 6,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "关于印发加强医疗机构中药制剂管理意见的通知",
+    "refs": 5,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "医疗机构制剂补充申请批件",
+    "refs": 5,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "矿业权出让转让管理暂行规定",
+    "refs": 5,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "药品经营许可证",
+    "refs": 5,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "送达告知书",
+    "refs": 5,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "中华人民共和国出入境管理法",
+    "refs": 4,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "补正材料通知书",
+    "refs": 4,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "医疗机构临床试验批件",
+    "refs": 3,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "天津市医疗器械抽检复检通知书",
+    "refs": 3,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "天津市未能提供医疗器械抽检样品的证明",
+    "refs": 3,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "中药品种保护证书",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "京津冀药物临床试验机构监督检查标准（2024年版）",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "医疗机构制剂临床试验批件",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "天津市医疗器械抽检复检申请表",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "天津市医疗器械质量监督抽查检验管理办法",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "局管社会团体重大事项报告管理暂行办法",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "抽样记录凭证",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "江西省药品监督管理行政\n处罚裁量权适用规则",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "甘肃省〈中药材生产质量管理规范〉基地符合性检查管理规程（试行）",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "药品生产企业出口药品检查和出口证明管理规定",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "药品经营和使用管理办法",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "道路运输条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "中华人民共和国企业所得税法实施条例",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "中药材GAP检查指南",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "云南省医院制剂检验手册",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "医用脚踏开关通用技术条件",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "医疗器械质量抽查检验管理办法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "医疗机构管理条例实施细则",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "国务院办公厅关于严格规范涉企行政检查的意见",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "天津市医疗器械抽检所需资料和配套必需品清单",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "政府信息公开申请表",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "海南省先进装备制造首台套奖励资金支持项目",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "海南省药品监管领域从轻减轻和不予行政处罚实施办法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "福建省药品批发许可管理规定",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "福建省药品监管行政处罚裁量适用细则",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "药品检查管理办法（试行）",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "药品生产企业许可证",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "药品生产现场检查问题反馈表",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "行政复议法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   }
+  ],
+  "B": [
+   {
+    "name": "（四位码无题）",
+    "refs": 134,
+    "docs": 12,
+    "statuses": [
+     "external-named"
+    ]
+   }
+  ],
+  "C": [
+   {
+    "name": "生物制品批签发管理办法",
+    "refs": 18,
+    "docs": 5,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "医疗机构制剂配制监督管理办法（试行）",
+    "refs": 15,
+    "docs": 4,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "进口药材管理办法",
+    "refs": 11,
+    "docs": 7,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "医疗机构制剂注册管理办法（试行）",
+    "refs": 9,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "宗教事务部门行政许可项目实施办法",
+    "refs": 8,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "医疗器械不良事件检测和再评价",
+    "refs": 7,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "医疗器械监督管\n理条例(2017 修订)",
+    "refs": 7,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "国家药监局药品监督管理行政处罚裁量适用规则",
+    "refs": 7,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "境内外国人宗教活动管理规定实施细则",
+    "refs": 6,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "体外诊断试剂注册管理办法(2017 修\n正)",
+    "refs": 4,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "全国人大常委会关于司法鉴定管理问题的决定",
+    "refs": 4,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "实施办法",
+    "refs": 4,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "药品召回管理办法",
+    "refs": 4,
+    "docs": 3,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "药品经营和使用管理办法",
+    "refs": 4,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "办法",
+    "refs": 3,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "政府信息公开信息处理费管理办法",
+    "refs": 3,
+    "docs": 2,
+    "statuses": [
+     "external",
+     "external-named"
+    ]
+   },
+   {
+    "name": "适用规则",
+    "refs": 3,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中学小学教科书出版资质审批管理办法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "互联网信息服务管理办法",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "分类规则",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "医疗器械生产监\n督管理办法(2017 修\n正)",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "城市房地产开发经营管理条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "宗教活动场所设立审批和登记办法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "普通本科学校设置暂行规定",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "牙膏监督管理办法",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "药品检查管理办法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "药品检查管理办法（试行）",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "药品生产监督管理办\n法（2020）",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "2015年版第一增补本（正文不在语料）",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国价格法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "体外诊断试剂注\n册管理办法(2017 修\n正)",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "关于审理政府信息公开行政复议案件若干问题的指导意见",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "关于建议撤销王爽、华玉寒等25名执业药师《执业药师注册证",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "动态调整工作程序",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "医疗器械使用质\n量监督管理办法\n（2015）",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "医疗器械出口销售证明管理规定",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "医疗器械注册管理办法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "医疗器械生物学评价和审查指南",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "医疗器械监督管理条例",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "医疗器械经营监\n督管理办法（2017\n修正）",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "国务院办公厅关于进一步加强疫苗流通和预防接种管理工作的意见",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "市场监督管理行政处罚程序规定",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "市场监管总局标准创新司关于征集承担国际标准化组织技术机构国内技术对口单位的通知",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "市场监管总局标准创新司关于征集相关国际标准组织技术机构秘书处承担单位和国内技术对口单位的通知",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "执业药师注册管理办法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "执业药师注册证",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "放射性药品管理办法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "禁止垄断协议规定",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "经营者集中审查规定",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "药品监督管理行政处罚裁量适用规则",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "药物临床试验机构管理规定",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "行政强制法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "行政许可法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "食品药品监管总局 国家卫生计生委关于贯彻实施新修订<疫苗流通和预防接种管理条例>的通知",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "食品药品监管总局 国家卫生计生委关于进一步加强疫苗流通监管促进疫苗供应工作的通知",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "麻醉药品和精神药品生产管理办法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   }
+  ],
+  "D": [
+   {
+    "name": "山西省无线电管理条例",
+    "refs": 6,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省森林公园条例",
+    "refs": 6,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省盐业管理条例",
+    "refs": 6,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省矿产资源管理条例",
+    "refs": 4,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省药品监督管理局行政处罚裁量权适用规则",
+    "refs": 4,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "江西省药品监督管\n理行政处罚裁量权适用规则",
+    "refs": 4,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "江西省药品监督管理行政\n处罚裁量权适用规则",
+    "refs": 4,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "江西省药品监督管理行政处\n罚裁量权适用规则",
+    "refs": 4,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "江西省药品监督管理行政处罚\n裁量权适用规则",
+    "refs": 4,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省实施<中华人民共和国职业教育法>办法",
+    "refs": 3,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "江西省药品监督管理行\n政处罚裁量权适用规则",
+    "refs": 3,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国中外合资经营企业法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国义务教育法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国体育法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国农产品质量安全法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国劳动合同法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国商标法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国土地管理法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国城市房地产管理法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国外资企业法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国就业促进法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国拍卖法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国教师法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国森林法实施条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国物权法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国献血法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国环境噪声污染防治法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国矿山安全法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国统计法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国职业教育法",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国自然保护区条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国节约能源法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国行政强制法",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国野生植物保护条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国集会游行示威法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国高等教育法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山东省禁毒条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省人才市场管理条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省司法鉴定条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省地方志工作条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省城乡规划条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省安全技术防范条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省实施<中华人民共和国土地管理法>办法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省实施<中华人民共和国森林法>办法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省实施<中华人民共和国民办教育促进法>办法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省实施<中华人民共和国水土保持法>办法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省实施中华人民共和国集会游行示威法办法",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省就业促进条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省林业种子条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省民用建筑节能条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省泉域水资源保护条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省节约能源条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省风景名胜区条例",
+    "refs": 2,
+    "docs": 2,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "江西省药品监督管理\n行政处罚裁量权适用规则",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "江西省药品监督管理行政处罚裁量权适\n用规则",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "福建省药品监管行政处罚裁量适用细则",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国价格法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国出入境管理法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国电子签名法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国疫苗管理法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "中华人民共和国社会保险法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国科学技术普及法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "中华人民共和国行政复议法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "中华人民共和国行政复议法实施条例",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   },
+   {
+    "name": "中华人民共和国行政许可法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省会计管理条例",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省信息化促进条例",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省安全生产条例",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省实施<中华人民共和国科学技术普及法>办法",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省志愿服务条例",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省档案管理条例",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "山西省非物质文化遗产条例",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "河南省中医药条例",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "河南省优化营商环境条例",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "河南省禁止非医学需要胎儿性别鉴定和选择性别人工终止妊娠条例",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   },
+   {
+    "name": "贵州省职业化专业化药品检查员实训基地遴选方案",
+    "refs": 1,
+    "docs": 1,
+    "statuses": [
+     "external"
+    ]
+   }
+  ],
+  "E": [
+   {
+    "name": "（四位码无题）",
+    "refs": 176,
+    "docs": 4,
+    "statuses": [
+     "intra-dangling"
+    ]
+   }
+  ],
+  "F": [
+   {
+    "name": "进口药材管理办法",
+    "refs": 2,
+    "docs": 1,
+    "statuses": [
+     "external-named"
+    ]
+   }
+  ]
+ }
+}

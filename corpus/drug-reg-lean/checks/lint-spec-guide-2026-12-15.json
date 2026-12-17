@@ -26,24 +26,24 @@
  "file_anchors": {
   "note": "spec 即版本锚（议案模板同款纪律）：五文件字节恒等，任一不符＝强错误整体重跑，不做增量修补。本 lint 对五文件只读。 item 168 合并态重钉：rules.jsonl 由 155 臂合法续写（19,527→20,731 条分账口径），其余四文件字节锚不变；lint 只读纪律不变。 item 170 挂账销项批随动：documents/articles/matters 三文件字节锚重钉（17 件 补采 替换/新增 + matters 升档 销项），lint 五文件只读纪律不变 item 170 挂账销项批随动：xrefs.jsonl 字节锚重钉（7 新条 引法 入 15 处），lint 五文件只读纪律不变 item 193 药典残留 2 处 补采批 随动：documents/articles/xrefs 三文件字节锚重钉（2015 年版 4 部 5,673 条 + 实施公告 1 条 新采 与 四位码 引法 入册），rules/matters 字节锚不变（20,731 条 / 70 件 零扰动），lint 五文件只读纪律不变",
   "documents.jsonl": {
-   "bytes": 111340781,
-   "sha256": "4bc1043c371cbd7f528574b69575027c3faeea76915e960d6f6e73b509fe95bd"
+   "bytes": 111884457,
+   "sha256": "5e2db79e47ec4f36925577c331c32be7227606c584621011a8e79fa5fc4a75b9"
   },
   "articles.jsonl": {
-   "bytes": 250646886,
-   "sha256": "98c7aa9d68d2b861b6ebcf13a5f335852528e3089d9ccc93fcfc4f545bfc9488"
+   "bytes": 251990686,
+   "sha256": "cc90d353add6d7182c9f668cbf5abce8fb55d55ba9766cfcafb042801d60b3ea"
   },
   "xrefs.jsonl": {
-   "bytes": 24770355,
-   "sha256": "8dcbb0e26468f6e6ed38410687d9263936818b6c9ac3624256fcc3af09034575"
+   "bytes": 24773433,
+   "sha256": "5397fe8537072d38d66a8af75e03312506ec299b050ebe51ffc0d6811a0e9c0e"
   },
   "rules.jsonl": {
    "bytes": 12138051,
    "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b"
   },
   "matters.jsonl": {
-   "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede",
-   "bytes": 113401
+   "bytes": 113401,
+   "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede"
   }
  },
  "cited_laws": {
@@ -67,8 +67,8 @@
  "ledger": {
   "code": "G10",
   "family": "法名归属族：70 件 sj 引法中带条号已解析引法（resolved/resolved-alias）",
-  "expected_count": 5459,
-  "disposition": "归属族 5458 处：悬空 25 处（与 G3 同源）、归属存疑 7 处（sj-sd-01 简称「药品经营和使用质量管理办法」缺「监督」二字，照录记档不裁决）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
+  "expected_count": 6072,
+  "disposition": "归属族 6,072 处：悬空 78 处（与 G3 同源；item 293 待采分族批 闭合 引法 617 处 入 归属族 分母，目标 条文 部分 悬空 如实 计）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
  },
  "regression_specs": [
   "lint-spec-regulation-draft-2022-05-09.json",
