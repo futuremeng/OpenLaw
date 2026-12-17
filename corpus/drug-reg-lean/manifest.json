@@ -77,8 +77,8 @@
   "articles_typed": 6540,
   "files": {
    "rules.jsonl": {
-    "sha256": "7bb9da44bbc6e6eed2223e43731108b6258d40e7c84b8e2ab7d96f6b398de743",
-    "bytes": 24433524,
+    "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
+    "bytes": 24431346,
     "records": 38304
    },
    "checks/typing-coverage.json": {
@@ -445,8 +445,8 @@
     "records": 7156
    },
    "rules.jsonl": {
-    "sha256": "7bb9da44bbc6e6eed2223e43731108b6258d40e7c84b8e2ab7d96f6b398de743",
-    "bytes": 24433524,
+    "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
+    "bytes": 24431346,
     "records": 38304
    }
   }
@@ -462,8 +462,8 @@
   },
   "files": {
    "rules.jsonl": {
-    "sha256": "7bb9da44bbc6e6eed2223e43731108b6258d40e7c84b8e2ab7d96f6b398de743",
-    "bytes": 24433524,
+    "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
+    "bytes": 24431346,
     "records": 38304
    },
    "checks/typing-coverage-hist.json": {
@@ -932,8 +932,8 @@
   "mother_law": "历史版本沿母法文体（ypfl 沿法律 / ypstl 沿行政法规 / 部门规章沿规章）；修改决定 7 件正文主导功能，沿 ypsd-2024#A001 覆写先例",
   "files": {
    "rules.jsonl": {
-    "sha256": "7bb9da44bbc6e6eed2223e43731108b6258d40e7c84b8e2ab7d96f6b398de743",
-    "bytes": 24433524,
+    "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
+    "bytes": 24431346,
     "records": 38304
    },
    "checks/typing-coverage-h2.json": {
@@ -958,8 +958,8 @@
    "current_rules": 19527,
    "history2_rules": 1204,
    "rules": 20731,
-   "articles": 38311,
-   "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1；articles 38,311 = 20,731 + 待类型化 另册 三批 并案（挂账销项批 7 条 item 170 + 药典批 11,899 条 item 178 + 残留补采批 5,674 条 item 193，恒等 随动 重钉 按 `\\n` 数 沿 既有 口径）"
+   "articles": 41004,
+   "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1；articles 38,311 = 20,731 + 待类型化 另册 三批 并案（挂账销项批 7 条 item 170 + 药典批 11,899 条 item 178 + 残留补采批 5,674 条 item 193，恒等 随动 重钉 按 `\\n` 数 沿 既有 口径）；item 292 增补本 1,437 条 + item 293 待采分族 1,256 条 待类型化另册随动（另册合计 2,700 = 7+1,437+1,256），articles 41,004 = 38,304 + 2,700"
   }
  },
  "phase_hist_second_read": {
@@ -1125,14 +1125,14 @@
    "history2_rules": 1204,
    "backfill_rules": 17573,
    "rules": 38304,
-   "articles": 38311,
+   "articles": 41004,
    "untyped_remaining": 7,
-   "statement": "rules.jsonl 38,304 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 + 待类型化批 17,573（B7 药典 17,566 + B2-YDWC 公告 7）= 38,304；articles 38,311 = 38,304 + 挂账销项批 7 条 另册（typing-untyped-dump-procbackfill.jsonl，item 170，不在本批范围）"
+   "statement": "rules.jsonl 38,304 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 + 待类型化批 17,573（B7 药典 17,566 + B2-YDWC 公告 7）= 38,304；articles 38,311 = 38,304 + 挂账销项批 7 条 另册（typing-untyped-dump-procbackfill.jsonl，item 170，不在本批范围）；item 292/293 两批待类型化另册 2,693 条随动（articles 41,004 含 另册 7+1,437+1,256）"
   },
   "files": {
    "rules.jsonl": {
-    "sha256": "7bb9da44bbc6e6eed2223e43731108b6258d40e7c84b8e2ab7d96f6b398de743",
-    "bytes": 24433524,
+    "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
+    "bytes": 24431346,
     "records": 38304
    },
    "checks/typing-coverage-b7.json": {
