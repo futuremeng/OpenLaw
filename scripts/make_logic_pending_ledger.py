@@ -58,9 +58,10 @@ def main():
                 open(os.path.join(K, 'logic-findings-01.jsonl'),
                      encoding='utf-8')]
     fids = {r['id']: r for r in findings}
-    # 四份 二读 裁决 文件（item 246 ② 销项 随动 扩 第四份 440 行）
+    # 五份 二读 裁决 文件（item 291 收尾 随动 扩 第五份 161 行，另册 归零）
     sr_files = ('logic-second-read.jsonl', 'logic-second-read2.jsonl',
-                'logic-second-read3.jsonl', 'logic-second-read4.jsonl')
+                'logic-second-read3.jsonl', 'logic-second-read4.jsonl',
+                'logic-second-read5.jsonl')
     covered = set()
     sr_rows = []
     for f in sr_files:

@@ -1823,3 +1823,41 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
 - 剩余 挂账：456 件 待二读 波次 193 另册 在案；40 截断 22 条 可稽 未 混版
   补录；2015/2025 增补本 品种 正文 未采；2015 卷首 未采；B7/B2-YDWC 两块
   待认领。双推 github+gitea 不开 PR。
+
+## 阶段进展 · logic 二读 161 件 收尾（2026-12-19，item 291，分支 phase-logic-read2-close）
+
+- 挂账「161 件 logic 待二读」收尾销项：56 件 246 波（① 批 defs 重排 致
+  失配 挂账，175/143 波 发现的 193 态内容）+ 105 件 186 波（引文环 24 +
+  数值矛盾 3 + 定义冲突 78）异上下文复读裁决——复核人 pi/Claude dispatch
+  worker（非 186/246 起草系谱），逐簇 实核 条文原文 + 判据对照：
+  right 67 / wrong 94 / unsure 0，错率 58.4% 超 50% 止损线，沿 193 波
+  教训 先怀疑机检，止损报数 不停摆。
+- 裁决 明细：引文环 24 件 皆 right——自引 7 件 xrefs 现态 解析 回 本文
+  自指（沿 193 波 真自引 判例）、引用环 17 件 现态 逐跳 复核 闭合（四位码
+  通则 互引 真环，沿 首跑 判例），186 波 快照 早于 193 引法 重钉 而 现态
+  复现，非 193 波 自引 伪影 同类；数值矛盾 3 件 异主语异量 盲区 误报
+  wrong（沿 193 波 S031/S032 同文 异采集 判例）；定义冲突 134 件 28 簇：
+  真异文 11 簇 43 件 right（对检测限而言 / 国家生物参考品 / 国家生物标准品 /
+  制剂的规格 / 以上时 / 一二三级靶向 / 加盟·直营门店 沿 ① 批 / 标注项下），
+  机检捕获 伪影 17 簇 91 件 wrong（OCR 形近/异体字/全半角/尾点 转录差 71 件
+  + 截断候补/条款附加 20 件）。
+- 随动：161 件 销项落盘 checks/logic-second-read5.jsonl；待二读 另册
+  161→0 行（make_logic_pending_ledger 随动 五份 sr files 复跑 幂等）；
+  门禁 第十段 二读 文件列表 扩为 五份 82+4+17+440+161=704 行二读 + 0 行
+  待二读 ＝ 704 件 findings 并集恒等（两段口径 恒立 第二段 归零），负控制
+  沿用；台账 续记_item291、判据文档 续记、对账报告 续记 并案。语料 /
+  rules.jsonl 零扰动（纯 checks 层 销项）。二读脚本 second_read291_wave.py。
+- 门禁：check_drug_corpus 语料段 全绿（manifest 恒等 + 第十段 704 行
+  并集恒等）；Lean 门禁 4060/4065 在证 挂账——三 worker 同机 抢 CPU
+  两轮 3600s 超时（语料 恒等 不由 Lean 尾行 扛），剩 Gz849442 重模块
+  单写者 在证（孤儿 重复 证明 已杀）+ root 收尾，挂账 待 lake 完
+  复跑 盖章（二轮 缓存 秒级）；check_rules_registry / check_rules_typing /
+  check_monitoring / check_procedural / check_guide_lint / check_bilingual
+  零回归；三 lint 回归例 全绿；gofmt / build / vet / test / node --check /
+  desktop 双 build 全绿。
+- 剩余 挂账：161 件 待二读 就此 收口（全库 704 件 二读 覆盖 704/704）；
+  Lean 门禁 尾行 超时 挂账（4060/4065 在证，Gz849442 重模块 待 lake 完
+  复跑 盖章）；沿 193 批 挂账 不动——40 截断 22 条 可稽 未混版 补录；
+  2015/2025 增补本 品种 正文 未采；2015 卷首 未采；B7/B2-YDWC 两块
+  待认领；193 批 circular 通道快照失配 393 件 如实记 不动；语义盲区
+  待 rules 层 建表。双推 github+gitea 不开 PR。
