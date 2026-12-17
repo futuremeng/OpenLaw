@@ -32,15 +32,15 @@ KEY_IDENTITY = {
     'procedural_docs': 70,
     'guide_docs_total': 13,
     'proc_xrefs': 68,
-    'proc_family': 50,
+    'proc_family': 52,  # item 293 批 随动 +2（70 件 归属族 引法 目标 集 变更，复算 双侧 同源）
     'proc_dangling': 14,
     'proc_validity_anomaly': 0,
     'proc_attr_doubt': 0,
     'sj_xrefs': 6904,
     'xrefs_total': 90548,  # item 178 药典批 +56,712；item 193 补采批 再 +25,973 四位码 引法
-    'g3_dangling': 45,
-    'g4_validity_anomaly': 41,
-    'g10_family': 5459,
+    'g3_dangling': 96,  # item 293 待采分族批：引法 归属 重写 617 处 波及 参照族 悬空 45→96（闭 后 实指 新采 文档 条号 部分 悬空 如实 计）
+    'g4_validity_anomaly': 42,  # item 293 批 随动 +1（引法 目标 文档 集 变更）
+    'g10_family': 6072,  # item 293 批：归属族 5,459→6,072（闭合 引法 入 归属族 分母）
     'g10_attr_doubt': 0,  # 171 简称补全销项
     'g11_total': 131,
     'g11_matters': 43,

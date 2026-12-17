@@ -1,18 +1,18 @@
 {
  "as_of": "2026-12-16",
- "docs": 2076,
- "articles": 39748,
+ "docs": 2098,
+ "articles": 41004,
  "xrefs": 90548,
- "findings_total": 314,
+ "findings_total": 321,
  "by_kind": {
   "circular": 30,
-  "conflictingDefinition": 258,
-  "contradiction": 14,
+  "conflictingDefinition": 263,
+  "contradiction": 16,
   "gap": 6,
   "impossibleRule": 6
  },
  "by_severity": {
-  "slip": 235,
-  "强错误": 79
+  "slip": 241,
+  "强错误": 80
  }
 }

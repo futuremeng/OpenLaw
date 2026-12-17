@@ -22,24 +22,24 @@
  },
  "file_anchors": {
   "documents.jsonl": {
-   "bytes": 116850470,
-   "sha256": "9f7d67ad235ece1f926ec28287bf4cfa1530be11b8e5baedcaaebe6775db5e5f"
+   "bytes": 111884457,
+   "sha256": "5e2db79e47ec4f36925577c331c32be7227606c584621011a8e79fa5fc4a75b9"
   },
   "articles.jsonl": {
-   "bytes": 264559859,
-   "sha256": "834f6153f0c435d8b0d3ce47476eb12f1833770005946135979ccf4977866e8a"
+   "bytes": 251990686,
+   "sha256": "cc90d353add6d7182c9f668cbf5abce8fb55d55ba9766cfcafb042801d60b3ea"
   },
   "xrefs.jsonl": {
-   "bytes": 24770355,
-   "sha256": "8dcbb0e26468f6e6ed38410687d9263936818b6c9ac3624256fcc3af09034575"
+   "bytes": 24773433,
+   "sha256": "5397fe8537072d38d66a8af75e03312506ec299b050ebe51ffc0d6811a0e9c0e"
   },
   "rules.jsonl": {
-   "bytes": 24433524,
-   "sha256": "7bb9da44bbc6e6eed2223e43731108b6258d40e7c84b8e2ab7d96f6b398de743"
+   "bytes": 12138051,
+   "sha256": "2ec741445a7da76b711b6dacd0ded2f0f3656328dcb4220fb94b557a9ed82d7b"
   },
   "matters.jsonl": {
-   "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede",
-   "bytes": 113401
+   "bytes": 113401,
+   "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede"
   }
  },
  "anchor_ok": true,
@@ -62,7 +62,7 @@
   "proc_articles_without_no": 157,
   "g1_bad_docs": [],
   "proc_xrefs": 68,
-  "proc_family": 50,
+  "proc_family": 52,
   "proc_dangling": 14,
   "proc_validity_anomaly": 0,
   "proc_attr_doubt": 0,
@@ -72,20 +72,21 @@
   "xref_status": {
    "intra-resolved": 351,
    "resolved": 3439,
-   "external": 294,
-   "resolved-alias": 2020,
-   "external-named": 785,
+   "external": 230,
+   "resolved-alias": 2633,
+   "external-named": 236,
    "unresolved-thislaw": 9,
    "intra-dangling": 6
   },
-  "g3_dangling": 45,
-  "l1_resolved_dangling": 25,
+  "g3_dangling": 96,
+  "l1_resolved_dangling": 78,
   "l1_intra_dangling": 6,
-  "g4_validity_anomaly": 41,
+  "g4_validity_anomaly": 42,
   "l2_by_target": {
    "ypstl-2002": 38,
    "sj-sc-03": 2,
-   "sj-jl-02": 1
+   "sj-jl-02": 1,
+   "ylqxjy-2017": 1
   },
   "g5_intra_resolved": 351,
   "g5_intra_dangling": 6,
@@ -112,6 +113,10 @@
     "sj-jl-02": {
      "count": 1,
      "successor_in_corpus": null
+    },
+    "ylqxjy-2017": {
+     "count": 1,
+     "successor_in_corpus": null
     }
    }
   },
@@ -125,8 +130,8 @@
    }
   ],
   "g10": {
-   "family": 5459,
-   "dangling": 25,
+   "family": 6072,
+   "dangling": 78,
    "attr_doubt": 0,
    "attr_doubt_items": []
   },
@@ -301,8 +306,8 @@
    ]
   },
   "z": {
-   "L1_dangling": 45,
-   "L2_validity_anomaly": 41,
+   "L1_dangling": 96,
+   "L2_validity_anomaly": 42,
    "L3_attr_doubt": 0,
    "L4_repealed_docno_hits": 0,
    "L4_repealed_hits": [],
@@ -443,6 +448,13 @@
     "target_title": "吉林省开办药品零售企业验收实施标准",
     "validity": "征求意见中",
     "raw": "第九条"
+   },
+   {
+    "source_art": "sj-gd-07#S003",
+    "target_doc": "ylqxjy-2017",
+    "target_title": "医疗器械经营监督管理办法",
+    "validity": "已修订（2022-05-01 修订版施行，现行版见 gz-0a75859763e7）",
+    "raw": "《医疗器械经营监\n督管理办法（2017\n修正）》第五十四条"
    },
    {
     "source_art": "sj-sx-16#S001",
@@ -846,12 +858,12 @@
   },
   "G3-引法存在": {
    "status": "slip",
-   "scope": "70 件主口径引法 68 处（法名归属族 50 处）；参照族＝sj 码系全量 6904 处",
+   "scope": "70 件主口径引法 68 处（法名归属族 52 处）；参照族＝sj 码系全量 6904 处",
    "refs_70": 68,
    "dangling_70": 14,
    "refs_family": 6904,
-   "dangling_family": 45,
-   "disposition": "70 件悬空 0；参照族悬空 45 处与 Z-L1 同源分级记档，发现分级不裁决"
+   "dangling_family": 96,
+   "disposition": "70 件悬空 0；参照族悬空 96 处与 Z-L1 同源分级记档，发现分级不裁决"
   },
   "G4-引法有效性": {
    "status": "green",
@@ -859,10 +871,11 @@
    "targets_family": {
     "ypstl-2002": 38,
     "sj-sc-03": 2,
-    "sj-jl-02": 1
+    "sj-jl-02": 1,
+    "ylqxjy-2017": 1
    },
-   "anomalies_family": 41,
-   "disposition": "70 件效力异常 0；参照族 41 处（已修改/征求意见中）与 Z-L2 同源记档"
+   "anomalies_family": 42,
+   "disposition": "70 件效力异常 0；参照族 42 处（已修改/征求意见中）与 Z-L2 同源记档"
   },
   "G5-内部引用": {
    "status": "green",
@@ -905,6 +918,10 @@
     "sj-jl-02": {
      "count": 1,
      "successor_in_corpus": null
+    },
+    "ylqxjy-2017": {
+     "count": 1,
+     "successor_in_corpus": null
     }
    },
    "disposition": "药品管理法实施条例 2002（国务院令第360号）已修改（2025-01-20 第三次修改决定施行）；2026-01-16 国务院令第 828 号第四次修订（89 条保号式）现行版见 ypstl-2026。sj 引法 38 处与事项级依据 1 处（sj-nx-11）指向旧版＝新旧并存记档，分级不裁决"
@@ -925,13 +942,13 @@
   "G10-台账族处置": {
    "status": "green",
    "code": "G10",
-   "family": 5459,
-   "expected": 5459,
-   "dangling": 25,
+   "family": 6072,
+   "expected": 6072,
+   "dangling": 78,
    "attr_doubt": 0,
    "attr_doubt_items": [],
-   "scope_70": "70 件归属族 50 处，存疑 0 处（items 无）",
-   "disposition": "归属族 5458 处：悬空 25 处（与 G3 同源）、归属存疑 7 处（sj-sd-01 简称「药品经营和使用质量管理办法」缺「监督」二字，照录记档不裁决）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
+   "scope_70": "70 件归属族 52 处，存疑 0 处（items 无）",
+   "disposition": "归属族 6,072 处：悬空 78 处（与 G3 同源；item 293 待采分族批 闭合 引法 617 处 入 归属族 分母，目标 条文 部分 悬空 如实 计）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
   },
   "G11-依据法条锚点验实": {
    "status": "green",
@@ -1034,12 +1051,12 @@
   "Z-僵尸援引分级": {
    "status": "green",
    "scope_70": "L1 悬空 14 ／ L2 效力 0 ／ L3 归属 0 ／ L4 已废止文号命中 0（文号照录 16 件）——70 件主口径",
-   "family_L1_dangling": 45,
-   "family_L2_validity_anomaly": 41,
+   "family_L1_dangling": 96,
+   "family_L2_validity_anomaly": 42,
    "family_L3_attr_doubt": 0,
    "L4_repealed_docno_hits": 0,
    "L4_docno_files_transcribed": 16,
-   "disposition": "发现分级不裁决（cn-law-lean 691 僵尸援引同族）：70 件主口径全零；参照族（sj 码系 277 件省级文件）L1 45／L2 41／L3 0 记档；L4 已废止文号 0 命中＋文号照录 13 件＋程序正文挂账 12 件如实"
+   "disposition": "发现分级不裁决（cn-law-lean 691 僵尸援引同族）：70 件主口径全零；参照族（sj 码系 277 件省级文件）L1 96／L2 42／L3 0 记档；L4 已废止文号 0 命中＋文号照录 13 件＋程序正文挂账 12 件如实"
   }
  },
  "regression": [

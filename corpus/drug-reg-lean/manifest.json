@@ -15,13 +15,13 @@
   "zhishu_phase4": "阶段四（item 88）：NMPA 官网直属单位栏（BrowserOS neo 渲染，www.nmpa.gov.cn 412 反爬）+ 中国药学会官网；无独立发文栏目/检索无果的 4 家记「无公开发文」（checks/report-07.md）"
  },
  "counts": {
-  "documents": 2076,
-  "articles": 39748,
+  "documents": 2098,
+  "articles": 41004,
   "xrefs": 90548,
   "levels": {
-   "法律": 46,
-   "行政法规": 27,
-   "部门规章": 43,
+   "法律": 50,
+   "行政法规": 32,
+   "部门规章": 56,
    "指导原则": 690,
    "省级文件": 552,
    "直属单位文件": 634,
@@ -35,18 +35,18 @@
  },
  "files": {
   "documents.jsonl": {
-   "sha256": "9f7d67ad235ece1f926ec28287bf4cfa1530be11b8e5baedcaaebe6775db5e5f",
-   "bytes": 116850470,
-   "records": 2076
+   "sha256": "f2c464b93c097e8c5d2d52903ccb67bba24b0c92fd6bdbf1a5a3ed2f9e4844e5",
+   "bytes": 117394146,
+   "records": 2098
   },
   "articles.jsonl": {
-   "sha256": "834f6153f0c435d8b0d3ce47476eb12f1833770005946135979ccf4977866e8a",
-   "bytes": 264559859,
-   "records": 39748
+   "sha256": "e109b30d780104b57de0bc7976fddc3b99692fa998574c3ce938bdfcb0bfe280",
+   "bytes": 265903659,
+   "records": 41004
   },
   "xrefs.jsonl": {
-   "sha256": "8dcbb0e26468f6e6ed38410687d9263936818b6c9ac3624256fcc3af09034575",
-   "bytes": 24770355,
+   "sha256": "5397fe8537072d38d66a8af75e03312506ec299b050ebe51ffc0d6811a0e9c0e",
+   "bytes": 24773433,
    "records": 90548
   }
  },
@@ -509,13 +509,13 @@
   "claim_discipline": "FIFO 记功（照 lean-canadian-law 版），认领台账见 rules-registry.md",
   "files": {
    "checks/rules-registry.jsonl": {
-    "sha256": "d6b6daf3e735c9428f5a77f554f7c7ba480e84317f9454d182ca1dbbcdc0fe3a",
-    "bytes": 75279,
+    "sha256": "3ee3a3c4bc02036b2c7c3a7ae5133aed3d5e5b639702cac29fc1f22b1d3d2b64",
+    "bytes": 75521,
     "records": 74
    },
    "checks/rules-registry.md": {
-    "sha256": "bf001897a8c17710364084a0378f4ee6e331cb6dc8b478813637eb33e34daa2a",
-    "bytes": 16508
+    "sha256": "1e77584e1fdfaeebf6997827f3ebab5f526ee36e08be20d514d9521c376aaecb",
+    "bytes": 16509
    }
   }
  },

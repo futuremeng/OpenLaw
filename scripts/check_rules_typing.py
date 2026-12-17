@@ -68,12 +68,19 @@ def main():
         'ylqxsc-2017', 'ylqxjy-2017', 'ypjyxk-2004', 'hlwy-2004', 'ypsc-2004',
         'ylqxsc-2014', 'ylqxjy-2014', 'ypjg-2003', 'ypgsp-2013',
         'ypjgjd-2012', 'ypgspjd-2016')
+    # 880 待采分族处置批（item 293）：新采 22 件（bcfl-58…79，flk 9 + 官网 13）
+    # 沿 同一 另册 纪律 不入 A 层 圈定——1:1 起草 未做，1,256 条 待类型化
+    # 另册 如实 登记 checks/typing-untyped-dump-backlog293.jsonl（CORRECTIONS
+    # C-031）；登记册 归族 随动（A 文体族 89→111 件，块 恒等 20,731 不破）。
+    BACKLOG293_UNTYPED_IDS = tuple('bcfl-%02d' % n for n in range(58, 80))
     a_docs = {k for k, d in docs.items()
               if d['level'] in ('法律', '行政法规', '部门规章')
               and k not in PHASE5_VERSION_DOCS
-              and k not in LAW_HISTORY2_IDS}
+              and k not in LAW_HISTORY2_IDS
+              and k not in BACKLOG293_UNTYPED_IDS}
     if len(a_docs) != 89:
-        err('A 层应为 89 件（item 94 扩量后，阶段五/修法史第二批版本文档另册），实为 %d' % len(a_docs))
+        err('A 层应为 89 件（item 94 扩量后，阶段五/修法史第二批/880 待采分族'
+            ' 新采另册 版本文档 不入 圈定），实为 %d' % len(a_docs))
 
     arts = {}
     for l in open(os.path.join(C, 'articles.jsonl'), encoding='utf-8'):
