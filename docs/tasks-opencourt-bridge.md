@@ -1987,3 +1987,23 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
 - 门禁：check_rules_typing / check_rules_registry / check_monitoring /
   check_procedural / check_bilingual / check_guide_lint 六绿 负控制 沿用 全检出；
   check_drug_corpus 复算 恒等 全绿（OK 2096 docs）+ 回归门/Lean 段 见 提交 报数。
+
+## 阶段进展 · US 法域整合收口：COMPS 联邦法律 + FR 行政命令（2026-12-28）
+
+- 分支 `usa-comps-fr-integration`（只留分支，owner 放行前不推 main）；
+  数据仓 OpenLawData main 直提（与 12-01 ECFR 落地同式）。
+- 实核订正（docs/sources-us.md §6）：COMPS 一包 = 一部 Public Law 编纂
+  文本（非 U.S. Code 按 title）；2011 起 FR 年度 zip 不再进 sitemap 树。
+- 实跑：COMPS 留证 1,118 包 / 533,623,481 字节（1 包 404 挂账）→ 入库
+  **1,094 法 / 49,744 条**（联邦法律，全 pending；挂账 24：跨包撞号 14 /
+  无现代节构 9 / 无日期 1；同号节 51 法 2,822 块并入并披露）；FR 2024–2026
+  年度 zip 435,475,503 字节 → 入库 **330 令 / 330 条**（行政命令，全
+  pending；挂账 3：同号修订 1 / Decision 类 2）。两通道幂等复跑 0 新增。
+- 实现：`parse/comps.go`、`parse/frpres.go`（含 EXECORD 原文字节切片）、
+  `ingest/compsimport.go`、`ingest/frimport.go`、
+  `ingest.RunFRAnnualEvidenceYears`（-fr-years 分批）；CLI
+  `openlaw-us -ingest-comps / -ingest-fr-eo`；usPackageMaxBytes 256→512MB。
+- 挂账：FR 2000–2023 年度 zip（≈2.9GB）、COMPS-9543 重跑、EO 节级拆分、
+  PPP 8 卷、USCODE 旁路、eCFR API 条款确认。
+- 门禁：gofmt / build / vet / go test ./... 全绿；desktop 双构建绿；
+  四 lint 门禁绿；新增测试 7 个（离线夹具）。

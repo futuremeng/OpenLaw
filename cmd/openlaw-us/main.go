@@ -14,6 +14,14 @@
 //   - ECFR 入库（-ingest-ecfr）：读 incoming/us/ECFR/ 现行包，逐 part 解析入库
 //     （law=part、效力等级「联邦规章」、生效日取注记 FR 引用 ≤今日 最新日期，
 //     一律 pending）；默认离线，同一库层 runner（ingest.RunECFRIngest）。
+//   - COMPS 入库（-ingest-comps）：读 incoming/us/COMPS/ 留证包，一包一公法
+//     解析入库（效力等级「联邦法律」、生效日取 meta approvedDate，一律 pending）
+//     （ingest.RunCOMPSIngest）。
+//   - FR 行政命令入库（-ingest-fr-eo）：读 incoming/us/FR/ 年度 zip 留证包，
+//     逐份 EXECORD 解析入库（效力等级「行政命令」、生效日取 EXECORDR 签署日，
+//     全文即一节，一律 pending）（ingest.RunFROPSEIngest）。
+//     留证模式 -collection FR 走年度 zip 留证（RunFRAnnualEvidenceYears，
+//     -fr-years 可限定年度分批实跑）。
 package main
 
 import (
@@ -42,6 +50,12 @@ func main() {
 		asJSON     = flag.Bool("json", false, "以 JSON 输出结果")
 		// ECFR 批量入库（part 级解析入库，读 incoming/us/ECFR/ 留证包，默认离线）。
 		ingestECFR = flag.Bool("ingest-ecfr", false, "ECFR 批量入库：逐包逐 part 解析入库（law=part，效力等级「联邦规章」，一律待复核）")
+		// COMPS 批量入库（一包一公法，读 incoming/us/COMPS/ 留证包，默认离线）。
+		ingestCOMPS = flag.Bool("ingest-comps", false, "COMPS 批量入库：Statute Compilations 逐包解析（law=公法，效力等级「联邦法律」，一律待复核）")
+		// FR 行政命令批量入库（读 incoming/us/FR/ 年度 zip 留证包，默认离线）。
+		ingestFREO = flag.Bool("ingest-fr-eo", false, "FR 行政命令批量入库：年度 zip 逐份 EXECORD 解析（law=行政命令，全文即一节，一律待复核）")
+		// FR 年度留证的年度限定（-collection FR -bulk 时生效；留空 = 全部年度）。
+		frYears = flag.String("fr-years", "", "-collection FR -bulk 时限定年度（逗号分隔，如 2024,2025,2026）")
 		// 全文模式（USLM 解析入库）。
 		ingestPath  = flag.String("ingest", "", "全文模式：批量包解出的 USLM XML 文件路径")
 		docID       = flag.String("doc-id", "", "全文模式：条目编号（如 us_ecfr_title12_2025）")
@@ -138,6 +152,104 @@ func main() {
 		return
 	}
 
+	if *ingestCOMPS {
+		rep, err := ingest.RunCOMPSIngest(*dataDir, db, ingest.COMPSIngestOptions{DryRun: *dryRun})
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			if err := enc.Encode(rep); err != nil {
+				fatal(err)
+			}
+			return
+		}
+		fmt.Printf("留证包    %d 个（%.1f MB）\n", rep.Packages, float64(rep.Bytes)/(1<<20))
+		if rep.DryRun {
+			fmt.Printf("dry-run   应入库 %d 法（section %d 条），未入库（去掉 -dry-run 执行导入）\n", rep.Counts["dry_run"], rep.Articles)
+		} else {
+			fmt.Printf("入库      %d 法（section %d 条）\n", rep.Imported, rep.Articles)
+		}
+		fmt.Printf("跳过      库内已存在 %d / 解不出生效日 %d / 无标题 %d\n",
+			rep.Counts["skip_dup_db"], rep.Counts["skip_no_date"], rep.Counts["skip_noname"])
+		for _, group := range []struct {
+			name  string
+			items []ingest.COMPSActResult
+		}{
+			{"解不出生效日", rep.SkippedNoDate}, {"无标题", rep.SkippedNoName},
+			{"失败", rep.Failed}, {"law_id 撞号", rep.Conflicts},
+		} {
+			if len(group.items) == 0 {
+				continue
+			}
+			fmt.Printf("%s %d（逐条，全量见 -json）：\n", group.name, len(group.items))
+			shown := group.items
+			if len(shown) > 20 {
+				shown = shown[:20]
+			}
+			for _, s := range shown {
+				fmt.Printf("  %s: %s\n", s.LawID, s.Reason)
+			}
+			if len(shown) < len(group.items) {
+				fmt.Printf("  …其余 %d 条见 -json\n", len(group.items)-len(shown))
+			}
+		}
+		if !rep.DryRun {
+			fmt.Println("说明：新条目一律待复核——请在界面或 openlaw confirm 复核落判。")
+		}
+		return
+	}
+
+	if *ingestFREO {
+		rep, err := ingest.RunFROPSEIngest(*dataDir, db, ingest.FROPSEOptions{DryRun: *dryRun})
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			if err := enc.Encode(rep); err != nil {
+				fatal(err)
+			}
+			return
+		}
+		fmt.Printf("留证包    %d 个年度 zip，日报 %d 期，EXECORD %d 份\n", rep.Packages, rep.Issues, rep.Execords)
+		if rep.DryRun {
+			fmt.Printf("dry-run   应入库 %d 令，未入库（去掉 -dry-run 执行导入）\n", rep.Counts["dry_run"])
+		} else {
+			fmt.Printf("入库      %d 令（年度 %s）\n", rep.Imported, strings.Join(rep.EOYears, "/"))
+		}
+		fmt.Printf("跳过      库内已存在 %d / 签署日解不出 %d / 无标题空壳 %d\n",
+			rep.Counts["skip_dup_db"], rep.Counts["skip_no_date"], rep.Counts["skip_noname"])
+		for _, group := range []struct {
+			name  string
+			items []ingest.FROEOResult
+		}{
+			{"签署日解不出", rep.NoDate}, {"无标题空壳", rep.NoName},
+			{"未成令（EXECORD 标识解不出）", rep.Unparsed}, {"失败", rep.Failed},
+		} {
+			if len(group.items) == 0 {
+				continue
+			}
+			fmt.Printf("%s %d（逐条，全量见 -json）：\n", group.name, len(group.items))
+			shown := group.items
+			if len(shown) > 20 {
+				shown = shown[:20]
+			}
+			for _, s := range shown {
+				fmt.Printf("  %s: %s\n", s.LawID, s.Reason)
+			}
+			if len(shown) < len(group.items) {
+				fmt.Printf("  …其余 %d 条见 -json\n", len(group.items)-len(shown))
+			}
+		}
+		if !rep.DryRun {
+			fmt.Println("说明：新条目一律待复核——请在界面或 openlaw confirm 复核落判。")
+		}
+		return
+	}
+
 	if *ingestPath != "" {
 		if *docID == "" {
 			fatal(fmt.Errorf("-ingest 必须配 -doc-id（条目编号，如 us_ecfr_title12_2025）"))
@@ -187,9 +299,24 @@ func main() {
 	if *bulk {
 		// 全量留证按百级请求与百 MB 级下载计，预算按小时级；中断 = partial 如实。
 		cancel()
-		ctx, cancel = context.WithTimeout(context.Background(), 6*time.Hour)
+		ctx, cancel = context.WithTimeout(context.Background(), 8*time.Hour)
 		defer cancel()
-		rep, err := ingest.RunUSBulkEvidence(ctx, u, *collection)
+		// FR 集合清单逐年混列嵌套索引与年度清单，走年度 zip 专用 runner。
+		var rep *ingest.USBulkEvidence
+		var err error
+		if strings.EqualFold(*collection, "FR") {
+			var years []string
+			if *frYears != "" {
+				for _, y := range strings.Split(*frYears, ",") {
+					if y = strings.TrimSpace(y); y != "" {
+						years = append(years, y)
+					}
+				}
+			}
+			rep, err = ingest.RunFRAnnualEvidenceYears(ctx, u, years)
+		} else {
+			rep, err = ingest.RunUSBulkEvidence(ctx, u, *collection)
+		}
 		if rep != nil && *asJSON {
 			enc := json.NewEncoder(os.Stdout)
 			enc.SetIndent("", "  ")
