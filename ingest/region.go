@@ -52,6 +52,10 @@ func DeriveJurisdiction(effectLevel string) string {
 		return "EU"
 	case "美国宪法", "联邦法律", "联邦规章", "行政命令", "联邦条约":
 		return "US"
+	// v24：美国州法两级（docs/sources-states.md §1，NY 通道落地）——法域同 US
+	// （州法仍是美国法），联邦/州由 effect_level 区分，不另立法域码。
+	case "州法律", "州规章":
+		return "US"
 	case "宪法", "法律", "行政法规", "监察法规", "地方性法规", "部门规章", "地方政府规章", "司法解释":
 		return "CN"
 	// v15：带 TW 前缀的技术标识（避撞 CN「法律」「憲法」取值，docs/sources-tw.md §5）；
@@ -93,6 +97,9 @@ var nationalEffectLevels = map[string]bool{
 	"欧盟条例": true, "欧盟指令": true, "欧盟决定": true,
 	// v7 多法域：美国联邦各级同样不适用「名称开头行政区」规则（中国区划码与其无关）。
 	"美国宪法": true, "联邦法律": true, "联邦规章": true, "行政命令": true, "联邦条约": true,
+	// v24：美国州法同口径——「纽约州刑法典」名称开头的「纽约」不是中国行政区划，
+	// 州法条目不进地域列（docs/sources-states.md）。
+	"州法律": true, "州规章": true,
 	// v15：TW 各级一律不进地域列（docs/sources-tw.md §5，与美/欧同口径：region 列只表达
 	// CN 内区划归属）。区划表 710000 与 TW 条目无任何写入关系，两列不得互相推导。
 	"TW憲法": true, "TW法律": true, "TW法規命令": true, "TW行政規則": true, "TW地方法規": true,

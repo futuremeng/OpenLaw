@@ -1,0 +1,158 @@
+# 美国州法域取源普查（sources-states）
+
+> 实核日期：2026-12-28。本文只记录**已核实**事实；探得而未深核的一律如实标注
+> 「未核实/待复核」，不得据以开工。配套总纲见 docs/sources-us.md（联邦通道）与
+> docs/design-multi-jurisdiction.md §2（州法层级「州法律/州规章」登记表）。
+>
+> 核实方法（当日实况）：对每法域官方现行法典入口做两项探测——robots.txt 获取
+> 与入口页 GET（UA 如实标识 `OpenLawResearch/0.1`，超时 20s，跟随重定向）。
+> **探测网络为本开发机所在网络（非美国）**：约半数州议会站点对该网络 TCP 层
+> 直接不可达（含系统代理旁路复测），这些法域一律记「本网络未核实」，不等于
+> 「无官方通道」——换网络复测后更新，不得反向推定。
+>
+> 纽约州（NY）为本期落地法域，深核结论见 §1；其余 49 州 + DC 按三档普查（§2）。
+
+## 0. 三档判据
+
+| 档 | 判据 | 含义 |
+|---|---|---|
+| **A 可自动化** | 官方程序化入口（API/批量/静态页）本网络实测可达，robots 无禁 | 可直接进采集通道（仍须限速 ≥2s、留证、fail-closed 同一纪律） |
+| **B 人工可达** | 官方入口存在且人工/浏览器可达，但程序化访问被 JS 壳/Cloudflare 挑战/验证码拦截 | 采集需浏览器环境（govlist 通道同类），或等官方 API/批量旁路 |
+| **C 本网络未核实** | 该网络下 TCP 层不可达（含代理复测），入口存在性未经本机证实 | 待换网络复测；不推定「无通道」 |
+
+版权口径（州法 ≠ 联邦 §105，如实记录）：美国联邦政府作品依 17 U.S.C. §105 不受
+版权保护；**州法无联邦式公共域条款**。已核实的自署口径：NY Open Legislation API
+自署「free for any purpose, including commercial use」，来源为纽约州议会
+Bill Drafting Commission 系统的官方转载（API 自署「republished from official
+sources… isn't an official source itself」）。其余各州的版权自署未逐州核实，
+入库前按通道逐一补核。
+
+## 1. 纽约州（本期落地，实核 2026-12-28）
+
+任务书中三个入口的实核结果（含订正）：
+
+1. **legislation.nysenate.gov（Open Legislation，NY State Senate 自建）——A 档，本期主通道。**
+   - 官方 JSON API：`https://legislation.nysenate.gov/api/3`，覆盖 bills、resolutions、
+     **laws**（现行 + 历史快照 + 已废止）、committee agendas、calendars、members、transcripts。
+   - **robots.txt 已实核**：`User-agent: * / Allow: /`（全开放），附 sitemap。
+   - **程序化已实核**：无 Cloudflare 挑战（本网络 curl 直连 200，与 www.nysenate.gov
+     相反）；免费 API key 制（注册即发，邮箱投递），限速 10 req/s、并发 ≤4、无日配额
+     （2026-12-01 起的官方条款，已实核文档）。
+   - Laws API 形态（官方文档实核）：`/api/3/laws` 法典清单（实核当日 134 部、
+     采证当日 2026-12-28 复测 137 部，lawId 三字母码 +
+     lawType CONSOLIDATED/UNCONSOLIDATED/COURT_ACTS/RULES/MISC；注意 Family Court
+     Act 的 lawId 是 **FCT** 而非 FCA，PEN 无 3.xx 分级——少年司法条文在
+     FCT/CPL，采证实测 404 后订正），`/api/3/laws/{lawId}`
+     法典结构树（CHAPTER/TITLE/ARTICLE/SECTION 层级，`?full=true` 带全文；
+     子级在 `documents.items` 并带 `size` 对账，结构树 size==items 无分页），
+     `/api/3/laws/{lawId}/{locationId}` 单文档（含 `activeDate` 现行修订日、
+     `text` 全文、parent 链）；`date=` 历史快照（自 2014-10 起）；updates 更新轮询
+     （周批）。响应为 JSON envelope，结构零猜测。
+   - 版权与官方性：API 自署 free for any purpose（含商用）；文本转载自州议会
+     Bill Drafting Commission 系统，API 自署非官方源——**定位：官方通道转载的
+     官方文本**，入库溯源照录该自署。
+   - 代码仓：nysenate/OpenLegislation（GitHub，BSD/GPL v3，Java，活跃维护，
+     2026-12-19 仍有推送）。
+2. **www.nysenate.gov/legislation/laws（NYS Open Legislation 网页版）——B 档。**
+   - 官方 HTML 逐条页（如 /legislation/laws/PEN/270.00），robots.txt 已实核为 Drupal
+     标准文件，`/legislation/` 对 `*` 无禁。
+   - 但**程序化被 Cloudflare 管理式挑战拦截**（本网络 curl 一律 403 挑战页，浏览器
+     可过）：自动化需浏览器环境。人工可达，已实核页面含逐条全文、层级注记与
+     历史修订日。
+3. **public.leginfo.state.ny.us（NY Consolidated Laws 老系统）——本网络不可达。**
+   - DNS 正常解析（161.11.129.131），80/443 本网络 TCP 三次 40s 超时（直连与系统
+     代理旁路均超时）。两院官网的法条检索均仍指向该主机（nyassembly.gov /leg/ 的
+     唯一法典链接）。可达性与形态**待换网络复测**，不据本机超时判死。
+4. **任务书所列 nysla.gov：域名不解析（无 A 记录）**——订正：官方 Senate 站点是
+   www.nysenate.gov（见 2），官方 Assembly 站点是 **nyassembly.gov**（robots 仅禁
+   GPTBot，本网络 curl 200 可达，但其法条检索是指向 leginfo 的外跳链接，自身不承载
+   法典文本）。
+5. **Court Rules（22 NYCRR）：www.nycourts.gov/rules——B 档，人工可达。**
+   - 法院规则库（Court Rules Library）实核在活：按 Chief Judge（#1–81）、
+     Chief Admin（#100–161）、Trial Courts（#200–221）、Court of Appeals（#500–540）、
+     Appellate Division（#600–1500）分栏 + Search Rules。
+   - robots.txt 已实核为 Drupal 标准文件（规则页路径对 `*` 无禁）；但程序化被
+     Cloudflare 挑战拦截（curl 403，浏览器间歇可过）。22 NYCRR 程序化旁路未证实。
+   - 州规章层级（effect_level「州规章」）的取源挂账：待浏览器通道或 API 覆盖。
+
+**纽约州法入库通道决策（2026-12-28 拍板依据）**：主通道 = legislation.nysenate.gov
+Laws API（A 档、结构零猜测、留证 = 逐文档原始 JSON 落 `incoming/us/NY/`）；
+nysenate.gov HTML 与 22 NYCRR 记 B 档备用；leginfo 记 C 档待复测。
+
+**落地实核（2026-12-28 实采，非待办）**：key 已注册实取；梁案最小集 16 条
+采证全部 200 实核（PEN 10 条：攻击 120.00/.05/.10/.15/.55 + 杀人分级
+125.15/.20/.25/.27；CPL 2 条：1.20 少年定义 + 130.20 传票法院；FCT 5 条：
+115/301.2/302.1/310.1/353.5 家庭法院管辖与 Raise the Age），逐条标题以 API
+detail 实核（如 120.55 Gang assault、125.25 Murder in the second degree、
+301.2 Definitions 含 young adult 18-20）；留证 139 KB 入
+`OpenLawData/incoming/us/NY/`，入库 3 法 16 条全部「州法律/待复核」，复跑
+skip_dup_db 零写入，FTS 检索实核可中。初版清单的 PEN 3.00/3.10 与 FCA 301/302
+四条实采 404 订正为 FCT 实号（失败与订正过程均留 import_log 在案）。
+
+## 2. 其余 49 州 + DC 三档普查
+
+入口 URL 为各州官方现行法典发布者的通行入口；「本网络」列如实记录当日探测
+（robots / 入口页状态码）。**A 档 = 本网络实测可自动化；B 档 = 可达但被 JS 壳/挑战
+拦截或形态未证实；C 档 = 本网络 TCP 不可达，待换网络复测。**
+
+### A 档（本网络实测可自动化，10 个法域）
+
+| 法域 | 官方入口 | 实核 | 备注 |
+|---|---|---|---|
+| NY | legislation.nysenate.gov/api/3 | robots 200 全开放 / 入口 200 | 本期落地，§1 |
+| MN | revisor.mn.gov | robots 真文件（仅禁 /alpha/ /beta/ 与检索参数）/ 入口 200 | statutes HTML 逐条可达（/statutes/cite/609.05 实核 200）；XML 旁路未证实 |
+| VA | law.lis.virginia.gov | robots 200 / 入口 200 | Code of Virginia 静态 title 页实核 200（/vacode/title18.2/ 31KB）；批量旁路未证实（/dataset/ 404） |
+| DE | delcode.delaware.gov | robots 404（无 robots 文件）/ 入口 200 | Delaware Code Online 静态承载 |
+| WY | wyoleg.gov | robots 404 / 入口 200 | Legislative Service Office 官方承载 |
+| AZ | azleg.gov | robots 200 / 入口 200（104KB 静态） | 法规文本承载形态待深核 |
+| CO | leg.colorado.gov | robots 200 / 入口 200（55KB 静态） | 法典文本路径待深核 |
+| DC | lims.dccouncil.gov | robots 200 / 入口 200 | DC Legislation Information Management System 官方承载 |
+| ME | mainelegislature.org | robots 真文件（禁检索参数与 LawMakerWeb）/ 入口 200 | 首页实核 200；法典入口 /legis/statutes/ 静态承载（待深核逐条形态） |
+| WV | wvlegislature.gov | robots 404（无 robots 文件）/ 入口 200（24KB 静态） | 法规文本路径待深核 |
+
+### B 档（人工可达 / 程序化被拦或形态未证实，15 个法域）
+
+| 法域 | 官方入口 | 实核 | 拦截形态 |
+|---|---|---|---|
+| AL | alison.legislature.state.al.us → **alaleg.gov** | 308 跳转新站 / 入口 200 | 新站为 Next.js 应用（自曝 GraphQL 端点 alaleg.gov/graphql、robots.txt 404 且 meta robots=all）；程序化形态待深核 |
+| TX | statutes.capitol.texas.gov | robots 200 但返回应用壳 / 入口 200 | Angular SPA：任意路径均回 250KB 应用壳，条文经 JS 加载；批量旁路未证实 |
+| GA | legis.ga.gov | robots 未获取 / 入口 200（1.5KB 壳） | 应用壳，形态未证实 |
+| IN | iga.in.gov | robots 200 / 入口 200（691B 壳） | 应用壳，形态未证实 |
+| SD | sdlegislature.gov | robots 200 / 入口 200「Loading…」 | JS 应用壳 |
+| IA | legis.iowa.gov | robots 503 / 入口 500 + WAF 拦截页 | 可达但被拦（「URL blocked」页） |
+| CA | leginfo.legislature.ca.gov | robots 200 / 入口 403 | 入口 403（UA/会话限制类），待深核 |
+| KS | kslegislature.gov | robots 403 / 入口 403 | 403 拦截 |
+| NV | leg.state.nv.us | robots 403 / 入口 403 | 403 拦截 |
+| NH | gencourt.state.nh.us | robots 403 / 入口未获取 | 403 拦截 |
+| SC | scstatehouse.gov | robots 403 / 入口 403 | 403 拦截 |
+| TN | state.tn.us | robots 302 / 入口 403 | 403 拦截 |
+| AK | akleg.gov | robots 200 / 入口 403 | 403 拦截 |
+| RI | rilegislature.gov | robots/入口 未获取 | 本网络不可达且未获响应，按保守归 B（复测后再定档） |
+| NC | ncleg.gov | robots 403（Cloudflare 挑战页）/ 入口 403 | Cloudflare 拦截，浏览器可达性待复验 |
+
+### C 档（本网络 TCP 不可达，待换网络复测，25 个法域）
+
+以下 25 个法域当日 robots 与入口均无响应（TCP 层超时，含代理复测）：
+
+MA（malegislature.gov）、IL（ilga.gov）、NJ（njleg.state.nj.us）、CT（cga.ct.gov）、
+MI（legislature.mi.gov）、MD（mgaleg.maryland.gov）、MO（moga.mo.gov）、MS（leg.ms.gov）、
+MT（leg.mt.gov）、NE（nebraskalegislature.gov）、NM（nmlegislature.gov）、ND（leginfo.nd.gov）、
+OR（oreleg.gov）、OK（statutes.oklegislature.gov）、PA（websites.pacli.org）、
+OH（codes.ohio.gov）、WA（app.leg.wa.gov）、WI（docs.legis.wisconsin.gov）、
+FL（laws.myflorida.com）、AR（arkleg.state.ar.us）、KY（apps.legislature.ky.gov）、
+LA（lawserver.legis.la.gov）、HI（law.capitol.hawaii.gov）、ID（legislature.idaho.gov）、
+VT（legislature.vermont.gov）。
+
+C 档各法域的官方入口均为该州议会/法典编算机构的通行官网（表中括号主机），
+**入口存在性与程序化形态一律未经本机证实**，复测后升档或降档，不得提前据表开工。
+
+> 计账：A 10 + B 15 + C 25 = 50 州 + DC 在内共 51 法域（NY 计入 A，RI 保守归 B）。
+> 其中 NY 已落地（§1），其余 50 法域为普查底账。
+
+## 3. 挂账
+
+- C 档 25 法域换网络复测（robots + 入口 + 程序化形态），复测后更新本表；RI 悬置复验。
+- A 档 8 法域中 AZ/CO/DC/DE/WY/MN/VA 的逐条文本形态与批量旁路深核（入库前置）。
+- AL GraphQL 端点、TX SPA 数据接口、CA 403 成因、NC/RI 浏览器复验四项待深核（B→A 升档候选）。
+- 22 NYCRR（州规章）程序化取源：待浏览器通道或 Laws API RULES/COURT_ACTS 类覆盖核实。
+- 各州版权自署逐州补核（州法无联邦 §105 公共域，入库前逐通道确认）。

@@ -37,6 +37,12 @@ v6 及以前，中国/欧盟全靠 `effect_level` 取值隐式区分，美国无
 
   美国州法不在本期范围：如接入，另立「州法律/州规章」层级并在本表登记，不得
   借用联邦层级。
+
+  **州法层级已登记（schema v24，2026-12-28 拍板「把州法域也搞进来」）**：
+
+  | 法域 | 效力层级（法言法语） | 对应官方概念 |
+  |---|---|---|
+  | 美国州法 | 州法律/州规章 | NY Consolidated Laws（Penal Law/CPL/Family Court Act 等，legislation.nysenate.gov Laws API）/ 法院规则等（22 NYCRR，取源挂账中）。法域码仍 US（州法仍是美国法，联邦/州由 effect_level 区分，不另立法域码）；两级入 nationalEffectLevels 护栏；取源实核见 docs/sources-states.md §1。 |
 - 存量回填（迁移内完成，口径如实注释）：欧盟三类效力或带 `eli/celex` → EU；
   其余 → CN。依据：v6 及以前语料全部来自中国官方渠道与欧盟 Cellar 通道，无美国条目。
 - 版本协商：`SchemaVersion=7`，`SchemaMin` 保持 3——只读消费方读 v3–v6 语料时
