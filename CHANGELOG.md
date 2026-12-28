@@ -2,6 +2,26 @@
 
 本项目遵循 Semantic Versioning：主版本=数据模型或 SDK 接口不兼容变更（必须附迁移脚本，迁移前自动备份）；次版本=新增能力；修订版本=修复。详见 docs/release-process.md。
 
+## Unreleased
+
+- feat(us): 美国法域整合收口——COMPS 联邦法律与 FR 行政命令两通道落地
+  （docs/sources-us.md §6 2026-12-28 整合轮）。实核订正：COMPS 一包 =
+  一部 Public Law 编纂文本（非 U.S. Code 按 title）；新增
+  `parse/comps.go`（statuteCompilation 元数据 + 顶层 section 解析，同号
+  节按原文顺序并入）与 `parse/frpres.go`（FEDREG 日报 PRESDOCS/EXECORD
+  抽取 + 原文字节切片 fail-closed）；入库 runner `ingest.RunCOMPSIngest`
+  （law=公法 us_comps_*，联邦法律，生效日取 meta approvedDate）与
+  `ingest.RunFROPSEIngest`（law=令 us_fr_eo*，行政命令，生效日取 EXECORDR
+  签署日，全文即一节）；CLI `openlaw-us -ingest-comps / -ingest-fr-eo`，
+  留证侧 FR 专用 `RunFRAnnualEvidenceYears`（2011 起年度 zip 不进 sitemap
+  树，在册走清单、不在册按 bulkdata 路径直取；`-fr-years` 分批）。实跑：
+  COMPS 1,118 包 508.9MB 留证 → 1,094 法 / 49,744 条入库（挂账 24：
+  撞号 14 / 无节构 9 / 无日期 1，恒等式闭合，幂等复跑 0 新增）；FR
+  2024–2026 年度 zip 435.5MB 留证 → 330 令 / 330 条入库（挂账 3：
+  同号修订 1 / Decision 类 2），全部 pending。usPackageMaxBytes 256→512MB
+  （FR 年度 zip 实测 188MB）；新增测试 7 个（解析器×2、入库×4、FR 留证
+  形态×1，离线夹具）。
+
 ## v0.3.0（2026-12-28）
 
 发布概览（自 v0.2.2 以来 183 提交，分节简明；逐条记录见本节条目、git 历史与

@@ -90,3 +90,134 @@
    新条目一律待复核（见 design-multi-jurisdiction.md §6）。
 6. 限速 ≥2s/请求、robots 前置 fail-closed、原始响应落 `incoming/` 留证、
    每次访问进 import_log——与中国/欧盟通道同一纪律。
+
+## 6. 2026-12-28 整合轮（COMPS 联邦法律 + FR 行政命令）
+
+本案在 12-01 ECFR 落地基础上补齐 USA 面剩余通道：联邦法律（COMPS =
+Statute Compilations）与行政命令（FR 日报内的 EXECORD）。分支
+`usa-comps-fr-integration`，与 `openlawdata-usa-federal-consolidation`
+同源。实跑数字与坑账见 6.4/6.5，实跑结论以本节为准。
+
+### 6.1 COMPS 实核与全量实跑
+
+- **形态订正（实核，2026-12-28）**：一包 = 一部公法（Public Law）的编纂
+  文本，**不是** U.S. Code 按 title 的编纂——根元素 `<statuteCompilation>`
+  （小写 USLM 家族），`<meta>` 携带 citableAs / docNumber / congress /
+  approvedDate / currentThroughPublicLaw / processedDate /
+  containsShortTitle；`<main>` 下顶层 `<section>`（num + heading +
+  content，内嵌 subsection/paragraph/quotedContent）。§1 底稿「Statute
+  Compilations 承载联邦法律现行文本」订正为：承载的是每部公法的**现行
+  编纂文本**（as-amended through 形式），USCODE 按 title 编纂仍无 bulk 旁路。
+- **清单实核**：sitemapindex 实得 **1,119** 条卷级清单（每卷一份
+  `…/COMPS/<fileId>/sitemap.xml`，内恰一包 `bulkdata/COMPS/COMPS-<fileId>.xml`），
+  较 11-30 登记的 1,097 增 22 条（GPO 持续上新，留证以当日实拉为准）。
+  其中 **COMPS-9543 实核 404**（清单在册、服务器无包，govinfo 侧缺件）——
+  留证报告如实 failed 1 条，挂账待重跑。
+- **体量盘点**：逐包 Range 盘点（1,118 包实得 + 1 包 404），实采
+  **533,623,481 字节（508.9MB）**——与 ECFR（804MB）同量级或更小，
+  按拍板纪律全量实跑，不分批。
+- **schema 校验（① 前置，先于解析器实现）**：样例 COMPS-16988 与
+  COMPS-16976 经 `uslm-2.0.10.xsd`（官方声明版）xmllint 全项校验通过。
+  导入侧缺件四处，见 6.4 坑账①。
+- **入库**：`openlaw-us -ingest-comps -data data`（默认离线，支持 -dry-run）。
+  law = 公法（`us_comps_pl<届>_<号>`，无届号回退 `us_comps_<fileId>`），
+  effect_level 一律**联邦法律**；条文 = 顶层 `<section>`（嵌套 subsection
+  全文照录并入外层 content，零重复纪律同 ParseUSLM）；生效日 = meta
+  approvedDate（元数据原文，不从正文猜）；修订截至 currentThroughPublicLaw、
+  GPO 转换日、同包短标题清单照录 notes；一律 pending；幂等复跑
+  skip_dup_db；dc:title 缺失 skip_noname 不造名。
+- **实跑（2026-12-28）**：**1,094 法 / 49,744 条入库**（全部 pending，
+  jurisdiction=US 真实推导），台账恒等式 1,118 = ok 1,094 + 挂账 24：
+  跨包撞号 14（同一公法多包编纂，如 SOCIAL SECURITY ACT 独占 6 包，
+  源码证据不足以裁决先后，fail-closed 转人工）、无 section 9（拨款案
+  `<division>/<title>` 结构与 1902/1916 早期公法 DTD 透传形态，非现代
+  节构）、approvedDate 不合法 1（元数据原文 "--"）。同号 section 源码
+  事实 51 法（如两处 SEC. 297A）按原文顺序并入同一条号行共 2,822 块，
+  溯源 notes 逐法披露；幂等复跑 imported 0 / skip_dup_db 1,094。
+
+### 6.2 FR / PPP 行政命令
+
+- **FR 批量仓库实核**：年度 zip 形态（`bulkdata/FR/<year>/FR-<year>.zip`），
+  收录 2000–2026 共 27 个年度包，实测 100–188MB/包、合计 ≈3.5GB。
+  集合 sitemapindex **逐年混列**嵌套索引（`<year>/sitemapindex.xml`，内为
+  月级索引）与年度清单（`<year>/sitemap.xml`）。实核（坑账 6.4⑤）：
+  **2000–2010 年度清单在册逐包列年度 zip；2011 起年度 zip 不再进
+  sitemap 树**，只剩嵌套索引——通用 RunUSBulkEvidence 会把嵌套索引
+  当包下载错切，故设专用 runner `ingest.RunFRAnnualEvidenceYears`：
+  在册年度走清单，不在册年度按 bulkdata 路径直取年度 zip（形态由
+  在册清单 + 4 个年度 Range 实核钉住），`-fr-years` 限定年度分批实跑，
+  未跑年度挂账如实。
+- **行政命令形态实核**（FR-2025-01-24 期样例 + 2024–2026 全量盘点）：
+  `<PRESDOCS><PRESDOCU><EXECORD>`；标识行
+  `<EXECORDR>Executive Order 14145 of January 19, 2025</EXECORDR>`
+  （编号与签署日照录可解，注意用**月份全称**，与 FR 引用的缩写不同，
+  见 6.4 坑账③）；标题取首个 `<HD SOURCE="HED">`；正文 FP/P 块。
+  实核两事：① 多数日子无总统文书——零 EXECORD 是常态不算失败，
+  根元素非 FEDREG 才 fail-closed；② 同一份 EO 在期内的 `<PTITLE>` 头
+  副本用「编号—标题」破折号形态且无签署日（如
+  `Executive Order 14390—Combating Cybercrime…`），**不在 EXECORD 节点
+  内**——解析器只走 EXECORD 节点，天然避开头副本（实核 2024–2026 全部
+  333 份 EXECORD 正文标识行均为「of 日期」形态，无一例外）。
+- **入库**：`openlaw-us -ingest-fr-eo -data data`。law = 令
+  （`us_fr_eo<NNNNN>`），effect_level 一律**行政命令**，生效日 =
+  EXECORDR 签署日，刊期日入 publish_date，卷期与刊期原文照录 notes/md；
+  节级拆分本轮不做（FP 节标记跨 26 年格式漂移未实核，全文即一节显式
+  打标，挂账 6.5）；EXECORD 原文字节切片经 Importer 归档 xml/ 层
+  （哈希可回溯日报原字节）；一律 pending；标识行解不出的 EXECORD
+  skip_unparsed 逐条上报不静默丢。
+- **本轮实跑（2026-12-28）**：FR-2024/2025/2026 三个年度 zip 全部采齐
+  （187,899,366 + 101,376,982 + 146,199,155 = **435,475,503 字节**，
+  unzip 完整性逐一校验），日报 743 期，EXECORD 333 份。2000–2023
+  挂账（≈2.9GB，链路速度实测 ~100KB/s 级，预算内跑不完不硬撑；
+  runner 已就绪，复跑即续）。
+- **实跑入库**：**330 令 / 330 条入库**（全部 pending，effect_level
+  行政命令，生效日 = 签署日，刊期日入 publish_date），台账恒等式
+  333 = ok 330 + 撞号 1（EO 14388 修订重刊同号，先后入库、修订本
+  skip_dup_db 挂账）+ 未成令 2（「Decision of October 6, 2025」类总统
+  文书非行政命令，标识解不出不成令，如实上报）；幂等复跑 imported 0
+  / skip_dup_db 331。
+- **PPP**：批量仓库仅 2009–2016 共 8 个年度卷（Public Papers of the
+  Presidents），本轮登记未实跑，挂账。
+
+### 6.3 可见面
+
+- `openlaw-coverage` 逐层级报表为通用查询，联邦法律/行政命令随新条目
+  入库自动成行（无需改码）；`openlaw-element stats` 空库零输出的修复
+  （03cc8da）不受本轮影响（element 与 US 通道无交集）。
+
+### 6.4 坑账（订正与新增，2026-12-28）
+
+① govinfo schema 导入侧缺件四处：bulkdata `<COL>/Resources/` 下的
+   dc.xsd（COMPS）与 FRMergedXML.xsd（FR）等一律 200 且 0 字节，
+   `/schemas/` 对应路径 404；实跑降级方案——xml.xsd 用 w3.org 官方原件、
+   dc.xsd 与 xhtml-datatypes-1.xsd 按引用类型名单本地钉住替身校验，
+   COMPS 两样例在替身齐备后全项通过。
+② FR 的 schema 校验降级为 well-formedness + 结构校验（FEDREG 根、
+   PRESDOCS 层、EXECORDR 标识行、EXECORD 起止配平 fail-closed）。
+③ EXECORDR 用月份全称（"January 19, 2025"），ExtractFRDates 的 FR 引用
+   用缩写（"Mar. 16, 1999"）——月份映射两张名单各取所需，名单外一律
+   解不出、不猜。
+④ FR 年度 zip 实测最大 188MB（FR-2024），usPackageMaxBytes 从 256MB
+   上调至 512MB（防逐年增长顶到上限）。
+⑤ **2011 起年度 zip 不再进 FR sitemap 树**（只剩嵌套索引）：专用 runner
+   对不在册年度按 bulkdata 路径直取 zip（形态由 2000–2010 在册清单与
+   4 个年度 Range 实核钉住，逐包 sha256 留痕纪律不降级）；首版按
+   sitemap 形态写的过滤在 2024–2026 上零命中，已修并带回归测试
+   `TestRunFRAnnualEvidenceNestedOnly`。
+⑥ 同号 section 与同号 EO 均为源码事实：COMPS 侧 51 法含同号节
+   （按原文顺序并入同一条号行）；FR 侧 EO 修订重刊复用同号（14388 ×2，
+   先后入库、修订本挂账）；两侧都绝不先到先得、不造第二 law_id。
+
+### 6.5 剩余挂账（截至本轮实跑，2026-12-28）
+
+- COMPS 挂账 24 包（跨包撞号 14 / 拨款与早期公法无现代节构 9 /
+  approvedDate 不合法 1，逐条见 `openlaw-us -ingest-comps -json`）；
+  另 COMPS-9543 留证 404（清单在册、服务器无包）待 govinfo 修复后重跑。
+- FR 2000–2023 年度 zip 未采（行政命令 2000–2023 随挂；runner 就绪）；
+  EO 14388 修订重刊（同号第二本）挂账待人工裁决版本链。
+- 「Decision」类总统文书（非 EO/ proclamation）不成令，挂账待拍板粒度。
+- 行政命令节级拆分（FP 节标记跨年格式待实核）。
+- FR 日报全文：年度 zip 采到的年度即有全文留证，逐日级解析未做。
+- PPP 8 个年度卷未实跑。
+- USCODE bulk 旁路（未出现）；eCFR API 条款人工确认（§2）；SCD 归
+  LocalCases（§1）。

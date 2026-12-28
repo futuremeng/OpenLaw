@@ -35,9 +35,11 @@ const usMinIntervalFloor = 2 * time.Second
 // usBulkMaxBytes 清单响应大小上限（sitemap 索引为小文件，从严）。
 const usBulkMaxBytes = 8 << 20
 
-// usPackageMaxBytes 现行 XML 包大小上限。ECFR 每 title 一个现行全量 XML，
-// 体量在数 MB 至数十 MB 量级（清单上限不够用，单列一档；docs/sources-us.md §1）。
-const usPackageMaxBytes = 256 << 20
+// usPackageMaxBytes 现行 XML/年度包大小上限。ECFR 每 title 一个现行全量 XML，
+// 体量在数 MB 至数十 MB 量级；FR 年度 zip 实核 100–156MB 级且逐年增长，
+// 2026-12-28 整合轮从 256MB 上调至 512MB（docs/sources-us.md 坑账：
+// FR-2020.zip 实测 156,150,894 字节）。
+const usPackageMaxBytes = 512 << 20
 
 // USBulkCollections govinfo 批量仓库收录且属本通道职责的集合名（页面 +
 // bulkdata sitemap 双实查，订正 2026-11-30，docs/sources-us.md §1）。
@@ -530,7 +532,6 @@ type USBulkEvidence struct {
 // 逐包 loc 下载现行 XML。单点失败记录后继续；context 取消 = partial 如实。
 func RunUSBulkEvidence(ctx context.Context, u *USGovinfo, collection string) (*USBulkEvidence, error) {
 	col := strings.ToUpper(strings.TrimSpace(collection))
-	rep := &USBulkEvidence{Collection: col}
 	locs := []string{}
 	rawName := "us_" + col + "_sitemapindex.xml"
 	if body, err := os.ReadFile(filepath.Join(u.DataDir, "incoming", rawName)); err == nil {
@@ -540,13 +541,203 @@ func RunUSBulkEvidence(ctx context.Context, u *USGovinfo, collection string) (*U
 	} else {
 		idx, err := u.FetchSitemapIndex(ctx, col)
 		if err != nil {
-			return rep, err
+			return &USBulkEvidence{Collection: col}, err
 		}
 		locs = idx.Locs
 	}
 	if len(locs) == 0 {
-		return rep, fmt.Errorf("集合清单为空或缺失（%s）——先跑清单模式留证", rawName)
+		return &USBulkEvidence{Collection: col}, fmt.Errorf("集合清单为空或缺失（%s）——先跑清单模式留证", rawName)
 	}
+	return runUSBulkFromLocs(ctx, u, col, locs)
+}
+
+// RunFRAnnualEvidenceYears FR 年度包留证（docs/sources-us.md 2026-12-28 整合轮）：
+// FR 集合清单逐年混列嵌套索引（<year>/sitemapindex.xml，内为月级索引）与
+// 年度清单（<year>/sitemap.xml）。实核（2026-12-28）：2000–2010 年度清单
+// 在 sitemap 树内逐包列年度 zip；**2011 起年度 zip 不再进 sitemap 树**，
+// 只剩嵌套索引——但 zip 实物在服务器上（bulkdata/FR/<y>/FR-<y>.zip，
+// 4 个年度 Range 实核 + 2000–2010 清单形态推得，坑账 6.4⑤），故：
+// 年度清单在册的走清单；不在册的按 bulkdata 路径直取年度 zip（逐包
+// sha256 留证纪律不变）。嵌套索引与日级 sitemap 不进本通道（日报全文
+// 挂账如实）。years 非空时只留指定年度（实跑预算分批用，未跑年度挂账）。
+func RunFRAnnualEvidenceYears(ctx context.Context, u *USGovinfo, years []string) (*USBulkEvidence, error) {
+	col := "FR"
+	locs := []string{}
+	rawName := "us_FR_sitemapindex.xml"
+	if body, err := os.ReadFile(filepath.Join(u.DataDir, "incoming", rawName)); err == nil {
+		for _, m := range locPattern.FindAllStringSubmatch(string(body), -1) {
+			locs = append(locs, m[1])
+		}
+	} else {
+		idx, err := u.FetchSitemapIndex(ctx, col)
+		if err != nil {
+			return &USBulkEvidence{Collection: col}, err
+		}
+		locs = idx.Locs
+	}
+	if len(locs) == 0 {
+		return &USBulkEvidence{Collection: col}, fmt.Errorf("FR 集合清单为空或缺失（%s）", rawName)
+	}
+	// 年度盘点：从全部 loc 提取年份段（嵌套索引与年度清单同目录层级）。
+	want := map[string]bool{}
+	for _, y := range years {
+		if y = strings.TrimSpace(y); y != "" {
+			want[y] = true
+		}
+	}
+	listed := map[string]string{} // year → 在册的年度清单 loc
+	seenYears := map[string]bool{}
+	anchor := "" // bulkdata 路径锚点（任一 FR loc，zip 直取路径的推得基准）
+	for _, l := range locs {
+		year := frSitemapYear(l)
+		if year == "" {
+			continue
+		}
+		seenYears[year] = true
+		if anchor == "" {
+			anchor = l
+		}
+		if strings.HasSuffix(l, "/sitemap.xml") {
+			if _, dup := listed[year]; !dup {
+				listed[year] = l
+			}
+		}
+	}
+	var targets []string // 年度清单 loc 或 zip 直取地址
+	for _, l := range locs {
+		if strings.HasSuffix(l, "/sitemap.xml") {
+			year := frSitemapYear(l)
+			if len(want) > 0 && !want[year] {
+				continue
+			}
+			targets = append(targets, l)
+		}
+	}
+	// 不在册年度：按 bulkdata 路径直取年度 zip（实核形态，坑账 6.4⑤）。
+	for year := range seenYears {
+		if len(want) > 0 && !want[year] {
+			continue
+		}
+		if _, ok := listed[year]; ok {
+			continue
+		}
+		if zipURL := frAnnualZipURL(anchor, year); zipURL != "" {
+			targets = append(targets, zipURL)
+		}
+	}
+	if len(targets) == 0 {
+		return &USBulkEvidence{Collection: col}, fmt.Errorf("FR 集合清单内未找到任何年度目标（%s 共 %d 项，过滤年度 %v，在册年度 %v）", rawName, len(locs), years, len(listed))
+	}
+	return runFRTargets(ctx, u, col, targets)
+}
+
+// frSitemapYear 从 FR 清单 loc 取年份段（…/bulkdata/FR/<year>/… 下一段）；
+// 取不到返回空（护栏：非 FR 层级的 loc 不进通道）。
+func frSitemapYear(loc string) string {
+	uu, err := url.Parse(loc)
+	if err != nil {
+		return ""
+	}
+	parts := strings.Split(strings.Trim(uu.Path, "/"), "/")
+	for i, p := range parts {
+		if strings.EqualFold(p, "FR") && i+1 < len(parts) && frZipYearRe.MatchString(parts[i+1]) {
+			return parts[i+1]
+		}
+	}
+	return ""
+}
+
+var frZipYearRe = regexp.MustCompile(`^\d{4}$`)
+
+// frAnnualZipURL 年度 zip 直取地址：实核形态 https://www.govinfo.gov/bulkdata/FR/<y>/FR-<y>.zip
+// （2000–2010 在册清单与 4 个年度 Range 实核钉住，docs/sources-us.md 6.4⑤；
+// 注意批量包在 /bulkdata/ 而非 sitemap 树的 /sitemap/bulkdata/）。锚点仅用于
+// 校验 loc 确在 bulkdata 层级护栏内；不在则拒绝。
+func frAnnualZipURL(anchor, year string) string {
+	uu, err := url.Parse(anchor)
+	if err != nil {
+		return ""
+	}
+	hasBulkdata := false
+	for _, p := range strings.Split(strings.Trim(uu.Path, "/"), "/") {
+		if strings.EqualFold(p, "bulkdata") {
+			hasBulkdata = true
+			break
+		}
+	}
+	if !hasBulkdata {
+		return ""
+	}
+	uu.Path = "/bulkdata/FR/" + year + "/FR-" + year + ".zip"
+	return uu.String()
+}
+
+// runFRTargets 逐年度目标（清单 loc 或 zip 直取地址）留证：清单型先拉清单
+// 再逐包；zip 直取型直接 FetchPackage（robots/限速/续传/留证同一护栏）。
+func runFRTargets(ctx context.Context, u *USGovinfo, col string, targets []string) (*USBulkEvidence, error) {
+	rep := &USBulkEvidence{Collection: col}
+	for _, target := range targets {
+		if strings.HasSuffix(target, ".zip") {
+			pkg, err := u.FetchPackage(ctx, target)
+			if err != nil {
+				if ctxErr := ctx.Err(); ctxErr != nil {
+					rep.Cancelled = len(targets) - rep.TitleSitemaps
+					rep.Partial = true
+					return rep, fmt.Errorf("留证中断（partial，已留 %d 个年度包）: %w", rep.PkgDownloaded+rep.PkgFromCache, ctxErr)
+				}
+				rep.Failed = append(rep.Failed, USFail{URL: target, Reason: "年度 zip: " + err.Error()})
+				rep.Partial = true
+				continue
+			}
+			if pkg.FromCache {
+				rep.PkgFromCache++
+			} else {
+				rep.PkgDownloaded++
+			}
+			rep.Bytes += int64(pkg.Bytes)
+			continue
+		}
+		ts, err := u.FetchTitleSitemap(ctx, target)
+		if err != nil {
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				rep.Cancelled = len(targets) - rep.TitleSitemaps
+				rep.Partial = true
+				return rep, fmt.Errorf("留证中断（partial，已留 %d 个年度清单）: %w", rep.TitleSitemaps, ctxErr)
+			}
+			rep.Failed = append(rep.Failed, USFail{URL: target, Reason: "年度清单: " + err.Error()})
+			rep.Partial = true
+			continue
+		}
+		rep.TitleSitemaps++
+		if ts.FromCache {
+			rep.TitleFromCache++
+		}
+		for _, pURL := range ts.Locs {
+			pkg, err := u.FetchPackage(ctx, pURL)
+			if err != nil {
+				if ctxErr := ctx.Err(); ctxErr != nil {
+					rep.Cancelled = len(targets) - rep.TitleSitemaps
+					rep.Partial = true
+					return rep, fmt.Errorf("留证中断（partial，已留 %d 个年度清单）: %w", rep.TitleSitemaps, ctxErr)
+				}
+				rep.Failed = append(rep.Failed, USFail{URL: pURL, Reason: "包: " + err.Error()})
+				rep.Partial = true
+				continue
+			}
+			if pkg.FromCache {
+				rep.PkgFromCache++
+			} else {
+				rep.PkgDownloaded++
+			}
+			rep.Bytes += int64(pkg.Bytes)
+		}
+	}
+	return rep, nil
+}
+
+// runUSBulkFromLocs 逐清单 → title 清单 → 包下载的内层循环（两种集合形态共用）。
+func runUSBulkFromLocs(ctx context.Context, u *USGovinfo, col string, locs []string) (*USBulkEvidence, error) {
+	rep := &USBulkEvidence{Collection: col}
 	for _, tURL := range locs {
 		ts, err := u.FetchTitleSitemap(ctx, tURL)
 		if err != nil {

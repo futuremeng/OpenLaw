@@ -313,3 +313,140 @@ func TestUSGovinfoPackageResume(t *testing.T) {
 		t.Errorf("成功痕应如实记录断点续传: %s", reason)
 	}
 }
+
+// usFRIndexBody FR 型集合清单：逐年混列嵌套索引与年度清单（实核 38 项形态）。
+func usFRIndexBody(prefix string, years ...string) string {
+	var b strings.Builder
+	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`)
+	for _, y := range years {
+		b.WriteString(`<sitemap><loc>` + prefix + `/sitemap/bulkdata/FR/` + y + `/sitemapindex.xml</loc></sitemap>`)
+		b.WriteString(`<sitemap><loc>` + prefix + `/sitemap/bulkdata/FR/` + y + `/sitemap.xml</loc></sitemap>`)
+	}
+	b.WriteString(`</sitemapindex>`)
+	return b.String()
+}
+
+// TestRunFRAnnualEvidenceNestedOnly 2011 起年度 zip 不再进 sitemap 树（实核）：
+// 年度清单不在册时按 bulkdata 路径直取年度 zip（坑账 6.4⑤），逐包 sha256
+// 留证纪律不变；在册年度（2000）仍走清单。
+func TestRunFRAnnualEvidenceNestedOnly(t *testing.T) {
+	dir := t.TempDir()
+	db, err := store.Open(filepath.Join(dir, "openlaw.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	mux := http.NewServeMux()
+	var srvURL string
+	mux.HandleFunc("/robots.txt", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("User-agent: *\nAllow: /\n"))
+	})
+	mux.HandleFunc("/sitemap/bulkdata/FR/sitemapindex.xml", func(w http.ResponseWriter, _ *http.Request) {
+		// 2000 在册（嵌套+年度清单）；2024 仅嵌套索引（2011+ 实核形态）。
+		body := usFRIndexBody(srvURL, "2000")
+		body = strings.Replace(body, "</sitemapindex>",
+			`<sitemap><loc>`+srvURL+`/sitemap/bulkdata/FR/2024/sitemapindex.xml</loc></sitemap></sitemapindex>`, 1)
+		_, _ = w.Write([]byte(body))
+	})
+	mux.HandleFunc("/sitemap/bulkdata/FR/2000/sitemap.xml", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = fmt.Fprintf(w, `<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>%s/bulkdata/FR/2000/FR-2000.zip</loc></url></urlset>`, srvURL)
+	})
+	mux.HandleFunc("/sitemap/bulkdata/FR/2000/sitemapindex.xml", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<?xml version="1.0"?><sitemapindex/>`))
+	})
+	mux.HandleFunc("/sitemap/bulkdata/FR/2024/sitemapindex.xml", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<?xml version="1.0"?><sitemapindex/>`))
+	})
+	mux.HandleFunc("/bulkdata/FR/", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("PK-fake-zip-bytes"))
+	})
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	srvURL = srv.URL
+
+	u := &USGovinfo{DataDir: dir, DB: db,
+		Policy:      FetchPolicy{AllowHosts: []string{"127.0.0.1"}},
+		MinInterval: 10 * time.Millisecond, SitemapBase: srv.URL + "/sitemap/bulkdata"}
+	rep, err := RunFRAnnualEvidenceYears(context.Background(), u, []string{"2000", "2024"})
+	if err != nil {
+		t.Fatalf("年度留证应成功: %v", err)
+	}
+	if rep.PkgDownloaded != 2 || rep.Partial || len(rep.Failed) != 0 || rep.TitleSitemaps != 1 {
+		t.Errorf("报告失真: %+v", rep)
+	}
+	for _, y := range []string{"2000", "2024"} {
+		z := filepath.Join(dir, "incoming", "us", "FR", "FR-"+y+".zip")
+		if b, err := os.ReadFile(z); err != nil || string(b) != "PK-fake-zip-bytes" {
+			t.Errorf("年度 zip 留证缺失: %s %v", z, err)
+		}
+	}
+	// 直取地址必须逐包进 import_log（留痕纪律不因形态降级）。
+	var n int
+	rows, err := db.Query(`SELECT COUNT(*) FROM import_log WHERE source_url LIKE '%/bulkdata/FR/%.zip'`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		if err := rows.Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n != 2 {
+		t.Errorf("zip 下载必须逐条进 import_log（当前 %d）", n)
+	}
+}
+
+// TestRunFRAnnualEvidence 年度 zip 专用留证链路（httptest 离线）：只取年度清单
+// （嵌套 sitemapindex 不进通道），年度 zip 落 incoming/us/FR/；重跑零新增请求痕。
+func TestRunFRAnnualEvidence(t *testing.T) {
+	dir := t.TempDir()
+	db, err := store.Open(filepath.Join(dir, "openlaw.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	mux := http.NewServeMux()
+	var srvURL string
+	mux.HandleFunc("/robots.txt", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("User-agent: *\nAllow: /\n"))
+	})
+	mux.HandleFunc("/sitemap/bulkdata/FR/sitemapindex.xml", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(usFRIndexBody(srvURL, "2025")))
+	})
+	mux.HandleFunc("/sitemap/bulkdata/FR/2025/sitemap.xml", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = fmt.Fprintf(w, `<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>%s/bulkdata/FR/2025/FR-2025.zip</loc></url></urlset>`, srvURL)
+	})
+	mux.HandleFunc("/sitemap/bulkdata/FR/2025/sitemapindex.xml", func(w http.ResponseWriter, _ *http.Request) {
+		// 嵌套索引：若误入通道会把它当清单拉包，测试即红。
+		_, _ = w.Write([]byte(`<?xml version="1.0"?><sitemapindex/>`))
+	})
+	mux.HandleFunc("/bulkdata/FR/", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("PK-fake-zip-bytes"))
+	})
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	srvURL = srv.URL
+
+	u := &USGovinfo{DataDir: dir, DB: db,
+		Policy:      FetchPolicy{AllowHosts: []string{"127.0.0.1"}},
+		MinInterval: 10 * time.Millisecond, SitemapBase: srv.URL + "/sitemap/bulkdata"}
+	rep, err := RunFRAnnualEvidenceYears(context.Background(), u, nil)
+	if err != nil {
+		t.Fatalf("年度留证应成功: %v", err)
+	}
+	if rep.TitleSitemaps != 1 || rep.PkgDownloaded != 1 || rep.Partial || len(rep.Failed) != 0 {
+		t.Errorf("报告失真: %+v", rep)
+	}
+	z := filepath.Join(dir, "incoming", "us", "FR", "FR-2025.zip")
+	if b, err := os.ReadFile(z); err != nil || string(b) != "PK-fake-zip-bytes" {
+		t.Errorf("年度 zip 留证缺失: %v", err)
+	}
+	rep2, err := RunFRAnnualEvidenceYears(context.Background(), u, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep2.PkgDownloaded != 0 || rep2.PkgFromCache != 1 || rep2.TitleFromCache != 1 {
+		t.Errorf("复用计数失真: %+v", rep2)
+	}
+}
