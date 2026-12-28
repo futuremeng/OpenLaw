@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -90,26 +91,47 @@ func main() {
 		}
 		fmt.Printf("已落判 %d 项要件（%s，复核人：%s；全程复核记录留痕）\n", n, *verdict, *reviewr)
 	case "stats":
-		rows, err := db.Query(`SELECT case_type,
-			COUNT(*), SUM(confirm_status='confirmed'), SUM(confirm_status='pending'),
-			SUM(confirm_status='rejected')
-			FROM element GROUP BY case_type ORDER BY case_type`)
+		n, err := renderStats(os.Stdout, db)
 		if err != nil {
 			fatal(err)
 		}
-		defer rows.Close()
-		for rows.Next() {
-			var ct string
-			var total, c, p, r int
-			if err := rows.Scan(&ct, &total, &c, &p, &r); err != nil {
-				fatal(err)
-			}
-			fmt.Printf("%s：共 %d | 已复核确认 %d | 待复核 %d | 已驳回 %d\n", ct, total, c, p, r)
-		}
+		_ = n
 	default:
 		usage()
 		os.Exit(2)
 	}
+}
+
+// renderStats 按案由输出要件统计；element 表零行时如实报告缺失并给补救指引
+// （诚实展示纪律：零输出对演示与键盘用户都是「无事发生」假象，不得静默）。
+// 返回输出行数。同包测试 stats_test.go 覆盖空表/有表两态。
+func renderStats(w io.Writer, db *store.DB) (int, error) {
+	rows, err := db.Query(`SELECT case_type,
+		COUNT(*), SUM(confirm_status='confirmed'), SUM(confirm_status='pending'),
+		SUM(confirm_status='rejected')
+		FROM element GROUP BY case_type ORDER BY case_type`)
+	if err != nil {
+		return 0, err
+	}
+	defer rows.Close()
+	n := 0
+	for rows.Next() {
+		var ct string
+		var total, c, p, r int
+		if err := rows.Scan(&ct, &total, &c, &p, &r); err != nil {
+			return n, err
+		}
+		fmt.Fprintf(w, "%s：共 %d | 已复核确认 %d | 待复核 %d | 已驳回 %d\n", ct, total, c, p, r)
+		n++
+	}
+	if err := rows.Err(); err != nil {
+		return n, err
+	}
+	if n == 0 {
+		fmt.Fprintln(w, "构成要件 0 条——本库尚无要件导入记录（缺失如实报，非查询失败）。")
+		fmt.Fprintln(w, "补救：openlaw-element import -in <要件CSV/JSON> -apply 导入后回看本统计。")
+	}
+	return n, nil
 }
 
 func splitIDs(s string) []string {
