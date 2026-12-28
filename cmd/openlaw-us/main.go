@@ -14,6 +14,12 @@
 //   - ECFR 入库（-ingest-ecfr）：读 incoming/us/ECFR/ 现行包，逐 part 解析入库
 //     （law=part、效力等级「联邦规章」、生效日取注记 FR 引用 ≤今日 最新日期，
 //     一律 pending）；默认离线，同一库层 runner（ingest.RunECFRIngest）。
+//   - 纽约州法（-ny-collect / -ny-ingest）：Open Legislation Laws API 州法通道
+//     （docs/sources-states.md §1）。-ny-collect 逐文档留证 incoming/us/NY/
+//     （免费 key 经 -ny-key 或环境变量 OPENLAW_NY_API_KEY，留痕 URL 剥 key）；
+//     -ny-ingest 读留证解析入库（law=Consolidated Law、效力等级「州法律」、
+//     版本生效日=采集日，一律 pending，默认离线）——库层 runner
+//     ingest.RunNYCollect / ingest.RunNYStatesIngest。
 package main
 
 import (
@@ -42,6 +48,10 @@ func main() {
 		asJSON     = flag.Bool("json", false, "以 JSON 输出结果")
 		// ECFR 批量入库（part 级解析入库，读 incoming/us/ECFR/ 留证包，默认离线）。
 		ingestECFR = flag.Bool("ingest-ecfr", false, "ECFR 批量入库：逐包逐 part 解析入库（law=part，效力等级「联邦规章」，一律待复核）")
+		// 纽约州法通道（docs/sources-states.md §1；清单 = ingest.NYLiangMinimalSet）。
+		nyCollect = flag.Bool("ny-collect", false, "纽约州法采证：按最小集清单逐文档留证 incoming/us/NY/（需 -ny-key 或环境变量 "+ingest.UNYEnvAPIKey+"）")
+		nyIngest  = flag.Bool("ny-ingest", false, "纽约州法入库：读 incoming/us/NY/ 留证按法典分组解析入库（州法律，一律待复核，默认离线）")
+		nyKey     = flag.String("ny-key", "", "纽约州法采证的 Open Legislation 免费 API key（留空读环境变量 "+ingest.UNYEnvAPIKey+"；只经此传入，不进仓库不进日志）")
 		// 全文模式（USLM 解析入库）。
 		ingestPath  = flag.String("ingest", "", "全文模式：批量包解出的 USLM XML 文件路径")
 		docID       = flag.String("doc-id", "", "全文模式：条目编号（如 us_ecfr_title12_2025）")
@@ -135,6 +145,73 @@ func main() {
 		if !rep.DryRun {
 			fmt.Println("说明：新条目一律待复核——请在界面或 openlaw confirm 复核落判。")
 		}
+		return
+	}
+
+	if *nyCollect || *nyIngest {
+		key := *nyKey
+		if key == "" {
+			key = os.Getenv(ingest.UNYEnvAPIKey)
+		}
+		u := &ingest.UNYLegislation{DataDir: *dataDir, DB: db, APIKey: key,
+			Policy: ingest.FetchPolicy{Timeout: *timeout}, MinInterval: *delay}
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
+		defer cancel()
+		if *nyCollect {
+			rep, err := ingest.RunNYCollect(ctx, u, ingest.NYLiangMinimalSet)
+			if rep != nil && *asJSON {
+				enc := json.NewEncoder(os.Stdout)
+				enc.SetIndent("", "  ")
+				_ = enc.Encode(rep)
+			}
+			if err != nil {
+				fatal(err)
+			}
+			if *asJSON {
+				return
+			}
+			fmt.Printf("纽约州法采证（清单 %s，采集日 %s）：文档 %d（新采 %d，复用 %d），共 %.1f KB\n",
+				rep.Collection, rep.CollectedDate, rep.Docs, rep.Downloaded, rep.FromCache, float64(rep.Bytes)/1024)
+			for _, f := range rep.Failed {
+				fmt.Printf("  失败 %s %s: %s\n", f.LawID, f.LocationID, f.Reason)
+			}
+			if rep.Partial {
+				fmt.Println("partial：中断/失败如实保留已留证部分，重跑自动补缺口")
+			}
+			fmt.Printf("留证目录：%s（只追加）\n", filepath.Join(*dataDir, "incoming", "us", "NY"))
+			fmt.Println("说明：入库用 openlaw-us -ny-ingest（默认离线读留证）。")
+			return
+		}
+		// -ny-ingest
+		rep, err := ingest.RunNYStatesIngest(*dataDir, db, ingest.NYLiangMinimalSet,
+			ingest.NYIngestOptions{DryRun: *dryRun})
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			if err := enc.Encode(rep); err != nil {
+				fatal(err)
+			}
+			return
+		}
+		for _, r := range rep.Results {
+			fmt.Printf("%s %-12s %s（%s，条文 %d）\n", r.Status, r.LawID, r.LawName, r.DocID, r.Articles)
+			if r.ActiveMap != "" {
+				fmt.Printf("  现行修订日照录：%s\n", r.ActiveMap)
+			}
+			if r.Reason != "" {
+				fmt.Printf("  %s\n", r.Reason)
+			}
+		}
+		if rep.DryRun {
+			fmt.Printf("dry-run 应入库 %d 法（条文 %d 条），未入库（去掉 -dry-run 执行导入）\n", rep.Imported+rep.Counts["dry_run"], rep.Articles)
+			return
+		}
+		fmt.Printf("入库 %d 法（条文 %d 条）；跳过 已存在 %d；失败 %d\n",
+			rep.Imported, rep.Articles, rep.Counts["skip_dup_db"], len(rep.Failed))
+		fmt.Println("说明：新条目一律待复核——请在界面或 openlaw confirm 复核落判。")
 		return
 	}
 

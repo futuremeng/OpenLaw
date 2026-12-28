@@ -2,6 +2,25 @@
 
 本项目遵循 Semantic Versioning：主版本=数据模型或 SDK 接口不兼容变更（必须附迁移脚本，迁移前自动备份）；次版本=新增能力；修订版本=修复。详见 docs/release-process.md。
 
+## Unreleased
+
+- feat(us-ny): 纽约州法通道落地（分支 usa-state-jurisdictions，主人 2026-12-28
+  拍板「把州法域也搞进来」，动机：梁杰财案暴露州法 0 条缺口）——
+  ① 取源实核 docs/sources-states.md 新立：NY 主通道 = legislation.nysenate.gov
+  Open Legislation Laws API（州议会自建，文本转载自 Bill Drafting Commission
+  系统，robots 全开放、免费 key、自署 free for any purpose）；49 州+DC 三档普查
+  （A 可自动化 10 / B 人工可达 15 / C 本网络不可达待复测 25，本网络口径如实）；
+  ② schema v24：effect_level 加法式扩「州法律/州规章」（十二步重建照先例、
+  迁移前自动备份），DeriveJurisdiction → US，两级入 nationalEffectLevels 护栏，
+  州法层级登记 docs/design-multi-jurisdiction.md §2；
+  ③ 库层 runner ingest/ustatesny.go：与联邦通道同纪律（robots 前置 fail-closed、
+  ≥2s 限速、原始 JSON 留证 incoming/us/NY/ 只追加、import_log 剥 key 留痕、
+  写路径同一 Importer、pending 人工闸口、幂等复跑 skip_dup_db）；
+  `openlaw-us -ny-collect / -ny-ingest`（key 经 -ny-key 或环境变量，不进仓库
+  不进日志）；④ 梁案最小集 15 条（PEN 攻击/gang assault/谋杀分级/过失杀人/
+  Raise the Age 量刑 + CPL 少年定义/起诉 + FCA 家庭法院管辖），争点↔条文
+  对账进门禁测试；⑤ 回归：go test 全绿（采证/入库/幂等/迁移/对账五组新测试）。
+
 ## v0.3.0（2026-12-28）
 
 发布概览（自 v0.2.2 以来 183 提交，分节简明；逐条记录见本节条目、git 历史与
