@@ -38,9 +38,13 @@ sources… isn't an official source itself」）。其余各州的版权自署�
    - **程序化已实核**：无 Cloudflare 挑战（本网络 curl 直连 200，与 www.nysenate.gov
      相反）；免费 API key 制（注册即发，邮箱投递），限速 10 req/s、并发 ≤4、无日配额
      （2026-12-01 起的官方条款，已实核文档）。
-   - Laws API 形态（官方文档实核）：`/api/3/laws` 法典清单（134 部，lawId 三字母码 +
-     lawType CONSOLIDATED/UNCONSOLIDATED/COURT_ACTS/RULES/MISC）；`/api/3/laws/{lawId}`
-     法典结构树（CHAPTER/TITLE/ARTICLE/SECTION 层级，`?full=true` 带全文）；
+   - Laws API 形态（官方文档实核）：`/api/3/laws` 法典清单（实核当日 134 部、
+     采证当日 2026-12-28 复测 137 部，lawId 三字母码 +
+     lawType CONSOLIDATED/UNCONSOLIDATED/COURT_ACTS/RULES/MISC；注意 Family Court
+     Act 的 lawId 是 **FCT** 而非 FCA，PEN 无 3.xx 分级——少年司法条文在
+     FCT/CPL，采证实测 404 后订正），`/api/3/laws/{lawId}`
+     法典结构树（CHAPTER/TITLE/ARTICLE/SECTION 层级，`?full=true` 带全文；
+     子级在 `documents.items` 并带 `size` 对账，结构树 size==items 无分页），
      `/api/3/laws/{lawId}/{locationId}` 单文档（含 `activeDate` 现行修订日、
      `text` 全文、parent 链）；`date=` 历史快照（自 2014-10 起）；updates 更新轮询
      （周批）。响应为 JSON envelope，结构零猜测。
@@ -74,6 +78,16 @@ sources… isn't an official source itself」）。其余各州的版权自署�
 **纽约州法入库通道决策（2026-12-28 拍板依据）**：主通道 = legislation.nysenate.gov
 Laws API（A 档、结构零猜测、留证 = 逐文档原始 JSON 落 `incoming/us/NY/`）；
 nysenate.gov HTML 与 22 NYCRR 记 B 档备用；leginfo 记 C 档待复测。
+
+**落地实核（2026-12-28 实采，非待办）**：key 已注册实取；梁案最小集 16 条
+采证全部 200 实核（PEN 10 条：攻击 120.00/.05/.10/.15/.55 + 杀人分级
+125.15/.20/.25/.27；CPL 2 条：1.20 少年定义 + 130.20 传票法院；FCT 5 条：
+115/301.2/302.1/310.1/353.5 家庭法院管辖与 Raise the Age），逐条标题以 API
+detail 实核（如 120.55 Gang assault、125.25 Murder in the second degree、
+301.2 Definitions 含 young adult 18-20）；留证 139 KB 入
+`OpenLawData/incoming/us/NY/`，入库 3 法 16 条全部「州法律/待复核」，复跑
+skip_dup_db 零写入，FTS 检索实核可中。初版清单的 PEN 3.00/3.10 与 FCA 301/302
+四条实采 404 订正为 FCT 实号（失败与订正过程均留 import_log 在案）。
 
 ## 2. 其余 49 州 + DC 三档普查
 

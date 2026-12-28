@@ -40,7 +40,7 @@ var nyTestCollection = UNYCollection{
 		{LawID: "PEN", LocationID: "125.25"},
 		{LawID: "PEN", LocationID: "125.27"},
 		{LawID: "CPL", LocationID: "1.20"},
-		{LawID: "FCA", LocationID: "301"},
+		{LawID: "FCT", LocationID: "301.2"},
 	},
 }
 
@@ -150,8 +150,8 @@ func nyFixtureDir(t *testing.T, dataDir string) {
 			"2026-06-01", "A person is guilty of murder in the first degree when..."),
 		"CPL_1.20": nyDocResp("CPL", "Criminal Procedure Law", "1.20", "Definitions",
 			"2025-01-01", `\"Juvenile\" means a person who...`),
-		"FCA_301": nyDocResp("FCA", "Family Court Act", "301", "Jurisdiction of family court system",
-			"2024-09-01", "The family court department shall have exclusive original jurisdiction..."),
+		"FCT_301.2": nyDocResp("FCT", "Family Court Act", "301.2", "Definitions",
+			"2024-09-01", "Juvenile delinquent means a person who..."),
 	}
 	for name, body := range fix {
 		if err := os.WriteFile(filepath.Join(dir, name+".json"), []byte(body), 0o644); err != nil {
@@ -251,7 +251,7 @@ func TestRunNYStatesIngest(t *testing.T) {
 		t.Errorf("复跑不得写入: %d %v", n2, err)
 	}
 	// 留证缺失 fail-closed。
-	if err := os.Remove(filepath.Join(dir, "incoming", "us", "NY", "FCA_301.json")); err != nil {
+	if err := os.Remove(filepath.Join(dir, "incoming", "us", "NY", "FCT_301.2.json")); err != nil {
 		t.Fatal(err)
 	}
 	rep3, err := RunNYStatesIngest(dir, db, nyTestCollection, NYIngestOptions{})

@@ -10,7 +10,7 @@
 // 新条目一律 pending、幂等复跑 skip_dup_db。
 //
 // 粒度拍板（2026-12-28，宁少勿滥）：law = 一部 Consolidated Law
-// （usny_penal / usny_cpl / usny_fca），一次采集 = 一个文档（doc_id 含采集日），
+// （usny_penal / usny_cpl / usny_family-court-act），一次采集 = 一个文档（doc_id 含采集日），
 // 条文 = 逐条 Section（article_no 照录 locationId 原文，如 125.25）。
 // 逐条现行修订日（来源 activeDate）照录进 notes 与 import_log，不冒充版本生效日；
 // 版本生效日 = 采集日（法典快照日），后续采集经 AutoExpirePrior 接续版本链。
@@ -48,7 +48,7 @@ const UNYMaxBytes = 32 << 20
 
 // UNYDoc 采集清单的一项：一部法典里的一个文档（Section 的 locationId 照录）。
 type UNYDoc struct {
-	LawID      string // 三字母法典码（来源 lawId），如 PEN/CPL/FCA
+	LawID      string // 三字母法典码（来源 lawId），如 PEN/CPL/FCT
 	LocationID string // 文档定位号原文，如 125.25、301
 }
 
@@ -76,15 +76,16 @@ var NYLiangMinimalSet = UNYCollection{
 		{LawID: "PEN", LocationID: "125.20"}, // Manslaughter in the second degree
 		{LawID: "PEN", LocationID: "125.25"}, // Murder in the second degree
 		{LawID: "PEN", LocationID: "125.27"}, // Murder in the first degree
-		// NY Penal Law：Raise the Age 相关量刑（Article 3 少年罪犯处置）
-		{LawID: "PEN", LocationID: "3.00"}, // 部分无效/少年处置定义（实核）
-		{LawID: "PEN", LocationID: "3.10"}, // Sentence of young prisoner（实核）
 		// NY Criminal Procedure Law：起诉与「少年」定义
 		{LawID: "CPL", LocationID: "1.20"},   // Definitions（含 juvenile）
-		{LawID: "CPL", LocationID: "130.20"}, // Accusatory instrument（起诉形态）
-		// NY Family Court Act：家庭法院对少年的管辖（少年法院管辖核心条文）
-		{LawID: "FCA", LocationID: "301"}, // Jurisdiction of family court system
-		{LawID: "FCA", LocationID: "302"}, // Petition（少年程序启动）
+		{LawID: "CPL", LocationID: "130.20"}, // Summons；by what courts issuable and in what courts returnable
+		// NY Family Court Act（来源 lawId=FCT，COURT_ACTS）：家庭法院管辖与
+		// Raise the Age 少年司法核心条文（PEN 无 3.xx 分级，少年条文在 FCT）：
+		{LawID: "FCT", LocationID: "115"},   // Jurisdiction of family court
+		{LawID: "FCT", LocationID: "301.2"}, // Definitions（含 young adult 18-20，Raise the Age 核心）
+		{LawID: "FCT", LocationID: "302.1"}, // Jurisdiction（少年非行管辖）
+		{LawID: "FCT", LocationID: "310.1"}, // Originating a juvenile delinquency proceeding
+		{LawID: "FCT", LocationID: "353.5"}, // Designated felony acts; restrictive placement
 	},
 }
 
@@ -100,7 +101,7 @@ type UNYLawMeta struct {
 var unyLawMeta = map[string]string{
 	"PEN": "penal",
 	"CPL": "cpl",
-	"FCA": "fca",
+	"FCT": "family-court-act",
 }
 
 // UNYDocResult 单个文档的处置结果。
@@ -555,7 +556,7 @@ var NYLiangGaps = map[string][]string{
 	"过失杀人":                {"PEN 125.15", "PEN 125.20"},
 	"攻击分级":                {"PEN 120.00", "PEN 120.05", "PEN 120.10", "PEN 120.15"},
 	"gang assault":        {"PEN 120.55"},
-	"少年量刑（Raise the Age）": {"PEN 3.00", "PEN 3.10"},
-	"少年定义/起诉":             {"CPL 1.20", "CPL 130.20"},
-	"家庭法院管辖":              {"FCA 301", "FCA 302"},
+	"少年量刑（Raise the Age）": {"FCT 301.2", "FCT 353.5"},
+	"少年定义/起诉":             {"CPL 1.20", "CPL 130.20", "FCT 310.1"},
+	"家庭法院管辖":              {"FCT 115", "FCT 302.1"},
 }
