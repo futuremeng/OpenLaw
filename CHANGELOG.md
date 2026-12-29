@@ -4,6 +4,19 @@
 
 ## Unreleased
 
+- feat(us-ny): 纽约州法全量升格（分支 usa-ny-full，主人 2026-12-28 指认
+  梁案最小集 16 条不反映 NY 应有体量）——① 盘点实核：Laws API 137 部逐部
+  枚举，法典型 102 部（CONSOLIDATED 94 + COURT_ACTS 8）实数叶子 39,371，
+  零截断；② 整树通道 `openlaw-us -ny-collect-full / -ny-ingest-full`：逐法
+  `?full=true` 一次带全法全文，同一 HTTP 纪律（robots 前置/限速/留证只追加/
+  剥 key）+ 采后即验 fail-closed，实采 102/102 留证 148.8 MB 入
+  incoming/us/NY/trees/；③ 入库 102 法 39,364 条全部州法律待复核（法名照录
+  info.name，逐条修订日照录 notes）；28 日最小集 3 法文档经 AutoExpirePrior
+  闭合为一日历史区间（16 条原行不动）；复跑 skip_dup_db 102 零写入；
+  ④ 挂账 35 部非合并型（UNCONSOLIDATED 32 / RULES 2 / MISC 1）记
+  sources-states.md §1.1；同日重建机制已建并过门禁未触发（实采跨日）；
+  ⑤ 新测试三组（整树解析/全量入库含重建幂等/法典码登记门禁 102 部单射）。
+
 - feat(us): 美国法域整合收口——COMPS 联邦法律与 FR 行政命令两通道落地
   （docs/sources-us.md §6 2026-12-28 整合轮）。实核订正：COMPS 一包 =
   一部 Public Law 编纂文本（非 U.S. Code 按 title）；新增
