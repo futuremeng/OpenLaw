@@ -22,8 +22,9 @@
 //     全文即一节，一律 pending）（ingest.RunFROPSEIngest）。
 //     留证模式 -collection FR 走年度 zip 留证（RunFRAnnualEvidenceYears，
 //     -fr-years 可限定年度分批实跑）。
-//   - 纽约州法（-ny-collect / -ny-ingest）：Open Legislation Laws API 州法通道
-//     （docs/sources-states.md §1）。-ny-collect 逐文档留证 incoming/us/NY/
+//   - 纽约州法（-ny-collect / -ny-ingest 最小集；-ny-collect-full / -ny-ingest-full
+//     全量 102 法典）：Open Legislation Laws API 州法通道
+//     （docs/sources-states.md §1、§1.1）。-ny-collect 逐文档留证 incoming/us/NY/
 //     （免费 key 经 -ny-key 或环境变量 OPENLAW_NY_API_KEY，留痕 URL 剥 key）；
 //     -ny-ingest 读留证解析入库（law=Consolidated Law、效力等级「州法律」、
 //     版本生效日=采集日，一律 pending，默认离线）——库层 runner
@@ -66,6 +67,9 @@ func main() {
 		nyCollect = flag.Bool("ny-collect", false, "纽约州法采证：按最小集清单逐文档留证 incoming/us/NY/（需 -ny-key 或环境变量 "+ingest.UNYEnvAPIKey+"）")
 		nyIngest  = flag.Bool("ny-ingest", false, "纽约州法入库：读 incoming/us/NY/ 留证按法典分组解析入库（州法律，一律待复核，默认离线）")
 		nyKey     = flag.String("ny-key", "", "纽约州法采证的 Open Legislation 免费 API key（留空读环境变量 "+ingest.UNYEnvAPIKey+"；只经此传入，不进仓库不进日志）")
+		// 纽约州法全量通道（docs/sources-states.md §1.1；清单 = ingest.NYFullLawCodes 102 部）。
+		NyFullCollect = flag.Bool("ny-collect-full", false, "纽约州法全量采证：逐法整树留证 incoming/us/NY/trees/（法典 102 部，需 -ny-key 或环境变量 "+ingest.UNYEnvAPIKey+"）")
+		NyFullIngest  = flag.Bool("ny-ingest-full", false, "纽约州法全量入库：读整树留证逐法解析入库（同日重建 PEN/CPL/FCT 三法为超集，一律待复核，默认离线）")
 		// 全文模式（USLM 解析入库）。
 		ingestPath  = flag.String("ingest", "", "全文模式：批量包解出的 USLM XML 文件路径")
 		docID       = flag.String("doc-id", "", "全文模式：条目编号（如 us_ecfr_title12_2025）")
@@ -323,6 +327,68 @@ func main() {
 		}
 		fmt.Printf("入库 %d 法（条文 %d 条）；跳过 已存在 %d；失败 %d\n",
 			rep.Imported, rep.Articles, rep.Counts["skip_dup_db"], len(rep.Failed))
+		fmt.Println("说明：新条目一律待复核——请在界面或 openlaw confirm 复核落判。")
+		return
+	}
+
+	// 纽约州法全量（-ny-collect-full / -ny-ingest-full）：同一客户端同一纪律。
+	if *NyFullCollect || *NyFullIngest {
+		key := *nyKey
+		if key == "" {
+			key = os.Getenv(ingest.UNYEnvAPIKey)
+		}
+		u := &ingest.UNYLegislation{DataDir: *dataDir, DB: db, APIKey: key,
+			Policy: ingest.FetchPolicy{Timeout: *timeout}, MinInterval: *delay}
+		if *NyFullCollect {
+			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Hour)
+			defer cancel()
+			rep, err := ingest.RunNYCollectFull(ctx, u, ingest.NYFullLaws)
+			if rep != nil && *asJSON {
+				enc := json.NewEncoder(os.Stdout)
+				enc.SetIndent("", "  ")
+				_ = enc.Encode(rep)
+			}
+			if err != nil {
+				fatal(err)
+			}
+			if *asJSON {
+				return
+			}
+			fmt.Printf("纽约州法全量采证（法典 %d 部，采集日 %s）：新采 %d，复用 %d，共 %.1f MB，条文节点 %d\n",
+				rep.Docs, rep.CollectedDate, rep.Downloaded, rep.FromCache, float64(rep.Bytes)/(1<<20), rep.Sections)
+			for _, f := range rep.Failed {
+				fmt.Printf("  失败 %s: %s\n", f.LawID, f.Reason)
+			}
+			if rep.Partial {
+				fmt.Println("partial：中断/失败如实保留已留证部分，重跑自动补缺口")
+			}
+			fmt.Printf("留证目录：%s（只追加）\n", filepath.Join(*dataDir, "incoming", "us", "NY", "trees"))
+			fmt.Println("说明：入库用 openlaw-us -ny-ingest-full（默认离线读留证）。")
+			return
+		}
+		// -ny-ingest-full
+		rep, err := ingest.RunNYFullIngest(*dataDir, db, ingest.NYFullLaws,
+			ingest.NYIngestOptions{DryRun: *dryRun})
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			if err := enc.Encode(rep); err != nil {
+				fatal(err)
+			}
+			return
+		}
+		if rep.DryRun {
+			fmt.Printf("dry-run 应入库 %d 法（条文 %d 条），未入库（去掉 -dry-run 执行导入）\n", rep.Counts["dry_run"], rep.Articles)
+			return
+		}
+		fmt.Printf("入库 %d 法（含同日重建 %d，条文 %d 条）；跳过 已存在 %d；失败 %d\n",
+			rep.Imported, rep.Rebuilt, rep.Articles, rep.Counts["skip_dup_db"], len(rep.Failed))
+		for _, f := range rep.Failed {
+			fmt.Printf("  失败 %s: %s\n", f.LawID, f.Reason)
+		}
 		fmt.Println("说明：新条目一律待复核——请在界面或 openlaw confirm 复核落判。")
 		return
 	}

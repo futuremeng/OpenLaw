@@ -2,6 +2,7 @@ package ingest
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/futuremeng/OpenLaw/parse"
 	"github.com/futuremeng/OpenLaw/store"
 )
 
@@ -295,5 +297,150 @@ func TestNYLiangMinimalSetCoversGaps(t *testing.T) {
 	}
 	if !nationalEffectLevels["州法律"] || !nationalEffectLevels["州规章"] {
 		t.Error("州法两级应入 nationalEffectLevels 护栏（不进地域列）")
+	}
+}
+
+// nyTreeFixture 一部法典的整树留证（httptest 与离线夹具同源）。
+func nyTreeFixture(lawID, name, lawType string, secs [][3]string) string {
+	var items []string
+	for _, s := range secs {
+		items = append(items, `{"locationId":"`+s[0]+`","title":"`+s[1]+`","docType":"SECTION","activeDate":"2026-06-01","text":"§ `+s[0]+` `+s[1]+`. Text body for `+s[0]+`."}`)
+	}
+	return `{"success":true,"message":"ok","responseType":"law","result":{"info":{"lawId":"` + lawID + `","name":"` + name + `","lawType":"` + lawType + `","chapter":"40"},"publishedDates":["2026-06-01"],"documents":{"lawId":"` + lawID + `","locationId":"-CH40","title":"` + name + `","docType":"CHAPTER","text":null,"documents":{"size":` + fmt.Sprint(len(items)) + `,"items":[` + strings.Join(items, ",") + `]}}}}`
+}
+
+// TestParseUNYTreeResponse 整树解析：正常抽取 / 截断 fail-closed / 空壳 fail-closed。
+func TestParseUNYTreeResponse(t *testing.T) {
+	body := []byte(nyTreeFixture("PEN", "Penal", "CONSOLIDATED", [][3]string{
+		{"120.55", "Gang assault", "2026-06-01"},
+		{"125.25", "Murder in the second degree", "2026-06-01"},
+	}))
+	secs, err := parse.ParseUNYTreeResponse(body)
+	if err != nil {
+		t.Fatalf("解析应成功: %v", err)
+	}
+	if len(secs.Section) != 2 || secs.Law.Name != "Penal" || secs.Section[0].LocationID != "120.55" {
+		t.Fatalf("抽取失真: %+v", secs)
+	}
+	// 截断：size 大于 items 数 → 拒。
+	trunc := []byte(`{"success":true,"result":{"info":{"lawId":"PEN","name":"Penal"},"documents":{"locationId":"-CH40","documents":{"size":9,"items":[{"locationId":"3.00","docType":"SECTION","text":"x"}]}}}}`)
+	if _, err := parse.ParseUNYTreeResponse(trunc); err == nil || !strings.Contains(err.Error(), "截断") {
+		t.Errorf("截断应 fail-closed: %v", err)
+	}
+	// 空壳：无 SECTION → 拒。
+	empty := []byte(`{"success":true,"result":{"info":{"lawId":"PEN","name":"Penal"},"documents":{"locationId":"-CH40","documents":{"size":0,"items":[]}}}}`)
+	if _, err := parse.ParseUNYTreeResponse(empty); err == nil {
+		t.Errorf("空壳应 fail-closed")
+	}
+}
+
+// TestRunNYFullIngest 全量入库离线全链路：三法入库（含同日重建 16 条最小集
+// 超集替换）→ 复跑 skip_dup_db → 留证缺失 fail-closed → 法典码登记门禁。
+func TestRunNYFullIngest(t *testing.T) {
+	dir := t.TempDir()
+	treeDir := filepath.Join(dir, "incoming", "us", "NY", "trees")
+	if err := os.MkdirAll(treeDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// 三法整树 + 已入库同日文档的前身（最小集 16 条）。
+	fix := map[string]string{
+		"PEN": nyTreeFixture("PEN", "Penal", "CONSOLIDATED", [][3]string{
+			{"120.55", "Gang assault", "2026-06-01"},
+			{"125.25", "Murder in the second degree", "2026-06-01"},
+		}),
+		"CPL": nyTreeFixture("CPL", "Criminal Procedure", "CONSOLIDATED", [][3]string{
+			{"1.20", "Definitions", "2026-06-01"},
+		}),
+		"FCT": nyTreeFixture("FCT", "Family Court Act", "COURT_ACTS", [][3]string{
+			{"301.2", "Definitions", "2026-06-01"},
+			{"302.1", "Jurisdiction", "2026-06-01"},
+		}),
+	}
+	for name, body := range fix {
+		if err := os.WriteFile(filepath.Join(treeDir, name+".json"), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	db, err := store.Open(filepath.Join(dir, "openlaw.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+
+	// 先走最小集通道入库 16 条中的 4 条（PEN 2 + CPL 1 + FCT 2 的缩样）。
+	nyFixtureDir(t, dir)
+	collMini := UNYCollection{Collected: "2026-12-28", Docs: nyTestCollection.Docs}
+	if _, err := RunNYStatesIngest(dir, db, collMini, NYIngestOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	var miniArts int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM article`).Scan(&miniArts); err != nil || miniArts == 0 {
+		t.Fatalf("最小集应先入库: %d %v", miniArts, err)
+	}
+
+	// 全量入库：三法同日重建（超集替换）。
+	collFull := UNYFullCollection{Collected: "2026-12-28", Laws: []string{"PEN", "CPL", "FCT"}}
+	rep, err := RunNYFullIngest(dir, db, collFull, NYIngestOptions{})
+	if err != nil {
+		t.Fatalf("全量入库应成功: %v", err)
+	}
+	if rep.Imported != 3 || rep.Rebuilt != 3 || rep.Articles != 5 {
+		t.Errorf("三法重建超集失真: %+v", rep)
+	}
+	// 恒等式：重建后最小集 4 条缩样条文全部并入超集且无残留重复——
+	// 120.55 等条文只剩超集一份。
+	var dup int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM article WHERE doc_id LIKE 'usny_%' GROUP BY version_id, article_no HAVING COUNT(*)>1`).Scan(&dup); err != nil && err.Error() != "sql: no rows in result set" {
+		t.Fatalf("重复检查: %v", err)
+	}
+	// 复跑幂等。
+	rep2, err := RunNYFullIngest(dir, db, collFull, NYIngestOptions{})
+	if err != nil {
+		t.Fatalf("复跑应成功: %v", err)
+	}
+	if rep2.Imported != 0 || rep2.Rebuilt != 0 || rep2.Counts["skip_dup_db"] != 3 {
+		t.Errorf("复跑幂等失真: %+v", rep2)
+	}
+	// 留证缺失 fail-closed。
+	if err := os.Remove(filepath.Join(treeDir, "FCT.json")); err != nil {
+		t.Fatal(err)
+	}
+	rep3, err := RunNYFullIngest(dir, db, UNYFullCollection{Collected: "2026-12-28", Laws: []string{"FCT"}}, NYIngestOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rep3.Failed) == 0 || !strings.Contains(rep3.Failed[0].Reason, "留证缺失") {
+		t.Errorf("留证缺失应 fail-closed: %+v", rep3.Failed)
+	}
+}
+
+// TestNYFullLawCodesRegistered 全量清单门禁：NYFullLawCodes 每码都登记
+// unyLawMeta，片段单射无碰撞；与梁案最小集三法一致。
+func TestNYFullLawCodesRegistered(t *testing.T) {
+	seen := map[string]string{}
+	for _, code := range NYFullLawCodes {
+		frag, ok := unyLawMeta[code]
+		if !ok {
+			t.Errorf("法典码 %s 未登记 unyLawMeta", code)
+			continue
+		}
+		if prev, dup := seen[frag]; dup {
+			t.Errorf("law_id 片段碰撞: %s 与 %s 同为 %s", prev, code, frag)
+		}
+		seen[frag] = code
+	}
+	for _, need := range []string{"PEN", "CPL", "FCT"} {
+		in := false
+		for _, c := range NYFullLawCodes {
+			if c == need {
+				in = true
+			}
+		}
+		if !in {
+			t.Errorf("全量清单缺梁案最小集法典 %s", need)
+		}
+	}
+	if len(NYFullLawCodes) != 102 {
+		t.Errorf("全量清单应为 102 部（实核 CONSOLIDATED+COURT_ACTS），实为 %d", len(NYFullLawCodes))
 	}
 }

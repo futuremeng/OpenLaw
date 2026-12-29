@@ -89,6 +89,29 @@ detail 实核（如 120.55 Gang assault、125.25 Murder in the second degree、
 skip_dup_db 零写入，FTS 检索实核可中。初版清单的 PEN 3.00/3.10 与 FCA 301/302
 四条实采 404 订正为 FCT 实号（失败与订正过程均留 import_log 在案）。
 
+### 1.1 全量升格（2026-12-28 主人指认 16 条不反映 NY 应有体量，2026-12-29 落地）
+
+盘点实核（Laws API 全量枚举，137 部逐部结构树实数）：
+
+- 法典类型分布：CONSOLIDATED 94 + COURT_ACTS 8 + UNCONSOLIDATED 32 +
+  RULES 2 + MISC 1 = 137 部。**法典型（现行合并法典）= 102 部**，实数
+  结构树叶子 39,371 个（docType 分布 PART/TITLE/ARTICLE/SECTION 逐层 size==items
+  无分页截断，全量实核零截断）。
+- 实采（`-ny-collect-full`，2026-12-29 采集日 UTC 跨日如实记 29 日）：102 部
+  整树 `?full=true` 全部 200，留证 148.8 MB 入 `incoming/us/NY/trees/`；
+  带正文 SECTION 节点 39,364 个（叶子 39,371 中 7 个无正文如实跳过并在
+  逐法 notes 计数）；采后即验（整树可解析且有条文才算采成）。
+- 入库（`-ny-ingest-full`）：102 法 39,364 条全部「州法律/待复核」，法名照录
+  来源 info.name；29 日文档为现行版，28 日最小集 3 法文档经 AutoExpirePrior
+  闭合为一日历史区间（16 条原行不动，FTS 中 16 节新旧两版共存如实）；复跑
+  skip_dup_db 102 零写入；coverage 州法律行 102 法 39,364 条待复核，台账
+  恒等式 252,737 闭合。
+- 挂账 35 部非合并型：UNCONSOLIDATED 32（单行法/历史，非现行合并承载）、
+  RULES 2（法院规则类，22 NYCRR 旁的 API 承载，州规章层级取源挂账一并销）、
+  MISC 1。不是缺采，是另一种承载；是否入库待人工定口径。
+- 版本语义：同日重建逻辑（dropSameDayDoc）已建并过门禁测试，但本次实采跨日
+  未触发（28/29 两日自然成链）；机制保留待后续同日场景。
+
 ## 2. 其余 49 州 + DC 三档普查
 
 入口 URL 为各州官方现行法典发布者的通行入口；「本网络」列如实记录当日探测
