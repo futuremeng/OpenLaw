@@ -433,7 +433,9 @@ INSERT OR IGNORE INTO dict_doc_form(code,name,jurisdiction) VALUES
   ('EU-REG','条例','EU'),('EU-DIR','指令','EU'),('EU-DEC','决定','EU'),
   ('EU-REC','建议','EU'),('EU-OPN','意见','EU'),('EU-TRT','条约','EU'),
   ('US-ACT','法律（Act）','US'),('US-PL','公法（Public Law）','US'),
-  ('US-EO','行政命令','US'),('US-CFR','规章（CFR）','US'),('US-TRT','条约','US');
+  ('US-EO','行政命令','US'),('US-CFR','规章（CFR）','US'),('US-TRT','条约','US'),
+  -- 纽约州法非合并型口径（2026-12-29 拍板，ingest/ustatesny35.go）：加法登记
+  ('US-UNC','单行法（非合并承载）','US'),('US-RUL','议会/法院规则','US'),('US-CON','宪法','US');
 
 -- ============ v12 僵尸引用审计落库（docs/design-stale-ref-audit.md §6.4） ============
 

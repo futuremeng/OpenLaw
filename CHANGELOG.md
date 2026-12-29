@@ -4,6 +4,19 @@
 
 ## Unreleased
 
+- feat(us-ny-35): 非合并型 35 部「流」层口径落地（主人 2026-12-29 拍板，并入
+  分支 usa-auto-confirm——与例外条款同链：新通道确认走 B 条例外通道，
+  文件面仅 cmd/CHANGELOG 两处加法重叠，另切分支必撞）：① 实核 35/35 树根
+  repealed=false 零整体废止，历史挂账类为零；② 采证 2026-12-29 UTC 实采
+  33/35（LEH/NNY 空壳 fail-closed 拒入，无正文例外挂账转人工）；③ 入库
+  33 法 1,234 条：UNCONS 30 州法律/US-UNC 878 条、RULES 2 州规章/US-RUL
+  155 条、CNS 宪法/US-CON 201 条；④ 22 NYCRR 通道：nycourts 自署 LII 承载
+  程序化直取（curl 200 旁路证实，浏览器降为旁路验证），试点批 500–540 与
+  600–1500 两栏在册 925 节、实采 839 节（86 空壳采后验拒入），入库 84
+  part 839 节州规章；⑤ dict_doc_form 加法登记 US-UNC/US-RUL/
+  US-CON，Request.DocForm 写入通道；⑥ 机器确认 117 件零例外（累计
+  9,904 件机器 confirmed，台账 259,924 恒等闭合）。
+
 - feat(autoconfirm): 例外条款——官方政府结构化源机器自动确认（分支
   usa-auto-confirm，主人 2026-12-29 拍板 B）：① 纪律条文：AGENTS.md 人工
   复核纪律改为「默认 pending，满足例外条款者除外」，四判据＝官方结构化源

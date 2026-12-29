@@ -61,6 +61,10 @@ type Request struct {
 	RegionCode   string
 	RegionSource string
 	RegionBatch  string // 关联号（包的 generated_at），便于按包追溯
+	// DocForm 文档形态词表码（dict_doc_form 命中才写；非空随 law 行入库，
+	// 纽约州法非合并型口径用：US-UNC 单行法 / US-RUL 规则 / US-CON 宪法，
+	// 2026-12-29 拍板）。空 = 不触碰（机器判定链路 subject.go 照常待命）。
+	DocForm string
 }
 
 // Result 导入成功后的产出。
@@ -313,13 +317,14 @@ func (im *Importer) writeTx(tx *sql.Tx, req Request, versionID, sha, now string,
 
 	// 法域随效力等级写入（v7 多法域）：判定不出法域就留空（未标注，界面如实显示）；
 	// 冲突更新时只在新值可判定处覆盖，判不出不得清空既有法域。
-	if _, err := tx.Exec(`INSERT INTO law(law_id, name, short_name, issuer, effect_level, is_local, jurisdiction)
-		VALUES(?,?,?,?,?,0,NULLIF(?,''))
+	if _, err := tx.Exec(`INSERT INTO law(law_id, name, short_name, issuer, effect_level, is_local, jurisdiction, doc_form)
+		VALUES(?,?,?,?,?,0,NULLIF(?,''),NULLIF(?,''))
 		ON CONFLICT(law_id) DO UPDATE SET name=excluded.name, short_name=excluded.short_name,
 			issuer=excluded.issuer, effect_level=excluded.effect_level,
-			jurisdiction=COALESCE(excluded.jurisdiction, law.jurisdiction)`,
+			jurisdiction=COALESCE(excluded.jurisdiction, law.jurisdiction),
+			doc_form=COALESCE(excluded.doc_form, law.doc_form)`,
 		req.LawID, req.LawName, nullable(req.ShortName), nullable(req.Issuer), nullable(req.EffectLevel),
-		DeriveJurisdiction(req.EffectLevel)); err != nil {
+		DeriveJurisdiction(req.EffectLevel), nullable(req.DocForm)); err != nil {
 		return nil, "", fmt.Errorf("写入 law 失败: %w", err)
 	}
 
