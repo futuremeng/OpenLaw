@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+- feat(autoconfirm): 例外条款——官方政府结构化源机器自动确认（分支
+  usa-auto-confirm，主人 2026-12-29 拍板 B）：① 纪律条文：AGENTS.md 人工
+  复核纪律改为「默认 pending，满足例外条款者除外」，四判据＝官方结构化源
+  ＋采证全 2xx 留证在案＋schema 校验全过＋零冲突无未决注记；② 代码：
+  ingest/autoconfirm.go 通道登记册＋逐文档实核（判据可审计，review_log
+  依据可回放）；CLI `openlaw-us -auto-confirm`（默认离线，复跑幂等，机器
+  署名固定）；③ 追溯执行（例外通道第一次运行）：纽约州法 102 法与联邦
+  COMPS/ECFR/FR 三通道逐件实核（数字见提交记录）；人工只处理例外类。
+
 - feat(us-ny): 纽约州法全量升格（分支 usa-ny-full，主人 2026-12-28 指认
   梁案最小集 16 条不反映 NY 应有体量）——① 盘点实核：Laws API 137 部逐部
   枚举，法典型 102 部（CONSOLIDATED 94 + COURT_ACTS 8）实数叶子 39,371，

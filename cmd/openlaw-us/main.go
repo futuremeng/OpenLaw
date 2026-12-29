@@ -71,6 +71,8 @@ func main() {
 		NyFullCollect = flag.Bool("ny-collect-full", false, "纽约州法全量采证：逐法整树留证 incoming/us/NY/trees/（法典 102 部，需 -ny-key 或环境变量 "+ingest.UNYEnvAPIKey+"）")
 		NyFullIngest  = flag.Bool("ny-ingest-full", false, "纽约州法全量入库：读整树留证逐法解析入库（同日重建 PEN/CPL/FCT 三法为超集，一律待复核，默认离线）")
 		// 全文模式（USLM 解析入库）。
+		autoConfirm = flag.Bool("auto-confirm", false,
+			"例外条款追溯执行：官方结构化源通道逐文档实核四判据，满足者机器自动确认（默认离线，复跑幂等）")
 		ingestPath  = flag.String("ingest", "", "全文模式：批量包解出的 USLM XML 文件路径")
 		docID       = flag.String("doc-id", "", "全文模式：条目编号（如 us_ecfr_title12_2025）")
 		lawName     = flag.String("name", "", "全文模式：法规名称（留空用文件标题）")
@@ -390,6 +392,41 @@ func main() {
 			fmt.Printf("  失败 %s: %s\n", f.LawID, f.Reason)
 		}
 		fmt.Println("说明：新条目一律待复核——请在界面或 openlaw confirm 复核落判。")
+		return
+	}
+
+	if *autoConfirm {
+		rep, err := ingest.RunAutoConfirm(*dataDir, db, *dryRun)
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			if err := enc.Encode(rep); err != nil {
+				fatal(err)
+			}
+			return
+		}
+		if rep.DryRun {
+			fmt.Printf("dry-run（不写入）：应确认 %d 件，例外 %d 件\n", rep.ConfirmedNew, rep.Exceptions)
+			for _, ch := range rep.Channels {
+				fmt.Printf("  %s：pending %d，应确认 %d，已确认 %d，例外 %d\n",
+					ch.SourceType, ch.Pending, ch.ConfirmedNew, ch.Already, len(ch.Exceptions))
+			}
+			return
+		}
+		fmt.Printf("例外条款（官方结构化源）机器确认 %d 件；例外照旧待复核 %d 件；已确认零写入 %d 件\n",
+			rep.ConfirmedNew, rep.Exceptions, rep.AlreadySum())
+		for _, ch := range rep.Channels {
+			fmt.Printf("  %-28s 确认 %5d｜已确认 %6d｜例外 %d\n", ch.SourceType, ch.ConfirmedNew, ch.Already, len(ch.Exceptions))
+			for _, e := range ch.Exceptions {
+				if len(ch.Exceptions) <= 20 {
+					fmt.Printf("    例外 %s（%s）：%s\n", e.DocID, e.Exception, e.Reason)
+				}
+			}
+		}
+		fmt.Println("说明：机器署名逐件落 review_log（依据可回放）；例外类转人工 openlaw confirm。")
 		return
 	}
 
