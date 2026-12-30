@@ -1,6 +1,7 @@
 # 美国州法域取源普查（sources-states）
 
-> 实核日期：2026-12-28。本文只记录**已核实**事实；探得而未深核的一律如实标注
+> 实核日期：2026-12-28 首测；**2026-12-30 换网复测（C 档 25 法域 + UT 补记 +
+> RI 复验，见 §2.1；现行分档以 §2.1 为准）**。本文只记录**已核实**事实；探得而未深核的一律如实标注
 > 「未核实/待复核」，不得据以开工。配套总纲见 docs/sources-us.md（联邦通道）与
 > docs/design-multi-jurisdiction.md §2（州法层级「州法律/州规章」登记表）。
 >
@@ -144,6 +145,10 @@ skip_dup_db 零写入，FTS 检索实核可中。初版清单的 PEN 3.00/3.10 �
 
 ## 2. 其余 49 州 + DC 三档普查
 
+> **2026-12-30 换网复测后本节 §2 的三档表为 2026-12-28 首测底账，现行分档以
+> §2.1 复测表为准**（C 档 25 法域已逐个复测；另有底账漏记的 UT 补记与 RI 复验，
+> 见 §2.1）。首测底账保留不改，作历史对照。
+
 入口 URL 为各州官方现行法典发布者的通行入口；「本网络」列如实记录当日探测
 （robots / 入口页状态码）。**A 档 = 本网络实测可自动化；B 档 = 可达但被 JS 壳/挑战
 拦截或形态未证实；C 档 = 本网络 TCP 不可达，待换网络复测。**
@@ -201,11 +206,127 @@ C 档各法域的官方入口均为该州议会/法典编算机构的通行官�
 
 > 计账：A 10 + B 15 + C 25 = 50 州 + DC 在内共 51 法域（NY 计入 A，RI 保守归 B）。
 > 其中 NY 已落地（§1），其余 50 法域为普查底账。
+> **（2026-12-30 复测订正：首测底账实列 49 州 + DC = 50 法域，UT 漏记；
+> 复测后现行分档见 §2.1，计账 28 + 22 + 1 = 51 闭合。）**
+
+### 2.1 换网复测（2026-12-30，第二档；C 档 25 法域 + UT 补记 + RI 复验）
+
+复测日 2026-12-30（UTC 跨日如实记：探测执行于 12-30T15:2x–16:4xZ 区间，
+主表取 `scripts/recheck_state_tier_c.py` 2026-12-30T16:42:59Z 整轮运行输出）。
+网络为**第二网络**（换网后，仍非美国本地；与首测网络不同出口）。
+探测口径同首测：UA 如实标识 `OpenLawResearch/0.1`，跟随重定向；本网络到
+部分州站延迟高于首测网络，**超时默认 60s**（首测 20s），入口探测对传输中断/
+超时重试 1 次后仍失败才记 000。**复跑纪律**：`python3 scripts/recheck_state_tier_c.py`
+可复跑出同样的三态与响应码表（耗时列为当次如实实测，随网络波动；三态/
+响应码为可复现结论）。只探测不入库。
+
+**三态判定**：① 可达且有结构化源（入口/robots 实测 2xx，承载形态深核为
+服务端渲染页面或批量承载，程序化可取）；② 可达但仅网页/被拦（有 HTTP 响应
+但挑战拦截/承载故障/JS 壳/postback 导航，需浏览器通道或深核）；③ 仍不可达
+（DNS/TCP/TLS 层无响应，记成因）。
+
+| 法域 | 三态 | robots | 入口 | 成因/备注（含域名订正与深核状态） |
+|---|---|---|---|---|
+| MA 马萨诸塞 | ① | 200 | 200 | 节级深核：GeneralLaws 逐节页 200 服务端渲染（PartI/TitleI/Ch1/§1 实核 73KB）；G.L. 总量待深核 |
+| IL 伊利诺伊 | ① | 200 | 200 | 节级深核：ILCS Fulltext 实核 200 服务端渲染全文；底账入口 /Legislation/ILCS 实为 404，现入口 Chapters 页；ILCS 总量待深核 |
+| NJ 新泽西 | ① | 200 | 200 | NovaLIS 网关（lis.njleg.state.nj.us）default.htm 200 服务端渲染；文档级待深核 |
+| CT 康涅狄格 | ① | 200 | 200 | 法规检索 search.cga.state.ct.us/r/statute/ 200 服务端渲染；LCO statutes-index 200；文档级待深核 |
+| MI 密歇根 | ① | 200 | 200 | MCL ChapterIndex 200 服务端渲染；GetObject 文档接口 400，文档级待深核 |
+| MD 马里兰 | ① | 404（无 robots 文件） | 200 | StatuteText 页 200 服务端渲染；section 参数走表单，文档级待深核 |
+| MO 密苏里 | ③ | 000 | 000 | **仍不可达，成因 TLS**：DNS 正常（168.166.54.17），TCP 可连但 TLS 握手 EOF（HTTP/1.1 与 tlsv1.2 均失败）；moga.mo.gov 服务端/链路问题，非本网络全断 |
+| MS 密西西比 | ② | 404 | 200/403 | 订正：leg.ms.gov 已 NXDOMAIN，现官方 = legislature.ms.gov（Cloudflare）；法典路径 /Laws/ 被 CF 403 挑战，浏览器通道待验 |
+| MT 蒙大拿 | ② | 200 | 200 | leg.mt.gov 首页 2MB JS 壳（VLY 框架）；MCA 文本在 archive.legmt.gov 亦为壳；静态表在 static.legmt.gov；程序化形态待深核，需浏览器通道 |
+| NE 内布拉斯加 | ① | 200 | 200 | 节级深核：statutes.php?statute=1-101 实核 200 含正文；总量待深核 |
+| NM 新墨西哥 | ② | 200 | 200/403 | 订正：nmlegislature.gov 已 NXDOMAIN，现官方 = nmlegis.gov；Checkpoint 防火墙 UserCheck 403 挑战页（19KB），浏览器 UA 亦 403，浏览器通道待验 |
+| ND 北达科他 | ① | 200 | 200 | 订正：leginfo.nd.gov 已 NXDOMAIN，现官方 = ndlegis.gov（Cloudflare）；深核：NDCC 索引 3.95MB HTML 实核 200，**537 章逐章 PDF**（/cencode/tXXcYY.pdf 实核 200 application/pdf），批量承载已证；载体为 PDF 需文本抽取；索引列 26 个 title 前缀，t27–t50 直探存在，全量待深核 |
+| OR 俄勒冈 | ① | 200 | 200 | 订正：oreg.gov 已 NXDOMAIN，现官方 = oregonlegislature.gov（OLIS 旁路 olis. 子域为 242B 壳）；ORS 落地页 bills_laws/Pages/ORS.aspx 200 服务端渲染 288KB；文档级待深核 |
+| OK 俄克拉荷马 | ② | 200 | 200 | 订正：statutes.oklegislature.gov 已 NXDOMAIN，现官方 = oklegislature.gov；robots 真文件但**对 \* 全禁**；法规导航走 WebForms postback（osStatuesTitle.aspx），无静态深链（/laws/statutes/cap01 为软 404）；需浏览器通道或 postback 深核 |
+| PA 宾夕法尼亚 | ② | 200 | 200 | 订正：websites.pacli.org 已 NXDOMAIN，现官方 = pacodeandbulletin.gov；robots 真文件但对 \* 全禁；首页/Home 200 服务端渲染，但 /Display/pacode 深链**服务端 500**（curl 与真实浏览器均 500）；承载故障待修复后深核 |
+| OH 俄亥俄 | ① | 200 | 200 | 节级深核：ORC section-2901.01 实核 200 服务端渲染含正文；ORC 总量待深核 |
+| WA 华盛顿 | ① | 403 | 200 | RCW 页 app.leg.wa.gov/rcw 200 服务端渲染 130KB，章页 ?cite=9.08 实核 200 含正文；robots 403（未获取，逐条禁令待核对）；首页 403 与 RCW 页 200 并存，形态如实记 |
+| WI 威斯康星 | ① | 200 | 200 | 章级深核：/statutes/statutes/990 实核 200 服务端渲染含正文；总量待深核 |
+| FL 佛罗里达 | ① | 200 | 200 | 订正：laws.myflorida.com 已 NXDOMAIN（leg.state.fl.us 老站 000），现官方 = flsenate.gov/Laws/Statutes/；**深核最完整**：robots 真文件且 /Laws/ 无禁；TOC→章→节服务端渲染，节页 0001.01 实核 200 含全文；**49 titles / 638 chapters 索引枚举实核**；节级总量估 10⁴（未核实） |
+| AR 阿肯色 | ① | 200 | 200 | /Acts 与 /ArkansasLaw 200 服务端渲染（带 JS 提示横幅但内容直出）；文档级待深核 |
+| KY 肯塔基 | ① | 404（无 robots 文件） | 200 | /law/statutes/ 索引 200 服务端渲染 110KB，chapter.aspx 章页 200；statute.aspx 文档页待深核 |
+| LA 路易斯安那 | ① | 404（无 robots 文件） | 200 | 订正：lawserver.legis.la.gov SERVFAIL/无解析，现官方 = legis.la.gov；LawSearch 与 Laws_Toc 目录 200 服务端渲染；法规文档级待深核 |
+| HI 夏威夷 | ② | 404 | 200/403 | 订正：law.capitol.hawaii.gov 已 NXDOMAIN，现官方 = capitol.hawaii.gov（Cloudflare）；入口与 HRS（/hrsall/）均 CF 403 挑战，浏览器通道待验 |
+| ID 爱达荷 | ① | 200 | 200 | 章级深核：statutesrules/idstat/Title19/T19CH1 实核 200 服务端渲染含正文；总量待深核 |
+| VT 佛蒙特 | ① | 200 | 200 | 节级深核：/statutes/section/01/001/00001 实核 200 服务端渲染含正文（1 V.S.A.  repealed 注记照录）；总量待深核 |
+| UT 犹他（补记） | ② | 200 | 200/403 | **底账漏记补测**：首测底账实列 49 州 + DC，UT 未入档，现补记入 B。首探 TCP 超时，复测翻为可达：首页 200；robots 200 真文件（Crawl-delay 10，法规路径无禁）；但 /xcode/ 对脚本 UA **403**、浏览器 UA 200 仅 247B 壳 → UA 限制/壳，形态待深核 |
+| RI 罗得岛（复验） | ② | 200 | 200 | 首测保守归 B 悬置；复测翻为可达：首页 200 服务端渲染 117KB；robots 200 真文件且法规路径无禁（仅禁委员会 PDF）；法规路径待深核（/Laws/GeneralLaws 404，首页无法规直链）→ **维持 B 档**（不再悬置） |
+
+计账：**① 18 ＋ ② 8 ＋ ③ 1 = 27 法域实核**（25 主测 + UT 补记 + RI 复验）；
+并入首测存量后现行分档：**A 档 28**（首测 10 + 复测升档 18）、**B 档 22**
+（首测 15 含 RI 维持 + 复测新入 7：MS/MT/NM/OK/PA/HI/UT 补记）、**C 档 1**
+（MO 仍不可达，成因 TLS）= 50 州 + DC = 51 法域闭合。
+
+**网络波动如实记**：第二网络到部分州站高延迟/丢包，单次探测可失败（首探
+UT/RI 超时、复测翻为可达；MO 两次 TLS EOF 一致，判为服务端/链路问题而非
+波动）。脚本对入口探测重试 1 次后仍失败才记 000；复跑同表指三态与响应码，
+耗时列如实波动。
+
+**域名订正 9 处**（首测底账 NXDOMAIN/SERVFAIL，2026-12-30 以搜索引擎与现官网
+双向实核）：MS leg.ms.gov→legislature.ms.gov；NM nmlegislature.gov→nmlegis.gov；
+ND leginfo.nd.gov→ndlegis.gov；OR oreg.gov→oregonlegislature.gov；OK
+statutes.oklegislature.gov→oklegislature.gov；PA websites.pacli.org→
+pacodeandbulletin.gov；HI law.capitol.hawaii.gov→capitol.hawaii.gov；FL
+laws.myflorida.com→flsenate.gov；LA lawserver.legis.la.gov→legis.la.gov。
+
+**A 档增补 18 州的取源形态与量级**（先量后采，均未开采）：
+
+| 法域 | 承载形态 | 量级估计（实核/估） |
+|---|---|---|
+| FL | 服务端渲染 TOC→章→节全文页 | 49 titles / 638 chapters 索引枚举实核；节级估 10⁴（未核实） |
+| ND | 逐章 PDF 批量 + 3.95MB HTML 索引 | 537 章 PDF 实核；全量 title 数待深核（索引列 26，t27–t50 存在） |
+| MA | 服务端渲染逐节页 | 待深核（估 10⁴ 节） |
+| IL | 服务端渲染 ILCS Fulltext | 待深核 |
+| OH | 服务端渲染 ORC 节页 | 待深核 |
+| WI | 服务端渲染章页 | 待深核 |
+| NE | 服务端渲染 statutes.php 节页 | 待深核 |
+| ID | 服务端渲染 idstat 章页 | 待深核 |
+| VT | 服务端渲染 section 页 | 待深核 |
+| WA | 服务端渲染 RCW 章/节页（robots 403 待核对） | 待深核 |
+| KY / MI / NJ / CT / MD / AR / LA / OR | 服务端渲染索引/目录/检索页，文档级待深核 | 待深核 |
+
+robots 禁令核对状态：FL/ND 已逐条实核（无内容路径禁）；MD/KY/LA 无 robots
+文件（同 DE/WY 先例）；WA robots 403 未获取；其余 14 州 robots 200 但**逐条
+禁令未核对**，入库前补核。
 
 ## 3. 挂账
 
-- C 档 25 法域换网络复测（robots + 入口 + 程序化形态），复测后更新本表；RI 悬置复验。
+- ~~C 档 25 法域换网络复测~~ **已结（2026-12-30，§2.1）**：复测脚本
+  `scripts/recheck_state_tier_c.py` 可复跑；遗留：MO 下次换网续测（TLS 成因），
+  ① 档 18 州的文档级深核与 robots 逐条禁令核对、UT/RI 法规路径深核（入库前置，
+  §2.1 表已逐州标注）。
 - A 档 8 法域中 AZ/CO/DC/DE/WY/MN/VA 的逐条文本形态与批量旁路深核（入库前置）。
-- AL GraphQL 端点、TX SPA 数据接口、CA 403 成因、NC/RI 浏览器复验四项待深核（B→A 升档候选）。
+- AL GraphQL 端点、TX SPA 数据接口、CA 403 成因、NC 浏览器复验待深核（B→A 升档候选；RI 已移出 B）。
+- B 档新入 7 州（MS/MT/NM/OK/PA/HI/UT）与 RI 维持的浏览器通道验证与形态深核（§2.1）；
+  PA /Display/pacode 服务端 500 修复跟踪。
 - 22 NYCRR（州规章）程序化取源：待浏览器通道或 Laws API RULES/COURT_ACTS 类覆盖核实。
 - 各州版权自署逐州补核（州法无联邦 §105 公共域，入库前逐通道确认）。
+
+## 4. 第二州法域候选排序（2026-12-30，建议排序，不实施）
+
+排序依据 = 取源易度（三态×深核状态）× 条目量级（实核/估）× 与梁案（刑事：
+攻击/杀人分级/少年司法）与工亡（工伤保险法典）两线的用处。章节指认仅限把握
+高者，余者入库前深核。
+
+| 序 | 法域 | 档 | 理由 |
+|---|---|---|---|
+| 1 | FL | ①（深核最完整） | 服务端渲染 49 titles/638 chapters 实核，节级估 10⁴；F.S. ch.440 工亡（全美最详之一）+ ch.782 杀人等刑事齐备——两线用处最高、易度最高 |
+| 2 | MA | ① | 逐节服务端渲染实核；G.L. c.152 工亡（详）+ c.265/272 刑事；量级估 10⁴ 节 |
+| 3 | IL | ① | ILCS Fulltext 实核；820 ILCS 40 工亡 + 720 ILCS 5 刑事；大体量州 |
+| 4 | OH | ① | ORC 节页实核；ORC 4123 工亡 + ORC 29 刑事 |
+| 5 | WI | ① | 章页实核；ch.102 工亡 + ch.940 刑事 |
+| 6 | PA | ②（升档潜力最大） | 量级 10⁴；77 P.S. 工亡 + 18 Pa.C.S. 刑事；唯 /Display 500 待修 + robots 全禁，修复后即为强 A 档 |
+| 7 | MI | ①（文档级待深核） | MCL 418 工亡 + 750 刑事；ChapterIndex 服务端渲染已证 |
+| 8 | KY | ①（文档级待深核） | KRS 500–525 刑事 + 工亡章待深核；索引/章页已证 |
+| 9 | MD/CT/NJ/NE/WA/ID/VT/AR/LA/OR | ①（文档级待深核） | 服务端渲染索引/目录/检索页已证，文档级深核后按量级与两线章节逐个定序；MD 工亡（Labor & Empl. §3-901 系）与 CT/NJ 体量值得靠前 |
+| 10 | ND | ①（PDF 载体） | 537 章 PDF 批量已证但需文本抽取，抽取成本抵易度；体量中小 |
+| 11 | MS/HI/NM/OK/MT/UT/RI | ② | 浏览器通道待验或形态待深核（CF 挑战/防火墙/postback/壳/UA 限制）；OK 28 titles 体量中等，UT robots 无禁但 /xcode 待深核，RI 法规路径待深核，MS/HI/NM/MT 体量中小 |
+| 12 | MO | ③ | 仍不可达（TLS EOF，两次一致），待下次换网或代理；MO 的 10⁴ 级体量与两线章节值得优先续测 |
+
+两线用处说明：梁案线看刑事法典的完整度与逐节可达（FL ch.782、MA c.265、IL
+720 ILCS 5、OH 29、WI 940、PA 18 Pa.C.S.、MI 750 均为强承载）；工亡线看工伤保险
+法典的细密度（FL 440、MA 152、IL 820/40、OH 4123、WI 102、PA 77 P.S.、MI 418
+为已知强章）。FL 两线兼具且深核最完整，列首。

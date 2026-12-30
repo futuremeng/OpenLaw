@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+- feat(states): C 档 25 法域换网复测收口（第二档，主人 2026-01-11 定序后）：
+  2026-12-30 换网逐州实跑，三态分账 ① 可达且有结构化源 18 ＋ ② 可达但仅
+  网页/被拦 8 ＋ ③ 仍不可达 1（MO，成因 TLS）；另补记底账漏记的 UT（新入 B，
+  /xcode 待深核）与 RI 复验（维持 B）→ 现行分档 A 28 / B 22 / C 1 = 51 法域闭合。
+  域名订正 9 处（MS/NM/ND/OR/OK/PA/HI/FL/LA 首测底账 NXDOMAIN/SERVFAIL）；
+  A 档增补 18 州取源形态与量级如实记（FL 49 titles/638 chapters 实核最完整，
+  先量后采未开采）；复测脚本 scripts/recheck_state_tier_c.py 可复跑出同表；
+  第二州法域候选排序 12 档建议（FL 列首，不实施）。docs/sources-states.md
+  §2.1/§3/§4。
 - fix(checks): 472 断点残数对账收口（分支 496-breakpoint-residual-reconcile，
   247 波挂账 沿 151 先例 挂到 语料扩量波 销项）：现态 fresh 复跑 321 件
   字节恒等 自稳，704 在案 逐件 三态 对账——已闭合 461 + 失配 11 + 真残数 0
