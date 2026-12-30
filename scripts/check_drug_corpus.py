@@ -611,6 +611,71 @@ def main():
         elif res246.get('失配行数') != 80 or n_mis != n_huan:
             err('失配销项台账失实：声明失配 %s 行 / 环缩换簇声明 %s 行 / 实算失配 %d'
                 % (res246.get('失配行数'), n_huan, n_mis))
+        # 472 断点残数对账台账（item 496，247 波挂账 收口，沿 151 先例 挂到
+        # 语料扩量波）：result 续记_item496 段 + checks/logic-residual-reconcile472.json
+        # 恒等三档 自洽 + 真残数 0 → 另册 无 496 系新增 行 + 负控制。
+        res496 = res10.get('续记_item496', {})
+        recon_path = os.path.join(C, 'checks', 'logic-residual-reconcile472.json')
+
+        def recon496_ok(rc, res):
+            """472 对账台账 恒等三档 自洽（抽成函数供负控制复用）。"""
+            problems = []
+            t = rc.get('恒等三档', {})
+            d1 = t.get('档一_247挂账在案', {})
+            d2 = t.get('档二_现态实算', {})
+            d3 = t.get('档三_472分解', {})
+            if d1.get('findings_total') != 704 or \
+                    d1.get('fresh再现', 0) + d1.get('断点残数', 0) != 704:
+                problems.append('档一恒等 704=232+472 不破 失败')
+            if d2.get('现态fresh再现', 0) + d2.get('现态fresh未再现', 0) != 704:
+                problems.append('档二恒等 再现+未再现=704 不破 失败')
+            nd = d2.get('未再现分解', {})
+            if sum(nd.values()) != d2.get('现态fresh未再现', -1):
+                problems.append('档二未再现分解 求和 ≠ 未再现数')
+            a, m, z = d3.get('已闭合'), d3.get('失配'), d3.get('真残数')
+            if a is None or m is None or z is None or a + m + z != 472:
+                problems.append('档三 472 分解恒等 已闭合+失配+真残数=472 不破 失败')
+            if res.get('断点残数') != 472 or res.get('已闭合') != a or \
+                    res.get('失配') != m or res.get('真残数') != z:
+                problems.append('result 续记_item496 段 与 台账 档三 不恒等')
+            return problems
+
+        if not res496:
+            err('result 缺续记_item496 段（472 断点残数对账 应已 收口 声明）')
+        elif not os.path.exists(recon_path):
+            err('472 对账台账缺失：checks/logic-residual-reconcile472.json'
+                '（先跑 scripts/reconcile_residual472.py）')
+        else:
+            rc496 = json.load(open(recon_path, encoding='utf-8'))
+            for p496 in recon496_ok(rc496, res496):
+                err('472 对账台账：%s' % p496)
+            # 真残数 0 → 另册 无 496 波 新增 行（沿 291 波 另册 归零 纪律 的
+            # 反面 核验：真残数 若 非零 应 见 registered_item=496 行）
+            if rc496.get('真残数', {}).get('count') == 0:
+                w496 = [r for r in (prows if os.path.exists(pend_path) else [])
+                        if r.get('registered_item') == 496]
+                if w496:
+                    err('真残数 0 但另册 见 496 系行 %d 行' % len(w496))
+        # 内置负控制：合法 472 台账必须被接受、恒等破一格必须被拒（实作有效非空转）
+        fake_rc = json.loads(json.dumps(
+            json.load(open(recon_path, encoding='utf-8'))
+            if os.path.exists(recon_path) else
+            {'恒等三档': {'档一_247挂账在案': {'findings_total': 704,
+                          'fresh再现': 232, '断点残数': 472},
+                          '档二_现态实算': {'现态fresh再现': 300,
+                          '现态fresh未再现': 404,
+                          '未再现分解': {'自引观察断点伪影行': 393,
+                                          'CONF文本漂移失配行': 11}},
+                          '档三_472分解': {'已闭合': 461, '失配': 11,
+                                          '真残数': 0}},
+             '真残数': {'count': 0}}))
+        fake_res = {'断点残数': 472, '已闭合': 461, '失配': 11, '真残数': 0}
+        if recon496_ok(fake_rc, fake_res):
+            err('负控制失效：合法 472 台账 竟被拒（item 496 节空转）')
+        fake_rc2 = json.loads(json.dumps(fake_rc))
+        fake_rc2['恒等三档']['档三_472分解']['已闭合'] = 462
+        if not recon496_ok(fake_rc2, fake_res):
+            err('负控制失效：档三恒等 破 一格 竟未拒（item 496 节空转）')
         # 内置负控制：非法 verdict + 判据空的行必须被拒（本小节实作有效非空转）
         fake_sr1 = {'id': 'LOG-NC-998', 'kind': 'circular', 'verdict': 'maybe', 'note': 'x'}
         fake_sr2 = {'id': 'LOG-CONF-064', 'kind': 'circular', 'verdict': 'wrong', 'note': ' '}
