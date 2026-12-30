@@ -15,7 +15,7 @@
   600–1500 两栏在册 925 节、实采 839 节（86 空壳采后验拒入），入库 84
   part 839 节州规章；⑤ dict_doc_form 加法登记 US-UNC/US-RUL/
   US-CON，Request.DocForm 写入通道；⑥ 机器确认 117 件零例外（累计
-  9,904 件机器 confirmed，台账 259,924 恒等闭合）。
+  9,904 件机器 confirmed，台账 260,024 恒等闭合）。
 
 - feat(autoconfirm): 例外条款——官方政府结构化源机器自动确认（分支
   usa-auto-confirm，主人 2026-12-29 拍板 B）：① 纪律条文：AGENTS.md 人工
