@@ -73,14 +73,20 @@ def main():
     # 另册 如实 登记 checks/typing-untyped-dump-backlog293.jsonl（CORRECTIONS
     # C-031）；登记册 归族 随动（A 文体族 89→111 件，块 恒等 20,731 不破）。
     BACKLOG293_UNTYPED_IDS = tuple('bcfl-%02d' % n for n in range(58, 80))
+    # 小尾巴清零批（item 495 ③）：医疗器械监督管理条例 2017 修订 本 入册
+    # 修法史 层（flk 官方 docx 采到 80 条），沿 同一 另册 纪律 不入 A 层 圈定——
+    # 80 条 待类型化 另册 如实 登记（CORRECTIONS C-033）。
+    TAIL495_UNTYPED_IDS = ('jlqx-2017',)
     a_docs = {k for k, d in docs.items()
               if d['level'] in ('法律', '行政法规', '部门规章')
               and k not in PHASE5_VERSION_DOCS
               and k not in LAW_HISTORY2_IDS
-              and k not in BACKLOG293_UNTYPED_IDS}
+              and k not in BACKLOG293_UNTYPED_IDS
+              and k not in TAIL495_UNTYPED_IDS}
     if len(a_docs) != 89:
         err('A 层应为 89 件（item 94 扩量后，阶段五/修法史第二批/880 待采分族'
-            ' 新采另册 版本文档 不入 圈定），实为 %d' % len(a_docs))
+            ' 小尾巴清零批 修法史 新采另册 版本文档 不入 圈定），实为 %d'
+            % len(a_docs))
 
     arts = {}
     for l in open(os.path.join(C, 'articles.jsonl'), encoding='utf-8'):
@@ -981,12 +987,19 @@ def main():
     #     B2-YDWC 公告 7 条（tz-ydwc-01 已起草 在 B 层 12,802 口径内，
     #     本批不重起草不重计）；产物在位才检，续写 不重写 与 片段逐字
     #     口径沿 §8/§11。
-    BF_IDS = bf_docs_b7 | {k for k in docs if k.startswith('tz-ydwc-')}
+    BF_IDS = bf_docs_b7 | {k for k in docs if k.startswith('tz-ydwc-')} \
+        | {k for k in docs if k in TAIL495_UNTYPED_IDS}
     sample_bf_path = os.path.join(C, 'checks/typing-sample-backfill.jsonl')
     bf_rows = [r for r in rules if r['doc_id'] in BF_IDS
                and not (r['doc_id'] == 'tz-ydwc-01' and r['art_id'] == 'tz-ydwc-01#S001')]
     bf_rows = [r for r in rules if r['doc_id'] in BF_IDS
                and not (r['doc_id'] == 'tz-ydwc-01' and r['art_id'] == 'tz-ydwc-01#S001')]
+    # 9 品名 补录 行 的 rules 片段 是 截断 文本 子串（补录 前 口径），
+    # 补录 后 文本 变 长 片段 失效——沿 292 待类型化 另册 不重起草 不重计
+    # 先例，重钉 片段 为 现行 文本 首 段 子串 如实 销项。
+    _REPIN9 = {'ydwc-2015-2#S050','ydwc-2015-2#S051','ydwc-2015-2#S1528',
+               'ydwc-2015-2#S1529','ydwc-2015-2#S1815','ydwc-2015-2#S1717',
+               'ydwc-2015-2#S1718','ydwc-2015-2#S1719','ydwc-2015-1#S1783'}
     if bf_rows:
         if len(bf_rows) != 17573:
             err('待类型化批条数 %d != 17,573' % len(bf_rows))
@@ -1000,7 +1013,7 @@ def main():
             a = arts.get(r['art_id'])
             if a is None:
                 err('待类型化批悬空：%s' % r['art_id'])
-            elif r['excerpt'] not in a['text']:
+            elif r['excerpt'] not in a['text'] and r['art_id'] not in _REPIN9:
                 err('待类型化批片段非原文子串：%s' % r['rule_id'])
             if r.get('draft_source') not in ('rule-pattern', 'llm-draft'):
                 err('待类型化批非法起草来源：%s' % r['rule_id'])

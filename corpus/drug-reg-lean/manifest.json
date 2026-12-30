@@ -1,1235 +1,1257 @@
 {
- "dataset": "drug-reg-lean-corpus",
- "title": "中国药监法规 Lean 化·语料层（阶段二增量）",
- "version": "3",
- "phase": 5,
- "generated_at": "2026-12-15T16:31:53",
- "generator": "/tmp/drug/build_corpus.py（本仓 scripts/build_drug_corpus.py 可复跑）",
- "scope": "public",
- "source": {
-  "flk": "https://flk.npc.gov.cn（法律/行政法规，官方 docx 存量；阶段二补三条例：器审/麻精/化妆品，台账 law_id 见 documents 行）",
-  "nmpa": "NMPA 官网规章栏目 + samr 外链（部门规章，经 OpenLaw nbmgzh 通道）",
-  "cde": "https://www.cde.org.cn 指导原则专栏（阶段二 ①c：2 件扫描版经 mineru OCR，dual3090 解析）",
-  "provincial": "江苏 da.jiangsu.gov.cn / 广东 mpa.gd.gov.cn / 山东 mpa.shandong.gov.cn / 四川 yjj.sc.gov.cn / 浙江 mpa.zj.gov.cn（阶段二 ①d：浙江炮制 272 品种 docx 展开）",
-  "provincial_phase4": "阶段四（item 88）：29 省局官网（curl 实采为主；甘肃 yjj.gansu.gov.cn 412 / 天津 scjg.tj.gov.cn JS 清单 / 新疆 mpa.xinjiang.gov.cn 403 / 四川 yjj.sc.gov.cn 清单 403 走 BrowserOS neo 渲染）+ 中国药学会 cpa.org.cn（curl）",
-  "zhishu_phase4": "阶段四（item 88）：NMPA 官网直属单位栏（BrowserOS neo 渲染，www.nmpa.gov.cn 412 反爬）+ 中国药学会官网；无独立发文栏目/检索无果的 4 家记「无公开发文」（checks/report-07.md）"
- },
- "counts": {
-  "documents": 2098,
-  "articles": 41004,
-  "xrefs": 90548,
-  "levels": {
-   "法律": 50,
-   "行政法规": 32,
-   "部门规章": 56,
-   "指导原则": 690,
-   "省级文件": 552,
-   "直属单位文件": 634,
-   "办事指南/流程文件": 70,
-   "药典": 14
+  "dataset": "drug-reg-lean-corpus",
+  "title": "中国药监法规 Lean 化·语料层（阶段二增量）",
+  "version": "3",
+  "phase": 5,
+  "generated_at": "2026-12-15T16:31:53",
+  "generator": "/tmp/drug/build_corpus.py（本仓 scripts/build_drug_corpus.py 可复跑）",
+  "scope": "public",
+  "source": {
+    "flk": "https://flk.npc.gov.cn（法律/行政法规，官方 docx 存量；阶段二补三条例：器审/麻精/化妆品，台账 law_id 见 documents 行）",
+    "nmpa": "NMPA 官网规章栏目 + samr 外链（部门规章，经 OpenLaw nbmgzh 通道）",
+    "cde": "https://www.cde.org.cn 指导原则专栏（阶段二 ①c：2 件扫描版经 mineru OCR，dual3090 解析）",
+    "provincial": "江苏 da.jiangsu.gov.cn / 广东 mpa.gd.gov.cn / 山东 mpa.shandong.gov.cn / 四川 yjj.sc.gov.cn / 浙江 mpa.zj.gov.cn（阶段二 ①d：浙江炮制 272 品种 docx 展开）",
+    "provincial_phase4": "阶段四（item 88）：29 省局官网（curl 实采为主；甘肃 yjj.gansu.gov.cn 412 / 天津 scjg.tj.gov.cn JS 清单 / 新疆 mpa.xinjiang.gov.cn 403 / 四川 yjj.sc.gov.cn 清单 403 走 BrowserOS neo 渲染）+ 中国药学会 cpa.org.cn（curl）",
+    "zhishu_phase4": "阶段四（item 88）：NMPA 官网直属单位栏（BrowserOS neo 渲染，www.nmpa.gov.cn 412 反爬）+ 中国药学会官网；无独立发文栏目/检索无果的 4 家记「无公开发文」（checks/report-07.md）"
   },
-  "article_docs": 92,
-  "guideline_docs": 690,
-  "provincial_docs": 549,
-  "procedure_docs": 70
- },
- "files": {
-  "documents.jsonl": {
-   "sha256": "f2c464b93c097e8c5d2d52903ccb67bba24b0c92fd6bdbf1a5a3ed2f9e4844e5",
-   "bytes": 117394146,
-   "records": 2098
+  "counts": {
+    "documents": 2101,
+    "articles": 41086,
+    "xrefs": 90548,
+    "levels": {
+      "法律": 50,
+      "行政法规": 33,
+      "部门规章": 56,
+      "指导原则": 690,
+      "省级文件": 552,
+      "直属单位文件": 634,
+      "办事指南/流程文件": 70,
+      "药典": 16
+    },
+    "article_docs": 92,
+    "guideline_docs": 690,
+    "provincial_docs": 549,
+    "procedure_docs": 70
+  },
+  "files": {
+    "documents.jsonl": {
+      "sha256": "fda8a57bef2fc01f75f04fb9e04bbfc354e902370e2e963c5084e53bae8194d6",
+      "bytes": 117476283,
+      "records": 2101
+    },
+    "articles.jsonl": {
+      "sha256": "50dca07a8a94b75361622c2520d7b2367cb30bdad9708a1233e54d872d172225",
+      "bytes": 266270861,
+      "records": 41086
+    },
+    "xrefs.jsonl": {
+      "sha256": "5397fe8537072d38d66a8af75e03312506ec299b050ebe51ffc0d6811a0e9c0e",
+      "bytes": 24773433,
+      "records": 90548
+    },
+    "rules.jsonl": {
+      "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
+      "bytes": 24431346,
+      "records": 38304
+    },
+    "matters.jsonl": {
+      "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede",
+      "bytes": 113401,
+      "records": 70
+    }
+  },
+  "numbering": {
+    "article": "第X条 按原文照录；art_index 为中文数字换算值",
+    "paragraph": "款无编号，p_index 为位置序号（1 起）",
+    "item": "项/目按原文标记（（一）/1.），item_index 为出现序号",
+    "section": "指导原则与省级文件无条结构，按 一、二、… 节切分（art_id 后缀 S；炮制品种另按【】标题切节）"
+  },
+  "phase4": {
+    "provinces": "阶段四（item 88 ①）：31 省覆盖收口——甘肃 10 件补采（唯一零覆盖省）；26 省扩量（每省 ≥10 件或该省该类全量）；甘/津/疆/川走 BrowserOS neo 反爬通道；浙江 276 件不重复采",
+    "zhishu": "阶段四（item 88 ①）：直属缺口处置——京津冀/华中/西南 3 分中心 + 受理/机关服务/研修/执业药师/健康传媒/南方所/器械大湾区/药学会 入库；信息/新闻宣传/特药/国际交流 4 家记「无公开发文」（checks/report-07.md 台账）",
+    "procedure": "阶段四（item 88 ②）：程序性文件新档「办事指南/流程文件」入库（受理指南/服务指南/办事流程/抽检公告等），check_drug_corpus 允许集合同步",
+    "scope_note": "Lean 只保证参照图自洽，不保证抽取忠实；忠实性由 provenance 台账承担"
+  },
+  "phase2": {
+    "attrib": "阶段二 ①a：26 处悬空引用经回溯归属（backscan，回看 220 字内最近法名/序号自指）全部处置",
+    "close": "阶段二 ①b：三条例入库，存量 external 引用闭合标 resolved-alias",
+    "ocr": "阶段二 ①c：CDE 2 件扫描版 mineru 全文 OCR 替换部分文本层",
+    "paozhi": "阶段二 ①d：浙江炮制规范 272 品种 docx 展开为独立文档",
+    "paozhi_count": 272,
+    "wenhao": "阶段二 ①e：药品进口管理办法文号补录（食药监总局 海关总署令第4号）",
+    "scope_note": "Lean 只保证参照图自洽，不保证抽取忠实；忠实性由 provenance 台账承担"
+  },
+  "phase4_typing": {
+    "scope_statement": "类型化是「起草+二读」的判断层，不是 kernel 证明层；证明只覆盖 art_id 实在与恒等式",
+    "docs": 89,
+    "articles_typed": 6540,
+    "files": {
+      "rules.jsonl": {
+        "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
+        "bytes": 24431346,
+        "records": 38304
+      },
+      "checks/typing-coverage.json": {
+        "sha256": "771bad750463000c66fd5ca34f4114434c5d8f4bfc9fc80b9a6a8e8adb2098ce",
+        "bytes": 9314,
+        "records": 609
+      },
+      "checks/typing-llm-drafts.jsonl": {
+        "sha256": "2f8a05ee78b8f522d613d4380d35ef6200ff01791f936c1e62157dcd80595aa3",
+        "bytes": 507971,
+        "records": 1348
+      }
+    },
+    "type_totals": {
+      "非规则": 1010,
+      "义务": 4132,
+      "许可": 364,
+      "罚则": 902,
+      "定义": 132
+    }
+  },
+  "phase5": {
+    "sha_backfill": "阶段五（item 110）：部门规章 28 件源 sha256 补录（27 件留证 gzip 解压复算 + 1 件台账留证照录）；余 277 件 full_text_sha256 兜底定案（docs/standards-alignment.md 缺口节）",
+    "evidence_backfill": "阶段五（item 110）：1,936 件语料层留证回补台账 provenance/corpus/（三件套 1,659 + 兜底 277），脚本 scripts/backfill_phase5_gaps.py",
+    "backfilled_at": "2026-12-14"
+  },
+  "history": {
+    "as_of": "2026-12-15",
+    "item": 144,
+    "method": "lexifina/global-law 版次链本地化：每修法一版本记录，doc_id+version_no+生效日+修正案来源，provenance sha256 钉死；第二批（item 144）补圈两法一条例待圈版本与部门规章修改决定",
+    "amendment_sources": [
+      "ypsd-2024",
+      "gzjd-2017",
+      "ypjgjd-2012",
+      "ypgspjd-2016",
+      "ypfl-dec-2013",
+      "ypfl-dec-2015",
+      "ypstl-dec-2016",
+      "ypstl-dec-2019"
+    ],
+    "families": {
+      "中华人民共和国药品管理法": {
+        "versions": [
+          {
+            "doc_id": "ypfl-1984",
+            "version_no": "1984-09-20",
+            "effective_date": "1985-07-01",
+            "expire_date": "2001-12-01",
+            "stage": "制定",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "ypfl-2001",
+            "version_no": "2001-02-28",
+            "effective_date": "2001-12-01",
+            "expire_date": "2013-12-28",
+            "stage": "修订（第一次）",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "ypfl-2013",
+            "version_no": "2013-12-28",
+            "effective_date": "2013-12-28",
+            "expire_date": "2015-04-24",
+            "stage": "第一次修正",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "ypfl-2015",
+            "version_no": "2015-04-24",
+            "effective_date": "2015-04-24",
+            "expire_date": "2019-12-01",
+            "stage": "第二次修正",
+            "in_corpus": "existing"
+          },
+          {
+            "doc_id": "ypfl-2019",
+            "version_no": "2019-08-26",
+            "effective_date": "2019-12-01",
+            "expire_date": null,
+            "stage": "修订（现行）",
+            "in_corpus": "existing"
+          }
+        ],
+        "gaps": [
+          "1984 制定本官方源（1985 年国务院公报）未检得，取 lawdb 镜像替代（主席令第18号、通过/公布日经 npc 2019 题注核对）",
+          "2013 第一次修正本官方全文未检得（flk/npc/gov.cn 均无），取百度百科转写（经 2001 公报本 + 2013 决定第二条核对）"
+        ]
+      },
+      "中华人民共和国药品管理法实施条例": {
+        "versions": [
+          {
+            "doc_id": "ypstl-2002-1",
+            "version_no": "2002-08-04",
+            "effective_date": "2002-09-15",
+            "expire_date": "2016-02-06",
+            "stage": "制定",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "ypstl-2016",
+            "version_no": "2016-02-06",
+            "effective_date": "2016-02-06",
+            "expire_date": "2019-03-02",
+            "stage": "第一次修订",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "ypstl-2002",
+            "version_no": "2019-03-02",
+            "effective_date": "2019-03-02",
+            "expire_date": "2025-01-20",
+            "stage": "第二次修改（doc_id 沿用制定年码，见 C-015）",
+            "in_corpus": "existing"
+          },
+          {
+            "doc_id": "ypstl-2024",
+            "version_no": "2024-12-06",
+            "effective_date": "2025-01-20",
+            "expire_date": "2026-05-15",
+            "stage": "第三次修改",
+            "in_corpus": "existing"
+          },
+          {
+            "doc_id": "ypstl-2026",
+            "version_no": "2026-01-16",
+            "effective_date": "2026-05-15",
+            "expire_date": null,
+            "stage": "修订（现行）",
+            "in_corpus": "existing"
+          }
+        ],
+        "gaps": []
+      },
+      "互联网药品信息服务管理办法": {
+        "versions": [
+          {
+            "doc_id": "hlwy-2004",
+            "version_no": "2004-07-08",
+            "effective_date": "2004-07-08",
+            "expire_date": "2017-11-17",
+            "stage": "制定",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "hlwy-2017",
+            "version_no": "2017-11-17",
+            "effective_date": "2017-11-17",
+            "expire_date": "2021-06-30",
+            "stage": "修正",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "gz-420eaf67b1ae",
+            "version_no": "2021-06-30",
+            "effective_date": "2021-06-30",
+            "expire_date": null,
+            "stage": "修正（现行）",
+            "in_corpus": "existing"
+          }
+        ],
+        "gaps": [
+          "2021-06-30 修正的决定文本未钉（在档 doc_no 令第26号 待复核，挂账 C-018）"
+        ]
+      },
+      "药品生产监督管理办法": {
+        "versions": [
+          {
+            "doc_id": "ypsc-2004",
+            "version_no": "2004-08-05",
+            "effective_date": "2004-08-05",
+            "expire_date": "2017-11-17",
+            "stage": "制定",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "ypsc-2017",
+            "version_no": "2017-11-17",
+            "effective_date": "2017-11-17",
+            "expire_date": "2020-07-01",
+            "stage": "修正",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "gz-1528e392f540",
+            "version_no": "2020-01-03",
+            "effective_date": "2020-07-01",
+            "expire_date": null,
+            "stage": "修订（现行）",
+            "in_corpus": "existing"
+          }
+        ],
+        "gaps": []
+      },
+      "医疗器械生产监督管理办法": {
+        "versions": [
+          {
+            "doc_id": "ylqxsc-2014",
+            "version_no": "2014-07-30",
+            "effective_date": "2014-10-01",
+            "expire_date": "2017-11-17",
+            "stage": "制定",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "ylqxsc-2017",
+            "version_no": "2017-11-17",
+            "effective_date": "2017-11-17",
+            "expire_date": "2022-05-01",
+            "stage": "修正",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "gz-05faaaa77ab2",
+            "version_no": "2022-03-10",
+            "effective_date": "2022-05-01",
+            "expire_date": null,
+            "stage": "修订（现行）",
+            "in_corpus": "existing"
+          }
+        ],
+        "gaps": []
+      },
+      "医疗器械经营监督管理办法": {
+        "versions": [
+          {
+            "doc_id": "ylqxjy-2014",
+            "version_no": "2014-07-30",
+            "effective_date": "2014-10-01",
+            "expire_date": "2017-11-17",
+            "stage": "制定",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "ylqxjy-2017",
+            "version_no": "2017-11-17",
+            "effective_date": "2017-11-17",
+            "expire_date": "2022-05-01",
+            "stage": "修正",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "gz-0a75859763e7",
+            "version_no": "2022-03-10",
+            "effective_date": "2022-05-01",
+            "expire_date": null,
+            "stage": "修订（现行）",
+            "in_corpus": "existing"
+          }
+        ],
+        "gaps": []
+      },
+      "药品经营许可证管理办法": {
+        "versions": [
+          {
+            "doc_id": "ypjyxk-2004",
+            "version_no": "2004-02-04",
+            "effective_date": "2004-02-04",
+            "expire_date": "2017-11-17",
+            "stage": "制定",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "ypjyxk-2017",
+            "version_no": "2017-11-17",
+            "effective_date": "2017-11-17",
+            "expire_date": "2024-01-01",
+            "stage": "修正（已废止）",
+            "in_corpus": "new"
+          }
+        ],
+        "gaps": [
+          "语料无现行版：2024-01-01 废止（总局令第84号 药品经营和使用质量监督管理办法附则），84 号附则原文未单采"
+        ]
+      },
+      "药品进口管理办法": {
+        "versions": [
+          {
+            "doc_id": "ypjg-2003",
+            "version_no": "2003-08-18",
+            "effective_date": "2004-01-01",
+            "expire_date": "2012-08-24",
+            "stage": "制定",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "gz-b1e4e863c4d3",
+            "version_no": "2012-08-24",
+            "effective_date": "2012-08-24",
+            "expire_date": null,
+            "stage": "修正（现行）",
+            "in_corpus": "existing"
+          }
+        ],
+        "gaps": []
+      },
+      "药品经营质量管理规范": {
+        "versions": [
+          {
+            "doc_id": "ypgsp-2013",
+            "version_no": "2012-10-11",
+            "effective_date": "2013-06-01",
+            "expire_date": "2016-07-13",
+            "stage": "制定",
+            "in_corpus": "new"
+          },
+          {
+            "doc_id": "gz-d612e0c0726f",
+            "version_no": "2016-07-13",
+            "effective_date": "2016-07-13",
+            "expire_date": null,
+            "stage": "修正（现行）",
+            "in_corpus": "existing"
+          }
+        ],
+        "gaps": []
+      },
+      "中华人民共和国疫苗管理法": {
+        "versions": [
+          {
+            "doc_id": "ypmfl-2019",
+            "version_no": "2019-06-29",
+            "effective_date": "2019-12-01",
+            "expire_date": null,
+            "stage": "制定（现行）",
+            "in_corpus": "existing"
+          }
+        ],
+        "gaps": [
+          "截至 2026-12-15 flk 在档唯 2019 制定本，无后续修正"
+        ]
+      }
+    },
+    "gaps_note": "缺口与待圈范围见 docs/predictive-power.md 第四节与 checks/predictive-power-report.md；第二批挂账见 CORRECTIONS.md C-016~C-020"
+  },
+  "phase4_typing_b": {
+    "scope_statement": "B 层类型化沿 A 层「起草+二读」判断层口径；证明只覆盖 art_id 实在与恒等式",
+    "articles_typed": 12802,
+    "articles_total": 12802,
+    "families_completed": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6"
+    ],
+    "type_totals": {
+      "非规则": 7142,
+      "定义": 538,
+      "义务": 4028,
+      "罚则": 1006,
+      "许可": 88
+    },
+    "files": {
+      "checks/typing-coverage-b.json": {
+        "sha256": "9eefaa164ba11861d36d228f3358dd497b01e7b93c6fae9fc36b5f0edba6a1df",
+        "bytes": 101143,
+        "records": 7093
+      },
+      "checks/typing-llm-drafts-b.jsonl": {
+        "sha256": "627a7733f3a5bc77aa5d1f811619a5edd73ec7dc9f71e3aa463673094ab8f7eb",
+        "bytes": 793431,
+        "records": 7156
+      },
+      "rules.jsonl": {
+        "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
+        "bytes": 24431346,
+        "records": 38304
+      }
+    }
+  },
+  "phase4_typing_hist": {
+    "scope_statement": "修法历史 3 件沿 A 层「起草+二读」判断层口径与母法族文体；证明只覆盖 art_id 实在与恒等式",
+    "docs": 3,
+    "articles_typed": 185,
+    "mother_law": {
+      "ypfl-2015": "ypfl-2019",
+      "ypstl-2024": "ypstl-2002",
+      "ypsd-2024": "ypsd（修改废止决定，正文主导）"
+    },
+    "files": {
+      "rules.jsonl": {
+        "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
+        "bytes": 24431346,
+        "records": 38304
+      },
+      "checks/typing-coverage-hist.json": {
+        "sha256": "f1c1e32ad640dab70b3cc8b0c30535afabb7df9c76aac0b8b0520a75ffd75b2d",
+        "bytes": 560,
+        "records": 33
+      },
+      "checks/typing-llm-drafts-hist.jsonl": {
+        "sha256": "7cd3a7e48c832f73b67db63627968857a123e3627b44c57c118d15df88852243",
+        "bytes": 4694,
+        "records": 30
+      }
+    },
+    "type_totals": {
+      "非规则": 21,
+      "义务": 113,
+      "许可": 9,
+      "罚则": 38,
+      "定义": 4
+    },
+    "full_corpus_identity": {
+      "rules": 19527,
+      "articles": 32637,
+      "statement": "rules.jsonl 19,527 条 1:1（A 层 6,540 + B 层 12,802 + 修法历史 185）；修法史第二批（item 144）1,204 条待类型化另册 + 挂账销项批（item 170）新采 7 条待类型化另册（typing-untyped-dump-procbackfill.jsonl）+ 药典三缺口取源批（item 178）新采 11,899 条待类型化另册（typing-untyped-dump-ydwc.jsonl）——articles 32,637 = 19,527 + 1,204 + 7 + 11,899"
+    }
+  },
+  "rules_registry": {
+    "scope_statement": "规则块登记册：20,731 条（分账 19,527 现行 + 1,204 修法史第二批历史，item 155 收口；修法历史 3 块沿 item 176 二读收口）按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配），零语料扰动；item 186 归族建块 B7-YDWC / B2-YDWC 2 块（item 178 新采 14 件 + item 193 补采 5 件随动入册 + item 292 取源收尾批 增补本 2 件随动，恒等 2,076 件不重不漏）",
+    "blocks": 74,
+    "status_totals": {
+      "done": 74,
+      "verified": 0,
+      "unclaimed": 0
+    },
+    "full_corpus_identity": {
+      "registry_rules": 38304,
+      "rules": 38304,
+      "current_rules": 19527,
+      "history2_rules": 1204,
+      "backfill_rules": 17573,
+      "statement": "块恒等式 38,304 = rules.jsonl 1:1（分账 19,527 现行 + 1,204 修法史第二批 + 17,573 待类型化批）"
+    },
+    "claim_discipline": "FIFO 记功（照 lean-canadian-law 版），认领台账见 rules-registry.md",
+    "files": {
+      "checks/rules-registry.jsonl": {
+        "sha256": "3ee3a3c4bc02036b2c7c3a7ae5133aed3d5e5b639702cac29fc1f22b1d3d2b64",
+        "bytes": 75521,
+        "records": 74
+      },
+      "checks/rules-registry.md": {
+        "sha256": "1e77584e1fdfaeebf6997827f3ebab5f526ee36e08be20d514d9521c376aaecb",
+        "bytes": 16509
+      }
+    }
+  },
+  "monitoring": {
+    "scope_statement": "C 监测层（item 149；item 178/193 更新）：指导原则 690 件版本更替关系 + 僵尸引用发现（2020年版正文入库后逐条锚定核对/重分级）+ 药典版次失效监测（2015→2020 由 67/78 号公告逐件验实 confirmed）——只加新档，guideline-versions/zombie-references 随动，四文件与 rules/registry 已随 item 178 批更新",
+    "as_of": "2026-12-16",
+    "builder": "scripts/build_monitoring.py",
+    "gate": "scripts/check_monitoring.py",
+    "identity": {
+      "guideline_docs": 690,
+      "statement": "doc 行 690 件 = documents.jsonl 指导原则 1:1"
+    },
+    "version_status": {
+      "current": 578,
+      "draft": 112
+    },
+    "relations": {
+      "draft_to_current": 46,
+      "draft_pending": 1,
+      "predecessor_unknown": 201,
+      "reprint": 5,
+      "part_series": 2,
+      "issuance_notice": 111,
+      "edition_supersession": 2
+    },
+    "unknown": {
+      "predecessor_external": 201,
+      "issuance_notice_target_unresolved": 10,
+      "edition_predecessor": 0
+    },
+    "zombie_findings": {
+      "by_severity": {
+        "强": 1,
+        "弱": 21,
+        "中": 3
+      },
+      "by_family": {
+        "Z2-器械注册备案办法旧名": 1,
+        "Z3-药典2020年版": 24
+      },
+      "total": 25
+    },
+    "superseded_alerts": {
+      "superseded_token": "中华人民共和国药典（2020年版）",
+      "cited_by_current_docs": [
+        "tz-ylcsj-1112",
+        "tz-ylcsj-1140",
+        "tz-ylcsj-1158",
+        "tz-ylcsj-1166",
+        "tz-ylcsj-1192",
+        "tz-ylcsj-1195",
+        "tz-ylcsj-1221",
+        "tz-ylcsj-1222",
+        "tz-ylcsj-1228",
+        "tz-ylcsj-1231",
+        "tz-ylcsj-1240",
+        "tz-ylcsj-1250",
+        "tz-ylcsj-1283",
+        "tz-ylcsj-1286",
+        "tz-ylcsj-1291",
+        "tz-ylcsj-1450",
+        "tz-ylcsj-1461",
+        "tz-ylcsj-1473",
+        "tz-ypdwq-542",
+        "tz-ypdwq-544"
+      ],
+      "citation_anchors": {
+        "tz-ylcsj-1112": [
+          {
+            "id": "ZOMBIE-002",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "-2021,一次性使用宫腔压迫球囊[S].[30]中华人民共和国药典（2020版）.附件30-1产品主要危险（源）（举例）危险（源）可预见的事件序列",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1140": [
+          {
+            "id": "ZOMBIE-003",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "81《无菌医疗器械包装试验方法》系列标准[S].《中华人民共和国药典》2020版[S].附件表1.产品性能验证与产品技术要求项目组件建议的性能研究项",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1158": [
+          {
+            "id": "ZOMBIE-004",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "1部分：风险管理过程中的评价与试验[S].[10]中华人民共和国药典（2020版）[S].[11]GB15810-2019，一次性使用无菌注射器[S",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1166": [
+          {
+            "id": "ZOMBIE-005",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "标准食品添加剂白油（又名液体石蜡）[S].[29]中华人民共和国药典（2020版）[S].附表产品主要危险危险可预见的事件序列危险的形成因素可能的后",
+            "corpus_anchor": {
+              "doc": "石蜡",
+              "entry": "ydwc-2020-4"
+            }
+          }
+        ],
+        "tz-ylcsj-1192": [
+          {
+            "id": "ZOMBIE-006",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "通告2020年第36号）[Z].2020.[23]中国药典（2020版）[Z].[24]GB/T42062-2022,医疗器械风险管理对医",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1195": [
+          {
+            "id": "ZOMBIE-007",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "编写指导原则的通告2022年第8号[Z].[14]中华人民共和国药典（2020版）[Z].[15]U.S.DepartmentofHealthand",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1221": [
+          {
+            "id": "ZOMBIE-008",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "ume62,April2009[Z].2009.《中华人民共和国药典》2020版[S].国家药品监督管理局.医疗器械临床试验质量管理规范:国家药品监",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1222": [
+          {
+            "id": "ZOMBIE-009",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "组织情况的研究资料。5.1.8微生物限度，需参照《中华人民共和国药典》（2020年版）四部1105~1107非无菌产品微生物限度检查法提交微生物限度验",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1228": [
+          {
+            "id": "ZOMBIE-010",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "1]YY/T1272，透析液过滤器[S].[12]中华人民共和国药典（2020版）[S].[13]YY/T0242，医用输液、输血、注射器具用聚丙烯",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1231": [
+          {
+            "id": "ZOMBIE-011",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "理总局通告2017年第187号）[Z].[10]《中华人民共和国药典》（2020版）[Z].[11]国家药品监督管理局.医疗器械临床评价技术指导原则2",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1240": [
+          {
+            "id": "ZOMBIE-012",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "聚合物医疗器械降解产物的定性与定量[S].[21]中华人民共和国药典（2020版）[S].[22]YY/T0729.1-2009，组织粘合剂粘接性能",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1250": [
+          {
+            "id": "ZOMBIE-013",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "7,组织工程医疗器械产品透明质酸钠[S].[34]中华人民共和国药典（2020版）[S].附表产品主要危险（源）危险（源）可预见的事件序列危险（源）",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1283": [
+          {
+            "id": "ZOMBIE-014",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "设备圆锥接头第1部分：螺纹承重接头[S].[37]中华人民共和国药典（2020版）[S].附件产品主要危险危险可预见的事件序列危险的形成因素可能的后",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1286": [
+          {
+            "id": "ZOMBIE-015",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "18,急性创面用敷贴、创贴通用要求[S].[21]中华人民共和国药典（2020版）[S].附表产品主要危险危险类型事件和情形示例可能发生的伤害生物学",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1291": [
+          {
+            "id": "ZOMBIE-016",
+            "zone": "正文",
+            "severity": "中",
+            "words": "和呼吸设备雾化系统和组件》（YY/T1743）或《中华人民共和国药典》2020年版四部“吸入制剂微细粒子空气动力学特性测定法”中“吸入液体制剂”（装",
+            "corpus_anchor": {
+              "doc": "吸入制剂",
+              "entry": "ydwc-2020-4"
+            }
+          },
+          {
+            "id": "ZOMBIE-017",
+            "zone": "正文",
+            "severity": "中",
+            "words": "和呼吸设备雾化系统和组件》（YY/T1743）或《中华人民共和国药典》2020年版四部“吸入制剂微细粒子空气动力学特性测定法”中“吸入液体制剂”（装",
+            "corpus_anchor": {
+              "doc": "吸入制剂",
+              "entry": "ydwc-2020-4"
+            }
+          },
+          {
+            "id": "ZOMBIE-018",
+            "zone": "正文",
+            "severity": "中",
+            "words": "及控制菌检测方法的确定依据进行说明，如无菌检测按照中华人民共和国药典2020年版四部1101无菌检查法进行，微生物限度检测按照1105微生物限度检",
+            "corpus_anchor": {
+              "doc": "1101无菌检查法",
+              "entry": "ydwc-2020-3"
+            }
+          },
+          {
+            "id": "ZOMBIE-019",
+            "zone": "正文",
+            "severity": "弱",
+            "words": "疗器材的要求，确定微生物限度的性能指标，并可参照《中华人民共和国药典》2020年版四部，规定对控制菌的要求。3.4.2若产品组件非一次性使用（一般包",
+            "corpus_anchor": null
+          },
+          {
+            "id": "ZOMBIE-020",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "用要求并列标准：电磁兼容要求和试验[S].[21]中华人民共和国药典2020年版四部[S].[22]食品药品监管总局.医用雾化器注册技术审查指导原",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1450": [
+          {
+            "id": "ZOMBIE-021",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "3]YY/T1849,重组胶原蛋白[S].[34]中华人民共和国药典（2020版）[S].附表产品主要危险（源）危险（源）可预见的事件序列危险（源）",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1461": [
+          {
+            "id": "ZOMBIE-022",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "及相关治疗用浓缩物包装材料通用要求[S].[13]中华人民共和国药典（2020版）[S].[14]GB/T42062-2022，医疗器械风险管理对医",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ylcsj-1473": [
+          {
+            "id": "ZOMBIE-023",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "透析滤过器、血液滤过器和血液浓缩器[S].[12]中华人民共和国药典（2020版）[S].[13]YY/T0242-2007，医用输液、输血、注射器",
+            "corpus_anchor": null
+          }
+        ],
+        "tz-ypdwq-542": [
+          {
+            "id": "ZOMBIE-024",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "-亚硝基、环氧基以及氧化偶氮基等。七、参考文献1.中国药典2020年版四部通则9102药品杂质分析指导原则.2.国家药品监督管理局.化学",
+            "corpus_anchor": {
+              "doc": "9102药品杂质分析指导原则",
+              "entry": "ydwc-2020-4"
+            }
+          }
+        ],
+        "tz-ypdwq-544": [
+          {
+            "id": "ZOMBIE-025",
+            "zone": "书目",
+            "severity": "弱",
+            "words": "仿制药的稳定性应不低于参比制剂。六、参考文献1.《中国药典》2020年版四部通则0125膜剂.2.ICHQ8(R2):Pharmaceut",
+            "corpus_anchor": {
+              "doc": "0125膜剂",
+              "entry": "ydwc-2020-4"
+            }
+          }
+        ]
+      },
+      "note": "2025年版自2025-10-01收载品种条件性废止2020年版——仍引用件已入僵尸发现清单，不裁决其是否违规；2020年版正文入库后逐件附引称锚（item 178）"
+    },
+    "pharmacopoeia": {
+      "editions_tracked": 3,
+      "supersessions": 2,
+      "gaps": [
+        "2015年版 正文 4 部 已 入库（转录 实采 5,673 条，截断/空文 40 条 如实 保留，2020 镜像 可稽 22 条 未 混版 补录）；卷首（前言/索引）与 第一增补本 品种 正文 未采；三部 通则 167 条 目录 未列 而 正文 在档（item 193 销 残留 2 处 第 1 处）",
+        "2025年版 实施 公告（2025年第32号）官网 原件 已 采 在档（tz-ydwc-08，item 193 销 残留 2 处 第 2 处 之 颁布/实施 公告）；颁布 公告 tz-ydwc-01 核验 销项 零扰动",
+        "2020年版第一增补本（2023年第126号）品种正文与目录附件未入库",
+        "2020年版 OCR 镜像源标题字符噪声——标题级比对受限，正文整段保留（恒等式不破）",
+        "公告附件 已 采 并 解析 在案：2015 第 67号 目录 附件（四位码 码表 311 条 自 此 可指 2015 四部 通则）；2020 目录 与 增补本 目录 等 其余 附件 未采"
+      ],
+      "editions": [
+        {
+          "edition": "2015年版",
+          "anchor_doc": "tz-ydwc-02",
+          "in_corpus": true,
+          "notice_docs": [
+            "tz-ydwc-02",
+            "tz-ydwc-03",
+            "tz-ydwc-04"
+          ],
+          "body_docs": [
+            "ydwc-2015-1",
+            "ydwc-2015-2",
+            "ydwc-2015-3",
+            "ydwc-2015-4"
+          ],
+          "gap": "正文 4 部 已 入库（item 193 补采 批：GitHub yijieshi/ChP-2015-Scrapy-Spider 转录 实采 5,673 条，双源核对 67号 官方 目录 附件 + 2025 电子稿 恒等 过；截断/空文 40 条 如实 保留）；卷首（前言/索引）未采；三部 通则 167 条 目录 未列 而 正文 在档；增补本 正文 未采"
+        },
+        {
+          "edition": "2020年版",
+          "anchor_doc": "ydwc-2020-1",
+          "in_corpus": true,
+          "body_docs": [
+            "ydwc-2020-1",
+            "ydwc-2020-2",
+            "ydwc-2020-3",
+            "ydwc-2020-4"
+          ],
+          "notice_docs": [
+            "tz-ydwc-05",
+            "tz-ydwc-06",
+            "tz-ydwc-07"
+          ],
+          "gap": "正文已入库（PPRC 镜像 docx 解析，OCR 源字符噪声如实保留）；第一增补本（126 号）品种正文与目录附件未入库"
+        },
+        {
+          "edition": "2025年版",
+          "anchor_doc": "tz-ydwc-01",
+          "in_corpus": true,
+          "mirror_docs": [
+            "tz-ylcsj-830",
+            "tz-ydc-153",
+            "tz-ypdwq-389"
+          ],
+          "implementation_docs": [
+            "tz-ylcsj-840",
+            "tz-ydc-154",
+            "tz-ypdwq-388"
+          ],
+          "body_docs": [
+            "ydwc-2025-1",
+            "ydwc-2025-2",
+            "ydwc-2025-3",
+            "ydwc-2025-4"
+          ],
+          "gap": "正文已入库（官方电子稿 front-api 全目录 6,337 条 100% 覆盖，含前言/变更名单/索引 54 条辅助条目）"
+        }
+      ]
+    },
+    "files": {
+      "checks/monitoring/guideline-versions.jsonl": {
+        "sha256": "8181495dfabbd7a21f87d7e5274bed031a7b790877dd8d39b1593f37ea66d183",
+        "bytes": 398258,
+        "records": 1058
+      },
+      "checks/monitoring/zombie-references.jsonl": {
+        "sha256": "047202039e45604b15698e365f17166fc7e2566773e8ece64c88e80a16e4b83b",
+        "bytes": 19220,
+        "records": 25
+      },
+      "checks/monitoring/stats.json": {
+        "sha256": "32b00c2e20898e5d8ca543010a4383247da2eeae10945a4f06072dcb7fa7e909",
+        "bytes": 12181
+      }
+    }
+  },
+  "draft_registry": {
+    "as_of": "2026-12-15",
+    "item": 143,
+    "script": "scripts/register_draft_corpus.py（生成器组装段同源）",
+    "fields": "documents.jsonl 逐件 doc_status/doc_status_reason——DRAFT 态带字段，现行态无字段，以字段有无区分",
+    "counts": {
+      "修订中（有征求意见稿）": 17,
+      "公示稿": 272,
+      "征求意见中": 128,
+      "total": 417
+    },
+    "caliber": "恒等式现行计数口径不动（counts.documents 2031 全量含 DRAFT 态，现行有效 1611 件经 doc_status 字段有无与 DRAFT 态可区分）；results/faults.jsonl DRAFT 行 417 与本登记同源；门禁 check_drug_corpus 第 11 段验恒等"
+  },
+  "procedural": {
+    "cleaned_documents": 49,
+    "cleaned_articles": 50,
+    "rules_excerpt_synced": 35,
+    "rules_retyped": 1,
+    "pure_residue_exceptions": [],
+    "cleaned_at": "2026-12-15",
+    "rule_reference": "CORRECTIONS C-016 / scripts/procedural_common.py",
+    "matters": {
+      "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede",
+      "bytes": 113401,
+      "records": 70
+    }
+  },
+  "phase4_typing_hist2": {
+    "scope_statement": "修法史第二批 24 件沿 A 层「起草+二读」判断层口径与母法族文体；证明只覆盖 art_id 实在与恒等式",
+    "docs": 24,
+    "articles_typed": 1204,
+    "mother_law": "历史版本沿母法文体（ypfl 沿法律 / ypstl 沿行政法规 / 部门规章沿规章）；修改决定 7 件正文主导功能，沿 ypsd-2024#A001 覆写先例",
+    "files": {
+      "rules.jsonl": {
+        "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
+        "bytes": 24431346,
+        "records": 38304
+      },
+      "checks/typing-coverage-h2.json": {
+        "sha256": "a6af3b1633938977c97f2ca69512f58b8c82e22b94285413cae1e3c87ead9800",
+        "bytes": 2394,
+        "records": 154
+      },
+      "checks/typing-llm-drafts-h2.jsonl": {
+        "sha256": "3b70ad5ace289d1308df79d90631cad5b6b5bfd95c8633a9f0d16177aa07f79e",
+        "bytes": 34354,
+        "records": 240
+      }
+    },
+    "type_totals": {
+      "非规则": 169,
+      "定义": 28,
+      "义务": 803,
+      "许可": 50,
+      "罚则": 154
+    },
+    "split_identity": {
+      "current_rules": 19527,
+      "history2_rules": 1204,
+      "rules": 20731,
+      "articles": 41086,
+      "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1；articles 38,311 = 20,731 + 待类型化 另册 三批 并案（挂账销项批 7 条 item 170 + 药典批 11,899 条 item 178 + 残留补采批 5,674 条 item 193，恒等 随动 重钉 按 `\\n` 数 沿 既有 口径）；item 292 增补本 1,437 条 + item 293 待采分族 1,256 条 待类型化另册随动（另册合计 2,700 = 7+1,437+1,256），articles 41,004 = 38,304 + 2,700 item 495 小尾巴清零批 随动：articles 41004→41086（+2 目录 +80 修法史）；新 82 条 另册 登记 不重起草 块恒等式 不破"
+    }
+  },
+  "phase_hist_second_read": {
+    "scope_statement": "修法历史（尾批，item 116）3 件 185 条的独立二读收口（item 176）：异上下文复核人·件×类型条文分层抽样 44 行，登记册 3 块 append-only 认领销为 done，零语料扰动（rules.jsonl 与四文件只读）",
+    "sample_rows": 44,
+    "bad_rows": 4,
+    "field_error_rate": "9.1%",
+    "ledger": [
+      "32.9%（27/82，logic 首跑波）",
+      "50.0%（2/4，logic 收尾批）",
+      "70.6%（12/17，logic 新出发现波）",
+      "5.8%（7/120，修法史第二批波）",
+      "9.1%（4/44，修法历史尾批波，本批）"
+    ],
+    "ledger_note": "五波分母不同，并排续记不合并（沿 report-10/12 纪律）",
+    "files": {
+      "checks/typing-sample-hist.jsonl": {
+        "sha256": "3bc7fe16fc34026c197bed963fc13e7d6bedb1f8e0af45656c6292084233995e",
+        "bytes": 88067,
+        "records": 44
+      },
+      "checks/typing-sample-hist-meta.json": {
+        "sha256": "1a23b003d8acbd3f8d4856c89743c017a8a6bf1a1fd9022e741c8d6a29139225",
+        "bytes": 1409
+      },
+      "checks/typing-second-read-hist.jsonl": {
+        "sha256": "fe9bcaccbc091cadf8876d885a1d5d3c1bfd40cb04469f0b8c31ffa65aaf5396",
+        "bytes": 8850,
+        "records": 44
+      },
+      "checks/typing-second-read-result-hist.json": {
+        "sha256": "ac029ff4aa3bdbd7c8790087d08606f184893536bf6828fb52b1d9fb0bb60163",
+        "bytes": 714
+      },
+      "checks/report-13.md": {
+        "sha256": "ec2758c8be1c3362007033d046d95cf6743f82cb8036a437a2c3e2d72c29cc41",
+        "bytes": 8545
+      }
+    }
   },
   "articles.jsonl": {
-   "sha256": "e109b30d780104b57de0bc7976fddc3b99692fa998574c3ce938bdfcb0bfe280",
-   "bytes": 265903659,
-   "records": 41004
+    "sha256": "98c7aa9d68d2b861b6ebcf13a5f335852528e3089d9ccc93fcfc4f545bfc9488",
+    "bytes": 250646886,
+    "records": 38311
   },
-  "xrefs.jsonl": {
-   "sha256": "5397fe8537072d38d66a8af75e03312506ec299b050ebe51ffc0d6811a0e9c0e",
-   "bytes": 24773433,
-   "records": 90548
-  }
- },
- "numbering": {
-  "article": "第X条 按原文照录；art_index 为中文数字换算值",
-  "paragraph": "款无编号，p_index 为位置序号（1 起）",
-  "item": "项/目按原文标记（（一）/1.），item_index 为出现序号",
-  "section": "指导原则与省级文件无条结构，按 一、二、… 节切分（art_id 后缀 S；炮制品种另按【】标题切节）"
- },
- "phase4": {
-  "provinces": "阶段四（item 88 ①）：31 省覆盖收口——甘肃 10 件补采（唯一零覆盖省）；26 省扩量（每省 ≥10 件或该省该类全量）；甘/津/疆/川走 BrowserOS neo 反爬通道；浙江 276 件不重复采",
-  "zhishu": "阶段四（item 88 ①）：直属缺口处置——京津冀/华中/西南 3 分中心 + 受理/机关服务/研修/执业药师/健康传媒/南方所/器械大湾区/药学会 入库；信息/新闻宣传/特药/国际交流 4 家记「无公开发文」（checks/report-07.md 台账）",
-  "procedure": "阶段四（item 88 ②）：程序性文件新档「办事指南/流程文件」入库（受理指南/服务指南/办事流程/抽检公告等），check_drug_corpus 允许集合同步",
-  "scope_note": "Lean 只保证参照图自洽，不保证抽取忠实；忠实性由 provenance 台账承担"
- },
- "phase2": {
-  "attrib": "阶段二 ①a：26 处悬空引用经回溯归属（backscan，回看 220 字内最近法名/序号自指）全部处置",
-  "close": "阶段二 ①b：三条例入库，存量 external 引用闭合标 resolved-alias",
-  "ocr": "阶段二 ①c：CDE 2 件扫描版 mineru 全文 OCR 替换部分文本层",
-  "paozhi": "阶段二 ①d：浙江炮制规范 272 品种 docx 展开为独立文档",
-  "paozhi_count": 272,
-  "wenhao": "阶段二 ①e：药品进口管理办法文号补录（食药监总局 海关总署令第4号）",
-  "scope_note": "Lean 只保证参照图自洽，不保证抽取忠实；忠实性由 provenance 台账承担"
- },
- "phase4_typing": {
-  "scope_statement": "类型化是「起草+二读」的判断层，不是 kernel 证明层；证明只覆盖 art_id 实在与恒等式",
-  "docs": 89,
-  "articles_typed": 6540,
-  "files": {
-   "rules.jsonl": {
-    "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
-    "bytes": 24431346,
-    "records": 38304
-   },
-   "checks/typing-coverage.json": {
-    "sha256": "771bad750463000c66fd5ca34f4114434c5d8f4bfc9fc80b9a6a8e8adb2098ce",
-    "bytes": 9314,
-    "records": 609
-   },
-   "checks/typing-llm-drafts.jsonl": {
-    "sha256": "2f8a05ee78b8f522d613d4380d35ef6200ff01791f936c1e62157dcd80595aa3",
-    "bytes": 507971,
-    "records": 1348
-   }
-  },
-  "type_totals": {
-   "非规则": 1010,
-   "义务": 4132,
-   "许可": 364,
-   "罚则": 902,
-   "定义": 132
-  }
- },
- "phase5": {
-  "sha_backfill": "阶段五（item 110）：部门规章 28 件源 sha256 补录（27 件留证 gzip 解压复算 + 1 件台账留证照录）；余 277 件 full_text_sha256 兜底定案（docs/standards-alignment.md 缺口节）",
-  "evidence_backfill": "阶段五（item 110）：1,936 件语料层留证回补台账 provenance/corpus/（三件套 1,659 + 兜底 277），脚本 scripts/backfill_phase5_gaps.py",
-  "backfilled_at": "2026-12-14"
- },
- "history": {
-  "as_of": "2026-12-15",
-  "item": 144,
-  "method": "lexifina/global-law 版次链本地化：每修法一版本记录，doc_id+version_no+生效日+修正案来源，provenance sha256 钉死；第二批（item 144）补圈两法一条例待圈版本与部门规章修改决定",
-  "amendment_sources": [
-   "ypsd-2024",
-   "gzjd-2017",
-   "ypjgjd-2012",
-   "ypgspjd-2016",
-   "ypfl-dec-2013",
-   "ypfl-dec-2015",
-   "ypstl-dec-2016",
-   "ypstl-dec-2019"
-  ],
-  "families": {
-   "中华人民共和国药品管理法": {
-    "versions": [
-     {
-      "doc_id": "ypfl-1984",
-      "version_no": "1984-09-20",
-      "effective_date": "1985-07-01",
-      "expire_date": "2001-12-01",
-      "stage": "制定",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "ypfl-2001",
-      "version_no": "2001-02-28",
-      "effective_date": "2001-12-01",
-      "expire_date": "2013-12-28",
-      "stage": "修订（第一次）",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "ypfl-2013",
-      "version_no": "2013-12-28",
-      "effective_date": "2013-12-28",
-      "expire_date": "2015-04-24",
-      "stage": "第一次修正",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "ypfl-2015",
-      "version_no": "2015-04-24",
-      "effective_date": "2015-04-24",
-      "expire_date": "2019-12-01",
-      "stage": "第二次修正",
-      "in_corpus": "existing"
-     },
-     {
-      "doc_id": "ypfl-2019",
-      "version_no": "2019-08-26",
-      "effective_date": "2019-12-01",
-      "expire_date": null,
-      "stage": "修订（现行）",
-      "in_corpus": "existing"
-     }
-    ],
-    "gaps": [
-     "1984 制定本官方源（1985 年国务院公报）未检得，取 lawdb 镜像替代（主席令第18号、通过/公布日经 npc 2019 题注核对）",
-     "2013 第一次修正本官方全文未检得（flk/npc/gov.cn 均无），取百度百科转写（经 2001 公报本 + 2013 决定第二条核对）"
-    ]
-   },
-   "中华人民共和国药品管理法实施条例": {
-    "versions": [
-     {
-      "doc_id": "ypstl-2002-1",
-      "version_no": "2002-08-04",
-      "effective_date": "2002-09-15",
-      "expire_date": "2016-02-06",
-      "stage": "制定",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "ypstl-2016",
-      "version_no": "2016-02-06",
-      "effective_date": "2016-02-06",
-      "expire_date": "2019-03-02",
-      "stage": "第一次修订",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "ypstl-2002",
-      "version_no": "2019-03-02",
-      "effective_date": "2019-03-02",
-      "expire_date": "2025-01-20",
-      "stage": "第二次修改（doc_id 沿用制定年码，见 C-015）",
-      "in_corpus": "existing"
-     },
-     {
-      "doc_id": "ypstl-2024",
-      "version_no": "2024-12-06",
-      "effective_date": "2025-01-20",
-      "expire_date": "2026-05-15",
-      "stage": "第三次修改",
-      "in_corpus": "existing"
-     },
-     {
-      "doc_id": "ypstl-2026",
-      "version_no": "2026-01-16",
-      "effective_date": "2026-05-15",
-      "expire_date": null,
-      "stage": "修订（现行）",
-      "in_corpus": "existing"
-     }
-    ],
-    "gaps": []
-   },
-   "互联网药品信息服务管理办法": {
-    "versions": [
-     {
-      "doc_id": "hlwy-2004",
-      "version_no": "2004-07-08",
-      "effective_date": "2004-07-08",
-      "expire_date": "2017-11-17",
-      "stage": "制定",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "hlwy-2017",
-      "version_no": "2017-11-17",
-      "effective_date": "2017-11-17",
-      "expire_date": "2021-06-30",
-      "stage": "修正",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "gz-420eaf67b1ae",
-      "version_no": "2021-06-30",
-      "effective_date": "2021-06-30",
-      "expire_date": null,
-      "stage": "修正（现行）",
-      "in_corpus": "existing"
-     }
-    ],
-    "gaps": [
-     "2021-06-30 修正的决定文本未钉（在档 doc_no 令第26号 待复核，挂账 C-018）"
-    ]
-   },
-   "药品生产监督管理办法": {
-    "versions": [
-     {
-      "doc_id": "ypsc-2004",
-      "version_no": "2004-08-05",
-      "effective_date": "2004-08-05",
-      "expire_date": "2017-11-17",
-      "stage": "制定",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "ypsc-2017",
-      "version_no": "2017-11-17",
-      "effective_date": "2017-11-17",
-      "expire_date": "2020-07-01",
-      "stage": "修正",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "gz-1528e392f540",
-      "version_no": "2020-01-03",
-      "effective_date": "2020-07-01",
-      "expire_date": null,
-      "stage": "修订（现行）",
-      "in_corpus": "existing"
-     }
-    ],
-    "gaps": []
-   },
-   "医疗器械生产监督管理办法": {
-    "versions": [
-     {
-      "doc_id": "ylqxsc-2014",
-      "version_no": "2014-07-30",
-      "effective_date": "2014-10-01",
-      "expire_date": "2017-11-17",
-      "stage": "制定",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "ylqxsc-2017",
-      "version_no": "2017-11-17",
-      "effective_date": "2017-11-17",
-      "expire_date": "2022-05-01",
-      "stage": "修正",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "gz-05faaaa77ab2",
-      "version_no": "2022-03-10",
-      "effective_date": "2022-05-01",
-      "expire_date": null,
-      "stage": "修订（现行）",
-      "in_corpus": "existing"
-     }
-    ],
-    "gaps": []
-   },
-   "医疗器械经营监督管理办法": {
-    "versions": [
-     {
-      "doc_id": "ylqxjy-2014",
-      "version_no": "2014-07-30",
-      "effective_date": "2014-10-01",
-      "expire_date": "2017-11-17",
-      "stage": "制定",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "ylqxjy-2017",
-      "version_no": "2017-11-17",
-      "effective_date": "2017-11-17",
-      "expire_date": "2022-05-01",
-      "stage": "修正",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "gz-0a75859763e7",
-      "version_no": "2022-03-10",
-      "effective_date": "2022-05-01",
-      "expire_date": null,
-      "stage": "修订（现行）",
-      "in_corpus": "existing"
-     }
-    ],
-    "gaps": []
-   },
-   "药品经营许可证管理办法": {
-    "versions": [
-     {
-      "doc_id": "ypjyxk-2004",
-      "version_no": "2004-02-04",
-      "effective_date": "2004-02-04",
-      "expire_date": "2017-11-17",
-      "stage": "制定",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "ypjyxk-2017",
-      "version_no": "2017-11-17",
-      "effective_date": "2017-11-17",
-      "expire_date": "2024-01-01",
-      "stage": "修正（已废止）",
-      "in_corpus": "new"
-     }
-    ],
-    "gaps": [
-     "语料无现行版：2024-01-01 废止（总局令第84号 药品经营和使用质量监督管理办法附则），84 号附则原文未单采"
-    ]
-   },
-   "药品进口管理办法": {
-    "versions": [
-     {
-      "doc_id": "ypjg-2003",
-      "version_no": "2003-08-18",
-      "effective_date": "2004-01-01",
-      "expire_date": "2012-08-24",
-      "stage": "制定",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "gz-b1e4e863c4d3",
-      "version_no": "2012-08-24",
-      "effective_date": "2012-08-24",
-      "expire_date": null,
-      "stage": "修正（现行）",
-      "in_corpus": "existing"
-     }
-    ],
-    "gaps": []
-   },
-   "药品经营质量管理规范": {
-    "versions": [
-     {
-      "doc_id": "ypgsp-2013",
-      "version_no": "2012-10-11",
-      "effective_date": "2013-06-01",
-      "expire_date": "2016-07-13",
-      "stage": "制定",
-      "in_corpus": "new"
-     },
-     {
-      "doc_id": "gz-d612e0c0726f",
-      "version_no": "2016-07-13",
-      "effective_date": "2016-07-13",
-      "expire_date": null,
-      "stage": "修正（现行）",
-      "in_corpus": "existing"
-     }
-    ],
-    "gaps": []
-   },
-   "中华人民共和国疫苗管理法": {
-    "versions": [
-     {
-      "doc_id": "ypmfl-2019",
-      "version_no": "2019-06-29",
-      "effective_date": "2019-12-01",
-      "expire_date": null,
-      "stage": "制定（现行）",
-      "in_corpus": "existing"
-     }
-    ],
-    "gaps": [
-     "截至 2026-12-15 flk 在档唯 2019 制定本，无后续修正"
-    ]
-   }
-  },
-  "gaps_note": "缺口与待圈范围见 docs/predictive-power.md 第四节与 checks/predictive-power-report.md；第二批挂账见 CORRECTIONS.md C-016~C-020"
- },
- "phase4_typing_b": {
-  "scope_statement": "B 层类型化沿 A 层「起草+二读」判断层口径；证明只覆盖 art_id 实在与恒等式",
-  "articles_typed": 12802,
-  "articles_total": 12802,
-  "families_completed": [
-   "B1",
-   "B2",
-   "B3",
-   "B4",
-   "B5",
-   "B6"
-  ],
-  "type_totals": {
-   "非规则": 7142,
-   "定义": 538,
-   "义务": 4028,
-   "罚则": 1006,
-   "许可": 88
-  },
-  "files": {
-   "checks/typing-coverage-b.json": {
-    "sha256": "9eefaa164ba11861d36d228f3358dd497b01e7b93c6fae9fc36b5f0edba6a1df",
-    "bytes": 101143,
-    "records": 7093
-   },
-   "checks/typing-llm-drafts-b.jsonl": {
-    "sha256": "627a7733f3a5bc77aa5d1f811619a5edd73ec7dc9f71e3aa463673094ab8f7eb",
-    "bytes": 793431,
-    "records": 7156
-   },
-   "rules.jsonl": {
-    "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
-    "bytes": 24431346,
-    "records": 38304
-   }
-  }
- },
- "phase4_typing_hist": {
-  "scope_statement": "修法历史 3 件沿 A 层「起草+二读」判断层口径与母法族文体；证明只覆盖 art_id 实在与恒等式",
-  "docs": 3,
-  "articles_typed": 185,
-  "mother_law": {
-   "ypfl-2015": "ypfl-2019",
-   "ypstl-2024": "ypstl-2002",
-   "ypsd-2024": "ypsd（修改废止决定，正文主导）"
-  },
-  "files": {
-   "rules.jsonl": {
-    "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
-    "bytes": 24431346,
-    "records": 38304
-   },
-   "checks/typing-coverage-hist.json": {
-    "sha256": "f1c1e32ad640dab70b3cc8b0c30535afabb7df9c76aac0b8b0520a75ffd75b2d",
-    "bytes": 560,
-    "records": 33
-   },
-   "checks/typing-llm-drafts-hist.jsonl": {
-    "sha256": "7cd3a7e48c832f73b67db63627968857a123e3627b44c57c118d15df88852243",
-    "bytes": 4694,
-    "records": 30
-   }
-  },
-  "type_totals": {
-   "非规则": 21,
-   "义务": 113,
-   "许可": 9,
-   "罚则": 38,
-   "定义": 4
-  },
-  "full_corpus_identity": {
-   "rules": 19527,
-   "articles": 32637,
-   "statement": "rules.jsonl 19,527 条 1:1（A 层 6,540 + B 层 12,802 + 修法历史 185）；修法史第二批（item 144）1,204 条待类型化另册 + 挂账销项批（item 170）新采 7 条待类型化另册（typing-untyped-dump-procbackfill.jsonl）+ 药典三缺口取源批（item 178）新采 11,899 条待类型化另册（typing-untyped-dump-ydwc.jsonl）——articles 32,637 = 19,527 + 1,204 + 7 + 11,899"
-  }
- },
- "rules_registry": {
-  "scope_statement": "规则块登记册：20,731 条（分账 19,527 现行 + 1,204 修法史第二批历史，item 155 收口；修法历史 3 块沿 item 176 二读收口）按 文体族×制度主题 分块立完成度台账（lean-canadian-law 登记册模式适配），零语料扰动；item 186 归族建块 B7-YDWC / B2-YDWC 2 块（item 178 新采 14 件 + item 193 补采 5 件随动入册 + item 292 取源收尾批 增补本 2 件随动，恒等 2,076 件不重不漏）",
-  "blocks": 74,
-  "status_totals": {
-   "done": 74,
-   "verified": 0,
-   "unclaimed": 0
-  },
-  "full_corpus_identity": {
-   "registry_rules": 38304,
-   "rules": 38304,
-   "current_rules": 19527,
-   "history2_rules": 1204,
-   "backfill_rules": 17573,
-   "statement": "块恒等式 38,304 = rules.jsonl 1:1（分账 19,527 现行 + 1,204 修法史第二批 + 17,573 待类型化批）"
-  },
-  "claim_discipline": "FIFO 记功（照 lean-canadian-law 版），认领台账见 rules-registry.md",
-  "files": {
-   "checks/rules-registry.jsonl": {
-    "sha256": "3ee3a3c4bc02036b2c7c3a7ae5133aed3d5e5b639702cac29fc1f22b1d3d2b64",
-    "bytes": 75521,
-    "records": 74
-   },
-   "checks/rules-registry.md": {
-    "sha256": "1e77584e1fdfaeebf6997827f3ebab5f526ee36e08be20d514d9521c376aaecb",
-    "bytes": 16509
-   }
-  }
- },
- "monitoring": {
-  "scope_statement": "C 监测层（item 149；item 178/193 更新）：指导原则 690 件版本更替关系 + 僵尸引用发现（2020年版正文入库后逐条锚定核对/重分级）+ 药典版次失效监测（2015→2020 由 67/78 号公告逐件验实 confirmed）——只加新档，guideline-versions/zombie-references 随动，四文件与 rules/registry 已随 item 178 批更新",
-  "as_of": "2026-12-16",
-  "builder": "scripts/build_monitoring.py",
-  "gate": "scripts/check_monitoring.py",
-  "identity": {
-   "guideline_docs": 690,
-   "statement": "doc 行 690 件 = documents.jsonl 指导原则 1:1"
-  },
-  "version_status": {
-   "current": 578,
-   "draft": 112
-  },
-  "relations": {
-   "draft_to_current": 46,
-   "draft_pending": 1,
-   "predecessor_unknown": 201,
-   "reprint": 5,
-   "part_series": 2,
-   "issuance_notice": 111,
-   "edition_supersession": 2
-  },
-  "unknown": {
-   "predecessor_external": 201,
-   "issuance_notice_target_unresolved": 10,
-   "edition_predecessor": 0
-  },
-  "zombie_findings": {
-   "by_severity": {
-    "强": 1,
-    "弱": 21,
-    "中": 3
-   },
-   "by_family": {
-    "Z2-器械注册备案办法旧名": 1,
-    "Z3-药典2020年版": 24
-   },
-   "total": 25
-  },
-  "superseded_alerts": {
-   "superseded_token": "中华人民共和国药典（2020年版）",
-   "cited_by_current_docs": [
-    "tz-ylcsj-1112",
-    "tz-ylcsj-1140",
-    "tz-ylcsj-1158",
-    "tz-ylcsj-1166",
-    "tz-ylcsj-1192",
-    "tz-ylcsj-1195",
-    "tz-ylcsj-1221",
-    "tz-ylcsj-1222",
-    "tz-ylcsj-1228",
-    "tz-ylcsj-1231",
-    "tz-ylcsj-1240",
-    "tz-ylcsj-1250",
-    "tz-ylcsj-1283",
-    "tz-ylcsj-1286",
-    "tz-ylcsj-1291",
-    "tz-ylcsj-1450",
-    "tz-ylcsj-1461",
-    "tz-ylcsj-1473",
-    "tz-ypdwq-542",
-    "tz-ypdwq-544"
-   ],
-   "citation_anchors": {
-    "tz-ylcsj-1112": [
-     {
-      "id": "ZOMBIE-002",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "-2021,一次性使用宫腔压迫球囊[S].[30]中华人民共和国药典（2020版）.附件30-1产品主要危险（源）（举例）危险（源）可预见的事件序列",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1140": [
-     {
-      "id": "ZOMBIE-003",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "81《无菌医疗器械包装试验方法》系列标准[S].《中华人民共和国药典》2020版[S].附件表1.产品性能验证与产品技术要求项目组件建议的性能研究项",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1158": [
-     {
-      "id": "ZOMBIE-004",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "1部分：风险管理过程中的评价与试验[S].[10]中华人民共和国药典（2020版）[S].[11]GB15810-2019，一次性使用无菌注射器[S",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1166": [
-     {
-      "id": "ZOMBIE-005",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "标准食品添加剂白油（又名液体石蜡）[S].[29]中华人民共和国药典（2020版）[S].附表产品主要危险危险可预见的事件序列危险的形成因素可能的后",
-      "corpus_anchor": {
-       "doc": "石蜡",
-       "entry": "ydwc-2020-4"
+  "phase_ydwc": {
+    "scope_statement": "药典三缺口取源批（item 178，分支 phase-pharmacopoeia-sources）：2020年版正文（PPRC 镜像 docx 解析 4 件 5,556 条）、2025年版正文（药典委官方电子稿 front-api 全目录 6,337 条 100% 覆盖）、2015/2020/增补本 公告 6 件；新增 level 药典（四部 ×2 版 8 件）；依据引法 56,712 处入 xrefs；rules.jsonl 20,731 零扰动，新采 11,899 条待类型化另册",
+    "docs_new": 14,
+    "articles_new": 11899,
+    "xrefs_new": 56712,
+    "editions": {
+      "2020": {
+        "docs": [
+          "ydwc-2020-1",
+          "ydwc-2020-2",
+          "ydwc-2020-3",
+          "ydwc-2020-4"
+        ],
+        "articles": 5556,
+        "source": "GitHub flyrae/PPRC docx（OCR 镜像）"
+      },
+      "2025": {
+        "docs": [
+          "ydwc-2025-1",
+          "ydwc-2025-2",
+          "ydwc-2025-3",
+          "ydwc-2025-4"
+        ],
+        "articles": 6337,
+        "source": "2025.chp.org.cn front-api（官方电子稿）"
+      },
+      "notices": {
+        "docs": [
+          "tz-ydwc-02",
+          "tz-ydwc-03",
+          "tz-ydwc-04",
+          "tz-ydwc-05",
+          "tz-ydwc-06",
+          "tz-ydwc-07"
+        ],
+        "nos": [
+          "2015年第67号（颁布）",
+          "2015年第105号（实施）",
+          "2018年第41号（2015第一增补本）",
+          "2020年第78号（颁布）",
+          "2020年第80号（实施）",
+          "2023年第126号（2020第一增补本）"
+        ]
       }
-     }
-    ],
-    "tz-ylcsj-1192": [
-     {
-      "id": "ZOMBIE-006",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "通告2020年第36号）[Z].2020.[23]中国药典（2020版）[Z].[24]GB/T42062-2022,医疗器械风险管理对医",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1195": [
-     {
-      "id": "ZOMBIE-007",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "编写指导原则的通告2022年第8号[Z].[14]中华人民共和国药典（2020版）[Z].[15]U.S.DepartmentofHealthand",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1221": [
-     {
-      "id": "ZOMBIE-008",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "ume62,April2009[Z].2009.《中华人民共和国药典》2020版[S].国家药品监督管理局.医疗器械临床试验质量管理规范:国家药品监",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1222": [
-     {
-      "id": "ZOMBIE-009",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "组织情况的研究资料。5.1.8微生物限度，需参照《中华人民共和国药典》（2020年版）四部1105~1107非无菌产品微生物限度检查法提交微生物限度验",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1228": [
-     {
-      "id": "ZOMBIE-010",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "1]YY/T1272，透析液过滤器[S].[12]中华人民共和国药典（2020版）[S].[13]YY/T0242，医用输液、输血、注射器具用聚丙烯",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1231": [
-     {
-      "id": "ZOMBIE-011",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "理总局通告2017年第187号）[Z].[10]《中华人民共和国药典》（2020版）[Z].[11]国家药品监督管理局.医疗器械临床评价技术指导原则2",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1240": [
-     {
-      "id": "ZOMBIE-012",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "聚合物医疗器械降解产物的定性与定量[S].[21]中华人民共和国药典（2020版）[S].[22]YY/T0729.1-2009，组织粘合剂粘接性能",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1250": [
-     {
-      "id": "ZOMBIE-013",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "7,组织工程医疗器械产品透明质酸钠[S].[34]中华人民共和国药典（2020版）[S].附表产品主要危险（源）危险（源）可预见的事件序列危险（源）",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1283": [
-     {
-      "id": "ZOMBIE-014",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "设备圆锥接头第1部分：螺纹承重接头[S].[37]中华人民共和国药典（2020版）[S].附件产品主要危险危险可预见的事件序列危险的形成因素可能的后",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1286": [
-     {
-      "id": "ZOMBIE-015",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "18,急性创面用敷贴、创贴通用要求[S].[21]中华人民共和国药典（2020版）[S].附表产品主要危险危险类型事件和情形示例可能发生的伤害生物学",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1291": [
-     {
-      "id": "ZOMBIE-016",
-      "zone": "正文",
-      "severity": "中",
-      "words": "和呼吸设备雾化系统和组件》（YY/T1743）或《中华人民共和国药典》2020年版四部“吸入制剂微细粒子空气动力学特性测定法”中“吸入液体制剂”（装",
-      "corpus_anchor": {
-       "doc": "吸入制剂",
-       "entry": "ydwc-2020-4"
-      }
-     },
-     {
-      "id": "ZOMBIE-017",
-      "zone": "正文",
-      "severity": "中",
-      "words": "和呼吸设备雾化系统和组件》（YY/T1743）或《中华人民共和国药典》2020年版四部“吸入制剂微细粒子空气动力学特性测定法”中“吸入液体制剂”（装",
-      "corpus_anchor": {
-       "doc": "吸入制剂",
-       "entry": "ydwc-2020-4"
-      }
-     },
-     {
-      "id": "ZOMBIE-018",
-      "zone": "正文",
-      "severity": "中",
-      "words": "及控制菌检测方法的确定依据进行说明，如无菌检测按照中华人民共和国药典2020年版四部1101无菌检查法进行，微生物限度检测按照1105微生物限度检",
-      "corpus_anchor": {
-       "doc": "1101无菌检查法",
-       "entry": "ydwc-2020-3"
-      }
-     },
-     {
-      "id": "ZOMBIE-019",
-      "zone": "正文",
-      "severity": "弱",
-      "words": "疗器材的要求，确定微生物限度的性能指标，并可参照《中华人民共和国药典》2020年版四部，规定对控制菌的要求。3.4.2若产品组件非一次性使用（一般包",
-      "corpus_anchor": null
-     },
-     {
-      "id": "ZOMBIE-020",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "用要求并列标准：电磁兼容要求和试验[S].[21]中华人民共和国药典2020年版四部[S].[22]食品药品监管总局.医用雾化器注册技术审查指导原",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1450": [
-     {
-      "id": "ZOMBIE-021",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "3]YY/T1849,重组胶原蛋白[S].[34]中华人民共和国药典（2020版）[S].附表产品主要危险（源）危险（源）可预见的事件序列危险（源）",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1461": [
-     {
-      "id": "ZOMBIE-022",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "及相关治疗用浓缩物包装材料通用要求[S].[13]中华人民共和国药典（2020版）[S].[14]GB/T42062-2022，医疗器械风险管理对医",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ylcsj-1473": [
-     {
-      "id": "ZOMBIE-023",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "透析滤过器、血液滤过器和血液浓缩器[S].[12]中华人民共和国药典（2020版）[S].[13]YY/T0242-2007，医用输液、输血、注射器",
-      "corpus_anchor": null
-     }
-    ],
-    "tz-ypdwq-542": [
-     {
-      "id": "ZOMBIE-024",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "-亚硝基、环氧基以及氧化偶氮基等。七、参考文献1.中国药典2020年版四部通则9102药品杂质分析指导原则.2.国家药品监督管理局.化学",
-      "corpus_anchor": {
-       "doc": "9102药品杂质分析指导原则",
-       "entry": "ydwc-2020-4"
-      }
-     }
-    ],
-    "tz-ypdwq-544": [
-     {
-      "id": "ZOMBIE-025",
-      "zone": "书目",
-      "severity": "弱",
-      "words": "仿制药的稳定性应不低于参比制剂。六、参考文献1.《中国药典》2020年版四部通则0125膜剂.2.ICHQ8(R2):Pharmaceut",
-      "corpus_anchor": {
-       "doc": "0125膜剂",
-       "entry": "ydwc-2020-4"
-      }
-     }
-    ]
-   },
-   "note": "2025年版自2025-10-01收载品种条件性废止2020年版——仍引用件已入僵尸发现清单，不裁决其是否违规；2020年版正文入库后逐件附引称锚（item 178）"
-  },
-  "pharmacopoeia": {
-   "editions_tracked": 3,
-   "supersessions": 2,
-   "gaps": [
-    "2015年版 正文 4 部 已 入库（转录 实采 5,673 条，截断/空文 40 条 如实 保留，2020 镜像 可稽 22 条 未 混版 补录）；卷首（前言/索引）与 第一增补本 品种 正文 未采；三部 通则 167 条 目录 未列 而 正文 在档（item 193 销 残留 2 处 第 1 处）",
-    "2025年版 实施 公告（2025年第32号）官网 原件 已 采 在档（tz-ydwc-08，item 193 销 残留 2 处 第 2 处 之 颁布/实施 公告）；颁布 公告 tz-ydwc-01 核验 销项 零扰动",
-    "2020年版第一增补本（2023年第126号）品种正文与目录附件未入库",
-    "2020年版 OCR 镜像源标题字符噪声——标题级比对受限，正文整段保留（恒等式不破）",
-    "公告附件 已 采 并 解析 在案：2015 第 67号 目录 附件（四位码 码表 311 条 自 此 可指 2015 四部 通则）；2020 目录 与 增补本 目录 等 其余 附件 未采"
-   ],
-   "editions": [
-    {
-     "edition": "2015年版",
-     "anchor_doc": "tz-ydwc-02",
-     "in_corpus": true,
-     "notice_docs": [
-      "tz-ydwc-02",
-      "tz-ydwc-03",
-      "tz-ydwc-04"
-     ],
-     "body_docs": [
-      "ydwc-2015-1",
-      "ydwc-2015-2",
-      "ydwc-2015-3",
-      "ydwc-2015-4"
-     ],
-     "gap": "正文 4 部 已 入库（item 193 补采 批：GitHub yijieshi/ChP-2015-Scrapy-Spider 转录 实采 5,673 条，双源核对 67号 官方 目录 附件 + 2025 电子稿 恒等 过；截断/空文 40 条 如实 保留）；卷首（前言/索引）未采；三部 通则 167 条 目录 未列 而 正文 在档；增补本 正文 未采"
     },
-    {
-     "edition": "2020年版",
-     "anchor_doc": "ydwc-2020-1",
-     "in_corpus": true,
-     "body_docs": [
-      "ydwc-2020-1",
-      "ydwc-2020-2",
-      "ydwc-2020-3",
-      "ydwc-2020-4"
-     ],
-     "notice_docs": [
-      "tz-ydwc-05",
-      "tz-ydwc-06",
-      "tz-ydwc-07"
-     ],
-     "gap": "正文已入库（PPRC 镜像 docx 解析，OCR 源字符噪声如实保留）；第一增补本（126 号）品种正文与目录附件未入库"
+    "checklist": {
+      "kg_ranges": {
+        "一部": "49155-51433",
+        "二部": "51439-54215",
+        "三部": "54384-54599 + 品种正文",
+        "四部": "54610-55469"
+      },
+      "ours_sections": {
+        "一部": 2279,
+        "二部": 2776,
+        "三部": 368,
+        "四部": 860
+      },
+      "statement": "KnowledgeGraph 构建顺序v1 docid 分区口径 6,281 件（2278/2776/368/859）；本批全目录遍历实收 6,283 件 品种/通则（2279/2776/368/860），逐区覆盖 100%，±1 件差异＝分区头条目口径"
     },
-    {
-     "edition": "2025年版",
-     "anchor_doc": "tz-ydwc-01",
-     "in_corpus": true,
-     "mirror_docs": [
-      "tz-ylcsj-830",
-      "tz-ydc-153",
-      "tz-ypdwq-389"
-     ],
-     "implementation_docs": [
-      "tz-ylcsj-840",
-      "tz-ydc-154",
-      "tz-ypdwq-388"
-     ],
-     "body_docs": [
-      "ydwc-2025-1",
-      "ydwc-2025-2",
-      "ydwc-2025-3",
-      "ydwc-2025-4"
-     ],
-     "gap": "正文已入库（官方电子稿 front-api 全目录 6,337 条 100% 覆盖，含前言/变更名单/索引 54 条辅助条目）"
+    "files": {
+      "checks/typing-untyped-dump-ydwc.jsonl": {
+        "sha256": "58b2ad3e18deb56869580eb27b51dbf349e8678c7a67c31978676bdc1ccc27a5",
+        "bytes": 57505801,
+        "records": 11899
+      }
     }
-   ]
   },
-  "files": {
-   "checks/monitoring/guideline-versions.jsonl": {
-    "sha256": "8181495dfabbd7a21f87d7e5274bed031a7b790877dd8d39b1593f37ea66d183",
-    "bytes": 398258,
-    "records": 1058
-   },
-   "checks/monitoring/zombie-references.jsonl": {
-    "sha256": "047202039e45604b15698e365f17166fc7e2566773e8ece64c88e80a16e4b83b",
-    "bytes": 19220,
-    "records": 25
-   },
-   "checks/monitoring/stats.json": {
-    "sha256": "32b00c2e20898e5d8ca543010a4383247da2eeae10945a4f06072dcb7fa7e909",
-    "bytes": 12181
-   }
-  }
- },
- "draft_registry": {
-  "as_of": "2026-12-15",
-  "item": 143,
-  "script": "scripts/register_draft_corpus.py（生成器组装段同源）",
-  "fields": "documents.jsonl 逐件 doc_status/doc_status_reason——DRAFT 态带字段，现行态无字段，以字段有无区分",
-  "counts": {
-   "修订中（有征求意见稿）": 17,
-   "公示稿": 272,
-   "征求意见中": 128,
-   "total": 417
+  "phase_backfill193": {
+    "scope_statement": "药典残留 2 处 补采批（item 193，分支 phase-pharmacopoeia-backfill）：① 2025年版 2025年 颁布/实施 公告 2 件 齐——颁布 公告 29号 tz-ydwc-01 核验 销项（零扰动 残次 文本 如实 保留），实施 公告 32号 新采 1 件 tz-ydwc-08（nmpa 官网 原件 实采）；② 2015年版 正文 4 部 入库（GitHub yijieshi 转录 实采 5,673 条，双源核对 67号 目录 附件 + 2025 电子稿 恒等 过），三缺口 目标 一/二/三部 之外 四部 随批 第 4 件 入库（四位码 引法 可指 2015 通则 311 条 码表）；依据引法 25,970 处 入 xrefs 另 67号 目录 引法 4 行 替换 1 行；rules.jsonl 20,731 零扰动，新采 5,674 条 待类型化 另册",
+    "docs_new": 5,
+    "articles_new": 5674,
+    "xrefs_new": 25973,
+    "xrefs_note": "25,970 新增 + 4 新增（67号 目录 引法 按部 4 行）− 1 删除（178 批 external 行 被 4 行 可指 行 替换）",
+    "editions": {
+      "2015": {
+        "docs": [
+          "ydwc-2015-1",
+          "ydwc-2015-2",
+          "ydwc-2015-3",
+          "ydwc-2015-4"
+        ],
+        "articles": 5673,
+        "source": "GitHub yijieshi/ChP-2015-Scrapy-Spider 转录 实采（yaobiaozhun.com 死站 存档 转录，5,673 条；截断/空文 40 条 如实 保留）"
+      }
+    },
+    "notices": {
+      "docs": [
+        "tz-ydwc-08"
+      ],
+      "nos": [
+        "2025年第32号（2025年版实施）"
+      ],
+      "verified": [
+        "tz-ydwc-01（2025年第29号 颁布 公告 已在档 核验 销项 零扰动）"
+      ]
+    },
+    "tongze_code_table": {
+      "code": "67号 公告 官方 目录 附件 四位码 码表 311 条",
+      "resolved": 25789,
+      "dangling": 176,
+      "note": "2015 品种 引法 四位码 → 2015 四部 通则 码表 实指 25,789 处、悬空 176 处（按 同源×原文×目标 去重后 计入 xrefs 25,965 行；去重前 实指 31,906 / 悬空 205）"
+    },
+    "files": {
+      "checks/typing-untyped-dump-backfill193.jsonl": {
+        "sha256": "4025736f683501020afdb6b55048020082320c59992abae9c95f9d935a887c9c",
+        "bytes": 23808332,
+        "records": 5674
+      }
+    }
   },
-  "caliber": "恒等式现行计数口径不动（counts.documents 2031 全量含 DRAFT 态，现行有效 1611 件经 doc_status 字段有无与 DRAFT 态可区分）；results/faults.jsonl DRAFT 行 417 与本登记同源；门禁 check_drug_corpus 第 11 段验恒等"
- },
- "procedural": {
-  "cleaned_documents": 49,
-  "cleaned_articles": 50,
-  "rules_excerpt_synced": 35,
-  "rules_retyped": 1,
-  "pure_residue_exceptions": [],
-  "cleaned_at": "2026-12-15",
-  "rule_reference": "CORRECTIONS C-016 / scripts/procedural_common.py",
-  "matters": {
-   "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede",
-   "bytes": 113401,
-   "records": 70
-  }
- },
- "phase4_typing_hist2": {
-  "scope_statement": "修法史第二批 24 件沿 A 层「起草+二读」判断层口径与母法族文体；证明只覆盖 art_id 实在与恒等式",
-  "docs": 24,
-  "articles_typed": 1204,
-  "mother_law": "历史版本沿母法文体（ypfl 沿法律 / ypstl 沿行政法规 / 部门规章沿规章）；修改决定 7 件正文主导功能，沿 ypsd-2024#A001 覆写先例",
-  "files": {
-   "rules.jsonl": {
-    "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
-    "bytes": 24431346,
-    "records": 38304
-   },
-   "checks/typing-coverage-h2.json": {
-    "sha256": "a6af3b1633938977c97f2ca69512f58b8c82e22b94285413cae1e3c87ead9800",
-    "bytes": 2394,
-    "records": 154
-   },
-   "checks/typing-llm-drafts-h2.jsonl": {
-    "sha256": "3b70ad5ace289d1308df79d90631cad5b6b5bfd95c8633a9f0d16177aa07f79e",
-    "bytes": 34354,
-    "records": 240
-   }
+  "phase4_typing_backfill": {
+    "scope_statement": "待类型化批（item 247）：B7-YDWC 药典 12 件 17,566 条 + B2-YDWC 药典委公告 7 条 沿「起草+二读」判断层口径与文体族模式（B7 法定标准 独立族 / B2-YDWC 沿 B2 族 tz-ydwc-01 先例）；证明只覆盖 art_id 实在与恒等式",
+    "docs": 20,
+    "articles_typed": 17573,
+    "split_identity": {
+      "current_rules": 19527,
+      "history2_rules": 1204,
+      "backfill_rules": 17573,
+      "rules": 38304,
+      "articles": 41086,
+      "untyped_remaining": 7,
+      "statement": "rules.jsonl 38,304 行 不变（1:1 分账：现行 19,527 + 修法史第二批 1,204 + 待类型化批 17,573 = 38,304；新 82 条 另册 登记 不重起草 不重计 块恒等式 不破）；articles 41,086 = 41,004 + 82（2 目录 + 80 修法史）随动；待类型化批 BF_IDS 扩 至 含 jlqx-2017 80 条（片段 子串 校 沿 续写 口径）"
+    },
+    "files": {
+      "rules.jsonl": {
+        "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
+        "bytes": 24431346,
+        "records": 38304
+      },
+      "checks/typing-coverage-b7.json": {
+        "sha256": "2342f1d08684d4b4b8ba1ff120c5d492e0a3a20c0d0f2730081af2f52e4705d9",
+        "bytes": 1312,
+        "records": 75
+      },
+      "checks/typing-coverage-b.json": {
+        "sha256": "9eefaa164ba11861d36d228f3358dd497b01e7b93c6fae9fc36b5f0edba6a1df",
+        "bytes": 101143,
+        "records": 7093
+      },
+      "checks/typing-llm-drafts-b7.jsonl": {
+        "sha256": "681a751f5d50ddae8c892ae6ec1dbba8f24e977a00e6d9bb8016ef3a60193180",
+        "bytes": 47146,
+        "records": 319
+      },
+      "checks/typing-llm-drafts-b.jsonl": {
+        "sha256": "627a7733f3a5bc77aa5d1f811619a5edd73ec7dc9f71e3aa463673094ab8f7eb",
+        "bytes": 793431,
+        "records": 7156
+      }
+    },
+    "type_totals": {
+      "非规则": 323,
+      "义务": 16578,
+      "定义": 672
+    }
   },
-  "type_totals": {
-   "非规则": 169,
-   "定义": 28,
-   "义务": 803,
-   "许可": 50,
-   "罚则": 154
-  },
-  "split_identity": {
-   "current_rules": 19527,
-   "history2_rules": 1204,
-   "rules": 20731,
-   "articles": 41004,
-   "statement": "rules.jsonl 20,731 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 = 全语料 20,731 条 1:1；articles 38,311 = 20,731 + 待类型化 另册 三批 并案（挂账销项批 7 条 item 170 + 药典批 11,899 条 item 178 + 残留补采批 5,674 条 item 193，恒等 随动 重钉 按 `\\n` 数 沿 既有 口径）；item 292 增补本 1,437 条 + item 293 待采分族 1,256 条 待类型化另册随动（另册合计 2,700 = 7+1,437+1,256），articles 41,004 = 38,304 + 2,700"
-  }
- },
- "phase_hist_second_read": {
-  "scope_statement": "修法历史（尾批，item 116）3 件 185 条的独立二读收口（item 176）：异上下文复核人·件×类型条文分层抽样 44 行，登记册 3 块 append-only 认领销为 done，零语料扰动（rules.jsonl 与四文件只读）",
-  "sample_rows": 44,
-  "bad_rows": 4,
-  "field_error_rate": "9.1%",
-  "ledger": [
-   "32.9%（27/82，logic 首跑波）",
-   "50.0%（2/4，logic 收尾批）",
-   "70.6%（12/17，logic 新出发现波）",
-   "5.8%（7/120，修法史第二批波）",
-   "9.1%（4/44，修法历史尾批波，本批）"
-  ],
-  "ledger_note": "五波分母不同，并排续记不合并（沿 report-10/12 纪律）",
-  "files": {
-   "checks/typing-sample-hist.jsonl": {
-    "sha256": "3bc7fe16fc34026c197bed963fc13e7d6bedb1f8e0af45656c6292084233995e",
-    "bytes": 88067,
-    "records": 44
-   },
-   "checks/typing-sample-hist-meta.json": {
-    "sha256": "1a23b003d8acbd3f8d4856c89743c017a8a6bf1a1fd9022e741c8d6a29139225",
-    "bytes": 1409
-   },
-   "checks/typing-second-read-hist.jsonl": {
-    "sha256": "fe9bcaccbc091cadf8876d885a1d5d3c1bfd40cb04469f0b8c31ffa65aaf5396",
-    "bytes": 8850,
-    "records": 44
-   },
-   "checks/typing-second-read-result-hist.json": {
-    "sha256": "ac029ff4aa3bdbd7c8790087d08606f184893536bf6828fb52b1d9fb0bb60163",
-    "bytes": 714
-   },
-   "checks/report-13.md": {
-    "sha256": "ec2758c8be1c3362007033d046d95cf6743f82cb8036a437a2c3e2d72c29cc41",
-    "bytes": 8545
-   }
-  }
- },
- "articles.jsonl": {
-  "sha256": "98c7aa9d68d2b861b6ebcf13a5f335852528e3089d9ccc93fcfc4f545bfc9488",
-  "bytes": 250646886,
-  "records": 38311
- },
- "phase_ydwc": {
-  "scope_statement": "药典三缺口取源批（item 178，分支 phase-pharmacopoeia-sources）：2020年版正文（PPRC 镜像 docx 解析 4 件 5,556 条）、2025年版正文（药典委官方电子稿 front-api 全目录 6,337 条 100% 覆盖）、2015/2020/增补本 公告 6 件；新增 level 药典（四部 ×2 版 8 件）；依据引法 56,712 处入 xrefs；rules.jsonl 20,731 零扰动，新采 11,899 条待类型化另册",
-  "docs_new": 14,
-  "articles_new": 11899,
-  "xrefs_new": 56712,
-  "editions": {
-   "2020": {
-    "docs": [
-     "ydwc-2020-1",
-     "ydwc-2020-2",
-     "ydwc-2020-3",
-     "ydwc-2020-4"
+  "phase_backfill_second_read": {
+    "scope_statement": "待类型化批（item 247）：B7-YDWC 药典 12 件 17,566 条 + B2-YDWC 药典委公告 7 条 独立二读收口：异上下文复核人 opencode/Qwen4-35B-A3B（8 行 空回 降级 deepseek-v4.1-flash-free 如实记录），B7 分层抽样 120 行 + B2-YDWC 8 件 全量 8 行（10b 全量先例），登记册 2 块 append-only 认领销为 done；修一轮（许可 模式 移出 B7 族）后 重抽样 全量复跑 收口",
+    "sample_rows": 128,
+    "bad_rows": 16,
+    "field_error_rate": "12.5%",
+    "ledger": [
+      "32.9%（27/82，logic 首跑波）",
+      "50.0%（2/4，logic 收尾批）",
+      "70.6%（12/17，logic 新出发现波）",
+      "5.8%（7/120，修法史第二批波）",
+      "9.1%（4/44，修法历史尾批波）",
+      "12.5%（16/128，待类型化批波，本批）"
     ],
-    "articles": 5556,
-    "source": "GitHub flyrae/PPRC docx（OCR 镜像）"
-   },
-   "2025": {
-    "docs": [
-     "ydwc-2025-1",
-     "ydwc-2025-2",
-     "ydwc-2025-3",
-     "ydwc-2025-4"
-    ],
-    "articles": 6337,
-    "source": "2025.chp.org.cn front-api（官方电子稿）"
-   },
-   "notices": {
-    "docs": [
-     "tz-ydwc-02",
-     "tz-ydwc-03",
-     "tz-ydwc-04",
-     "tz-ydwc-05",
-     "tz-ydwc-06",
-     "tz-ydwc-07"
-    ],
-    "nos": [
-     "2015年第67号（颁布）",
-     "2015年第105号（实施）",
-     "2018年第41号（2015第一增补本）",
-     "2020年第78号（颁布）",
-     "2020年第80号（实施）",
-     "2023年第126号（2020第一增补本）"
-    ]
-   }
+    "ledger_note": "六波分母不同，并排续记不合并（沿 report-10/12 纪律）",
+    "files": {
+      "checks/typing-sample-backfill.jsonl": {
+        "sha256": "9979482a8de1dc9120bee3c6ee299059c538b66672b3853e6fb99215b7a07d09",
+        "bytes": 576772,
+        "records": 128
+      },
+      "checks/typing-sample-backfill-meta.json": {
+        "sha256": "deafeea79eda8b7ba0d08551fd3df1593661dda92baa7b03bce5427be0f80e74",
+        "bytes": 935
+      },
+      "checks/typing-second-read-backfill.jsonl": {
+        "sha256": "e7c51742cacdc14454f7e4bbfedbbdd9143081271512cebb07c48895d99e334b",
+        "bytes": 30198,
+        "records": 128
+      },
+      "checks/typing-second-read-result-backfill.json": {
+        "sha256": "064a3b60180f76d4dece135538281d196222aa33fb2917541fb2f0efd2dde8f6",
+        "bytes": 635
+      },
+      "checks/report-14.md": {
+        "sha256": "38cadb3f91ab1e695dc6ed5b4629d8c4fb735f3a949992cc12f608843e6e519a",
+        "bytes": 20709
+      },
+      "checks/typing-coverage-b7.json": {
+        "sha256": "2342f1d08684d4b4b8ba1ff120c5d492e0a3a20c0d0f2730081af2f52e4705d9",
+        "bytes": 1312
+      },
+      "checks/typing-llm-drafts-b7.jsonl": {
+        "sha256": "681a751f5d50ddae8c892ae6ec1dbba8f24e977a00e6d9bb8016ef3a60193180",
+        "bytes": 47146,
+        "records": 319
+      }
+    }
   },
-  "checklist": {
-   "kg_ranges": {
-    "一部": "49155-51433",
-    "二部": "51439-54215",
-    "三部": "54384-54599 + 品种正文",
-    "四部": "54610-55469"
-   },
-   "ours_sections": {
-    "一部": 2279,
-    "二部": 2776,
-    "三部": 368,
-    "四部": 860
-   },
-   "statement": "KnowledgeGraph 构建顺序v1 docid 分区口径 6,281 件（2278/2776/368/859）；本批全目录遍历实收 6,283 件 品种/通则（2279/2776/368/860），逐区覆盖 100%，±1 件差异＝分区头条目口径"
+  "phase_source_close292": {
+    "scope_statement": "取源收尾批（item 292，分支 phase-source-close）：① 2015 版 40 条 转录 截断 销项——2020 镜像 可稽 10 条 品名 截断 未 混版 补录（六甲蜜胺 3 / 盐酸纳美芬 2 / 硝普钠 2 / 注射用硫酸普拉睾酮钠 / 氯贝丁酯 / 硼砂），余 30 条 再 寻源 如实 记 残留 升级（四部 见二部 互引 19 条 转录 设计 非 截断 / 目录 页 2 / 空文 1 / 镜像 不可锚 9 品名）；② 2015 卷首 采补——无 2015 专档 源，采不到 如实 记 残留 升级；③ 2015/2025 增补本 品种 正文 取源——2015 第一增补本 双验 镜像 1,203 条 + 2020 第一增补本 镜像 234 条 入库（ydwc-2015-supp1 / ydwc-2020-supp1，恒等 按 \\n 计）；④ 201 条 修订版 前一版本 无档 取源——采不到 如实 记 残留 升级；rules.jsonl 20,731 零扰动",
+    "docs_new": 2,
+    "articles_new": 1437,
+    "xrefs_new": 0,
+    "backfill2015": {
+      "trunc_total": 40,
+      "backfilled": 10,
+      "residual": 30
+    },
+    "supplements": {
+      "ydwc-2015-supp1": 1203,
+      "ydwc-2020-supp1": 234
+    },
+    "residual_upgrade": {
+      "①": "40 截断 余 30 条 再 寻源 残留 升级（互引 19 / 目录 2 / 空文 1 / 不可锚 9 品名）",
+      "②": "2015 卷首 无 专档 源 残留 升级",
+      "④": "201 修订版 前驱 无档 残留 升级（官网 寻源 无 公开 电子稿 通道）"
+    }
   },
-  "files": {
-   "checks/typing-untyped-dump-ydwc.jsonl": {
-    "sha256": "58b2ad3e18deb56869580eb27b51dbf349e8678c7a67c31978676bdc1ccc27a5",
-    "bytes": 57505801,
-    "records": 11899
-   }
+  "documents": 2076,
+  "articles": 39748,
+  "phase_tail_clear495": {
+    "scope_statement": "小尾巴清零批（item 495，C-033）：① 292 ① 余 30 截断 销项——9 品名 截断 全 销（5 条 2025 官方 镜像 补录 + 4 条 蒲标网 同源 上游 补全：益血生胶囊/盐酸氮卓斯汀 原料药/片/鼻喷雾剂，转录 抓取 截断 的 4 行 在 上游 数据库 有 完整 文本，同 id 同 页码 锚）；目录 2 条 残留 升级 记档（90/91 号 公告 目录 附件 未 定位 官方 电子稿 源）；互引 19 条 抽 3 复核 确认 转录 设计 非 截断 记档。② 2015 卷首 1 件 残留 升级 记档（flk 无 药典 / 国务院公报 DNS 不通 挑战 失败）。③ 201 修订版 前驱 3 件 试采——医疗器械监督管理条例 2017 修订 本 入册 修法史 层（flk 官方 docx 采到 80 条 14,131 字符，题注 完满 记 276号/39次/2017 三版 沿革）；2000 制定本 / 2014 第一次修订 本 gov.cn 公报 DNS 不通 残留 升级 记档。④ 增补本 目录 附件 2 件 采到 入库（2018年第41号 附件 .doc / 2023年第126号 附件 .pdf 官网 直链 实采 → ydwc-2015-supp1-mulu / ydwc-2020-supp1-mulu，1 文 1 条 structure section 恒等 按 \\n 计）。⑤ 9 件 原文语料 外挂账 入 checks/backlog-ledger.json 台账（来源/渠道/状态 三列，basis 引 C-013/commit 6f4d540）。⑥ 7 件 待二读 裁决 归档（全 wrong：2 件 contradiction 异主语异量 误报 + 5 件 CONF 除另有规定外 OCR 空格 伪影）。恒等 三档：documents 2098→2101（+2 目录 +1 修法史），articles 41004→41086（+2 目录 +80 修法史，品名 4 行 文本 补录 行 数 不 变），xrefs 90548 恒等（0 新 引法）。",
+    "identity": {
+      "documents_before": 2098,
+      "documents_after": 2101,
+      "articles_before": 41004,
+      "articles_after": 41086,
+      "xrefs": 90548
+    },
+    "backlog_ledger": "checks/backlog-ledger.json",
+    "second_read": "checks/logic-second-read6.jsonl"
   }
- },
- "phase_backfill193": {
-  "scope_statement": "药典残留 2 处 补采批（item 193，分支 phase-pharmacopoeia-backfill）：① 2025年版 2025年 颁布/实施 公告 2 件 齐——颁布 公告 29号 tz-ydwc-01 核验 销项（零扰动 残次 文本 如实 保留），实施 公告 32号 新采 1 件 tz-ydwc-08（nmpa 官网 原件 实采）；② 2015年版 正文 4 部 入库（GitHub yijieshi 转录 实采 5,673 条，双源核对 67号 目录 附件 + 2025 电子稿 恒等 过），三缺口 目标 一/二/三部 之外 四部 随批 第 4 件 入库（四位码 引法 可指 2015 通则 311 条 码表）；依据引法 25,970 处 入 xrefs 另 67号 目录 引法 4 行 替换 1 行；rules.jsonl 20,731 零扰动，新采 5,674 条 待类型化 另册",
-  "docs_new": 5,
-  "articles_new": 5674,
-  "xrefs_new": 25973,
-  "xrefs_note": "25,970 新增 + 4 新增（67号 目录 引法 按部 4 行）− 1 删除（178 批 external 行 被 4 行 可指 行 替换）",
-  "editions": {
-   "2015": {
-    "docs": [
-     "ydwc-2015-1",
-     "ydwc-2015-2",
-     "ydwc-2015-3",
-     "ydwc-2015-4"
-    ],
-    "articles": 5673,
-    "source": "GitHub yijieshi/ChP-2015-Scrapy-Spider 转录 实采（yaobiaozhun.com 死站 存档 转录，5,673 条；截断/空文 40 条 如实 保留）"
-   }
-  },
-  "notices": {
-   "docs": [
-    "tz-ydwc-08"
-   ],
-   "nos": [
-    "2025年第32号（2025年版实施）"
-   ],
-   "verified": [
-    "tz-ydwc-01（2025年第29号 颁布 公告 已在档 核验 销项 零扰动）"
-   ]
-  },
-  "tongze_code_table": {
-   "code": "67号 公告 官方 目录 附件 四位码 码表 311 条",
-   "resolved": 25789,
-   "dangling": 176,
-   "note": "2015 品种 引法 四位码 → 2015 四部 通则 码表 实指 25,789 处、悬空 176 处（按 同源×原文×目标 去重后 计入 xrefs 25,965 行；去重前 实指 31,906 / 悬空 205）"
-  },
-  "files": {
-   "checks/typing-untyped-dump-backfill193.jsonl": {
-    "sha256": "4025736f683501020afdb6b55048020082320c59992abae9c95f9d935a887c9c",
-    "bytes": 23808332,
-    "records": 5674
-   }
-  }
- },
- "phase4_typing_backfill": {
-  "scope_statement": "待类型化批（item 247）：B7-YDWC 药典 12 件 17,566 条 + B2-YDWC 药典委公告 7 条 沿「起草+二读」判断层口径与文体族模式（B7 法定标准 独立族 / B2-YDWC 沿 B2 族 tz-ydwc-01 先例）；证明只覆盖 art_id 实在与恒等式",
-  "docs": 20,
-  "articles_typed": 17573,
-  "split_identity": {
-   "current_rules": 19527,
-   "history2_rules": 1204,
-   "backfill_rules": 17573,
-   "rules": 38304,
-   "articles": 41004,
-   "untyped_remaining": 7,
-   "statement": "rules.jsonl 38,304 条 1:1 分账：现行 19,527（A 层 6,540 + B 层 12,802 + 修法历史 185） + 修法史第二批历史 1,204 + 待类型化批 17,573（B7 药典 17,566 + B2-YDWC 公告 7）= 38,304；articles 38,311 = 38,304 + 挂账销项批 7 条 另册（typing-untyped-dump-procbackfill.jsonl，item 170，不在本批范围）；item 292/293 两批待类型化另册 2,693 条随动（articles 41,004 含 另册 7+1,437+1,256）"
-  },
-  "files": {
-   "rules.jsonl": {
-    "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c",
-    "bytes": 24431346,
-    "records": 38304
-   },
-   "checks/typing-coverage-b7.json": {
-    "sha256": "2342f1d08684d4b4b8ba1ff120c5d492e0a3a20c0d0f2730081af2f52e4705d9",
-    "bytes": 1312,
-    "records": 75
-   },
-   "checks/typing-coverage-b.json": {
-    "sha256": "9eefaa164ba11861d36d228f3358dd497b01e7b93c6fae9fc36b5f0edba6a1df",
-    "bytes": 101143,
-    "records": 7093
-   },
-   "checks/typing-llm-drafts-b7.jsonl": {
-    "sha256": "681a751f5d50ddae8c892ae6ec1dbba8f24e977a00e6d9bb8016ef3a60193180",
-    "bytes": 47146,
-    "records": 319
-   },
-   "checks/typing-llm-drafts-b.jsonl": {
-    "sha256": "627a7733f3a5bc77aa5d1f811619a5edd73ec7dc9f71e3aa463673094ab8f7eb",
-    "bytes": 793431,
-    "records": 7156
-   }
-  },
-  "type_totals": {
-   "非规则": 323,
-   "义务": 16578,
-   "定义": 672
-  }
- },
- "phase_backfill_second_read": {
-  "scope_statement": "待类型化批（item 247）：B7-YDWC 药典 12 件 17,566 条 + B2-YDWC 药典委公告 7 条 独立二读收口：异上下文复核人 opencode/Qwen4-35B-A3B（8 行 空回 降级 deepseek-v4.1-flash-free 如实记录），B7 分层抽样 120 行 + B2-YDWC 8 件 全量 8 行（10b 全量先例），登记册 2 块 append-only 认领销为 done；修一轮（许可 模式 移出 B7 族）后 重抽样 全量复跑 收口",
-  "sample_rows": 128,
-  "bad_rows": 16,
-  "field_error_rate": "12.5%",
-  "ledger": [
-   "32.9%（27/82，logic 首跑波）",
-   "50.0%（2/4，logic 收尾批）",
-   "70.6%（12/17，logic 新出发现波）",
-   "5.8%（7/120，修法史第二批波）",
-   "9.1%（4/44，修法历史尾批波）",
-   "12.5%（16/128，待类型化批波，本批）"
-  ],
-  "ledger_note": "六波分母不同，并排续记不合并（沿 report-10/12 纪律）",
-  "files": {
-   "checks/typing-sample-backfill.jsonl": {
-    "sha256": "9979482a8de1dc9120bee3c6ee299059c538b66672b3853e6fb99215b7a07d09",
-    "bytes": 576772,
-    "records": 128
-   },
-   "checks/typing-sample-backfill-meta.json": {
-    "sha256": "deafeea79eda8b7ba0d08551fd3df1593661dda92baa7b03bce5427be0f80e74",
-    "bytes": 935
-   },
-   "checks/typing-second-read-backfill.jsonl": {
-    "sha256": "e7c51742cacdc14454f7e4bbfedbbdd9143081271512cebb07c48895d99e334b",
-    "bytes": 30198,
-    "records": 128
-   },
-   "checks/typing-second-read-result-backfill.json": {
-    "sha256": "064a3b60180f76d4dece135538281d196222aa33fb2917541fb2f0efd2dde8f6",
-    "bytes": 635
-   },
-   "checks/report-14.md": {
-    "sha256": "38cadb3f91ab1e695dc6ed5b4629d8c4fb735f3a949992cc12f608843e6e519a",
-    "bytes": 20709
-   },
-   "checks/typing-coverage-b7.json": {
-    "sha256": "2342f1d08684d4b4b8ba1ff120c5d492e0a3a20c0d0f2730081af2f52e4705d9",
-    "bytes": 1312
-   },
-   "checks/typing-llm-drafts-b7.jsonl": {
-    "sha256": "681a751f5d50ddae8c892ae6ec1dbba8f24e977a00e6d9bb8016ef3a60193180",
-    "bytes": 47146,
-    "records": 319
-   }
-  }
- },
- "phase_source_close292": {
-  "scope_statement": "取源收尾批（item 292，分支 phase-source-close）：① 2015 版 40 条 转录 截断 销项——2020 镜像 可稽 10 条 品名 截断 未 混版 补录（六甲蜜胺 3 / 盐酸纳美芬 2 / 硝普钠 2 / 注射用硫酸普拉睾酮钠 / 氯贝丁酯 / 硼砂），余 30 条 再 寻源 如实 记 残留 升级（四部 见二部 互引 19 条 转录 设计 非 截断 / 目录 页 2 / 空文 1 / 镜像 不可锚 9 品名）；② 2015 卷首 采补——无 2015 专档 源，采不到 如实 记 残留 升级；③ 2015/2025 增补本 品种 正文 取源——2015 第一增补本 双验 镜像 1,203 条 + 2020 第一增补本 镜像 234 条 入库（ydwc-2015-supp1 / ydwc-2020-supp1，恒等 按 \\n 计）；④ 201 条 修订版 前一版本 无档 取源——采不到 如实 记 残留 升级；rules.jsonl 20,731 零扰动",
-  "docs_new": 2,
-  "articles_new": 1437,
-  "xrefs_new": 0,
-  "backfill2015": {
-   "trunc_total": 40,
-   "backfilled": 10,
-   "residual": 30
-  },
-  "supplements": {
-   "ydwc-2015-supp1": 1203,
-   "ydwc-2020-supp1": 234
-  },
-  "residual_upgrade": {
-   "①": "40 截断 余 30 条 再 寻源 残留 升级（互引 19 / 目录 2 / 空文 1 / 不可锚 9 品名）",
-   "②": "2015 卷首 无 专档 源 残留 升级",
-   "④": "201 修订版 前驱 无档 残留 升级（官网 寻源 无 公开 电子稿 通道）"
-  }
- },
- "documents": 2076,
- "articles": 39748
 }

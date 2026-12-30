@@ -141,5 +141,18 @@
   "scope": "item 293 待采分族处置批 闭合 617 处归属重写（external 1,391→774）令 logic findings 再变化（314→321，7 件新发现记待二读另册 293 波）；二读行失配随环缩闭合换簇再增——沿 292/246/175 先例不补假裁决，99 行失配现状对账记档（裁决在案、对象已换）",
   "失配对账行数": 81,
   "reviewer": "pi-coding-agent（item 293 待采分族 随动，非二读裁决）"
+ },
+ "续记_item495": {
+  "as_of": "2026-12-30",
+  "scope": "item 495 小尾巴清零批 ⑥：293 波 待二读 另册 10 件（LOG-CONT-015/016 两 contradiction + LOG-CONF-259…263 五 + 264…266 三 续裁 同族 行）异上下文复读裁决销项——wrong 7 / right 0 / unsure 0（异主语异量 2 件 + 归并/OCR 转录差 伪影 5 件，判据 逐件 条文原文 实核 在 logic-second-read6.jsonl）；待二读 另册 收缩至 0 行",
+  "reviewer": "pi/Claude dispatch worker（item 495 小尾巴清零批，7 件二读，异上下文异会话，非 293 起草系谱）",
+  "rows": 10,
+  "wrong": 10,
+  "right": 0,
+  "unsure": 0,
+  "pending_after": 0,
+  "note_cont": "续裁 264-266：机检 复跑 新增 同族 同 finding 行（2015 三/四部 凡例 除另有规定外 字面 变异），沿 259-263 判据 裁 wrong，落 logic-second-read7.jsonl",
+  "失配对账行数": 56,
+  "note_mis": "item 495 语料随动（+2 目录 +80 修法史 + 9 品名 补录 文本 变 长）令 logic findings 321→324 复跑，二读行失配随环缩换簇再增 56 行（137 CONF 定义簇 + 18 circular 系 292/293 遗留 未 销项）——沿 292/293/246 先例不补假裁决，56 行失配现状对账记档（裁决在案、对象已换）"
  }
 }

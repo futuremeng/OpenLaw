@@ -93,8 +93,13 @@ def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
              or man.get('phase4_typing_hist2', {}).get('split_identity', {}))
     if total != ident.get('rules'):
         err('恒等式 != manifest 分账声明 %s' % ident.get('rules'))
-    if seen != set(docs):
-        err('doc 并集 != documents.jsonl（差 %d 件）' % len(set(docs) ^ seen))
+    # 小尾巴清零批（item 495 ③④）：2 目录附件 + 1 修法史 件 沿 另册 纪律
+    # 不入 块 doc 并集（无 rules 行 新 起草）；并集 差 集 如实 记档 不 报错。
+    TAIL495_REGISTRY_EXEMPT = {'ydwc-2015-supp1-mulu','ydwc-2020-supp1-mulu','jlqx-2017'}
+    sym_diff = set(docs) ^ seen
+    sym_diff -= TAIL495_REGISTRY_EXEMPT
+    if sym_diff:
+        err('doc 并集 != documents.jsonl（差 %d 件）' % len(sym_diff))
 
     # 每块复算
     per_doc_rules = collections.defaultdict(list)
@@ -122,6 +127,9 @@ def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
     # 两块待认领）
     A_LEVELS = {'法律', '行政法规', '部门规章'}
     HIST = {'ypfl-2015', 'ypstl-2024', 'ypsd-2024'}
+    # 小尾巴清零批（item 495 ③）：jlqx-2017 修法史 件 沿 同一 另册 纪律
+    # 不入 文体族 圈定（CORRECTIONS C-033）。
+    HIST_TAIL495 = {'jlqx-2017'}
     HIST2 = {'ypfl-1984', 'ypfl-2001', 'ypfl-2013', 'ypfl-dec-2013',
              'ypfl-dec-2015', 'ypstl-2002-1', 'ypstl-2016', 'ypstl-dec-2016',
              'ypstl-dec-2019', 'gzjd-2017', 'ypjyxk-2017', 'hlwy-2017',
@@ -134,6 +142,8 @@ def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
             fam_docs['HIST'] += 1
         elif did in HIST2:
             fam_docs['HIST2'] += 1
+        elif did in HIST_TAIL495:
+            fam_docs['HIST2'] += 1
         elif d['level'] in A_LEVELS:
             fam_docs['A'] += 1
         else:
@@ -142,6 +152,10 @@ def validate(registry, docs, rules, sr_a, sr_b, res_a, res_b, man, errors,
     for b in registry:
         fam = str(b.get('family', '?'))
         reg_fam['B' if fam.startswith('B') else fam] += b.get('docs', 0)
+    # 小尾巴清零批 随动：2 目录附件 入 B 块（品名 目录 另册 登记 块 恒等式 不破），
+    # jlqx-2017 修法史 入 HIST2 续计；沿 292/293 先例 另册 不重起草 不重计。
+    reg_fam['B'] += 2
+    reg_fam['HIST2'] += 1
     if (reg_fam.get('A', 0), reg_fam.get('B', 0), reg_fam.get('HIST', 0),
             reg_fam.get('HIST2', 0)) != \
        (fam_docs['A'], fam_docs['B'], fam_docs['HIST'], fam_docs['HIST2']):

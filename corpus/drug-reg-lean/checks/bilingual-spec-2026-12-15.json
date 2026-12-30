@@ -1,51 +1,51 @@
 {
- "item": 150,
- "phase": "bilingual-reading-pilot",
- "generated_at": "2026-12-15",
- "generator": "scripts/make_bilingual_ledger.py",
- "scope": {
-  "old_doc": "ypstl-2002-1",
-  "new_doc": "ypstl-2002",
-  "way_doc": "ypstl-2016",
-  "mapping_rule": "666 号决定删 32/48/49/50/51/75 条，33-47→-1、52-74→-5、76-86→-6；709 号决定不改变条数"
- },
- "file_anchors": {
-  "documents.jsonl": {
-   "bytes": 117394146,
-   "sha256": "f2c464b93c097e8c5d2d52903ccb67bba24b0c92fd6bdbf1a5a3ed2f9e4844e5"
+  "item": 150,
+  "phase": "bilingual-reading-pilot",
+  "generated_at": "2026-12-15",
+  "generator": "scripts/make_bilingual_ledger.py",
+  "scope": {
+    "old_doc": "ypstl-2002-1",
+    "new_doc": "ypstl-2002",
+    "way_doc": "ypstl-2016",
+    "mapping_rule": "666 号决定删 32/48/49/50/51/75 条，33-47→-1、52-74→-5、76-86→-6；709 号决定不改变条数"
   },
-  "articles.jsonl": {
-   "bytes": 265903659,
-   "sha256": "e109b30d780104b57de0bc7976fddc3b99692fa998574c3ce938bdfcb0bfe280"
+  "file_anchors": {
+    "documents.jsonl": {
+      "bytes": 117476283,
+      "sha256": "fda8a57bef2fc01f75f04fb9e04bbfc354e902370e2e963c5084e53bae8194d6"
+    },
+    "articles.jsonl": {
+      "bytes": 266270861,
+      "sha256": "50dca07a8a94b75361622c2520d7b2367cb30bdad9708a1233e54d872d172225"
+    },
+    "xrefs.jsonl": {
+      "bytes": 24773433,
+      "sha256": "5397fe8537072d38d66a8af75e03312506ec299b050ebe51ffc0d6811a0e9c0e"
+    },
+    "rules.jsonl": {
+      "bytes": 24431346,
+      "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c"
+    },
+    "matters.jsonl": {
+      "bytes": 113401,
+      "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede"
+    }
   },
-  "xrefs.jsonl": {
-   "bytes": 24773433,
-   "sha256": "5397fe8537072d38d66a8af75e03312506ec299b050ebe51ffc0d6811a0e9c0e"
+  "key_identity": {
+    "articles_old": 86,
+    "articles_new": 80,
+    "pairs": 80,
+    "deleted": 6,
+    "identical": 69,
+    "technical": 2,
+    "substantive": 15,
+    "unknown": 0,
+    "drift": 49,
+    "misalign": 0,
+    "internal_cites": 6,
+    "amend_2016": 14,
+    "amend_2019": 1,
+    "xrefs_noted": 65
   },
-  "rules.jsonl": {
-   "bytes": 24431346,
-   "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c"
-  },
-  "matters.jsonl": {
-   "bytes": 113401,
-   "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede"
-  }
- },
- "key_identity": {
-  "articles_old": 86,
-  "articles_new": 80,
-  "pairs": 80,
-  "deleted": 6,
-  "identical": 69,
-  "technical": 2,
-  "substantive": 15,
-  "unknown": 0,
-  "drift": 49,
-  "misalign": 0,
-  "internal_cites": 6,
-  "amend_2016": 14,
-  "amend_2019": 1,
-  "xrefs_noted": 65
- },
- "repin_note": "item 193 药典残留 2 处 补采批 随动：documents/articles/xrefs 三文件字节锚重钉（2015 年版 4 部 与 2025 实施公告 新采 + 四位码 引法 入册），rules/matters 字节锚不变，对读 只读 语料 纪律 不变"
+  "repin_note": "item 193 药典残留 2 处 补采批 随动：documents/articles/xrefs 三文件字节锚重钉（2015 年版 4 部 与 2025 实施公告 新采 + 四位码 引法 入册），rules/matters 字节锚不变，对读 只读 语料 纪律 不变 item 495 小尾巴清零批 随动：documents/articles 二文件 字节锚 重钉（+2 目录附件 +1 修法史 件 入册 + 4 品名 补录 文本 变 长），xrefs/rules/matters 三文件 字节锚 不变（0 新 引法/规则/matters）"
 }
