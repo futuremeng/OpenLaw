@@ -205,6 +205,16 @@ var unyLawMeta = map[string]string{
 	"VIL": "vil",
 	"VOL": "vol",
 	"WKC": "wkc",
+	// 非合并型 35 部（2026-12-29 主人拍板口径，ingest/ustatesny35.go）：
+	// 片段 = 三字母码小写，与法典型同一单射纪律。
+	"BAT": "bat", "BSW": "bsw", "CCT": "cct", "DEA": "dea", "DPN": "dpn",
+	"EHC": "ehc", "ERL": "erl", "ETP": "etp", "FDC": "fdc", "FEA": "fea",
+	"GCM": "gcm", "HHC": "hhc", "LEH": "leh", "LSA": "lsa", "MCF": "mcf",
+	"NNY": "nny", "NYP": "nyp", "NYW": "nyw", "PAB": "pab", "PCM": "pcm",
+	"PNY": "pny", "POA": "poa", "RLA": "rla", "SCT": "sct", "SNH": "snh",
+	"TRY": "try", "TSF": "tsf", "UDA": "uda", "UDG": "udg", "UDR": "udr",
+	"YFA": "yfa", "YTS": "yts",
+	"CMA": "assembly-rules", "CMS": "senate-rules", "CNS": "constitution",
 }
 
 // UNYDocResult 单个文档的处置结果。

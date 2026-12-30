@@ -284,6 +284,7 @@ CREATE INDEX IF NOT EXISTS idx_version_law_date ON law_version(law_id, effective
 CREATE INDEX IF NOT EXISTS idx_article_version ON article(version_id);
 CREATE INDEX IF NOT EXISTS idx_article_doc ON article(doc_id);      -- 按文档反查条文（复核清单/断链检测热点）
 CREATE INDEX IF NOT EXISTS idx_document_confirm ON document(confirm_status); -- pending 队列统计与抽样
+CREATE INDEX IF NOT EXISTS idx_import_log_doc ON import_log(doc_id); -- 例外条款判据②逐文档回放热点（加法，v24 内）
 CREATE INDEX IF NOT EXISTS idx_element_case ON element(case_type);
 CREATE INDEX IF NOT EXISTS idx_relation_src ON relation(src_law_id);
 CREATE INDEX IF NOT EXISTS idx_law_region_code ON law(region_code); -- 按区划码浏览/过滤（v4）
@@ -432,7 +433,9 @@ INSERT OR IGNORE INTO dict_doc_form(code,name,jurisdiction) VALUES
   ('EU-REG','条例','EU'),('EU-DIR','指令','EU'),('EU-DEC','决定','EU'),
   ('EU-REC','建议','EU'),('EU-OPN','意见','EU'),('EU-TRT','条约','EU'),
   ('US-ACT','法律（Act）','US'),('US-PL','公法（Public Law）','US'),
-  ('US-EO','行政命令','US'),('US-CFR','规章（CFR）','US'),('US-TRT','条约','US');
+  ('US-EO','行政命令','US'),('US-CFR','规章（CFR）','US'),('US-TRT','条约','US'),
+  -- 纽约州法非合并型口径（2026-12-29 拍板，ingest/ustatesny35.go）：加法登记
+  ('US-UNC','单行法（非合并承载）','US'),('US-RUL','议会/法院规则','US'),('US-CON','宪法','US');
 
 -- ============ v12 僵尸引用审计落库（docs/design-stale-ref-audit.md §6.4） ============
 

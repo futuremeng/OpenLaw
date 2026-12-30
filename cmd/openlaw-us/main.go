@@ -70,7 +70,13 @@ func main() {
 		// 纽约州法全量通道（docs/sources-states.md §1.1；清单 = ingest.NYFullLawCodes 102 部）。
 		NyFullCollect = flag.Bool("ny-collect-full", false, "纽约州法全量采证：逐法整树留证 incoming/us/NY/trees/（法典 102 部，需 -ny-key 或环境变量 "+ingest.UNYEnvAPIKey+"）")
 		NyFullIngest  = flag.Bool("ny-ingest-full", false, "纽约州法全量入库：读整树留证逐法解析入库（同日重建 PEN/CPL/FCT 三法为超集，一律待复核，默认离线）")
+		Ny35Collect   = flag.Bool("ny-collect-noncodified", false, "纽约州法非合并型采证：35 部（UNCONSOLIDATED 32/RULES 2/MISC 1）逐法整树留证（需 -ny-key 或环境变量 "+ingest.UNYEnvAPIKey+"）")
+		Ny35Ingest    = flag.Bool("ny-ingest-noncodified", false, "纽约州法非合并型入库：「流」层口径（UNCONSOLIDATED/CNS 州法律、RULES 州规章，doc_form 逐法记，默认离线）")
+		Ny22Collect   = flag.Bool("ny-collect-22nycrr", false, "22 NYCRR 采证：试点批（Court of Appeals 500–540 与 Appellate Division 600–1500）逐节留证 incoming/us/NY/rules22/（LII 承载，程序化直取）")
+		Ny22Ingest    = flag.Bool("ny-ingest-22nycrr", false, "22 NYCRR 入库：逐 part 一文档（州规章，doc_form US-RUL，默认离线）")
 		// 全文模式（USLM 解析入库）。
+		autoConfirm = flag.Bool("auto-confirm", false,
+			"例外条款追溯执行：官方结构化源通道逐文档实核四判据，满足者机器自动确认（默认离线，复跑幂等）")
 		ingestPath  = flag.String("ingest", "", "全文模式：批量包解出的 USLM XML 文件路径")
 		docID       = flag.String("doc-id", "", "全文模式：条目编号（如 us_ecfr_title12_2025）")
 		lawName     = flag.String("name", "", "全文模式：法规名称（留空用文件标题）")
@@ -332,6 +338,125 @@ func main() {
 	}
 
 	// 纽约州法全量（-ny-collect-full / -ny-ingest-full）：同一客户端同一纪律。
+	if *Ny22Collect || *Ny22Ingest {
+		c22 := &ingest.NY22CRR{DataDir: *dataDir, DB: db,
+			Policy: ingest.FetchPolicy{Timeout: *timeout}, MinInterval: *delay}
+		collectedDate := time.Now().UTC().Format("2006-01-02")
+		if *Ny22Collect {
+			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Hour)
+			defer cancel()
+			rep22, err := ingest.RunNY22Collect(ctx, c22, collectedDate)
+			if rep22 != nil && *asJSON {
+				enc := json.NewEncoder(os.Stdout)
+				enc.SetIndent("", "  ")
+				_ = enc.Encode(rep22)
+			}
+			if err != nil {
+				fatal(err)
+			}
+			if *asJSON {
+				return
+			}
+			fmt.Printf("22 NYCRR 试点批采证：在册 %d 节，新采 %d，复用 %d，共 %.1f MB\n",
+				rep22.Enumerated, rep22.Downloaded, rep22.FromCache, float64(rep22.Bytes)/(1<<20))
+			for _, f := range rep22.Failed {
+				fmt.Printf("  失败 %s\n", f)
+			}
+			if rep22.Partial {
+				fmt.Println("partial：中断/失败如实保留已留证部分，重跑自动补缺口")
+			}
+			fmt.Println("说明：入库用 openlaw-us -ny-ingest-22nycrr（默认离线读留证）。")
+			return
+		}
+		// -ny-ingest-22nycrr
+		rep22i, err := ingest.RunNY22Ingest(*dataDir, db, collectedDate, ingest.NYIngestOptions{DryRun: *dryRun})
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			if err := enc.Encode(rep22i); err != nil {
+				fatal(err)
+			}
+			return
+		}
+		if rep22i.DryRun {
+			fmt.Printf("dry-run 应入库 %d part（条文 %d 条），未入库（去掉 -dry-run 执行导入）\n", rep22i.Counts["dry_run"], rep22i.Articles)
+			return
+		}
+		fmt.Printf("22 NYCRR 入库 %d part（节 %d 条）；跳过 已存在 %d；失败 %d\n",
+			rep22i.Imported, rep22i.Articles, rep22i.Counts["skip_dup_db"], len(rep22i.Failed))
+		for _, f := range rep22i.Failed {
+			fmt.Printf("  失败 %s: %s\n", f.LawID, f.Reason)
+		}
+		fmt.Println("说明：例外条款机器确认用 openlaw-us -auto-confirm（本通道已登记）。")
+		return
+	}
+
+	if *Ny35Collect || *Ny35Ingest {
+		key := *nyKey
+		if key == "" {
+			key = os.Getenv(ingest.UNYEnvAPIKey)
+		}
+		u := &ingest.UNYLegislation{DataDir: *dataDir, DB: db, APIKey: key,
+			Policy: ingest.FetchPolicy{Timeout: *timeout}, MinInterval: *delay}
+		if *Ny35Collect {
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
+			defer cancel()
+			rep, err := ingest.RunNYCollectFull(ctx, u, ingest.NYNonCodifiedLaws)
+			if rep != nil && *asJSON {
+				enc := json.NewEncoder(os.Stdout)
+				enc.SetIndent("", "  ")
+				_ = enc.Encode(rep)
+			}
+			if err != nil {
+				fatal(err)
+			}
+			if *asJSON {
+				return
+			}
+			fmt.Printf("纽约州法非合并型采证（%d 部，采集日 %s）：新采 %d，复用 %d，共 %.1f MB，条文节点 %d\n",
+				rep.Docs, rep.CollectedDate, rep.Downloaded, rep.FromCache, float64(rep.Bytes)/(1<<20), rep.Sections)
+			for _, f := range rep.Failed {
+				fmt.Printf("  失败 %s: %s\n", f.LawID, f.Reason)
+			}
+			if rep.Partial {
+				fmt.Println("partial：中断/失败如实保留已留证部分，重跑自动补缺口")
+			}
+			fmt.Println("说明：入库用 openlaw-us -ny-ingest-noncodified（默认离线读留证）。")
+			return
+		}
+		// -ny-ingest-noncodified
+		rep35, err := ingest.RunNYNonCodifiedIngest(*dataDir, db, ingest.NYNonCodifiedLaws,
+			ingest.NYIngestOptions{DryRun: *dryRun})
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			if err := enc.Encode(rep35); err != nil {
+				fatal(err)
+			}
+			return
+		}
+		if rep35.DryRun {
+			fmt.Printf("dry-run 应入库 %d 法（条文 %d 条），未入库（去掉 -dry-run 执行导入）\n", rep35.Counts["dry_run"], rep35.Articles)
+			return
+		}
+		fmt.Printf("非合并型入库 %d 法（条文 %d 条）；跳过 已存在 %d；失败 %d\n",
+			rep35.Imported, rep35.Articles, rep35.Counts["skip_dup_db"], len(rep35.Failed))
+		for _, f := range rep35.Failed {
+			fmt.Printf("  失败 %s: %s\n", f.LawID, f.Reason)
+		}
+		for _, s := range rep35.Skipped {
+			fmt.Printf("  跳过 %s: %s\n", s.LawID, s.Reason)
+		}
+		fmt.Println("说明：例外条款机器确认用 openlaw-us -auto-confirm（本通道已登记）。")
+		return
+	}
+
 	if *NyFullCollect || *NyFullIngest {
 		key := *nyKey
 		if key == "" {
@@ -390,6 +515,41 @@ func main() {
 			fmt.Printf("  失败 %s: %s\n", f.LawID, f.Reason)
 		}
 		fmt.Println("说明：新条目一律待复核——请在界面或 openlaw confirm 复核落判。")
+		return
+	}
+
+	if *autoConfirm {
+		rep, err := ingest.RunAutoConfirm(*dataDir, db, *dryRun)
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			if err := enc.Encode(rep); err != nil {
+				fatal(err)
+			}
+			return
+		}
+		if rep.DryRun {
+			fmt.Printf("dry-run（不写入）：应确认 %d 件，例外 %d 件\n", rep.ConfirmedNew, rep.Exceptions)
+			for _, ch := range rep.Channels {
+				fmt.Printf("  %s：pending %d，应确认 %d，已确认 %d，例外 %d\n",
+					ch.SourceType, ch.Pending, ch.ConfirmedNew, ch.Already, len(ch.Exceptions))
+			}
+			return
+		}
+		fmt.Printf("例外条款（官方结构化源）机器确认 %d 件；例外照旧待复核 %d 件；已确认零写入 %d 件\n",
+			rep.ConfirmedNew, rep.Exceptions, rep.AlreadySum())
+		for _, ch := range rep.Channels {
+			fmt.Printf("  %-28s 确认 %5d｜已确认 %6d｜例外 %d\n", ch.SourceType, ch.ConfirmedNew, ch.Already, len(ch.Exceptions))
+			for _, e := range ch.Exceptions {
+				if len(ch.Exceptions) <= 20 {
+					fmt.Printf("    例外 %s（%s）：%s\n", e.DocID, e.Exception, e.Reason)
+				}
+			}
+		}
+		fmt.Println("说明：机器署名逐件落 review_log（依据可回放）；例外类转人工 openlaw confirm。")
 		return
 	}
 
