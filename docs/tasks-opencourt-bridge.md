@@ -2051,3 +2051,25 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
   result 段 对账 + 真残数 0 → 另册 无 496 系行 + 负控制 二枚）全绿，
   语料段 与 Lean 段 全绿（2,098 件 × 3 定理 全证）；语料 / rules / 另册 7 行
   零扰动（git status 可证）。双推 github+gitea 不开 PR。
+
+## 阶段进展 · 行政命令 FR 2000–2023 全段补采（2026-12-30/31）
+
+- 分支 `fr-2000-2023-executive`（base origin/main，主人放行 P5 压箱底；
+  不开 PR 不合 main，等放行）。
+- 先量后采：24 个年度 zip 逐包 Range 实核存在，字节合计 3,191,150,377
+  （≈3.04GB，逐年度清单见 docs/sources-us.md §6.2.1）；现库 330 令
+  覆盖 2024/2025/2026（18/239/73），2000–2023 全缺记账成立。
+- 实采：`openlaw-us -collection FR -bulk -fr-years 2000,…,2023`——
+  下载 24 / 复用 0 / 失败 0（本轮链路 ~1MB/s），逐包 sha256 留痕；
+  日报 6,730 期、EXECORD 1,327 份。
+- 入库：967 令（恒等式 1,327 = 967 新入 + 333 库内已存在（旧 330 +
+  同号重刊 3：EO 13526/13719/14388）+ 27 未成令）；行政命令总件数
+  1,297 = 330 + 967 逐年度可对账；未成令 25 份新账实核均为非 EO
+  总统文书（Military Order / Proclamation / Presidential Determination），
+  如实挂账不造名。
+- 机器确认：例外条款追溯执行 967 件确认 / 例外 0（EO 通道累计机器
+  confirmed 1,297）；幂等复跑 imported 0 / skip_dup_db 1,300。
+- 体积账：磁盘 +3,043.3MB 留证 + 派生层 11.3MB（provenance 1.1 +
+  xml 切片 10.2）；下次整库备份增量 GB 级，备份纪律不变。
+- 门禁：gofmt / build / vet / go test ./... 全绿；desktop 双构建绿；
+  四 lint 门禁绿（本轮零代码改动，纯数据轮 + 文档）。
