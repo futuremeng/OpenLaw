@@ -2137,3 +2137,15 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
 - 门禁：gofmt / build / vet / go test ./... 全绿；desktop 双构建绿；四
   lint 门禁绿；新增测试 5 个（修订链/并行篇/真重复/干跑判据/EO 重刊，
   全离线夹具）。双推 origin+github 不开 PR；数据仓直提推 gitea。
+
+## 2026-12-31 P3 子工作树（USCODE 旁路 + 节级拆分，task_14cb0f225914）
+
+- 实跑：EO 节级拆分 1,300 = 1,234 重建 + 64 不可拆保持全文 + 2 重刊第二份
+  SkipAlreadySplit；行政命令条文 1,297 全文 → 8,885 节级；恒等自检 0 失；
+  auto-confirm 后 1,300 令全 confirmed（复核记录 1,300 行）。
+- 事故账：dropSameDayDoc 外键缺口（775 法半态）+ 与 P4 版本链批并发撞锁
+  （14075）+ 14388 序 1 区间重叠——修复后复跑收敛，回归例钉住。
+- USCODE 旁路：releasepoint 全量 XML 留证 + 抽样 33 法 41 title 92 对；
+  分型演化 45 文本差 → 6（脚本三类缺陷修正，真文本差抽样内 0 例）。
+- 挂账：27 份非 EO 总统文书四方案已提待拍板；14388 版本链由 P4 落地。
+- 门禁全绿；代码仓 735125f 双推，数据仓 1b0ce54132 直提 gitea。
