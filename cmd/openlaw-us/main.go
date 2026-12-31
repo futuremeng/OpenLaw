@@ -72,7 +72,7 @@ func main() {
 		NyFullIngest  = flag.Bool("ny-ingest-full", false, "纽约州法全量入库：读整树留证逐法解析入库（同日重建 PEN/CPL/FCT 三法为超集，一律待复核，默认离线）")
 		Ny35Collect   = flag.Bool("ny-collect-noncodified", false, "纽约州法非合并型采证：35 部（UNCONSOLIDATED 32/RULES 2/MISC 1）逐法整树留证（需 -ny-key 或环境变量 "+ingest.UNYEnvAPIKey+"）")
 		Ny35Ingest    = flag.Bool("ny-ingest-noncodified", false, "纽约州法非合并型入库：「流」层口径（UNCONSOLIDATED/CNS 州法律、RULES 州规章，doc_form 逐法记，默认离线）")
-		Ny22Collect   = flag.Bool("ny-collect-22nycrr", false, "22 NYCRR 采证：试点批（Court of Appeals 500–540 与 Appellate Division 600–1500）逐节留证 incoming/us/NY/rules22/（LII 承载，程序化直取）")
+		Ny22Collect   = flag.Bool("ny-collect-22nycrr", false, "22 NYCRR 采证：全量（title-22 整树 211 部，五栏＋out_of_range 逐栏记账）逐节留证 incoming/us/NY/rules22/（LII 承载，程序化直取）")
 		Ny22Ingest    = flag.Bool("ny-ingest-22nycrr", false, "22 NYCRR 入库：逐 part 一文档（州规章，doc_form US-RUL，默认离线）")
 		// 全文模式（USLM 解析入库）。
 		autoConfirm = flag.Bool("auto-confirm", false,
@@ -343,7 +343,9 @@ func main() {
 			Policy: ingest.FetchPolicy{Timeout: *timeout}, MinInterval: *delay}
 		collectedDate := time.Now().UTC().Format("2006-01-02")
 		if *Ny22Collect {
-			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Hour)
+			// 全量 1,926 节＋全树目录：≥2s/条限速下约 1 小时量级，含瞬时重试
+			// 余量给 4 小时（中断走 partial 复跑即续，缓存命中不重下）。
+			ctx, cancel := context.WithTimeout(context.Background(), 4*time.Hour)
 			defer cancel()
 			rep22, err := ingest.RunNY22Collect(ctx, c22, collectedDate)
 			if rep22 != nil && *asJSON {
@@ -357,8 +359,12 @@ func main() {
 			if *asJSON {
 				return
 			}
-			fmt.Printf("22 NYCRR 试点批采证：在册 %d 节，新采 %d，复用 %d，共 %.1f MB\n",
+			fmt.Printf("22 NYCRR 全量采证：在册 %d 节，新采 %d，复用 %d，共 %.1f MB\n",
 				rep22.Enumerated, rep22.Downloaded, rep22.FromCache, float64(rep22.Bytes)/(1<<20))
+			fmt.Println("逐栏记账（part 数 / 在册节 / 实采节）：")
+			for _, cs := range rep22.Columns {
+				fmt.Printf("  %-18s %-40s %d / %d / %d\n", cs.Column, cs.Label, cs.Parts, cs.Enumerated, cs.Collected)
+			}
 			for _, f := range rep22.Failed {
 				fmt.Printf("  失败 %s\n", f)
 			}
@@ -387,6 +393,9 @@ func main() {
 		}
 		fmt.Printf("22 NYCRR 入库 %d part（节 %d 条）；跳过 已存在 %d；失败 %d\n",
 			rep22i.Imported, rep22i.Articles, rep22i.Counts["skip_dup_db"], len(rep22i.Failed))
+		for col, n := range rep22i.Columns {
+			fmt.Printf("  逐栏条文记账 %s: %d 条\n", col, n)
+		}
 		for _, f := range rep22i.Failed {
 			fmt.Printf("  失败 %s: %s\n", f.LawID, f.Reason)
 		}
