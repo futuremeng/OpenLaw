@@ -414,22 +414,26 @@ func (a *App) BrowseArticles(lawID string) ([]ArticleRow, error) {
 
 // VersionRow 修订沿革一行（时间线数据）。
 type VersionRow struct {
-	VersionID string `json:"version_id"`
-	VersionNo string `json:"version_no"`
-	Effective string `json:"effective_date"`
-	Expire    string `json:"expire_date"` // 空 = 现行有效
-	Publish   string `json:"publish_date"`
-	DocID     string `json:"doc_id"`
-	Status    string `json:"confirm_status"`
+	VersionID  string `json:"version_id"`
+	VersionNo  string `json:"version_no"`
+	Effective  string `json:"effective_date"`
+	Expire     string `json:"expire_date"` // 空 = 现行有效
+	Publish    string `json:"publish_date"`
+	DocID      string `json:"doc_id"`
+	Status     string `json:"confirm_status"`
+	VersionSeq int    `json:"version_seq"` // v26 版本链内版本序；0 = 未编序（版本链外法如实显示，不伪装编序）
 }
 
 // LawVersions 某法规的全部版本（按施行日升序，前端渲染沿革时间线）。
+// 检索按版本口径：本时间线即「按生效日」出口（区间左闭右开可判归属）；
+// 「按最新版本」出口见 BrowseArticles（effective_date 降序取首）。v26 版本链
+// 编序法（version_seq 非空）在时间线上如实显示序号。
 func (a *App) LawVersions(lawID string) ([]VersionRow, error) {
 	if a.db == nil {
 		return nil, errors.New(a.openErr)
 	}
 	rows, err := a.db.Query(`SELECT v.version_id, v.version_no, v.effective_date, COALESCE(v.expire_date,''),
-		COALESCE(d.publish_date,''), v.doc_id, d.confirm_status
+		COALESCE(d.publish_date,''), v.doc_id, d.confirm_status, COALESCE(v.version_seq,0)
 		FROM law_version v JOIN document d ON d.doc_id=v.doc_id
 		WHERE v.law_id=? ORDER BY v.effective_date`, lawID)
 	if err != nil {
@@ -439,7 +443,7 @@ func (a *App) LawVersions(lawID string) ([]VersionRow, error) {
 	var out []VersionRow
 	for rows.Next() {
 		var r VersionRow
-		if err := rows.Scan(&r.VersionID, &r.VersionNo, &r.Effective, &r.Expire, &r.Publish, &r.DocID, &r.Status); err != nil {
+		if err := rows.Scan(&r.VersionID, &r.VersionNo, &r.Effective, &r.Expire, &r.Publish, &r.DocID, &r.Status, &r.VersionSeq); err != nil {
 			return out, err
 		}
 		out = append(out, r)

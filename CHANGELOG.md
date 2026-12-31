@@ -4,6 +4,26 @@
 
 ## Unreleased
 
+- feat(us): P4 版本链落地（分支 p4-federated-tail-cleanup，主人 559 拍板
+  选②建版本链）：① schema v25→v26 加法式——law_version 加
+  `version_seq INTEGER`（NULL=未编序，仅版本链内法编 1..n）+ 索引
+  `idx_version_law_seq(law_id, version_seq)`；生效区间沿用既有
+  effective_date/expire_date 左闭右开（NULL=至现行），version_no 唯一
+  约束不动；存量 1,102 法/51,016 条/1,297 令零扰动（迁移测试
+  TestMigrateV25ToV26：列存在、存量行 NULL、计数与区间恒等、编序可写
+  可查、幂等重开）；② 检索侧暴露——LawVersions/LawVersionDetail 时间线
+  带 version_seq（0=未编序如实不伪装），前端 seq-badge 仅编序法显示；
+  ③ COMPS 15 定档包按版本链入账（compsversion.go：修订链=SSA 六卷链式
+  闭合序 2–7 末卷至现行；并行篇=分篇/孪生异卷序 2 至现行区间重叠放行；
+  真重复 18092 销账保持不进链；快照日依据①在库解出②processedDate 照
+  录标注）+ 干跑 13661 误伤修正（已入库本包先判 skip_dup_db 再撞号）；
+  ④ EO 同号重刊 3 例（13526/13719/14388）版本链入账（frversion.go：刊
+  期日异+签署日同→重刊同文，序 1 闭合于重刊刊期日、序 2 生效=重刊日
+  至现行，doc_id `_r2`，判据照录 provenance）；新增测试 5 个（修订链/
+  并行篇/真重复/干跑判据/EO 重刊）；干跑逐包处置清单落盘
+  docs/reports/comps-versionchain-dryrun-2026-12-31.md。恒等式复算：
+  COMPS 1,102 法与 EO 1,297 令件数不许漂。
+
 - feat(us): P4 联邦侧小尾巴清零（分支 p4-federated-tail-cleanup，主人
   2026-01-11 批「要」第四档）：① PPP 8 卷通道落地——Public Papers of the
   Presidents 2009–2016 八年度卷采证齐（RunPPPEvidenceYears 直取专用

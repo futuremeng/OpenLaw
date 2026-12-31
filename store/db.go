@@ -126,7 +126,11 @@ import (
 // docs/sources-us.md §6.2 PPP：Public Papers of the Presidents 2009–2016 八卷，
 // 一总统文书一法）；法域由枚举推导 → US，入 nationalEffectLevels 护栏。
 // 只读消费方读 v24 语料不受影响（SchemaMin 不变，旧 CHECK 只会更严不会误写）。
-const SchemaVersion = "25"
+// v26（2026-12-31）：law_version +version_seq（版本链 版本序，拍板 559 选②：
+// 同法多版本加版本序与生效区间，检索按版本取——COMPS 同号异文本定档 / EO 同号
+// 重刊入账用）。加法式纯 ALTER ADD COLUMN + 索引，无 CHECK 变更不重建表
+// （同 v5/v14 策略）；只读消费方读 v25 语料不受影响（缺列如实未编序）。
+const SchemaVersion = "26"
 
 // OL-8 版本协商（docs/tasks-opencourt-bridge.md）：
 //   - SchemaMax：本 SDK 可支持的最高 schema（高于它一律 fail-closed：不迁移、
@@ -354,6 +358,11 @@ func migrate(db *sql.DB, from, backup string) error {
 	// 视图已在链首预清理，DROP 不卡。
 	if err := upgradeToV25(db); err != nil {
 		return fmt.Errorf("数据库迁移失败（v24→v25）: %w", err)
+	}
+	// v26 law_version +version_seq（版本链 版本序）：加法式纯 ALTER + 索引，
+	// 不重建表（同 v5/v14 策略）。
+	if err := upgradeToV26(db); err != nil {
+		return fmt.Errorf("数据库迁移失败（v25→v26）: %w", err)
 	}
 	if _, err := db.Exec(schemaSQL); err != nil {
 		return fmt.Errorf("数据库迁移失败: %w", err)
@@ -1323,6 +1332,32 @@ func upgradeToV25(db *sql.DB) error {
 		return err
 	}
 	_, err = db.Exec(`PRAGMA foreign_keys=ON`)
+	return err
+}
+
+// upgradeToV26 将 v25 库升级到 v26：law_version +version_seq（版本链 版本序，
+// 拍板 559 选②：同法多版本加版本序与生效区间，检索按版本取——COMPS 同号异文本
+// 定档 / EO 同号重刊入账用）。加法式纯 ALTER ADD COLUMN + 索引，无 CHECK 变更
+// 不重建表（同 v5/v14 策略）；判定依据：law_version 表定义含 version_seq 列。
+func upgradeToV26(db *sql.DB) error {
+	var tblSQL string
+	err := db.QueryRow(`SELECT sql FROM sqlite_master WHERE type='table' AND name='law_version'`).Scan(&tblSQL)
+	if err == sql.ErrNoRows {
+		return nil // 全新库（或空库），schemaSQL 直接建 v26 结构
+	} else if err != nil {
+		return err
+	}
+	if strings.Contains(tblSQL, "version_seq") {
+		return nil // 已是 v26
+	}
+	ok, err := hasColumn(db, "law_version", "version_seq")
+	if err != nil || ok {
+		return err
+	}
+	if _, err := db.Exec(`ALTER TABLE law_version ADD COLUMN version_seq INTEGER`); err != nil {
+		return err
+	}
+	_, err = db.Exec(`CREATE INDEX IF NOT EXISTS idx_version_law_seq ON law_version(law_id, version_seq)`)
 	return err
 }
 

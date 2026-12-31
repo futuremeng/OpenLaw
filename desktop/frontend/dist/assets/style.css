@@ -466,6 +466,10 @@ tbody tr:hover { background: var(--surface-2); }
 /* ---------- 修订沿革 ---------- */
 .tl { margin-left: 6px; padding-left: 14px; border-left: 2px solid var(--line); }
 .tl-row { position: relative; padding: 3px 0; font-size: 14px; }
+/* v26 版本链编序徽章：仅版本链内法显示（version_seq 非 0）；未编序法不显示不伪装 */
+.seq-badge { display: inline-block; margin-right: 6px; padding: 0 5px; font-size: 11px; line-height: 16px;
+  border: 1px solid var(--border, #d0d0d0); border-radius: 3px; color: var(--fg-muted, #666);
+  font-variant-numeric: tabular-nums; vertical-align: baseline; }
 .tl-row::before { content: ""; position: absolute; left: -19px; top: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--acc); }
 
 /* ---------- 折叠（渐进披露：技术细节不在主视图铺开） ---------- */

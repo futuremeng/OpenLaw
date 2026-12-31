@@ -948,7 +948,7 @@ function rowMeta(r) {
 async function openLaw(lawID, name) {
   document.querySelectorAll("#law-list .item").forEach((x) => x.classList.toggle("sel", x.dataset.law === lawID));
   const [vs, arts, meta, vds] = await Promise.all([app().LawVersions(lawID), app().BrowseArticles(lawID), app().LawMeta(lawID), app().LawVersionDetail(lawID)]);
-  const tl = vds.map((x, i) => `<div class="tl-row"><b>${escapeHTML(x.version_no)}</b> ${escapeHTML(x.effective_date)} 起施行${x.expire_date ? "，" + escapeHTML(x.expire_date) + " 失效" : "，现行有效"} ${statusBadge(x.confirm_status)} <button type="button" class="rev-btn" data-src="${escapeHTML(i > 0 ? vds[i - 1].version_id : "")}" data-dst="${escapeHTML(x.version_id)}" title="查两版修订点">看修订点</button></div>`).join("");
+  const tl = vds.map((x, i) => `<div class="tl-row">${x.version_seq ? `<span class="seq-badge">版本序 ${x.version_seq}</span>` : ""}<b>${escapeHTML(x.version_no)}</b> ${escapeHTML(x.effective_date)} 起施行${x.expire_date ? "，" + escapeHTML(x.expire_date) + " 失效" : "，现行有效"} ${statusBadge(x.confirm_status)} <button type="button" class="rev-btn" data-src="${escapeHTML(i > 0 ? vds[i - 1].version_id : "")}" data-dst="${escapeHTML(x.version_id)}" title="查两版修订点">看修订点</button></div>`).join("");
   const list = arts.map((x) => `<button type="button" class="item art" data-doc="${escapeHTML(x.doc_id)}" data-no="${escapeHTML(x.article_no)}"><span class="t">${escapeHTML(x.article_no)}</span><span class="m">${escapeHTML(x.snippet)}…</span></button>`).join("");
   const box = showDetail(name || "法规详情");
   box.innerHTML = `<h3>${escapeHTML(name)}</h3>${lawMetaCard(meta || {})}
@@ -1393,7 +1393,7 @@ async function showSearchPreview(docID, articleNo, lawName) {
     const vs = (await app().LawVersions(p.law_id)) || [];
     if (vs.length > 1) {
       slot.insertAdjacentHTML("beforeend", `<h4>修订沿革</h4><div class="tl">` + vs.map((x) =>
-        `<div class="tl-row"><b>${escapeHTML(x.version_no)}</b> ${escapeHTML(x.effective)} 起施行${x.expire ? "，" + escapeHTML(x.expire) + " 失效" : "，现行有效"} ${statusBadge(x.status)}</div>`).join("") + "</div>");
+        `<div class="tl-row">${x.version_seq ? `<span class="seq-badge">版本序 ${x.version_seq}</span>` : ""}<b>${escapeHTML(x.version_no)}</b> ${escapeHTML(x.effective)} 起施行${x.expire ? "，" + escapeHTML(x.expire) + " 失效" : "，现行有效"} ${statusBadge(x.status)}</div>`).join("") + "</div>");
     }
   }
   if (lawName && !$("#c-law").value) $("#c-law").value = lawName;
