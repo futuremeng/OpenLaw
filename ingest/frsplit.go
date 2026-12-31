@@ -202,7 +202,12 @@ func frSplitOne(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocS
 			}
 			return
 		}
-		if !artsCleared && (pv != parse.ParserVersionFR || no != parse.WholeArticleNo) {
+		// 放宽形态（13494/13739 类，fr-us-ident-relaxed）的全文件与主版本
+		// 同形态同等待遇：条号全文即整本文档，不得误报 failed（续裁③
+		// 实跑复现）。
+		wholeDoc := no == parse.WholeArticleNo &&
+			(pv == parse.ParserVersionFR || pv == parse.ParserVersionFREOIdentRelaxed)
+		if !artsCleared && !wholeDoc {
 			rep.Failed++
 			rep.FailedDetail = append(rep.FailedDetail, FROEOResult{LawID: lawID, Status: "failed", EO: eo.Number,
 				Reason: fmt.Sprintf("库内形态非预期（解析器 %q 条号 %q），不轻动", pv, no)})

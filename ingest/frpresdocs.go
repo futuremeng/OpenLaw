@@ -9,7 +9,8 @@
 //	  公布日 + 序位定位入库，显式打标「无编号文书」（US-NDOC），不造文号；
 //	③ 4 份真 EO 标识行（13494 无日期、13739 缺 of、13516/13523 同号更正件）
 //	  → 方案①：回 EO 通道——13739 放宽解析入库（派生形态 fr-us-ident-relaxed）；
-//	  13494 签署日解不出如实挂账 skip_no_date 定档；13516/13523 更正件按方案③甲
+//	  13494 首刊签署日解不出 → 挂账 skip_no_date 定档 EO 通道（方案①拍板
+//	  原文明说，不硬判；续裁③ 刊期日回退入库不取，如实记）；13516/13523 更正件按方案③甲
 //	  版本链入账（第二本以重刊刊期日为新版本；13523 首刊误印 15323 入库，
 //	  更正件挂 15323 法下并登记别名 13523，出处＝更正件正文可溯源）。
 //
@@ -286,7 +287,8 @@ func frArchiveOne(db *store.DB, dataDir string, i int, item FRPresAuditItem,
 // frArchiveEOChannel 真 EO 标识行 4 份的定档（方案①）：
 // 有签署日 → 回 EO 通道入库（frIngestEO 同一写路径，派生解析器版本如实）；
 // 无签署日 → 同号法在库走版本链（方案③甲），不在库按引文刊期日唯一定位
-// 首刊法（改号更正件）；定位不成则挂账转人工。
+// 首刊法（改号更正件）；引文也无 → 首刊签署本（13494 类）挂账
+// skip_no_date 定档（拍板 2027-01-01，不硬判）。
 func frArchiveEOChannel(db *store.DB, dataDir, year string, item FRPresAuditItem,
 	set *parse.FRPresDocSet, rawSlice []byte, ident string, o FRPresArchiveOptions,
 	res *FRPresArchiveItemResult) FRPresArchiveItemResult {
@@ -328,8 +330,15 @@ func frArchiveEOChannel(db *store.DB, dataDir, year string, item FRPresAuditItem
 		return *res
 	}
 	// 更正件（标识行无签署日）：方案③甲版本链——第二本以重刊刊期日为新版本。
-	if set.IssueDate == "" {
-		res.Status, res.Reason = "failed", "更正件刊期日解不出（版本链不猜生效日）"
+	// 引文检查前置（续裁③订正）：正文无可引首刊刊期日的不是更正件而是
+	// 首刊签署本（13494 类），不得误挂版本链。
+	m := frCitedIssueRe.FindStringSubmatch(eo.Body())
+	if m == nil {
+		// 13494 类：首刊签署本，标识行签署日缺失、正文无可引首刊刊期日——
+		// 拍板 2027-01-01：挂账 skip_no_date 定档 EO 通道（方案①拍板原文
+		// 明说，不硬判；续裁③ 刊期日回退入库不取，如实记）。
+		res.Status, res.Reason = "held_no_date",
+			"首刊签署日解不出、正文无可引首刊刊期日——挂账转人工（定档 EO 通道，待人工补签署日）"
 		return *res
 	}
 	kind := "同号更正件"
@@ -337,12 +346,6 @@ func frArchiveEOChannel(db *store.DB, dataDir, year string, item FRPresAuditItem
 	if n := frPresLawExists(db, lawID); n == 0 {
 		// 同号法不在库：按更正件正文所引首刊刊期日唯一定位（13523 首刊以
 		// 误印号 15323 入库的实核先例）。零/多命中挂账转人工，不猜。
-		m := frCitedIssueRe.FindStringSubmatch(eo.Body())
-		if m == nil {
-			res.Status, res.Reason = "held_no_date",
-				"首刊签署日解不出、同号法不在库且正文无可引首刊刊期日——挂账转人工（定档 EO 通道，待人工补签署日）"
-			return *res
-		}
 		cited := parse.MonthDayISO(m[1], m[2], m[3])
 		laws := frPresLawsByPublishDate(db, cited)
 		if len(laws) != 1 {
@@ -416,8 +419,12 @@ func frPresDocIngest(db *store.DB, dataDir, year string, item FRPresAuditItem,
 	if !ok || len(blocks) == 0 {
 		return fmt.Errorf("正文块为空或结构异常（不造文）")
 	}
-	// 生效日：签署日照录可解析则取之；解不出的 4 份通告（9198/9215/9216/9527）
-	// 以刊期日承载并显式标推断——转人工，不冒充已证事实。
+	// 生效日判据（续裁④，2027-01-01）：① 签署日照录可解析则取之；② 布告类
+	// 更正件标识行无签署日 → 生效日＝更正刊期日照录（刊即生效，照录不推断；
+	// 4 件 9198/9215/9216/9527 更正件正文所引日期皆为首刊签署日或首刊刊期日，
+	// 与本件生效日不同角色，无冲突——四判据齐、留证在案，转机器确认）；
+	// ③ 军令无签署日 → 挂账（不造文号不猜日期）；④ 签署日与刊期日皆解不出
+	// → 挂账。首跑标推断的 4 件由订正复跑销标重建。
 	effective := id.SignDate
 	inferred := false
 	if effective == "" {
@@ -436,20 +443,32 @@ func frPresDocIngest(db *store.DB, dataDir, year string, item FRPresAuditItem,
 		parse.PresDocKindPresDet:       "US-PDET",
 		parse.PresDocKindUnnumbered:    "US-NDOC",
 	}[id.Kind]
+	// 版本标签如实：签署日承载 → 签署；刊期日承载 → 刊（刊即生效，续裁④
+	// 照录不标推断）。
 	versionNo := effective + "签署"
 	if inferred {
 		versionNo = set.IssueDate + "刊"
 	}
-	notes := frPresDocNotes(ident, title, id, locator, set, year, item.Issue+".xml", blocks, inferred)
+	byIssueDate := inferred // 生效日由刊期日承载（布告类照录判据）
+	notes := frPresDocNotes(ident, title, id, locator, set, year, item.Issue+".xml", blocks, byIssueDate)
 	if o.DryRun {
 		res.Status = "dry_run"
 		res.Reason = fmt.Sprintf("待入库：%s（%s，生效日 %s）", lawID, id.Kind, effective)
 		return nil
 	}
-	n := frPresLawExists(db, lawID)
-	if n > 0 {
-		res.Status, res.Reason = "skip_dup_db", "库内已存在同 law_id（复跑幂等）"
-		return nil
+	if frPresLawExists(db, lawID) > 0 {
+		// 订正复跑（续裁④）：4 布告首跑以推断打标转人工，现改刊期日照录——
+		// 库内留推断残记者（import_log 流水含「推断」）销标重建，复跑收敛；
+		// 残记销尽后再复跑走幂等闸，不再动。
+		var stale int
+		_ = db.QueryRow(`SELECT COUNT(*) FROM import_log WHERE doc_id=? AND result='success' AND reason LIKE '%推断%'`, lawID).Scan(&stale)
+		if stale == 0 || !inferred {
+			res.Status, res.Reason = "skip_dup_db", "库内已存在同 law_id（复跑幂等）"
+			return nil
+		}
+		if err := dropSameDayDoc(db, lawID); err != nil {
+			return fmt.Errorf("推断残留订正清除失败: %w", err)
+		}
 	}
 	if len(rawSlice) == 0 {
 		return fmt.Errorf("EXECORD 原文字节切片缺失（切片器缺陷），拒入不归档假证")
@@ -468,10 +487,12 @@ func frPresDocIngest(db *store.DB, dataDir, year string, item FRPresAuditItem,
 	_, err := im.Import(Request{
 		DocID: lawID, LawID: lawID, LawName: lawName,
 		EffectLevel: "总统文书", DocForm: docForm,
-		VersionNo: versionNo, EffectiveDate: effective, EffectiveDateInferred: inferred,
-		PublishDate: set.IssueDate,
-		SourceURL:   fmt.Sprintf("https://www.govinfo.gov/bulkdata/FR/%s/FR-%s.zip", year, year),
-		SourceType:  "us-govinfo-fr-presdocs", ConfirmStatus: "pending", Lang: "eng", Notes: notes,
+		VersionNo: versionNo, EffectiveDate: effective,
+		// 刊期日承载＝照录不推断（续裁④）：溯源不再打推断标，判据④ 无残留。
+		EffectiveDateInferred: false,
+		PublishDate:           set.IssueDate,
+		SourceURL:             fmt.Sprintf("https://www.govinfo.gov/bulkdata/FR/%s/FR-%s.zip", year, year),
+		SourceType:            "us-govinfo-fr-presdocs", ConfirmStatus: "pending", Lang: "eng", Notes: notes,
 		WholeTextMode: true, Articles: arts, PDFPath: fragment,
 		MDContent:     frPresDocMD(ident, title, id, locator, blocks, set),
 		ParserVersion: parse.ParserVersionFRPresDocs,
@@ -486,7 +507,7 @@ func frPresDocIngest(db *store.DB, dataDir, year string, item FRPresAuditItem,
 	res.Status = "ok"
 	res.DocID = lawID
 	if inferred {
-		res.Reason = "签署日未见于标识行，生效日以刊期日承载（推断，待人工复核）"
+		res.Reason = "标识行无签署日，生效日＝更正刊期日照录（刊即生效，续裁④）"
 	}
 	return nil
 }
@@ -537,8 +558,11 @@ func frPresVersionIngest(dataDir string, db *store.DB, lawID, year, entry string
 	return docID, nil
 }
 
-// frPresAliasRegister 改号更正件登记别名（更正后编号 → 首刊法）。source 取
-// corpus-text：更正后编号出现在该法版本 2 的正文里，出处条文可溯源。
+// frPresAliasRegister 改号更正件登记别名（更正后编号 → 首刊法）。判据（续裁②，
+// 恒等表 4 变体之别名子项）：13523 系 15323 的误印号——同一份文书印错了号，
+// 不是新文书，故不另立法、只挂别名（误印号 15323 首刊在库，与 13523 同文，
+// 来源同一份 EXECORD 更正件，出处＝更正件正文可溯源）。source 取 corpus-text：
+// 更正后编号出现在该法版本 2 的正文里。
 func frPresAliasRegister(db *store.DB, alias, lawID, docID string) error {
 	var articleID string
 	err := db.QueryRow(`SELECT article_id FROM article WHERE doc_id=? ORDER BY article_id LIMIT 1`, docID).Scan(&articleID)
@@ -595,7 +619,7 @@ func frBlockTexts(blocks []parse.FRBlock) []string {
 // frPresDocNotes 入库 notes（字段同源照录：通道登记名 + 文书类型 + 定位 +
 // 刊期 + 留证 + 解析器版本；推断日显式打标）。
 func frPresDocNotes(ident, title string, id *parse.FRPresDocIdent, locator string,
-	set *parse.FRPresDocSet, year, entry string, blocks []parse.FRBlock, inferred bool) string {
+	set *parse.FRPresDocSet, year, entry string, blocks []parse.FRBlock, byIssueDate bool) string {
 	sum := sha256.Sum256([]byte(strings.Join(frBlockTexts(blocks), "\n\n")))
 	rel := filepath.Join("incoming", "us", "FR", "FR-"+year+".zip")
 	notes := fmt.Sprintf("govinfo Federal Register 总统文书归档（item 584 拍板方案①）：%s（EXECORDR 照录）；文书类型：%s；%s；刊期 %s（%s 期）；留证 %s 内 %s（文书正文 sha256 %s）；解析器 %s",
@@ -608,8 +632,8 @@ func frPresDocNotes(ident, title string, id *parse.FRPresDocIdent, locator strin
 	if title != "" {
 		notes += "；标题照录：" + title
 	}
-	if inferred {
-		notes += "；生效日以刊期日承载（推断，待人工复核）"
+	if byIssueDate {
+		notes += "；生效日＝更正刊期日照录（标识行无签署日，布告类刊即生效；续裁④）"
 	}
 	return notes
 }

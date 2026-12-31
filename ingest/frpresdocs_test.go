@@ -157,8 +157,8 @@ func TestRunFRPresArchive(t *testing.T) {
 	if !rep.IdentityOK {
 		t.Fatalf("恒等不闭合：%+v", rep)
 	}
-	if rep.Imported != 4 || rep.VersionDocs != 2 || rep.HeldNoDate != 1 || rep.ManualReview != 1 {
-		t.Fatalf("计数不符：imported=%d version=%d held=%d manual=%d（应 4/2/1/1）",
+	if rep.Imported != 4 || rep.VersionDocs != 2 || rep.HeldNoDate != 1 || rep.ManualReview != 0 {
+		t.Fatalf("计数不符：imported=%d version=%d held=%d manual=%d（应 4/2/1/0；拍板 13494 挂账、续裁④ 4 通告照录不再转人工）",
 			rep.Imported, rep.VersionDocs, rep.HeldNoDate, rep.ManualReview)
 	}
 	// EO 通道分层回填：夹具首刊已由新代码路径带 US-EO 入库 → 回填 0
@@ -191,10 +191,13 @@ func TestRunFRPresArchive(t *testing.T) {
 	if !strings.Contains(notes, "无编号文书") || !strings.Contains(notes, "序位 1") {
 		t.Errorf("无编号打标缺失：%q", notes)
 	}
-	// 9527 无签署日：生效日=刊期日 + 推断标记 → 转人工。
+	// 9527 无签署日（续裁④）：生效日＝更正刊期日照录，照录不推断。
 	notes9527 := provenanceNotes(dataDir, "us_fr_procl_9527")
-	if !strings.Contains(notes9527, "推断") {
-		t.Errorf("9527 推断标记缺失：%q", notes9527)
+	if !strings.Contains(notes9527, "生效日＝更正刊期日照录") || strings.Contains(notes9527, "待人工复核") {
+		t.Errorf("9527 照录判据不符：%q", notes9527)
+	}
+	if v := get(`SELECT version_no FROM law_version WHERE doc_id='us_fr_procl_9527'`); !strings.HasSuffix(v, "刊") {
+		t.Errorf("9527 版本标签应标刊（刊即生效），实 %q", v)
 	}
 	// 13739：EO 通道 + 派生解析器形态 + US-EO 分层。
 	if got := get(`SELECT effect_level||'/'||doc_form||'/'||(SELECT source_type FROM document WHERE doc_id='us_fr_eo13739')
@@ -214,14 +217,14 @@ func TestRunFRPresArchive(t *testing.T) {
 	if a := get(`SELECT law_id FROM law_alias WHERE alias='13523'`); a != "us_fr_eo15323" {
 		t.Errorf("别名 13523 应指 15323 法，实 %q", a)
 	}
-	// 13494 挂账定档：不入库。
+	// 13494 挂账定档（拍板 2027-01-01，方案①原文，不硬判）：不入库。
 	var n13494 int
 	_ = db.QueryRow(`SELECT COUNT(*) FROM document WHERE doc_id='us_fr_eo13494'`).Scan(&n13494)
 	if n13494 != 0 {
 		t.Error("13494 挂账不应入库")
 	}
-	// 例外条款判据：8485 机器确认合格；9527 推断拦截转人工。
-	for _, docID := range []string{"us_fr_procl_8485", "us_fr_milord_20011113", "us_fr_ndoc_20160212_1", "us_fr_eo13739", "us_fr_eo13516_r2", "us_fr_eo15323_r2"} {
+	// 例外条款判据：8485 机器确认合格；9527 照录后同样合格（续裁④）。
+	for _, docID := range []string{"us_fr_procl_8485", "us_fr_milord_20011113", "us_fr_ndoc_20160212_1", "us_fr_eo13739", "us_fr_eo13516_r2", "us_fr_eo15323_r2", "us_fr_procl_9527"} {
 		v, err := AutoConfirmVerdictFor(db, dataDir, docID)
 		if err != nil {
 			t.Fatalf("%s 判据实核失败: %v", docID, err)
@@ -231,8 +234,27 @@ func TestRunFRPresArchive(t *testing.T) {
 		}
 	}
 	v9527, _ := AutoConfirmVerdictFor(db, dataDir, "us_fr_procl_9527")
-	if v9527.Eligible || v9527.Exception != "未决注记" {
-		t.Errorf("9527 推断应转人工，得 eligible=%v 例外=%q", v9527.Eligible, v9527.Exception)
+	if !v9527.Eligible {
+		t.Errorf("9527 照录后应转机器确认，例外=%q 依据=%q", v9527.Exception, v9527.Reason)
+	}
+
+	// 13494 首刊签署本不得误挂版本链（引文检查前置：续裁③订正保留）。
+	var n13494r2 int
+	_ = db.QueryRow(`SELECT COUNT(*) FROM document WHERE doc_id='us_fr_eo13494_r2'`).Scan(&n13494r2)
+	if n13494r2 != 0 {
+		t.Error("13494 首刊签署本不应有版本链第二本")
+	}
+
+	// 节级拆分复跑（续裁③实跑复现的护栏订正）：13494/13739 为放宽形态
+	// 全文件，不得误报 failed；夹具正文无节结构 → 保持全文。
+	split, err := RunFROSectionSplit(dataDir, db, FROSectionSplitOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, fd := range split.FailedDetail {
+		if fd.LawID == "us_fr_eo13494" || fd.LawID == "us_fr_eo13739" {
+			t.Errorf("%s 放宽形态全文件不应误报 failed: %q", fd.LawID, fd.Reason)
+		}
 	}
 
 	// 复跑幂等：再跑一遍零新增。
@@ -243,5 +265,11 @@ func TestRunFRPresArchive(t *testing.T) {
 	if rep2.Imported != 0 || rep2.Counts["skip_dup_db"] == 0 && rep2.VersionDocs != 0 {
 		t.Errorf("复跑应零新增（skip/幂等），实 imported=%d counts=%v version=%d",
 			rep2.Imported, rep2.Counts, rep2.VersionDocs)
+	}
+	if n := rep2.Counts["skip_dup_db"]; n != 7 {
+		t.Errorf("复跑应夹具 7 份入库件全部 skip_dup_db，实 %d", n)
+	}
+	if n := rep2.Counts["held_no_date"]; n != 1 {
+		t.Errorf("复跑 13494 应仍 held_no_date，实 %d", n)
 	}
 }
