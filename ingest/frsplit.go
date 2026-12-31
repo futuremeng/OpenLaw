@@ -135,6 +135,7 @@ func RunFROSectionSplit(dataDir string, db *store.DB, o FROSectionSplitOptions) 
 // frSplitOne 单份 EO 的拆分处置。
 func frSplitOne(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocSet, eo parse.FRExecutiveOrder, raw []byte, o FROSectionSplitOptions, rep *FROSectionSplitReport) {
 	lawID := "us_fr_eo" + eo.Number
+	artsCleared := false // 库内无行可校形态（半态/修复路径），可拆性仍按原文判定
 	var n int
 	if err := db.QueryRow(`SELECT COUNT(*) FROM document WHERE doc_id=?`, lawID).Scan(&n); err != nil {
 		rep.Failed++
@@ -142,36 +143,54 @@ func frSplitOne(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocS
 		return
 	}
 	if n == 0 {
-		rep.SkipNotInDB++
-		return
-	}
-	// 复跑幂等：已是节级形态零写入；不可拆形态（全文+fr-us）保持不动。
-	// 条文已清而 document 尚存（前次失败残留的半态：drop 提交后 import 未成）：
-	// 按可拆重建路径修——dropSameDayDoc 补清 document 残行后重导，复跑可收敛。
-	var pv, no string
-	artsCleared := false
-	err := db.QueryRow(`SELECT COALESCE(parser_version,''), COALESCE(article_no,'') FROM article
-		WHERE doc_id=? ORDER BY article_id LIMIT 1`, lawID).Scan(&pv, &no)
-	if err != nil {
-		if !errors.Is(err, sql.ErrNoRows) {
-			rep.Failed++
-			rep.FailedDetail = append(rep.FailedDetail, FROEOResult{LawID: lawID, Status: "failed", EO: eo.Number, Reason: err.Error()})
+		// 库内无此 doc 的三种实核处置（2026-12-31 实跑事故回归）：
+		// ① 同号重刊/定档已以另一 doc_id 入账且刊期日即本份刊期日 → 真挂账，
+		//    如实 SkipNotInDB（拆分期不建第二份库）；
+		// ② 同法已有重刊版本而本份签署版本缺席（前次 drop 吞了序 1）→ 修复
+		//    重建：失效日闭合于重刊刊期日，版本序 1（下方重刊链闭合路径）；
+		// ③ 同法无任何版本无任何 doc（前次失败半态）→ 修复重建。
+		var nVer, nIssue int
+		_ = db.QueryRow(`SELECT COUNT(*) FROM law_version WHERE law_id=?`, lawID).Scan(&nVer)
+		_ = db.QueryRow(`SELECT COUNT(*) FROM law_version WHERE law_id=? AND effective_date=?`,
+			lawID, set.IssueDate).Scan(&nIssue)
+		if nVer > 0 && nIssue > 0 {
+			rep.SkipNotInDB++
 			return
 		}
-		artsCleared = true // 无条文：半态修复路径（可拆性仍按原文判，不编造形态）
-	}
-	if pv == parse.ParserVersionFRSections {
-		rep.SkipAlreadySplit++
-		var nArts int
-		_ = db.QueryRow(`SELECT COUNT(*) FROM article WHERE doc_id=?`, lawID).Scan(&nArts)
-		rep.ArticlesAfter += nArts
-		return
-	}
-	if !artsCleared && (pv != parse.ParserVersionFR || no != parse.WholeArticleNo) {
-		rep.Failed++
-		rep.FailedDetail = append(rep.FailedDetail, FROEOResult{LawID: lawID, Status: "failed", EO: eo.Number,
-			Reason: fmt.Sprintf("库内形态非预期（解析器 %q 条号 %q），不轻动", pv, no)})
-		return
+		if nVer > 0 && len(raw) == 0 {
+			rep.SkipNotInDB++
+			return
+		}
+		// 修复路径：继续走可拆性判定与重建（artsCleared 同语义：库内无行可校形态）
+		artsCleared = true
+	} else {
+		// 复跑幂等：已是节级形态零写入；不可拆形态（全文+fr-us）保持不动。
+		// 条文已清而 document 尚存（前次失败残留的半态：drop 提交后 import 未成）：
+		// 按可拆重建路径修——dropSameDayDoc 补清 document 残行后重导，复跑可收敛。
+		var pv, no string
+		err := db.QueryRow(`SELECT COALESCE(parser_version,''), COALESCE(article_no,'') FROM article
+		WHERE doc_id=? ORDER BY article_id LIMIT 1`, lawID).Scan(&pv, &no)
+		if err != nil {
+			if !errors.Is(err, sql.ErrNoRows) {
+				rep.Failed++
+				rep.FailedDetail = append(rep.FailedDetail, FROEOResult{LawID: lawID, Status: "failed", EO: eo.Number, Reason: err.Error()})
+				return
+			}
+			artsCleared = true // 无条文：半态修复路径（可拆性仍按原文判，不编造形态）
+		}
+		if pv == parse.ParserVersionFRSections {
+			rep.SkipAlreadySplit++
+			var nArts int
+			_ = db.QueryRow(`SELECT COUNT(*) FROM article WHERE doc_id=?`, lawID).Scan(&nArts)
+			rep.ArticlesAfter += nArts
+			return
+		}
+		if !artsCleared && (pv != parse.ParserVersionFR || no != parse.WholeArticleNo) {
+			rep.Failed++
+			rep.FailedDetail = append(rep.FailedDetail, FROEOResult{LawID: lawID, Status: "failed", EO: eo.Number,
+				Reason: fmt.Sprintf("库内形态非预期（解析器 %q 条号 %q），不轻动", pv, no)})
+			return
+		}
 	}
 	sp, ok := parse.SplitFREOSections(&eo)
 	if !ok {
@@ -219,6 +238,21 @@ func frSplitOne(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocS
 		return
 	}
 	defer os.Remove(fragment)
+	// 同号重刊版本链（P4 拍板 559 选②）：同法若已有重刊版本（_r2，生效日晚于
+	// 本签署日），本份重建是链上序 1——失效日闭合于重刊刊期日，不猜不编。
+	var expireDate string
+	var versionSeq int
+	var allowParallel bool
+	var earliest string
+	var err error
+	err = db.QueryRow(`SELECT MIN(effective_date) FROM law_version
+		WHERE law_id=? AND effective_date>? AND expire_date IS NULL`, lawID, eo.SignDate).Scan(&earliest)
+	if err == nil && earliest != "" && earliest != "0000-00-00" {
+		expireDate = earliest
+		versionSeq = 1
+		allowParallel = true
+		notes += fmt.Sprintf("；同号重刊版本链：失效日闭合于重刊刊期日 %s（版本序 1，P4 拍板 559 选②）", earliest)
+	}
 	if err := dropSameDayDoc(db, lawID); err != nil {
 		rep.Failed++
 		rep.FailedDetail = append(rep.FailedDetail, FROEOResult{LawID: lawID, Status: "failed",
@@ -230,6 +264,7 @@ func frSplitOne(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocS
 		DocID: lawID, LawID: lawID, LawName: frEOLawName(eo),
 		EffectLevel: "行政命令", VersionNo: eo.SignDate + "签署",
 		EffectiveDate: eo.SignDate, PublishDate: set.IssueDate,
+		ExpireDate: expireDate, VersionSeq: versionSeq, AllowParallel: allowParallel,
 		SourceURL:  fmt.Sprintf("https://www.govinfo.gov/bulkdata/FR/%s/FR-%s.zip", year, year),
 		SourceType: "us-govinfo-fr", ConfirmStatus: "pending", Lang: "eng", Notes: notes,
 		Articles: arts, PDFPath: fragment,

@@ -143,6 +143,10 @@ func TestRunFROSectionSplitConfirmedDoc(t *testing.T) {
 		t.Fatalf("重建后条文应≥ 2 条，实际 %d", nArts)
 	}
 	// 半态修复：清条文与版本但留 document 残行（前次失败现场），复跑应可修。
+	if _, err := db.Exec(`DELETE FROM ref_flag WHERE citing_article_id IN
+		(SELECT article_id FROM article WHERE doc_id='us_fr_eo14150')`); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := db.Exec(`DELETE FROM article WHERE doc_id='us_fr_eo14150'`); err != nil {
 		t.Fatal(err)
 	}
@@ -162,6 +166,32 @@ func TestRunFROSectionSplitConfirmedDoc(t *testing.T) {
 	_ = db.QueryRow(`SELECT COUNT(*) FROM article WHERE doc_id='us_fr_eo14150'`).Scan(&nArts)
 	if nArts < 2 {
 		t.Fatalf("修复后条文应≥ 2 条，实际 %d", nArts)
+	}
+	// 14075 事故回归：document 整行也被前次失败吞掉（半态更深一层）——
+	// 同法无任何版本无 doc 时应修复重建而非 SkipNotInDB。
+	if _, err := db.Exec(`DELETE FROM ref_flag WHERE citing_article_id IN
+		(SELECT article_id FROM article WHERE doc_id='us_fr_eo14150')`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`DELETE FROM article WHERE doc_id='us_fr_eo14150'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`DELETE FROM law_version WHERE law_id='us_fr_eo14150'`); err != nil {
+		t.Fatal(err)
+	}
+	// import_log 是流水：断引用置 NULL 不删行（同 dropSameDayDoc 纪律）。
+	if _, err := db.Exec(`UPDATE import_log SET doc_id=NULL WHERE doc_id='us_fr_eo14150'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`DELETE FROM document WHERE doc_id='us_fr_eo14150'`); err != nil {
+		t.Fatal(err)
+	}
+	rep3, err := RunFROSectionSplit(dir, db, FROSectionSplitOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep3.Rebuilt != 1 || rep3.SkipNotInDB != 0 || rep3.Failed != 0 {
+		t.Fatalf("doc 整行丢失应修复重建，实际: %+v", rep3)
 	}
 }
 

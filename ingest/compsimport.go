@@ -34,7 +34,8 @@ type COMPSIngestOptions struct {
 // COMPSActResult 单个包的处置结果。
 type COMPSActResult struct {
 	LawID    string `json:"law_id"`
-	Status   string `json:"status"` // ok/dry_run/skip_dup_db/skip_no_date/skip_noname/failed
+	Pkg      string `json:"pkg,omitempty"` // 留证包文件名（COMPS-<fileId>.xml）；撞号/失败等需逐包溯源的条目携带
+	Status   string `json:"status"`        // ok/dry_run/skip_dup_db/skip_no_date/skip_noname/failed
 	Articles int    `json:"articles"`
 	Reason   string `json:"reason,omitempty"`
 }
@@ -112,8 +113,49 @@ func RunCOMPSIngest(dataDir string, db *store.DB, o COMPSIngestOptions) (*COMPSI
 				continue
 			}
 		}
+		// 已入库核对（干跑误伤修正 2026-12-31，拍板 559 选②）：撞号判定前，先查法是否已入库——
+		// 已入库且本包是其留证本包 → skip_dup_db（本包不是冲突；此前异卷包先标 seenLawID
+		// 会把本包顶成冲突）；已入库且本包为异卷/异篇 → 跨包同号异文本：干跑报冲突（判据照录），
+		// 实跑按版本链入账（compsversion.go）；真重复（标题同源+字节近同）销账保持不进版本链。
+		ingested, ibErr := compsIngestedPkgs(db, lawID)
+		if ibErr != nil {
+			return nil, ibErr
+		}
+		base := filepath.Base(pkg)
+		if ingested[base] {
+			rep.record(nil, COMPSActResult{LawID: lawID, Pkg: base, Status: "skip_dup_db", Articles: len(act.Sections), Reason: "已入库留证本包（跨包异卷/异篇另行处置）"})
+			continue
+		}
+		if len(ingested) > 0 {
+			if dup, why := compsIsTrueDuplicate(db, dataDir, lawID, pkg, act); dup {
+				rep.record(nil, COMPSActResult{LawID: lawID, Pkg: base, Status: "skip_dup_db", Articles: len(act.Sections), Reason: "真重复销账：" + why})
+				continue
+			}
+			snapshotDate, snapshotBasis, serr := compsSnapshotDate(db, act)
+			if serr != nil {
+				rep.record(&rep.Failed, COMPSActResult{LawID: lawID, Pkg: base, Status: "failed", Articles: len(act.Sections), Reason: "同号异文本快照日无依据: " + serr.Error()})
+				continue
+			}
+			if o.DryRun {
+				rep.record(&rep.Conflicts, COMPSActResult{LawID: lawID, Pkg: base, Status: "failed", Articles: len(act.Sections), Reason: fmt.Sprintf("跨包同号异文本（版本链待入账）：%s；快照日依据 %s", compsChainLabel(act), snapshotBasis)})
+				continue
+			}
+			arts, _ := compsMergeSections(act.Sections)
+			if _, err := compsVersionIngest(dataDir, db, lawID, pkg, act, fileID, snapshotDate, snapshotBasis, arts); err != nil {
+				rep.record(&rep.Failed, COMPSActResult{LawID: lawID, Pkg: base, Status: "failed", Articles: len(act.Sections), Reason: err.Error()})
+				continue
+			}
+			if err := compsRechainLaw(db, lawID, !compsIsRevisionChain(act)); err != nil {
+				rep.record(&rep.Failed, COMPSActResult{LawID: lawID, Pkg: base, Status: "failed", Articles: len(act.Sections), Reason: "版本链整序失败: " + err.Error()})
+				continue
+			}
+			rep.record(nil, COMPSActResult{LawID: lawID, Pkg: base, Status: "ok", Articles: len(arts), Reason: "版本链入账：" + snapshotBasis})
+			rep.Imported++
+			rep.Articles += len(arts)
+			continue
+		}
 		if seenLawID[lawID] {
-			rep.record(&rep.Conflicts, COMPSActResult{LawID: lawID, Status: "failed", Reason: "law_id 跨包撞号（两包同公法？），转人工", Articles: len(act.Sections)})
+			rep.record(&rep.Conflicts, COMPSActResult{LawID: lawID, Pkg: filepath.Base(pkg), Status: "failed", Reason: "law_id 跨包撞号（两包同公法？），转人工", Articles: len(act.Sections)})
 			continue
 		}
 		seenLawID[lawID] = true

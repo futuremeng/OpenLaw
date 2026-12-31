@@ -95,6 +95,9 @@ CREATE TABLE IF NOT EXISTS law_version (
   application_date TEXT,             -- 欧盟「适用日」（≠生效日，v2；中国法留空）
   lang TEXT NOT NULL DEFAULT 'zho',  -- 版本正文语言（v2）
   version_stage TEXT NOT NULL DEFAULT '正式' CHECK (version_stage IN ('草案','正式','修订')),  -- v14：该版本在沿革组中的阶段；历史数据默认「正式」，缺口如实显示「版本阶段未标注」
+  version_seq INTEGER,                 -- v26：版本序（同法版本链内 1..n 升序；NULL=未编序，如实显示不造数）。
+                                       -- 仅版本链入账法编序（COMPS 同号异文本定档 / EO 同号重刊），单版本法保持 NULL；
+                                       -- 依据与生效区间在 provenance/notes 逐包照录，不猜。
   UNIQUE (law_id, version_no),
   CHECK (expire_date IS NULL OR expire_date >= effective_date)
 );
@@ -281,6 +284,7 @@ CREATE TABLE IF NOT EXISTS usage_event (
 );
 
 CREATE INDEX IF NOT EXISTS idx_version_law_date ON law_version(law_id, effective_date, expire_date);
+CREATE INDEX IF NOT EXISTS idx_version_law_seq ON law_version(law_id, version_seq); -- v26：版本链按版本序取
 CREATE INDEX IF NOT EXISTS idx_article_version ON article(version_id);
 CREATE INDEX IF NOT EXISTS idx_article_doc ON article(doc_id);      -- 按文档反查条文（复核清单/断链检测热点）
 CREATE INDEX IF NOT EXISTS idx_document_confirm ON document(confirm_status); -- pending 队列统计与抽样

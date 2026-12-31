@@ -34,6 +34,13 @@ type Request struct {
 	PDFPath         string // 待导入源文件（PDF/docx/txt）
 	MDPath          string // 解析后的 Markdown 正文；留空则按扩展名自动提取
 	AutoExpirePrior bool   // 批量场景：自动接续版本链（见 chainPrior）；单文件导入默认关闭
+	// VersionSeq 版本链 版本序（v26，law_version.version_seq；0=不编序不写列）。
+	// 仅版本链入账法使用（COMPS 同号异文本定档 / EO 同号重刊），同法内 1..n 升序。
+	VersionSeq int
+	// AllowParallel 并行篇/同号重刊入账：区间重叠是文本事实而非冲突（并行篇各自
+	// 现行；重刊两份同为现行文本），跳过 checkOverlap 与 chainPrior 同生效日拒绝。
+	// 修订链式闭合（SSA 编纂卷）仍走默认路径。判据逐包写入 notes/provenance。
+	AllowParallel bool
 	// EffectiveDateInferred 生效日期为推断值（如正文落款提取）：写入溯源 JSON，
 	// 人工确认前不得视为已证事实。
 	EffectiveDateInferred bool
@@ -311,8 +318,10 @@ func (im *Importer) writeTx(tx *sql.Tx, req Request, versionID, sha, now string,
 		}
 	}
 	// 区间重叠检查（13.3）：必须在事务内做，防止同日双版本命中
-	if err := checkOverlap(tx, req.LawID, req.EffectiveDate, req.ExpireDate); err != nil {
-		return nil, "", err
+	if !req.AllowParallel {
+		if err := checkOverlap(tx, req.LawID, req.EffectiveDate, req.ExpireDate); err != nil {
+			return nil, "", err
+		}
 	}
 
 	// 法域随效力等级写入（v7 多法域）：判定不出法域就留空（未标注，界面如实显示）；
@@ -363,9 +372,9 @@ func (im *Importer) writeTx(tx *sql.Tx, req Request, versionID, sha, now string,
 	}
 
 	if _, err := tx.Exec(`INSERT INTO law_version(version_id, law_id, version_no, effective_date,
-		expire_date, doc_id, is_gongbao, lang) VALUES(?,?,?,?,?,?,?,?)`,
+		expire_date, doc_id, is_gongbao, lang, version_seq) VALUES(?,?,?,?,?,?,?,?,?)`,
 		versionID, req.LawID, req.VersionNo, req.EffectiveDate, nullable(req.ExpireDate),
-		req.DocID, boolInt(req.IsGongbao), lang); err != nil {
+		req.DocID, boolInt(req.IsGongbao), lang, seqArg(req.VersionSeq)); err != nil {
 		return nil, "", fmt.Errorf("写入 law_version 失败: %w", err)
 	}
 
@@ -535,6 +544,14 @@ func nullable(s string) any {
 		return nil
 	}
 	return s
+}
+
+// seqArg 版本序入参：0 = 不编序（NULL 入库，如实未编序）；>0 = 整序。
+func seqArg(seq int) any {
+	if seq <= 0 {
+		return nil
+	}
+	return seq
 }
 
 func boolInt(b bool) int {

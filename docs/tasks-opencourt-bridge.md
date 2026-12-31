@@ -2104,3 +2104,36 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
   1、v25 迁移 1，全离线夹具）。双推 origin+github 不开 PR；数据仓直提
   推 gitea。剩余挂账：COMPS 15 包同号异文本定档、17683 导文壳待补件、
   9543 服务器缺件、PPP 附录类 111 件、总统文书法源性分层待拍板。
+
+## 阶段进展 · P4 版本链落地（2026-12-31，item 498，分支 p4-federated-tail-cleanup）
+
+- 对象：主人 559 拍板选②建版本链——schema 加版本链 + 15 包同号异文本
+  定档入账 + EO 同号重刊 3 例入账 + 18092 真重复不进链；边界：只做
+  law/law_version 侧，不碰 546 那棒 EO 节级结构字段与派生层。
+- schema v25→v26 加法式：law_version 加 `version_seq INTEGER`（NULL=
+  未编序，仅版本链内法编 1..n）+ 索引 idx_version_law_seq；生效区间沿用
+  既有 effective_date/expire_date 左闭右开（NULL=至现行），version_no
+  唯一约束不动；upgradeToV26 双护栏（缺表跳过/列已存在跳过）+ 幂等重开。
+  迁移零扰动验法照 v24→v25：TestMigrateV25ToV26 构造 v25 形态库验列
+  存在、存量行 NULL、计数与区间恒等、编序可写可查、幂等重开。
+- 检索侧：LawVersions/LawVersionDetail 时间线带 version_seq（0=未编序
+  如实不伪装），前端 seq-badge 仅编序法显示；按生效日（时间线区间）与按
+  最新版本（BrowseArticles effective_date 降序取首）双出口已就绪。
+- COMPS 15 定档包版本链入账（compsversion.go 独立文件不碰 546 派生层）：
+  修订链=SSA 六卷（标题同源特判）链式闭合序 2–7 末卷至现行；并行篇=
+  分篇/孪生异卷（标题异源）序 2 至现行区间重叠放行；真重复 18092 销账
+  保持不进链；快照日依据①currentThrough 在库解出②processedDate 照录
+  标注；干跑 13661 误伤修正（已入库本包先判 skip_dup_db 再撞号）；干跑
+  逐包处置清单落盘 docs/reports/comps-versionchain-dryrun-2026-12-31.md。
+- EO 同号重刊 3 例（frversion.go）：13526/13719/14388 刊期日异+签署日同
+  → 重刊同文，序 1 闭合于重刊刊期日、序 2 生效=重刊日至现行，doc_id
+  `_r2`，判据照录 provenance。
+- 恒等式复算（实跑实测 2026-12-31）：COMPS 联邦法律 1,102 法不漂；条文
+  51,016→51,355（+339 版本链新版本条文）；版本 1,102→1,117（+15 定档包）；
+  EO 行政命令 1,297 令不漂。15 定档包全数入账（SSA 六卷修订链序 2–7 链式
+  闭合末卷至现行；并行篇 9 法序 2 至现行；真重复 18092 销账不进链）；EO
+  3 例重刊入账（序 1 闭合于重刊刊期日、序 2 至现行）。108_199 首跑
+  SQLITE_BUSY（546 WAL 未 checkpoint）checkpoint 后重试入账，如实记。
+- 门禁：gofmt / build / vet / go test ./... 全绿；desktop 双构建绿；四
+  lint 门禁绿；新增测试 5 个（修订链/并行篇/真重复/干跑判据/EO 重刊，
+  全离线夹具）。双推 origin+github 不开 PR；数据仓直提推 gitea。

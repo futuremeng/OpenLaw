@@ -61,6 +61,7 @@ type VersionDetailRow struct {
 	Publish       string `json:"publish_date"`
 	DocID         string `json:"doc_id"`
 	ConfirmStatus string `json:"confirm_status"`
+	VersionSeq    int    `json:"version_seq"` // v26 版本链内版本序；0 = 未编序
 }
 
 // LawVersionDetail 某法规的全部版本，带版本阶段与确认状态（供详情页沿革时间线）。
@@ -69,7 +70,7 @@ func (a *App) LawVersionDetail(lawID string) ([]VersionDetailRow, error) {
 		return nil, errors.New(a.openErr)
 	}
 	rows, err := a.db.Query(`SELECT v.version_id, v.version_no, v.version_stage, COALESCE(v.effective_date,''),
-		COALESCE(v.expire_date,''), COALESCE(d.publish_date,''), v.doc_id, COALESCE(d.confirm_status,'pending')
+		COALESCE(v.expire_date,''), COALESCE(d.publish_date,''), v.doc_id, COALESCE(d.confirm_status,'pending'), COALESCE(v.version_seq,0)
 		FROM law_version v LEFT JOIN document d ON d.doc_id=v.doc_id
 		WHERE v.law_id=? ORDER BY v.effective_date, v.version_no`, lawID)
 	if err != nil {
@@ -80,7 +81,7 @@ func (a *App) LawVersionDetail(lawID string) ([]VersionDetailRow, error) {
 	for rows.Next() {
 		var r VersionDetailRow
 		if err := rows.Scan(&r.VersionID, &r.VersionNo, &r.VersionStage, &r.Effective,
-			&r.Expire, &r.Publish, &r.DocID, &r.ConfirmStatus); err != nil {
+			&r.Expire, &r.Publish, &r.DocID, &r.ConfirmStatus, &r.VersionSeq); err != nil {
 			return out, err
 		}
 		out = append(out, r)

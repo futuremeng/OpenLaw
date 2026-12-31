@@ -64,6 +64,7 @@ func main() {
 		eoSplit    = flag.Bool("eo-split", false, "行政命令节级拆分重建：库内已入库的 EO 逐份按原文节标记拆到节级（可拆才拆，恒等自检不过拒重建；复跑幂等，默认离线读年度 zip 留证）")
 		// FR 年度留证的年度限定（-collection FR -bulk 时生效；留空 = 全部年度）。
 		frYears = flag.String("fr-years", "", "-collection FR -bulk 时限定年度（逗号分隔，如 2024,2025,2026）")
+		eoYears = flag.String("eo-years", "", "-ingest-fr-eo 时限定年度（逗号分隔，如 2010,2016,2026；版本链重刊入账只跑涉事年度）")
 		// PPP 批量入库（一总统文书一法，读 incoming/us/PPP/ 年度 zip 留证包，默认离线）。
 		ingestPPP = flag.Bool("ingest-ppp", false, "PPP 文书批量入库：年度 zip 逐册 item-head/item-date 解析（law=总统文书，全文即一节，一律待复核）")
 		// PPP 年度留证的年度限定（-collection PPP -bulk 时生效；留空 = 默认 8 卷 2009–2016）。
@@ -308,7 +309,7 @@ func main() {
 	}
 
 	if *ingestFREO {
-		rep, err := ingest.RunFROPSEIngest(*dataDir, db, ingest.FROPSEOptions{DryRun: *dryRun})
+		rep, err := ingest.RunFROPSEIngest(*dataDir, db, ingest.FROPSEOptions{DryRun: *dryRun, Years: splitYears(*eoYears)})
 		if err != nil {
 			fatal(err)
 		}
@@ -786,4 +787,18 @@ func printECFRItems(items []ingest.ECFRPartResult) {
 	if len(shown) < len(items) {
 		fmt.Printf("  …其余 %d 条见 -json\n", len(items)-len(shown))
 	}
+}
+
+// splitYears 逗号分隔年度串 → 切片（空串 → nil=全部年度）。
+func splitYears(s string) []string {
+	if strings.TrimSpace(s) == "" {
+		return nil
+	}
+	var out []string
+	for _, p := range strings.Split(s, ",") {
+		if t := strings.TrimSpace(p); t != "" {
+			out = append(out, t)
+		}
+	}
+	return out
 }

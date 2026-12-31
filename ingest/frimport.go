@@ -30,7 +30,8 @@ import (
 
 // FROPSEOptions FR 行政命令批量入库参数。
 type FROPSEOptions struct {
-	DryRun bool // 只解析计数，不入库
+	DryRun bool     // 只解析计数，不入库
+	Years  []string // 限定年度（空=全部；版本链重刊入账只跑涉事年度用）
 }
 
 // FROEOResult 单份行政命令的处置结果。
@@ -53,7 +54,9 @@ type FROPSEIngestReport struct {
 	NoDate   []FROEOResult  `json:"skipped_no_date,omitempty"`
 	NoName   []FROEOResult  `json:"skipped_noname,omitempty"`
 	Failed   []FROEOResult  `json:"failed,omitempty"`
-	DryRun   bool           `json:"dry_run,omitempty"`
+	// Conflicts 同号重刊待入账清单（干跑态，判据照录；实跑入账后清空）。
+	Conflicts []FROEOResult `json:"conflicts,omitempty"`
+	DryRun    bool          `json:"dry_run,omitempty"`
 }
 
 var (
@@ -70,6 +73,19 @@ func RunFROPSEIngest(dataDir string, db *store.DB, o FROPSEOptions) (*FROPSEInge
 		return nil, fmt.Errorf("未找到 FR 年度 zip 留证包（%s）——先跑 openlaw-us -collection FR -bulk 采证", dir)
 	}
 	sort.Slice(matches, func(i, j int) bool { return filepath.Base(matches[i]) < filepath.Base(matches[j]) })
+	if len(o.Years) > 0 {
+		want := map[string]bool{}
+		for _, y := range o.Years {
+			want[y] = true
+		}
+		var kept []string
+		for _, m := range matches {
+			if want[frZipYear(m)] {
+				kept = append(kept, m)
+			}
+		}
+		matches = kept
+	}
 	rep := &FROPSEIngestReport{Counts: map[string]int{}, DryRun: o.DryRun}
 	yearSet := map[string]bool{}
 	for _, zpath := range matches {
@@ -174,6 +190,30 @@ func frIngestEO(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocS
 		return "failed"
 	}
 	if n > 0 {
+		// 同号重刊判定（拍板 559 选②，2026-12-31）：已入库版本的刊期日（document.publish_date）
+		// 与本份不同 → 同号重刊 → 第二份按版本链入账（干跑报重刊待入账，实跑入账，依据照录）；
+		// 同刊期 → 真重复 skip_dup_db（重复就是重复，不进版本链）。
+		ingIssue := frIngestedIssue(db, lawID)
+		if ingIssue != "" && set.IssueDate != "" && ingIssue != set.IssueDate {
+			textSame := frTextSame(db, lawID, eo.Body())
+			kind := "重刊同文"
+			if !textSame {
+				kind = "修订重刊"
+			}
+			if o.DryRun {
+				rep.record(&rep.Conflicts, FROEOResult{LawID: lawID, Status: "failed", EO: eo.Number,
+					Reason: fmt.Sprintf("同号重刊（版本链待入账）：刊期 %s → %s 重刊（%s）；签署日同 %s", ingIssue, set.IssueDate, kind, eo.SignDate)})
+				return "failed"
+			}
+			if _, err := frVersionIngest(dataDir, db, lawID, year, entry, set, eo, raw, textSame); err != nil {
+				rep.record(&rep.Failed, FROEOResult{LawID: lawID, Status: "failed", EO: eo.Number, Reason: err.Error()})
+				return "failed"
+			}
+			rep.record(nil, FROEOResult{LawID: lawID, Status: "ok", EO: eo.Number,
+				Reason: "版本链入账（" + kind + "第二份）：刊期 " + set.IssueDate + " 重刊，已入库版本闭合于该日"})
+			rep.Imported++
+			return "ok"
+		}
 		rep.record(nil, FROEOResult{LawID: lawID, Status: "skip_dup_db", EO: eo.Number})
 		return "skip_dup_db"
 	}
