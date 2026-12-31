@@ -2141,7 +2141,10 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
 ## 2026-12-31 P3 子工作树（USCODE 旁路 + 节级拆分，task_14cb0f225914）
 
 - 实跑：EO 节级拆分 1,300 = 1,234 重建 + 64 不可拆保持全文 + 2 重刊第二份
-  SkipAlreadySplit；行政命令条文 1,297 全文 → 8,885 节级；恒等自检 0 失；
+  SkipAlreadySplit；行政命令条文 1,297 全文 → 8,937 条实库（①重建
+  8,871=节 7,637+序言 1,234 ②保持全文 63 ③重刊第二份 3；实跑度量
+  8,885 含 14 条重计重叠，逐笔对账 OpenLawData/reports/
+  eo-article-count-reconciliation-20261231.md）；恒等自检 0 失；
   auto-confirm 后 1,300 令全 confirmed（复核记录 1,300 行）。
 - 事故账：dropSameDayDoc 外键缺口（775 法半态）+ 与 P4 版本链批并发撞锁
   （14075）+ 14388 序 1 区间重叠——修复后复跑收敛，回归例钉住。

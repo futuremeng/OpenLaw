@@ -13,7 +13,10 @@
   重导，pending 回落机器确认复跑）；实跑 1,300 = 1,234 重建 + 64 不可
   拆保持全文 + 2 同号重刊第二份 SkipAlreadySplit（挂账三例 13526 更正
   件保持全文、13719/14388 重刊件由 P4 版本链接管）；行政命令条文
-  1,297 全文 → 8,885 节级条（序言条号「序言」、各节「SEC. <节号>.」）。
+  1,297 全文 → 8,937 条实库四桶恒等（①重建 8,871=节 7,637+序言
+  1,234 ②保持全文 63 ③重刊第二份 3；实跑度量 8,885 含 14 条重计
+  重叠，对账 OpenLawData/reports/eo-article-count-reconciliation-
+  20261231.md）。
   ② 事故修复两例（诚实保留）：dropSameDayDoc 早期未断 review_log/
   agent_review 的 document 外键（已确认文档均有复核记录行）致 775 法
   条文已清而重导未成——补断引用（import_log/relation 置 NULL 留痕，
