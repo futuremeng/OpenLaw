@@ -16,6 +16,13 @@ const ParserVersionNY = ParserVersion + "+ny-us"
 // （整树 vs 逐文档 detail），article.parser_version 必须可区分。
 const ParserVersionNYFull = ParserVersionNY + "+full"
 
+// ParserVersionNYFullRoot 单章法承载的整树解析器版本（2026-12-30 实核反转：
+// LEH/NNY 两部并非空壳——整部正文在树根 CHAPTER 节点 text 里、子节点为零，
+// 当轮 fail-closed 拒入是因旧版只走 SECTION 节点）。条文=根节点正文一条，
+// 定位号取根 docLevelId 照录，修订日取根 activeDate 照录。与 ParserVersionNYFull
+// 分版本：条文来源形态不同（根节点承载 vs 逐 SECTION），可追溯。
+const ParserVersionNYFullRoot = ParserVersionNYFull + "+root"
+
 // UNYTreeSection 整树里的一个 SECTION 节点（全量入库的条文单位）。
 type UNYTreeSection struct {
 	LocationID string // 定位号照录（如 120.55）
@@ -27,6 +34,7 @@ type UNYTreeSection struct {
 // unyTreeNode Laws API 结构树节点（只取用到的字段）。
 type unyTreeNode struct {
 	LocationID string      `json:"locationId"`
+	DocLevelID string      `json:"docLevelId"` // 章级定位码（如 21-1962；单章法条文定位用）
 	Title      string      `json:"title"`
 	DocType    string      `json:"docType"`
 	ActiveDate string      `json:"activeDate"`
@@ -63,13 +71,20 @@ type UNYTreeSections struct {
 	Law     UNYTreeLawInfo
 	Section []UNYTreeSection
 	Skipped int // 无 text 的 SECTION 节点数（结构噪声，非缺采）
+	// RootBorne 单章法承载标记：无任何 SECTION 节点、整部正文在树根节点
+	// text 里（LEH/NNY 形态），Section 恰为根节点正文一条。调用方据此选
+	// 解析器版本与 notes 口径（article.parser_version 可追溯）。
+	RootBorne bool
 }
 
 // ParseUNYTreeResponse 解析整树留证（/api/3/laws/{lawId}?full=true 的原始
 // 响应字节）并抽取全部 SECTION 节点。fail-closed 纪律（与逐文档解析同源）：
 //   - envelope 不成功 / result 为空 → 错误；
 //   - 结构树分页截断（各层 items 数 != size）→ 错误（不许静默少条）；
-//   - 无任何带正文的 SECTION 节点 → 错误（不采空壳）；
+//   - 无任何带正文的 SECTION 节点时，如实分两种形态：
+//     · 根节点自身带正文（单章法承载，LEH/NNY 形态 2026-12-30 实核）→
+//     条文=根节点正文一条（RootBorne=true），定位号取 docLevelId 照录；
+//     · 根节点也无正文 → 错误（真空壳，不采）；
 //   - 无 text 的 SECTION 节点跳过并计数（Skipped 由调用方记账，不静默）。
 func ParseUNYTreeResponse(body []byte) (*UNYTreeSections, error) {
 	var resp struct {
@@ -92,7 +107,25 @@ func ParseUNYTreeResponse(body []byte) (*UNYTreeSections, error) {
 		return nil, err
 	}
 	if len(out.Section) == 0 {
-		return nil, fmt.Errorf("整树无任何带正文的 SECTION 节点（%s）——不采空壳", resp.Result.Info.LawID)
+		// 单章法承载回退（2026-12-30 实核）：整部正文在树根节点 text 里、
+		// 子节点为零——不是空壳，是另一种承载形态（LEH 54,741 字节 /
+		// NNY 4,784 字节实核在案）。条文=一条，边界来自来源结构（根节点
+		// text 字段），非文本切分；修订日取根 activeDate 照录。
+		if root.Text != nil && strings.TrimSpace(*root.Text) != "" {
+			loc := strings.TrimSpace(root.DocLevelID)
+			if loc == "" {
+				loc = strings.TrimSpace(root.LocationID)
+			}
+			out.Section = append(out.Section, UNYTreeSection{
+				LocationID: loc,
+				Title:      strings.TrimSpace(root.Title),
+				Text:       *root.Text,
+				ActiveDate: strings.TrimSpace(root.ActiveDate),
+			})
+			out.RootBorne = true
+			return out, nil
+		}
+		return nil, fmt.Errorf("整树无任何带正文的 SECTION 节点且根节点无正文（%s）——真空壳不采", resp.Result.Info.LawID)
 	}
 	return out, nil
 }

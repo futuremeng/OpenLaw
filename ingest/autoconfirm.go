@@ -43,7 +43,10 @@ type StructuredChannel struct {
 	SourceType    string // document.source_type 精确值
 	Clause        string // 通道登记名（进 review_log 依据，人话）
 	ParserVersion string // 该通道的结构化解析器版本标记
-	EvidenceRel   string // 通道级采证留证目录（相对数据目录）
+	// ExtraParserVersions 同通道的其他在册结构化解析器版本（判据③命中
+	// 任一即可——如非合并型通道的单章法承载 root 形态，2026-12-30 登记）。
+	ExtraParserVersions []string
+	EvidenceRel         string // 通道级采证留证目录（相对数据目录）
 }
 
 // OfficialStructuredChannels 官方结构化通道登记册（例外条款①的机器可读形态）。
@@ -55,8 +58,10 @@ var OfficialStructuredChannels = []StructuredChannel{
 		Clause:        "纽约州参议院 Open Legislation Laws API（逐文档 JSON 直供）",
 		ParserVersion: parse.ParserVersionNY, EvidenceRel: "incoming/us/NY"},
 	{SourceType: NYNonCodifiedSource,
-		Clause:        "纽约州参议院 Open Legislation Laws API（非合并型 35 部「流」层，整树 JSON 直供）",
-		ParserVersion: parse.ParserVersionNYFull, EvidenceRel: "incoming/us/NY/trees"},
+		Clause:              "纽约州参议院 Open Legislation Laws API（非合并型 35 部「流」层，整树 JSON 直供）",
+		ParserVersion:       parse.ParserVersionNYFull,
+		ExtraParserVersions: []string{parse.ParserVersionNYFullRoot}, // 单章法承载（LEH/NNY，2026-12-30 实核反转）
+		EvidenceRel:         "incoming/us/NY/trees"},
 	{SourceType: NY22Source,
 		Clause:        "22 NYCRR（法院系统统一规则，nycourts.gov 自署 Cornell LII 承载，逐节 HTML 直供）",
 		ParserVersion: parse.ParserVersionNY22, EvidenceRel: "incoming/us/NY/rules22"},
@@ -78,6 +83,27 @@ func channelFor(sourceType string) (StructuredChannel, bool) {
 		}
 	}
 	return StructuredChannel{}, false
+}
+
+// channelParsesOK 判据③的解析器版本命中：主版本或同通道在册附加版本任一即可
+// （如非合并型通道的逐 SECTION 与单章法 root 两形态）。
+func channelParsesOK(ch StructuredChannel, pv string) bool {
+	if pv == ch.ParserVersion {
+		return true
+	}
+	for _, v := range ch.ExtraParserVersions {
+		if pv == v {
+			return true
+		}
+	}
+	return false
+}
+
+// channelParserList 通道在册解析器版本清单（依据原文用，不猜）。
+func channelParserList(ch StructuredChannel) string {
+	list := []string{ch.ParserVersion}
+	list = append(list, ch.ExtraParserVersions...)
+	return strings.Join(list, " / ")
 }
 
 // AutoConfirmVerdict 单文档判据实核结果（可审计：Reason 逐判据回放事实）。
@@ -157,13 +183,13 @@ func AutoConfirmVerdictFor(db *store.DB, dataDir, docID string) (*AutoConfirmVer
 		docID, docID).Scan(&nArts, &nEmpty, &pv); err != nil {
 		return nil, err
 	}
-	if nArts == 0 || nEmpty > 0 || pv != ch.ParserVersion {
+	if nArts == 0 || nEmpty > 0 || !channelParsesOK(ch, pv) {
 		v.Exception = "结构化校验未过"
-		v.Reason = fmt.Sprintf("判据③不满足：条文 %d 条（空 %d），解析器 %q，应为 %q",
-			nArts, nEmpty, pv, ch.ParserVersion)
+		v.Reason = fmt.Sprintf("判据③不满足：条文 %d 条（空 %d），解析器 %q，通道在册 %s",
+			nArts, nEmpty, pv, channelParserList(ch))
 		return v, nil
 	}
-	evidences = append(evidences, fmt.Sprintf("schema 校验全过（%s，条文 %d 条全部非空）", ch.ParserVersion, nArts))
+	evidences = append(evidences, fmt.Sprintf("schema 校验全过（%s 命中通道在册解析器，条文 %d 条全部非空）", pv, nArts))
 
 	// ④ 零冲突·无未决注记（import_log 理由与溯源 notes 无未决标记）
 	var reason string

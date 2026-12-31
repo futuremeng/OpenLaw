@@ -6,8 +6,11 @@
 //     35/35 rootRepealed=false，零整体废止——单行法/特别法现行未编纂承载），
 //     入库，effect_level 州法律，doc_form 记 US-UNC，与 102 部法典型并列
 //     不混层；历史/已失效承载类为零（如实：如有出现走历史挂账，本批未触发）。
-//     采证实核 2026-12-29：LEH/NNY 两部整树无带正文节点（空壳 fail-closed 拒入，
-//     无正文例外挂账转人工）——实入 30 部，2 部挂账如实。
+//     采证实核 2026-12-29：LEH/NNY 两部当轮判空壳（fail-closed 拒入）。
+//     2026-12-30 实核反转：两部并非空壳——整部正文在树根 CHAPTER 节点
+//     text 里（LEH 单 Section 单章法 54,741 字节 / NNY 4,784 字节），子节点
+//     为零；旧版解析器只走 SECTION 节点才拒的。解析器加根节点承载回退
+//     （ParserVersionNYFullRoot）后两部可采齐入库，实入 32 部。
 //   - RULES 2 部（CMA 议会规则 / CMS 参院规则）：effect_level 州规章
 //     （schema v24 预留层级，不扩 schema），doc_form 记 US-RUL。
 //   - MISC 1 部（CNS 纽约州宪法）：现行入库，effect_level 州法律，
@@ -148,6 +151,12 @@ func RunNYNonCodifiedIngest(dataDir string, db *store.DB, coll UNYFullCollection
 			}
 			actives = append(actives, fmt.Sprintf("%s→%s", s.LocationID, orDash(s.ActiveDate)))
 		}
+		// 单章法承载（LEH/NNY 形态 2026-12-30 实核反转）：解析器版本分开记——
+		// 条文来源是树根节点正文，不是逐 SECTION 节点（可追溯）。
+		parserVer := parse.ParserVersionNYFull
+		if secs.RootBorne {
+			parserVer = parse.ParserVersionNYFullRoot
+		}
 		docID := fmt.Sprintf("%s_%s", lawIDFull, strings.ReplaceAll(coll.Collected, "-", ""))
 		var n int
 		if err := db.QueryRow(`SELECT COUNT(*) FROM document WHERE doc_id=?`, docID).Scan(&n); err != nil {
@@ -184,6 +193,18 @@ func RunNYNonCodifiedIngest(dataDir string, db *store.DB, coll UNYFullCollection
 			"逐条现行修订日（来源 activeDate 照录）：%s",
 			lawID, orDash(secs.Law.LawType), len(arts), secs.Skipped,
 			strings.Join(actives, "、"))
+		if secs.RootBorne {
+			notes = fmt.Sprintf("NY Open Legislation Laws API 非合并型入库（「流」层口径，docs/sources-states.md §1.2）："+
+				"%s（lawType %s 照录）；单章法承载形态（2026-12-30 实核）：整部正文在树根 CHAPTER 节点"+
+				"text 字段、子节点为零——条文 %d 条即根节点正文全文（定位号取来源 docLevelId 照录，"+
+				"边界来自来源结构非文本切分；当轮 2026-12-29 空壳判定系解析器只走 SECTION 节点所致，"+
+				"采证 200 留证在案，采后验按根节点承载复核通过）；"+
+				"文本转载自州议会 Bill Drafting Commission 系统，API 自署 free for any purpose；"+
+				"版本生效日=采集日（法典快照日，非条文修订日）；slip→codified 关系来源无显式映射，留空不猜；"+
+				"现行修订日（来源根节点 activeDate 照录）：%s",
+				lawID, orDash(secs.Law.LawType), len(arts),
+				strings.Join(actives, "、"))
+		}
 		im := &Importer{DataDir: dataDir, DB: db}
 		_, err = im.Import(Request{
 			DocID: docID, LawID: lawIDFull, LawName: lawName,
@@ -201,7 +222,7 @@ func RunNYNonCodifiedIngest(dataDir string, db *store.DB, coll UNYFullCollection
 			PDFPath:         fragment,
 			Articles:        arts,
 			MDContent:       strings.TrimSpace(md.String()),
-			ParserVersion:   parse.ParserVersionNYFull,
+			ParserVersion:   parserVer,
 		})
 		if err != nil {
 			status := "failed"
