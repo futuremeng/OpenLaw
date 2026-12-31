@@ -4,6 +4,33 @@
 
 ## Unreleased
 
+- feat(us): P3 行政命令节级拆分 + USCODE 官方旁路实核（分支
+  p3-child-worktree）：① 拆分层 parse.SplitFREOSections（同 FR 解析器
+  派生粒度，版本 +fr-us-sec 入 autoconfirm 通道谱系登记不弱化判据③；
+  严格递增节号门控 fail-closed；VerifyIdentity 逐件拼接恒等门控）；
+  重建 runner ingest.RunFROSectionSplit（CLI openlaw-us -eo-split；同
+  源离线 zip、同 law_id/版本链/留证切片，dropSameDayDoc 后同版本链
+  重导，pending 回落机器确认复跑）；实跑 1,300 = 1,234 重建 + 64 不可
+  拆保持全文 + 2 同号重刊第二份 SkipAlreadySplit（挂账三例 13526 更正
+  件保持全文、13719/14388 重刊件由 P4 版本链接管）；行政命令条文
+  1,297 全文 → 8,885 节级条（序言条号「序言」、各节「SEC. <节号>.」）。
+  ② 事故修复两例（诚实保留）：dropSameDayDoc 早期未断 review_log/
+  agent_review 的 document 外键（已确认文档均有复核记录行）致 775 法
+  条文已清而重导未成——补断引用（import_log/relation 置 NULL 留痕，
+  review_log/agent_review 随旧形态清除，新形态重确认另行入册）；
+  与 P4 版本链批并发写入的 14075 锁冲突半态与 14388 序 1 区间重叠——
+  frSplitOne 修复路径（半态/丢行可修、同号重刊链闭合：失效日=重刊刊
+  期日、序 1、AllowParallel）。回归例 TestRunFROSectionSplitConfirmedDoc
+  钉住两例。③ USCODE 官方旁路（uscode.house.gov releasepoint 目录
+  108,778,152 B 全量 USLM 1.0.15，留证+sha256 在案；逐条探测记录
+  reports/uscode-channel-probe-20261231.json）；抽样核对脚本
+  scripts/uscode_sampling_check.py（seed 20261231、33 法 41 title、92 对，
+  逐法进度+增量落盘可续读）；分型演化 v1→v5（45 文本差 → 6：抽取缺陷/
+  修正指令口径差/聚合引用分型后真文本差抽样内 0 例）；10 例人工判定
+  与注记 23 分型落盘 reports/uscode-sampling-classification-evolution-
+  20261231.md。④ 挂账 27 份非 EO 总统文书实核 + 四方案（docs/sources-us.md
+  §7.3，待拍板）；EO 同号重刊版本链方案（三）甲案由 P4 落地。
+
 - feat(us): P4 版本链落地（分支 p4-federated-tail-cleanup，主人 559 拍板
   选②建版本链）：① schema v25→v26 加法式——law_version 加
   `version_seq INTEGER`（NULL=未编序，仅版本链内法编 1..n）+ 索引
