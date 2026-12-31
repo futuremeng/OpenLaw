@@ -1,6 +1,8 @@
 package ingest
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -226,5 +228,73 @@ func TestRunFROSectionSplitIdentity(t *testing.T) {
 	}
 	if strings.Join(parts, "\n\n") != before {
 		t.Error("恒等：拆分条文拼接 != 重建前全文条")
+	}
+}
+
+// frTestIssueRepub 同号重刊第二份（EO 14150 同号、签署日同 2025-01-19、
+// 刊期日异 2025-02-04）——13719/14388 重刊形态的离线镜像。
+const frTestIssueRepub = `<?xml version="1.0" encoding="UTF-8"?>
+<FEDREG>
+  <VOL>90</VOL><NO>24</NO><DATE>Tuesday, February 4, 2025</DATE>
+  <PRESDOCS><PRESDOCU>
+    <EXECORD>
+      <EXECORDR>Executive Order 14150 of January 19, 2025</EXECORDR>
+      <HD SOURCE="HED">Example Sectional Order</HD>
+      <FP>By the authority vested in me, it is hereby ordered:</FP>
+      <FP><E T="04">Section 1</E>. <E T="03">Policy.</E> First policy text.</FP>
+      <FP>(a) Subsection detail.</FP>
+      <FP><E T="04">Sec. 2</E>. <E T="03">Definitions.</E> Second section text.</FP>
+      <FP><E T="04">Sec. 3</E>. <E T="03">General Provisions.</E> Nothing shall be construed.</FP>
+    </EXECORD>
+  </PRESDOCU></PRESDOCS>
+</FEDREG>`
+
+// TestRunFROSectionSplitArticlesMetric 回归例（2027-01-01，546 挂账 14 条
+// 重计重叠修复）：同号重刊第二份走 SkipAlreadySplit 时不得把签署本条数重复
+// 计入 articles_after——实跑终态一律实库实取（us_fr_eo% 全量条文），与实库
+// 恒等；复跑度量稳定不漂。
+func TestRunFROSectionSplitArticlesMetric(t *testing.T) {
+	z1 := frZipWithIssue(t, "2025", frTestIssueSplittable, nil)
+	dir, db := setupFRTest(t, map[string]string{"FR-2025.zip": z1})
+	// 同号重刊第二份（版本链 _r2 入账）：另立年度包镜像跨期遍历。
+	z2 := frZipWithIssue(t, "2026", frTestIssueRepub, nil)
+	if err := os.WriteFile(filepath.Join(dir, "incoming", "us", "FR", "FR-2026.zip"),
+		[]byte(z2), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RunFROPSEIngest(dir, db, FROPSEOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	var nDoc int
+	_ = db.QueryRow(`SELECT COUNT(*) FROM document WHERE doc_id='us_fr_eo14150_r2'`).Scan(&nDoc)
+	if nDoc != 1 {
+		t.Fatalf("前置：重刊第二份应已按版本链入账，实际 doc 数 %d", nDoc)
+	}
+	rep, err := RunFROSectionSplit(dir, db, FROSectionSplitOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Rebuilt != 1 || rep.Failed != 0 {
+		t.Fatalf("重建形态失真: %+v", rep)
+	}
+	var nArts int
+	_ = db.QueryRow(`SELECT COUNT(*) FROM article WHERE doc_id LIKE 'us_fr_eo%'`).Scan(&nArts)
+	if nArts != 6 {
+		t.Fatalf("前置：实库条文应 6 条（14150 签署本 4 + 重刊 1 + 14145 保持全文 1），实际 %d", nArts)
+	}
+	if rep.ArticlesAfter != nArts {
+		t.Fatalf("度量应实库实取恒等：articles_after=%d 实库=%d（旧口径此处把 14150 签署本 4 条重计为 8）",
+			rep.ArticlesAfter, nArts)
+	}
+	// 复跑：度量稳定（实库口径无重计面），SkipAlreadySplit 如实。
+	rep2, err := RunFROSectionSplit(dir, db, FROSectionSplitOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep2.ArticlesAfter != nArts {
+		t.Fatalf("复跑度量应恒等: %+v 实库=%d", rep2, nArts)
+	}
+	if rep2.Rebuilt != 0 || rep2.Failed != 0 {
+		t.Fatalf("复跑应零重建零失败: %+v", rep2)
 	}
 }

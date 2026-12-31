@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+- fix(us): 节级拆分度量重计重叠订正（584 搭棒，546 挂账 14 条）——
+  `articles_after` 旧口径按令逐份累加，同号重刊第二份（13719/14388）
+  走 SkipAlreadySplit 时把签署本条数 6+8=14 重复计入，度量 8,885 而
+  实库 8,937。订正：实跑终态一律实库实取（`us_fr_eo%` 全量条文，含
+  序言/保持全文/重刊第二份，与四桶对账恒等一致）；干跑按 law_id 去重
+  估算。回归例 TestRunFROSectionSplitArticlesMetric 钉住（同号重刊
+  双份离线镜像，度量==实库且复跑不漂）。新旧对照 8,885 → 8,937。
 - feat(us): FR 总统文书 27 份归档执行（item 584，分支 item-584-fr-presdoc-archive，
   主人拍板方案①＝§7.3 四案并取）：① 14 份有编号非 EO（1 军令+6 通告+
   7 总统决定）归「总统文书」档——独立通道 us-govinfo-fr-presdocs 入
@@ -22,6 +29,7 @@
   ingest.RunFRPresArchive（CLI openlaw-us -ingest-fr-presdocs，默认离线
   读年度 zip 留证，-dry-run 试采，复跑幂等）；回归例
   TestRunFRPresArchive/TestClassifyFRPresIdent27 钉住分层与恒等。
+8df8760 (fix(us): 节级拆分度量重计重叠订正——articles_after 实跑改实库实取口径（584 搭棒，546 挂账 14 条）)
 
 - feat(us): P3 行政命令节级拆分 + USCODE 官方旁路实核（分支
   p3-child-worktree）：① 拆分层 parse.SplitFREOSections（同 FR 解析器

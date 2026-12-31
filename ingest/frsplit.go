@@ -46,20 +46,25 @@ type FROSectionSplitOptions struct {
 // FROSectionSplitReport 全量重建报告（恒等式：Execords = Rebuilt + KeptWhole +
 // SkipIdentity + SkipNotInDB + SkipAlreadySplit + Failed）。
 type FROSectionSplitReport struct {
-	Packages         int           `json:"packages"`           // 年度 zip 留证包数
-	Issues           int           `json:"issues"`             // 解析的日报期数
-	Execords         int           `json:"execords"`           // 扫到的 EXECORD 总数
-	Rebuilt          int           `json:"rebuilt"`            // 节级拆分重建的令数
-	KeptWhole        int           `json:"kept_whole"`         // 不可拆保持全文即一节
-	SkipIdentity     int           `json:"skip_identity"`      // 恒等自检不过（拒重建）
-	SkipNotInDB      int           `json:"skip_not_in_db"`     // 库内无此令（重刊/挂账，拆分期不建库）
-	SkipAlreadySplit int           `json:"skip_already_split"` // 已拆分（复跑幂等）
-	Failed           int           `json:"failed"`
-	ArticlesAfter    int           `json:"articles_after"` // 重建后的条文总数（含序言条）
-	Detail           []FROEOResult `json:"rebuilt_detail,omitempty"`
-	KeptDetail       []FROEOResult `json:"kept_whole_detail,omitempty"`
-	FailedDetail     []FROEOResult `json:"failed_detail,omitempty"`
-	DryRun           bool          `json:"dry_run,omitempty"`
+	Packages         int `json:"packages"`           // 年度 zip 留证包数
+	Issues           int `json:"issues"`             // 解析的日报期数
+	Execords         int `json:"execords"`           // 扫到的 EXECORD 总数
+	Rebuilt          int `json:"rebuilt"`            // 节级拆分重建的令数
+	KeptWhole        int `json:"kept_whole"`         // 不可拆保持全文即一节
+	SkipIdentity     int `json:"skip_identity"`      // 恒等自检不过（拒重建）
+	SkipNotInDB      int `json:"skip_not_in_db"`     // 库内无此令（重刊/挂账/非 EO 文书，拆分期不建库）
+	SkipAlreadySplit int `json:"skip_already_split"` // 已拆分（复跑幂等）
+	Failed           int `json:"failed"`
+	// ArticlesAfter 条文总数度量（2027-01-01 订正，546 挂账 14 条重计重叠修复）：
+	// 实跑＝实库口径——运行结束后实取 us_fr_eo% 全部条文（含序言/保持全文/
+	// 重刊第二份），与四桶对账恒等一致；干跑＝按 law_id 去重的增量估算。
+	// 旧口径按令逐份累加，同号重刊第二份走 SkipAlreadySplit 时把签署本条数
+	// 重复计入（13719/14388 两例 6+8=14 条），度量 8,885 而实库 8,937。
+	ArticlesAfter int           `json:"articles_after"`
+	Detail        []FROEOResult `json:"rebuilt_detail,omitempty"`
+	KeptDetail    []FROEOResult `json:"kept_whole_detail,omitempty"`
+	FailedDetail  []FROEOResult `json:"failed_detail,omitempty"`
+	DryRun        bool          `json:"dry_run,omitempty"`
 }
 
 // RunFROSectionSplit 对库内 EO 逐份执行节级拆分重建（按年度升序）。
@@ -72,6 +77,8 @@ func RunFROSectionSplit(dataDir string, db *store.DB, o FROSectionSplitOptions) 
 	}
 	sort.Slice(matches, func(i, j int) bool { return filepath.Base(matches[i]) < filepath.Base(matches[j]) })
 	rep := &FROSectionSplitReport{DryRun: o.DryRun}
+	// 干跑增量度量的去重账（实跑不用：终态一律实库实取）。
+	counted := map[string]bool{}
 	for _, zpath := range matches {
 		year := frZipYear(zpath)
 		zr, err := zip.OpenReader(zpath)
@@ -124,16 +131,21 @@ func RunFROSectionSplit(dataDir string, db *store.DB, o FROSectionSplitOptions) 
 				if sliceErr == nil && eo.RawIndex < len(slices) {
 					raw = slices[eo.RawIndex]
 				}
-				frSplitOne(db, dataDir, year, fe.Name, set, eo, raw, o, rep)
+				frSplitOne(db, dataDir, year, fe.Name, set, eo, raw, o, rep, counted)
 			}
 		}
 		zr.Close()
 	}
+	if !o.DryRun {
+		// 实库口径终态度量（订正见 ArticlesAfter 字段注）：重建/跳过/保持/重刊
+		// 全部形态一锅实取，度量与实库恒等，不再有逐份累加的重计面。
+		_ = db.QueryRow(`SELECT COUNT(*) FROM article WHERE doc_id LIKE 'us_fr_eo%'`).Scan(&rep.ArticlesAfter)
+	}
 	return rep, nil
 }
 
-// frSplitOne 单份 EO 的拆分处置。
-func frSplitOne(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocSet, eo parse.FRExecutiveOrder, raw []byte, o FROSectionSplitOptions, rep *FROSectionSplitReport) {
+// frSplitOne 单份 EO 的拆分处置。counted 为干跑度量去重账（law_id → 已计）。
+func frSplitOne(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocSet, eo parse.FRExecutiveOrder, raw []byte, o FROSectionSplitOptions, rep *FROSectionSplitReport, counted map[string]bool) {
 	lawID := "us_fr_eo" + eo.Number
 	artsCleared := false // 库内无行可校形态（半态/修复路径），可拆性仍按原文判定
 	var n int
@@ -180,9 +192,14 @@ func frSplitOne(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocS
 		}
 		if pv == parse.ParserVersionFRSections {
 			rep.SkipAlreadySplit++
-			var nArts int
-			_ = db.QueryRow(`SELECT COUNT(*) FROM article WHERE doc_id=?`, lawID).Scan(&nArts)
-			rep.ArticlesAfter += nArts
+			// 干跑度量去重：同号重刊第二份遍历到的 lawID 若已计过条数，不再累加
+			// （14 条重计重叠的修复面之一；实跑终态走实库实取，不经此路）。
+			if !counted[lawID] {
+				var nArts int
+				_ = db.QueryRow(`SELECT COUNT(*) FROM article WHERE doc_id=?`, lawID).Scan(&nArts)
+				rep.ArticlesAfter += nArts
+				counted[lawID] = true
+			}
 			return
 		}
 		if !artsCleared && (pv != parse.ParserVersionFR || no != parse.WholeArticleNo) {
@@ -216,7 +233,10 @@ func frSplitOne(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocS
 	}
 	if o.DryRun {
 		rep.Rebuilt++
-		rep.ArticlesAfter += len(arts)
+		if !counted[lawID] {
+			rep.ArticlesAfter += len(arts)
+			counted[lawID] = true
+		}
 		rep.Detail = append(rep.Detail, FROEOResult{LawID: lawID, Status: "dry_run",
 			EO: eo.Number, Reason: fmt.Sprintf("可拆 %d 节（含序言 %d 条）", len(sp.Sections), len(sp.Preamble))})
 		return
@@ -279,7 +299,10 @@ func frSplitOne(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocS
 		return
 	}
 	rep.Rebuilt++
-	rep.ArticlesAfter += len(arts)
+	if !counted[lawID] {
+		rep.ArticlesAfter += len(arts)
+		counted[lawID] = true
+	}
 	rep.Detail = append(rep.Detail, FROEOResult{LawID: lawID, Status: "ok", EO: eo.Number,
 		Reason: fmt.Sprintf("拆 %d 节（序言 %d 条）", len(sp.Sections), len(sp.Preamble))})
 }
