@@ -19,6 +19,11 @@ import (
 // ParserVersionFR Federal Register 总统文书解析器版本。
 const ParserVersionFR = ParserVersion + "+fr-us"
 
+// ParserVersionFREOIdentRelaxed 标识行放宽形态的派生解析器版本（item 584
+// 方案①："of" 与签署日可缺，日期尾锚定编号后）。边界仍来自 EXECORD 节点
+// 结构，仅标识行判据放宽；登记册 fr 通道按派生形态认可（例外条款③）。
+const ParserVersionFREOIdentRelaxed = ParserVersionFR + "-ident-relaxed"
+
 // FRBlock 日报正文按文档顺序的内容块（顺序即原文顺序）。
 type FRBlock struct {
 	Kind string // heading | text
@@ -34,6 +39,11 @@ type FRExecutiveOrder struct {
 	IdentText    string    // EXECORDR 行原文照录（如 Executive Order 14145 of …）
 	Title        string    // 首个 <HD SOURCE="HED"> 标题原文
 	Blocks       []FRBlock // 正文块（不含 EXECORDR 标识行本身）
+	// IdentVariant 标识行为放宽形态命中（2026-12-31 item 584 方案①）：编号后
+	// 的 "of" 与签署日皆可缺（13739 缺 of 有日期；13494/13516/13523 更正件
+	// 无日期）。签署日只认紧邻编号的日期尾，尾后文内的日期不误读
+	// （13523 尾文 "December 24, 2009" 是休业日非签署日，实核钉住）。
+	IdentVariant bool
 }
 
 // FRBody 抽取为单条全文的正文文本（块按原文顺序拼接）。
@@ -55,10 +65,14 @@ type FRPresDocSet struct {
 }
 
 var (
-	frExecordrRe     = regexp.MustCompile(`(?i)^Executive\s+Order\s+(\d+)\s+of\s+([A-Z][a-z]+)\.?\s+(\d{1,2}),\s+(\d{4})`)
-	frIssueDateRe    = regexp.MustCompile(`([A-Z][a-z]+)\.?\s+(\d{1,2}),\s+(\d{4})`)
-	frExecordOpenRe  = regexp.MustCompile(`<EXECORD>`)
-	frExecordCloseRe = regexp.MustCompile(`</EXECORD\s*>`)
+	frExecordrRe = regexp.MustCompile(`(?i)^Executive\s+Order\s+(\d+)\s+of\s+([A-Z][a-z]+)\.?\s+(\d{1,2}),\s+(\d{4})`)
+	// frExecordrNumRe / frIdentDateTailRe：标识行放宽解析（item 584 方案①）——
+	// 编号必取；"of" 与签署日可选，且日期只认紧跟编号的尾段（防尾文日期误读）。
+	frExecordrNumRe   = regexp.MustCompile(`(?i)^Executive\s+Order\s+(\d+)`)
+	frIdentDateTailRe = regexp.MustCompile(`^\s*(?:of\s+)?([A-Z][a-z]+)\.?\s+(\d{1,2}),\s+(\d{4})`)
+	frIssueDateRe     = regexp.MustCompile(`([A-Z][a-z]+)\.?\s+(\d{1,2}),\s+(\d{4})`)
+	frExecordOpenRe   = regexp.MustCompile(`<EXECORD>`)
+	frExecordCloseRe  = regexp.MustCompile(`</EXECORD\s*>`)
 )
 
 // ExecutiveOrderSlices 按原文字节切出每个 EXECORD 的原文片段（含起止标签，
@@ -147,13 +161,30 @@ func parseExecord(n *uslmNode) (*FRExecutiveOrder, bool) {
 		return nil, false
 	}
 	m := frExecordrRe.FindStringSubmatch(eo.IdentText)
-	if m == nil {
+	if m != nil {
+		eo.Number = m[1]
+		eo.SignDateText = m[2] + " " + m[3] + ", " + m[4]
+		eo.SignDate = frMonthDayISO(m[2], m[3], m[4])
+	} else if mn := frExecordrNumRe.FindStringSubmatch(eo.IdentText); mn != nil {
+		// 放宽形态（item 584 方案①）：编号自署即 EO，"of"/签署日可缺；
+		// 日期尾锚定在编号之后（13523 类更正件尾文日期不误读为签署日）。
+		eo.Number = mn[1]
+		eo.IdentVariant = true
+		if dm := frIdentDateTailRe.FindStringSubmatch(eo.IdentText[len(mn[0]):]); dm != nil {
+			eo.SignDateText = dm[1] + " " + dm[2] + ", " + dm[3]
+			eo.SignDate = frMonthDayISO(dm[1], dm[2], dm[3])
+		}
+	} else {
 		return nil, false
 	}
-	eo.Number = m[1]
-	eo.SignDateText = m[2] + " " + m[3] + ", " + m[4]
-	eo.SignDate = frMonthDayISO(m[2], m[3], m[4])
-	var blocks []FRBlock
+	eo.Title, eo.Blocks = collectExecordBlocks(n)
+	return eo, true
+}
+
+// collectExecordBlocks 从 EXECORD 节点收集正文块与首个标题（parseExecord 与
+// FRPresDocRaw 共用同一份收集纪律，防两条抽取路径漂移）。EXECORDR 标识行
+// 本身不入块。
+func collectExecordBlocks(n *uslmNode) (title string, blocks []FRBlock) {
 	for _, c := range n.Children {
 		un := upperName(c)
 		if un == "EXECORDR" {
@@ -165,8 +196,8 @@ func parseExecord(n *uslmNode) (*FRExecutiveOrder, bool) {
 			if t == "" {
 				continue
 			}
-			if eo.Title == "" {
-				eo.Title = t
+			if title == "" {
+				title = t
 			}
 			blocks = append(blocks, FRBlock{Kind: "heading", Text: t})
 		case "P", "FP", "PSPACE", "EP", "GPOTABLE", "SIG":
@@ -182,8 +213,8 @@ func parseExecord(n *uslmNode) (*FRExecutiveOrder, bool) {
 					switch gun {
 					case "HD":
 						if t := collapseSpace(joinText(gc)); t != "" {
-							if eo.Title == "" {
-								eo.Title = t
+							if title == "" {
+								title = t
 							}
 							blocks = append(blocks, FRBlock{Kind: "heading", Text: t})
 						}
@@ -199,8 +230,7 @@ func parseExecord(n *uslmNode) (*FRExecutiveOrder, bool) {
 			rec(c)
 		}
 	}
-	eo.Blocks = blocks
-	return eo, true
+	return title, blocks
 }
 
 // frMonthDayISO 英文月份日年 → ISO（月份名单与 ExtractFRDates 同一份；

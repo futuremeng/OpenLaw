@@ -439,7 +439,12 @@ INSERT OR IGNORE INTO dict_doc_form(code,name,jurisdiction) VALUES
   ('US-ACT','法律（Act）','US'),('US-PL','公法（Public Law）','US'),
   ('US-EO','行政命令','US'),('US-CFR','规章（CFR）','US'),('US-TRT','条约','US'),
   -- 纽约州法非合并型口径（2026-12-29 拍板，ingest/ustatesny35.go）：加法登记
-  ('US-UNC','单行法（非合并承载）','US'),('US-RUL','议会/法院规则','US'),('US-CON','宪法','US');
+  ('US-UNC','单行法（非合并承载）','US'),('US-RUL','议会/法院规则','US'),('US-CON','宪法','US'),
+  -- FR 通道文书类型分层（item 584 拍板方案①，2027-01-01，docs/sources-us.md §7.4）：
+  -- 行政命令层 US-EO 存量已登记；非 EO 总统文书四层加法登记（军令/通告/总统
+  -- 决定/无编号文书），引证以「文书类型 + 编号」区分（与 EO 两套独立编号空间）。
+  ('US-MO','军令（Military Order）','US'),('US-PROCL','通告（Proclamation）','US'),
+  ('US-PDET','总统决定（Presidential Determination）','US'),('US-NDOC','无编号文书','US');
 
 -- ============ v12 僵尸引用审计落库（docs/design-stale-ref-audit.md §6.4） ============
 

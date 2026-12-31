@@ -82,6 +82,7 @@ func frVersionIngest(dataDir string, db *store.DB, lawID, year, entry string, se
 		SourceType:    "us-govinfo-fr", ConfirmStatus: "pending", Lang: "eng", Notes: notes,
 		WholeTextMode: true, Articles: arts, PDFPath: fragment,
 		MDContent:     frEOMD(eo, set),
+		DocForm:       "US-EO",
 		ParserVersion: parse.ParserVersionFR,
 	})
 	if err != nil {

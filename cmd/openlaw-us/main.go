@@ -61,7 +61,10 @@ func main() {
 		ingestCOMPS = flag.Bool("ingest-comps", false, "COMPS 批量入库：Statute Compilations 逐包解析（law=公法，效力等级「联邦法律」，一律待复核）")
 		// FR 行政命令批量入库（读 incoming/us/FR/ 年度 zip 留证包，默认离线）。
 		ingestFREO = flag.Bool("ingest-fr-eo", false, "FR 行政命令批量入库：年度 zip 逐份 EXECORD 解析（law=行政命令，全文即一节，一律待复核）")
-		eoSplit    = flag.Bool("eo-split", false, "行政命令节级拆分重建：库内已入库的 EO 逐份按原文节标记拆到节级（可拆才拆，恒等自检不过拒重建；复跑幂等，默认离线读年度 zip 留证）")
+		// FR 总统文书 27 份归档执行（item 584 拍板方案①；读权威清单
+		// reports/eo-unparsed-27-audit-20261231.json，默认离线）。
+		ingestFRPresDocs = flag.Bool("ingest-fr-presdocs", false, "FR 总统文书 27 份归档执行：按权威清单逐份定档（14 有编号归总统文书档／9 无编号按公布日+序位显式打标／4 真 EO 归 EO 通道）")
+		eoSplit          = flag.Bool("eo-split", false, "行政命令节级拆分重建：库内已入库的 EO 逐份按原文节标记拆到节级（可拆才拆，恒等自检不过拒重建；复跑幂等，默认离线读年度 zip 留证）")
 		// FR 年度留证的年度限定（-collection FR -bulk 时生效；留空 = 全部年度）。
 		frYears = flag.String("fr-years", "", "-collection FR -bulk 时限定年度（逗号分隔，如 2024,2025,2026）")
 		eoYears = flag.String("eo-years", "", "-ingest-fr-eo 时限定年度（逗号分隔，如 2010,2016,2026；版本链重刊入账只跑涉事年度）")
@@ -353,6 +356,39 @@ func main() {
 		}
 		if !rep.DryRun {
 			fmt.Println("说明：新条目一律待复核——请在界面或 openlaw confirm 复核落判。")
+		}
+		return
+	}
+
+	if *ingestFRPresDocs {
+		rep, err := ingest.RunFRPresArchive(*dataDir, db, ingest.FRPresArchiveOptions{DryRun: *dryRun})
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			if err := enc.Encode(rep); err != nil {
+				fatal(err)
+			}
+			return
+		}
+		fmt.Printf("权威清单  %s（%d 份）\n", rep.AuditPath, rep.AuditItems)
+		fmt.Printf("分层恒等  %d = %d 有编号总统文书 + %d 无编号文书 + %d 真 EO 标识行（闭合：%v）\n",
+			rep.AuditItems, rep.PresDocs, rep.Unnumbered, rep.EOChannel, rep.IdentityOK)
+		if rep.DryRun {
+			fmt.Printf("试采      逐份已定档，未入库（去掉 -dry-run 执行）\n")
+		} else {
+			fmt.Printf("入库      新入 %d 件 ＋ 版本链第二本 %d 件；挂账定档 %d 件；生效日推断转人工 %d 件\n",
+				rep.Imported, rep.VersionDocs, rep.HeldNoDate, rep.ManualReview)
+			fmt.Printf("分层回填  行政命令层 doc_form=US-EO 补录 %d 件；别名登记 %d 条\n",
+				rep.EOBackfill, len(rep.Aliases))
+		}
+		for _, it := range rep.Items {
+			fmt.Printf("  [%s/%s] %s %s: %s\n", it.Layer, it.DocKind, it.LawID, it.Status, it.Reason)
+		}
+		if !rep.DryRun {
+			fmt.Println("说明：新条目默认待复核，例外条款满足者用 -auto-confirm 机器确认；挂账件人工复核落判。")
 		}
 		return
 	}

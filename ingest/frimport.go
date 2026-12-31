@@ -169,7 +169,13 @@ func RunFROPSEIngest(dataDir string, db *store.DB, o FROPSEOptions) (*FROPSEInge
 // EXECORD 原文字节切片（归档 xml/ 层用；缺失时 fail-closed 拒入）。
 func frIngestEO(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocSet, eo parse.FRExecutiveOrder, raw []byte, o FROPSEOptions, rep *FROPSEIngestReport) string {
 	lawID := "us_fr_eo" + eo.Number
-	notes := frEOBaseNotes(eo, set, year, entry, parse.ParserVersionFR)
+	// 解析器版本如实标识（item 584 方案①）：标识行放宽形态命中（缺 of/无日期）
+	// 走派生形态 fr-us-ident-relaxed，登记册按派生形态认可，不笼统报主版本。
+	pv := parse.ParserVersionFR
+	if eo.IdentVariant {
+		pv = parse.ParserVersionFREOIdentRelaxed
+	}
+	notes := frEOBaseNotes(eo, set, year, entry, pv)
 	switch {
 	case eo.SignDate == "":
 		rep.record(&rep.NoDate, FROEOResult{LawID: lawID, Status: "skip_no_date", EO: eo.Number,
@@ -244,7 +250,8 @@ func frIngestEO(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocS
 		SourceType: "us-govinfo-fr", ConfirmStatus: "pending", Lang: "eng", Notes: notes,
 		WholeTextMode: true, Articles: arts, PDFPath: fragment,
 		MDContent:     frEOMD(eo, set),
-		ParserVersion: parse.ParserVersionFR,
+		DocForm:       "US-EO",
+		ParserVersion: pv,
 	})
 	if err != nil {
 		status := "failed"

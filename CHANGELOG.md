@@ -4,6 +4,25 @@
 
 ## Unreleased
 
+- feat(us): FR 总统文书 27 份归档执行（item 584，分支 item-584-fr-presdoc-archive，
+  主人拍板方案①＝§7.3 四案并取）：① 14 份有编号非 EO（1 军令+6 通告+
+  7 总统决定）归「总统文书」档——独立通道 us-govinfo-fr-presdocs 入
+  通道登记册；9 份无编号（2 封缜+3 CFIUS+2 指定+1 通知+1 决定）按
+  公布日＋该期序位定位入库，显式打标不造文号；4 份真 EO 标识行归
+  EO 通道——13739 标识行放宽解析入库（派生形态 fr-us-ident-relaxed，
+  日期尾锚定编号后，尾文日期不误读）、13494 挂账定档、13516/13523
+  更正件版本链入账（13523 首刊误印 15323 入库，更正件挂 15323 法下
+  并登记别名 13523，出处＝更正件正文）。恒等 27＝14＋9＋4 逐份恰一态
+  闭合（报告 OpenLawData/reports/fr-presdoc-archive-20270101.json）。②
+  文书类型分层落 schema/登记册：dict_doc_form 加法登记 US-MO/US-PROCL/
+  US-PDET/US-NDOC（词表种子幂等，无结构迁移）；EO 层存量回填 US-EO；
+  fr 通道登记派生形态 fr-us-ident-relaxed。③ 诚实账：4 份无签署日通告
+  （9198/9215/9216/9527）生效日以刊期日承载标推断转人工，其余 19 份
+  签署日照录可机器确认；13494 签署日解不出挂账不猜。④ runner
+  ingest.RunFRPresArchive（CLI openlaw-us -ingest-fr-presdocs，默认离线
+  读年度 zip 留证，-dry-run 试采，复跑幂等）；回归例
+  TestRunFRPresArchive/TestClassifyFRPresIdent27 钉住分层与恒等。
+
 - feat(us): P3 行政命令节级拆分 + USCODE 官方旁路实核（分支
   p3-child-worktree）：① 拆分层 parse.SplitFREOSections（同 FR 解析器
   派生粒度，版本 +fr-us-sec 入 autoconfirm 通道谱系登记不弱化判据③；

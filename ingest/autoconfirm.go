@@ -75,8 +75,14 @@ var OfficialStructuredChannels = []StructuredChannel{
 		ParserVersion: parse.ParserVersionFR,
 		// 节级拆分派生形态（2026-12-31，P3）：同一解析器的节级粒度，
 		// 边界来自段落结构 + 原文节标记，非文本切分。
-		ParserVersions: []string{parse.ParserVersionFRSections},
+		// 标识行放宽派生形态（item 584 方案①，2027-01-01）：缺 of/无日期
+		// 的 EO 标识行（13739 类）与同号更正件，编号自署即 EO，只放宽不造日期。
+		ParserVersions: []string{parse.ParserVersionFRSections, parse.ParserVersionFREOIdentRelaxed},
 		EvidenceRel:    "incoming/us/FR"},
+	{SourceType: "us-govinfo-fr-presdocs",
+		Clause:        "govinfo Federal Register 总统文书（非 EO：军令/通告/总统决定/无编号文书，EXECORD 节点 XML 直供）",
+		ParserVersion: parse.ParserVersionFRPresDocs,
+		EvidenceRel:   "incoming/us/FR"},
 	{SourceType: "us-govinfo-ppp",
 		Clause:        "govinfo Public Papers of the Presidents（总统文书汇编 2009–2016 八卷，逐册 XML 直供）",
 		ParserVersion: parse.ParserVersionPPP, EvidenceRel: "incoming/us/PPP"},
