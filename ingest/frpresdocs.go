@@ -68,6 +68,7 @@ type FRPresArchiveItemResult struct {
 	DocKind  string `json:"doc_kind"` // 文书类型（照录）
 	LawID    string `json:"law_id"`
 	DocID    string `json:"doc_id,omitempty"` // 入库/版本链文书编号
+	Alias    string `json:"alias,omitempty"`  // 改号更正件登记的别名
 	Status   string `json:"status"`           // ok/dry_run/held_no_date/skip_dup_db/failed
 	Reason   string `json:"reason,omitempty"`
 }
@@ -165,6 +166,9 @@ func RunFRPresArchive(dataDir string, db *store.DB, o FRPresArchiveOptions) (*FR
 			}
 		case "held_no_date":
 			rep.HeldNoDate++
+		}
+		if res.Alias != "" {
+			rep.Aliases = append(rep.Aliases, res.Alias)
 		}
 		if strings.Contains(res.Reason, "推断") {
 			rep.ManualReview++
@@ -336,7 +340,7 @@ func frArchiveEOChannel(db *store.DB, dataDir, year string, item FRPresAuditItem
 		m := frCitedIssueRe.FindStringSubmatch(eo.Body())
 		if m == nil {
 			res.Status, res.Reason = "held_no_date",
-				"更正件签署日与同号法皆缺，且正文所引首刊刊期日解不出——挂账转人工"
+				"首刊签署日解不出、同号法不在库且正文无可引首刊刊期日——挂账转人工（定档 EO 通道，待人工补签署日）"
 			return *res
 		}
 		cited := parse.MonthDayISO(m[1], m[2], m[3])
@@ -352,6 +356,19 @@ func frArchiveEOChannel(db *store.DB, dataDir, year string, item FRPresAuditItem
 	if o.DryRun {
 		res.Status = "dry_run"
 		res.Reason = fmt.Sprintf("版本链待入账（%s）：目标法 %s，生效日取重刊刊期日 %s", kind, targetLaw, set.IssueDate)
+		return *res
+	}
+	// 复跑幂等：版本链第二本已在册则不重复入账（_r2 是 doc_id 非 law_id）。
+	var n2 int
+	_ = db.QueryRow(`SELECT COUNT(*) FROM document WHERE doc_id=?`, targetLaw+"_r2").Scan(&n2)
+	if n2 > 0 {
+		res.Status = "skip_dup_db"
+		res.DocID = targetLaw + "_r2"
+		res.Reason = "版本链已入账（复跑幂等）"
+		if kind == "改号更正件" {
+			res.Alias = eo.Number
+			res.Reason += "；别名已登记"
+		}
 		return *res
 	}
 	docID, err := frPresVersionIngest(dataDir, db, targetLaw, year, item.Issue+".xml", set, *eo, rawSlice, kind)

@@ -2152,3 +2152,19 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
   分型演化 45 文本差 → 6（脚本三类缺陷修正，真文本差抽样内 0 例）。
 - 挂账：27 份非 EO 总统文书四方案已提待拍板；14388 版本链由 P4 落地。
 - 门禁全绿；代码仓 735125f 双推，数据仓 1b0ce54132 直提 gitea。
+
+## 2027-01-01 item 584：FR 总统文书 27 份归档执行（拍板方案①）
+
+- 三分层落地：14 有编号归「总统文书」档（独立通道 us-govinfo-fr-presdocs）
+  ＋ 9 无编号按公布日＋序位显式打标 ＋ 4 真 EO 归 EO 通道；恒等
+  27＝14＋9＋4 逐份恰一态闭合（报告 OpenLawData/reports/
+  fr-presdoc-archive-20270101.json）。
+- 文书类型分层：dict_doc_form 加法登记 US-MO/US-PROCL/US-PDET/US-NDOC
+  （词表种子幂等）；EO 层存量回填 US-EO 1,295 件；通道登记册增
+  us-govinfo-fr-presdocs，fr 通道增派生形态 fr-us-ident-relaxed。
+- 入库 24 新法＋2 版本链（13516 同号更正件；13523 首刊误印 15323，
+  更正件挂 15323 法下＋别名 13523）＋13494 挂账定档。机器确认 22
+  （19 非 EO ＋ 3 EO 通道）；4 份无签署日通告生效日推断转人工；
+  13494 签署日解不出挂账不猜。
+- 代码仓分支 item-584-fr-presdoc-archive（自 p3-child-worktree 9af4df7），
+  门禁全绿；数据仓入库提交推 gitea。
