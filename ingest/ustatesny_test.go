@@ -2,6 +2,7 @@ package ingest
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -327,11 +328,42 @@ func TestParseUNYTreeResponse(t *testing.T) {
 	if _, err := parse.ParseUNYTreeResponse(trunc); err == nil || !strings.Contains(err.Error(), "截断") {
 		t.Errorf("截断应 fail-closed: %v", err)
 	}
-	// 空壳：无 SECTION → 拒。
+	// 真空壳：无 SECTION 且根节点无正文 → 拒。
 	empty := []byte(`{"success":true,"result":{"info":{"lawId":"PEN","name":"Penal"},"documents":{"locationId":"-CH40","documents":{"size":0,"items":[]}}}}`)
 	if _, err := parse.ParseUNYTreeResponse(empty); err == nil {
-		t.Errorf("空壳应 fail-closed")
+		t.Errorf("真空壳应 fail-closed")
 	}
+}
+
+// TestParseUNYTreeResponseRootBorne 单章法承载回退（LEH/NNY 形态 2026-12-30
+// 实核反转）：无 SECTION 节点、整部正文在树根 CHAPTER 节点 text 里——
+// 条文=根节点正文一条，定位号取 docLevelId 照录，修订日照录根 activeDate。
+func TestParseUNYTreeResponseRootBorne(t *testing.T) {
+	rootText := "Chapter 21 of the laws of 1962  Section 1. ...全文 54,741 字节形态"
+	body := []byte(`{"success":true,"result":{"info":{"lawId":"LEH","name":"Local Emergency Housing Rent Control Act 21/62","lawType":"UNCONSOLIDATED","chapter":"21-1962"},"documents":{"locationId":"-CH21-1962","docLevelId":"21-1962","title":"Local Emergency Housing Rent Control Act 21/62","docType":"CHAPTER","activeDate":"2026-02-13","text":` + quoteJSON(rootText) + `, "documents":{"size":0,"items":[]}}}}`)
+	secs, err := parse.ParseUNYTreeResponse(body)
+	if err != nil {
+		t.Fatalf("单章法承载应采成（非空壳）: %v", err)
+	}
+	if !secs.RootBorne || len(secs.Section) != 1 {
+		t.Fatalf("应 RootBorne 单条，实际 %+v", secs)
+	}
+	s := secs.Section[0]
+	if s.LocationID != "21-1962" || s.Text != rootText || s.ActiveDate != "2026-02-13" {
+		t.Fatalf("定位号/正文/修订日照录失真：%+v", s)
+	}
+	// docLevelId 缺失时回退 locationId 照录（不造号）
+	body2 := []byte(`{"success":true,"result":{"info":{"lawId":"NNY","name":"Bond Act","lawType":"UNCONSOLIDATED"},"documents":{"locationId":"-CH649-1992","title":"Bond Act","docType":"CHAPTER","activeDate":"2014-09-22","text":"Section 1. 全文","documents":{"size":0,"items":[]}}}}`)
+	secs2, err := parse.ParseUNYTreeResponse(body2)
+	if err != nil || !secs2.RootBorne || secs2.Section[0].LocationID != "-CH649-1992" {
+		t.Fatalf("docLevelId 缺失应回退 locationId 照录：%+v %v", secs2, err)
+	}
+}
+
+// quoteJSON 把 Go 字符串变成 JSON 字符串字面量（测试夹具用）。
+func quoteJSON(s string) string {
+	b, _ := json.Marshal(s)
+	return string(b)
 }
 
 // TestRunNYFullIngest 全量入库离线全链路：三法入库（含同日重建 16 条最小集

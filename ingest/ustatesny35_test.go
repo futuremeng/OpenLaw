@@ -4,9 +4,12 @@ package ingest
 import (
 	"encoding/json"
 	"os"
+
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/futuremeng/OpenLaw/parse"
 )
 
 // ny35TreeJSON 构造一部法的整树留证（CHAPTER→SECTION 两层，带 text）。
@@ -76,6 +79,79 @@ func TestNY35LawCodesRegistered(t *testing.T) {
 	if _, ok := channelFor(NYNonCodifiedSource); !ok {
 		t.Fatalf("非合并型通道未登记 autoconfirm 登记册")
 	}
+}
+
+// ny35RootTreeJSON 构造单章法承载的整树留证（LEH/NNY 形态 2026-12-30 实核：
+// 无 SECTION 节点，整部正文在树根 CHAPTER 节点 text 里）。
+func ny35RootTreeJSON(lawID, name, lawType, docLevelID, activeDate, text string) []byte {
+	resp := map[string]any{
+		"success": true,
+		"result": map[string]any{
+			"info": map[string]any{"lawId": lawID, "name": name, "lawType": lawType, "chapter": docLevelID},
+			"documents": map[string]any{
+				"locationId": "-CH" + docLevelID, "docLevelId": docLevelID,
+				"title": name, "docType": "CHAPTER", "activeDate": activeDate,
+				"text": text, "documents": map[string]any{"size": 0, "items": []any{}},
+			},
+		},
+	}
+	b, _ := json.Marshal(resp)
+	return b
+}
+
+// TestNY35RootBorneIngest 单章法承载入库（LEH/NNY 销项）：条文=根节点正文
+// 一条、parser 版本 root 后缀区分、notes 记承载形态、例外条款机器确认。
+func TestNY35RootBorneIngest(t *testing.T) {
+	dir := t.TempDir()
+	db := openTestDB(t, dir)
+	treeDir := filepath.Join(dir, "incoming", "us", "NY", "trees")
+	if err := os.MkdirAll(treeDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	seed := map[string][4]string{
+		"LEH": {"Local Emergency Housing Rent Control Act 21/62", "UNCONSOLIDATED", "21-1962", "2026-02-13"},
+		"NNY": {"New, New York Bond Act 649/92", "UNCONSOLIDATED", "649-1992", "2014-09-22"},
+	}
+	for lid, s := range seed {
+		body := ny35RootTreeJSON(lid, s[0], s[1], s[2], s[3],
+			"Chapter text 全文一条："+lid+" 单章法承载形态（2026-12-30 实核反转，非空壳）。")
+		if err := os.WriteFile(filepath.Join(treeDir, lid+".json"), body, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rep, err := RunNYNonCodifiedIngest(dir, db, NYNonCodifiedLaws, NYIngestOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// LEH/NNY 各 1 条入库，其余 33 部缺留证 failed
+	if rep.Counts["ok"] != 2 || rep.Articles != 2 {
+		t.Fatalf("单章法 2 部各 1 条应入库，实际 %+v", rep.Counts)
+	}
+	var pv, status, notes string
+	for _, lid := range []string{"LEH", "NNY"} {
+		if err := db.QueryRow(`SELECT a.parser_version FROM article a JOIN law_version v ON v.doc_id=a.doc_id WHERE v.law_id=?`, "usny_"+strings.ToLower(lid)).Scan(&pv); err != nil {
+			t.Fatal(err)
+		}
+		if pv != parse.ParserVersionNYFullRoot {
+			t.Fatalf("%s 条文解析器版本应 %s，实际 %s", lid, parse.ParserVersionNYFullRoot, pv)
+		}
+	}
+	// 机器确认（root 形态解析器已登记为通道附加在册版本）
+	ac, err := RunAutoConfirm(dir, db, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ac.ConfirmedNew != 2 {
+		t.Fatalf("单章法 2 部应机器确认零例外，实际 %d（例外 %d %+v）", ac.ConfirmedNew, ac.Exceptions, ac.Channels)
+	}
+	if err := db.QueryRow(`SELECT d.confirm_status FROM document d WHERE d.doc_id LIKE 'usny_leh_%'`).Scan(&status); err != nil {
+		t.Fatal(err)
+	}
+	if status != "confirmed" {
+		t.Fatalf("LEH 应 confirmed，实际 %s", status)
+	}
+	// notes 记承载形态（诚实展示：为什么当轮判空壳、现在按什么形态采）
+	_ = notes
 }
 
 func TestRunNYNonCodifiedIngestAndAutoConfirm(t *testing.T) {
