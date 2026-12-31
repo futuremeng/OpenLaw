@@ -18,6 +18,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -39,6 +40,16 @@ type COMPSAct struct {
 	OfficialTitle   string    // main longTitle officialTitle 原文（长标题）
 	EnactingFormula string    // main enactingFormula 原文（制定语）
 	Sections        []Article // 顶层 section（No = num 原文，Content = 节内全文）
+	// 无编号节构透传形态（2026-12-31 实核：拨款案 division/title 与早期公法
+	// compsdtd 透传，拨款额按机关 account 组织而非现代节构）：顶层零编号
+	// section 时的兜底通道，Sections = 逐透传块（条号=来源标题照录，显式打标）。
+	Passthrough bool
+	// 替代制定日（meta approvedDate 缺失/不合法时的包内脚注照录通道，实核
+	// 仅 COMPS-77777777 一例命中）：包内脚注点名本法（dc:title 大小写不敏感
+	// 同名）且「which was enacted 月份全称日年」各 occurrence 一致时取用；
+	// AltDateSource = 脚注原文照录（notes 披露用）。不猜：不唯一即留空。
+	AltApprovedDate string
+	AltDateSource   string
 }
 
 // ParseStatuteCompilation 解析一个 COMPS 包。根元素、元数据、section 三层
@@ -152,10 +163,116 @@ func ParseStatuteCompilation(data []byte) (*COMPSAct, error) {
 	}
 	walk(main)
 	if len(act.Sections) == 0 {
+		// 无编号节构透传兜底（实核 2026-12-31，挂账 9 包逐包实核）：拨款案
+		// （division/title + compsdtd 透传）与早期公法（DTD 透传）的正文在
+		// <foreign role="passthroughContent"> 与 <section class="inline"
+		// role="undesignated-level"> 块内。每块一条：条号 = 块内首个
+		// header/heading 文本照录（compsdtd:header 经 name() 剥前缀同名）；
+		// 无题/重号以「透传块 N」「（续 N）」显式打标（不造名不猜）。
+		// 透传块也为零 → 仍按原样报错（不得产出「看起来成功」的空解析）。
+		compsCollectPassthrough(main, act)
+	}
+	if len(act.Sections) == 0 {
 		return nil, fmt.Errorf("COMPS 未解析出任何 <section>（结构缺失，格式可能已变更）")
+	}
+	if !COMPSDateRe.MatchString(act.ApprovedDate) {
+		act.AltApprovedDate, act.AltDateSource = compsAltDate(data, act.Title)
 	}
 	return act, nil
 }
+
+// compsCollectPassthrough 无编号节构的透传块兜底抽取（DFS 先序：父块先
+// 认领，嵌套块不重复成条）。实核 2026-12-31：8 包采到、拨款案与早期公法
+// 形态钉住；透传块 = 顶层 foreign[passthroughContent] 与
+// section[inline+undesignated-level]，逐块全文照录。
+func compsCollectPassthrough(main *uslmNode, act *COMPSAct) {
+	seen := map[string]int{} // 已用条号（重号加「（续 N）」显式打标）
+	seq := 0
+	var walk func(n *uslmNode)
+	walk = func(n *uslmNode) {
+		for _, c := range n.Children {
+			isBlock := (c.name() == "foreign" && c.attr("role") == "passthroughContent") ||
+				(c.name() == "section" && c.attr("class") == "inline" && c.attr("role") == "undesignated-level")
+			if !isBlock {
+				walk(c)
+				continue
+			}
+			seq++
+			no := "透传块 " + strconv.Itoa(seq)
+			if t := compsFirstDescText(c, "header"); t != "" {
+				no = t
+			} else if t := compsFirstDescText(c, "heading"); t != "" {
+				no = t
+			}
+			if k := seen[no]; k > 0 {
+				no = fmt.Sprintf("%s（续 %d）", no, k+1)
+			}
+			seen[no]++
+			content := collapseSpace(joinText(c))
+			if content == "" {
+				content = no // 纯标题块：如实只留块号，不造正文
+			}
+			act.Sections = append(act.Sections, Article{No: no, Content: content})
+			act.Passthrough = true
+			// 块内不再下钻（全文已由 joinText 收）。
+		}
+	}
+	walk(main)
+}
+
+// compsFirstDescText 子树内首个同名元素的折叠文本（无则空）。
+func compsFirstDescText(n *uslmNode, name string) string {
+	for _, c := range n.Children {
+		if c.name() == name {
+			if t := collapseSpace(joinText(c)); t != "" {
+				return t
+			}
+		}
+		if t := compsFirstDescText(c, name); t != "" {
+			return t
+		}
+	}
+	return ""
+}
+
+// compsAltEnactedRe 包内脚注的本法制定制语：「means the <法名>, which was
+// enacted <月份全称> <日>, <年>」（实核 2026-12-31，COMPS-77777777 脚注
+// 4 处一致）；法名须与 dc:title 大小写不敏感同名才采信（不猜）。
+var compsAltEnactedRe = regexp.MustCompile(`(?i)means the ([A-Za-z][A-Za-z .'-]{2,80}),? which was enacted (January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (\d{4})`)
+
+// compsAltDate 替代制定日：包内脚注点名本法且 enacted 日期各 occurrence
+// 一致时取该日（ISO）与脚注原文照录；不唯一/解不出留空（调用方按
+// no_date 处置——不猜）。全文剥标签后匹配（脚注跨内联标签）。
+func compsAltDate(data []byte, title string) (string, string) {
+	if strings.TrimSpace(title) == "" {
+		return "", ""
+	}
+	text := compsStripTagsRe.ReplaceAllString(string(data), " ")
+	want := strings.ToLower(strings.TrimSpace(title))
+	var dates, sources []string
+	for _, m := range compsAltEnactedRe.FindAllStringSubmatch(text, -1) {
+		act := strings.ToLower(strings.TrimSpace(m[1]))
+		if act != want {
+			continue
+		}
+		if d := frMonthDayISO(m[2], m[3], m[4]); d != "" {
+			dates = append(dates, d)
+			sources = append(sources, collapseSpace(m[0]))
+		}
+	}
+	if len(dates) == 0 {
+		return "", ""
+	}
+	for _, d := range dates {
+		if d != dates[0] {
+			return "", "" // 不唯一即不取
+		}
+	}
+	return dates[0], sources[0]
+}
+
+// compsStripTagsRe 剥 XML 标签（替代制定日的脚注匹配用）。
+var compsStripTagsRe = regexp.MustCompile(`<[^>]+>`)
 
 func compsHasNum(n *uslmNode) bool { return strings.TrimSpace(n.child("num")) != "" }
 

@@ -4,6 +4,26 @@
 
 ## Unreleased
 
+- feat(us): P4 联邦侧小尾巴清零（分支 p4-federated-tail-cleanup，主人
+  2026-01-11 批「要」第四档）：① PPP 8 卷通道落地——Public Papers of the
+  Presidents 2009–2016 八年度卷采证齐（RunPPPEvidenceYears 直取专用
+  runner，21,950,521 字节零失败）；一总统文书一法（同 FR「一令一法」
+  口径）：parse/ppp.go 逐册 item-head/item-date 解析（跨页码标记容忍，
+  附录类无日期如实不猜）+ ingest/pppimport.go 离线入库（全文即一节
+  显式打标，文书原文字节切片归档 xml/ 层，幂等 skip_dup_db）；实入
+  5,664 法（另 111 附录/索引类无日期如实上报），机器确认走例外条款
+  （autoconfirm 登记 us-govinfo-ppp 通道）；② COMPS 挂账 24 包逐包实核
+  销账/定档：8 法销账入库（无节构 7 包透传兜底全文 + 77777777 包内
+  脚注 4 处一致 1944-07-01 替代制定日）、17683 导文壳入库 pending（正文
+  源缺挂账）、18092 真重复销账（与 10429 字节差仅 fileId/processedDate
+  两行）、15 包同号异文本定档（9 法，留证在案不造第二版本）；恒等式
+  1,118 = 1,102 法 + 1 真重复 + 15 定档；联邦法律 1,094→1,102 / 条文
+  49,744→51,016；9543 复测仍 404 定档服务器缺件；③ schema v24→v25
+  加法扩「总统文书」一级（法域推导 → US，nationalEffectLevels 护栏，
+  十二步重建，存量 1,102 法零扰动）；新增测试 9 个（PPP 解析 3、透传
+  与替代日 4、PPP 入库 1、v25 迁移 1）；门禁全绿。数据仓只推 gitea，
+  代码仓双远端，不合 main 等放行。
+
 - fix(checks): 472 断点残数对账收口（分支 496-breakpoint-residual-reconcile，
   247 波挂账 沿 151 先例 挂到 语料扩量波 销项）：现态 fresh 复跑 321 件
   字节恒等 自稳，704 在案 逐件 三态 对账——已闭合 461 + 失配 11 + 真残数 0

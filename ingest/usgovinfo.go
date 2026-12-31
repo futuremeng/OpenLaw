@@ -788,3 +788,50 @@ func (u *USGovinfo) logFetch(endpoint, result, reason string, status int, sha st
 		endpoint, size, nullable(sha), status, result, "[us-govinfo] "+reason,
 		time.Now().UTC().Format(time.RFC3339))
 }
+
+// RunPPPEvidenceYears PPP 年度卷留证（docs/sources-us.md P4 小尾巴清零轮，
+// 2026-12-31 实核）：Public Papers of the Presidents 批量仓库仅 2009–2016
+// 共 8 个年度卷；集合清单 sitemapindex 为 0 字节 200（同 6.4① xsd 缺件症），
+// 年度目录页为在册核对基准（8 个年度目录页逐个实核，每卷 zip 2.2–3.2MB +
+// 两册 book XML）。years 为空取默认 8 卷；逐卷 zip 走 FetchPackage
+// （robots/限速/断点续传/sha256 留证同一护栏，复跑走缓存）。
+var pppDefaultYears = []string{"2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016"}
+
+func RunPPPEvidenceYears(ctx context.Context, u *USGovinfo, years []string) (*USBulkEvidence, error) {
+	col := "PPP"
+	if len(years) == 0 {
+		years = pppDefaultYears
+	}
+	rep := &USBulkEvidence{Collection: col}
+	for _, y := range years {
+		y = strings.TrimSpace(y)
+		if !frZipYearRe.MatchString(y) {
+			rep.Failed = append(rep.Failed, USFail{URL: y, Reason: "年度号形态不合法"})
+			rep.Partial = true
+			continue
+		}
+		// 批量 zip 实物在主机根 /bulkdata/ 而非 sitemap 树的 /sitemap/bulkdata/
+		// （实核 2026-12-31，同 FR 坑账 6.4⑤ 口径）：从清单基址剔回主机根
+		// （剔不掉原样保留——测试注入的裸基址仍可用）。
+		host := strings.TrimSuffix(u.base(), "/sitemap/bulkdata")
+		target := host + "/bulkdata/PPP/" + y + "/PPP-" + y + ".zip"
+		pkg, err := u.FetchPackage(ctx, target)
+		if err != nil {
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				rep.Cancelled = len(years) - rep.PkgDownloaded - rep.PkgFromCache
+				rep.Partial = true
+				return rep, fmt.Errorf("留证中断（partial，已留 %d 个年度包）: %w", rep.PkgDownloaded+rep.PkgFromCache, ctxErr)
+			}
+			rep.Failed = append(rep.Failed, USFail{URL: target, Reason: "年度 zip: " + err.Error()})
+			rep.Partial = true
+			continue
+		}
+		if pkg.FromCache {
+			rep.PkgFromCache++
+		} else {
+			rep.PkgDownloaded++
+		}
+		rep.Bytes += int64(pkg.Bytes)
+	}
+	return rep, nil
+}

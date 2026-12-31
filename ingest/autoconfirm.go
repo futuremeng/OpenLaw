@@ -69,6 +69,9 @@ var OfficialStructuredChannels = []StructuredChannel{
 	{SourceType: "us-govinfo-fr",
 		Clause:        "govinfo Federal Register（行政命令 EXECORD 节点，XML 直供）",
 		ParserVersion: parse.ParserVersionFR, EvidenceRel: "incoming/us/FR"},
+	{SourceType: "us-govinfo-ppp",
+		Clause:        "govinfo Public Papers of the Presidents（总统文书汇编 2009–2016 八卷，逐册 XML 直供）",
+		ParserVersion: parse.ParserVersionPPP, EvidenceRel: "incoming/us/PPP"},
 }
 
 func channelFor(sourceType string) (StructuredChannel, bool) {
