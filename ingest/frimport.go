@@ -30,7 +30,8 @@ import (
 
 // FROPSEOptions FR 行政命令批量入库参数。
 type FROPSEOptions struct {
-	DryRun bool // 只解析计数，不入库
+	DryRun bool     // 只解析计数，不入库
+	Years  []string // 限定年度（空=全部；版本链重刊入账只跑涉事年度用）
 }
 
 // FROEOResult 单份行政命令的处置结果。
@@ -72,6 +73,19 @@ func RunFROPSEIngest(dataDir string, db *store.DB, o FROPSEOptions) (*FROPSEInge
 		return nil, fmt.Errorf("未找到 FR 年度 zip 留证包（%s）——先跑 openlaw-us -collection FR -bulk 采证", dir)
 	}
 	sort.Slice(matches, func(i, j int) bool { return filepath.Base(matches[i]) < filepath.Base(matches[j]) })
+	if len(o.Years) > 0 {
+		want := map[string]bool{}
+		for _, y := range o.Years {
+			want[y] = true
+		}
+		var kept []string
+		for _, m := range matches {
+			if want[frZipYear(m)] {
+				kept = append(kept, m)
+			}
+		}
+		matches = kept
+	}
 	rep := &FROPSEIngestReport{Counts: map[string]int{}, DryRun: o.DryRun}
 	yearSet := map[string]bool{}
 	for _, zpath := range matches {
