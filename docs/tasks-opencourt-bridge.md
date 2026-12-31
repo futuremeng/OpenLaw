@@ -2066,3 +2066,41 @@ invertedRule 待形式化开检、二读 unsure 2 例、predictive power 待圈
   result 段 对账 + 真残数 0 → 另册 无 496 系行 + 负控制 二枚）全绿，
   语料段 与 Lean 段 全绿（2,098 件 × 3 定理 全证）；语料 / rules / 另册 7 行
   零扰动（git status 可证）。双推 github+gitea 不开 PR。
+
+## 阶段进展 · P4 联邦侧小尾巴清零（2026-12-31，item 497，分支 p4-federated-tail-cleanup）
+
+- 对象：PPP 8 卷取源与入库 + COMPS 挂账 24 包逐包实核（主人 2026-01-11 批
+  「要」第四档）；分支 base origin/main，不合 main 等放行；数据仓只推
+  gitea，代码仓双远端。
+- PPP 8 卷（2009–2016 Public Papers of the Presidents）：8 年度 zip 采证齐
+  21,950,521 字节零失败（RunPPPEvidenceYears 主机根 /bulkdata/ 直取专用
+  通道，实核 2008/2017 404、8 卷之外无卷、sitemapindex 0 字节症如实记）；
+  16 册 5,775 文书逐份实核——一总统文书一法入库 5,664（effect_level
+  总统文书＝schema v25 加法扩一级，法域推导 → US，nationalEffectLevels
+  护栏；生效日 = item-date ISO 原文照录；全文即一节显式打标同 EO 口径；
+  文书原文字节切片归档 xml/ 层；一律 pending），111 附录/索引类无日期
+  如实上报（不猜）。例外条款机器确认 5,664 零例外（us-govinfo-ppp 通道
+  登记，四判据逐件实核）；幂等复跑 imported 0 / skip_dup_db 5,664。
+- COMPS 挂账 24 包逐包处置：8 法销账入库——无节构 7 包透传兜底全文
+  （新通道：零编号 section 时逐透传块成篇，条号=来源标题照录，无题/重号
+  显式打标）+ 77777777 替代制定日（包内脚注 4 处一致 1944-07-01，
+  1,212 篇入库，披露照录）；17683 导文壳入库 pending（govinfo 空壳仅
+  导文一段，正文源缺挂账待补件复跑）；18092 真重复销账（与 10429 字节差
+  仅 fileId/processedDate 两行）；15 包同号异文本定档（9 法：SSA 六卷、
+  多 title 分篇、10406/5107 同公法异卷而孪生 13661/10282 已入库——
+  留证在案不造第二版本，待人工裁决版本链）。COMPS-9543 复测仍 404 定档
+  服务器缺件。
+- 恒等式重算：COMPS 1,118 留证 = 1,102 法 + 1 真重复 + 15 定档（联邦法律
+  1,094→1,102 / 条文 49,744→51,016）；PPP 8 卷 = 5,775 文书 = 5,664 实入 +
+  111 无日期挂账；FR 1,297 令零扰动。机器确认累计：例外条款新确认 5,671
+  （PPP 5,664 + COMPS 7；17683 例外 pending 人工）。
+- 新机制：parse 透传块兜底 + 替代制定日通道 + PPPBookSlices 原文切片器；
+  parse/ppp.go、ingest/pppimport.go、RunPPPEvidenceYears；autoconfirm 登记
+  us-govinfo-ppp；schema v24→v25 加法（十二步重建 law，迁移前自动备份，
+  真实链路 1,094 法零扰动实测）；CLI -ingest-ppp / -collection PPP -bulk /
+  -ppp-years。
+- 门禁：gofmt / build / vet / go test ./... 全绿；desktop 双构建绿；
+  四 lint 门禁绿；新增测试 9 个（PPP 解析 3、透传 2、替代日 1、PPP 入库
+  1、v25 迁移 1，全离线夹具）。双推 origin+github 不开 PR；数据仓直提
+  推 gitea。剩余挂账：COMPS 15 包同号异文本定档、17683 导文壳待补件、
+  9543 服务器缺件、PPP 附录类 111 件、总统文书法源性分层待拍板。

@@ -64,6 +64,10 @@ func main() {
 		eoSplit    = flag.Bool("eo-split", false, "行政命令节级拆分重建：库内已入库的 EO 逐份按原文节标记拆到节级（可拆才拆，恒等自检不过拒重建；复跑幂等，默认离线读年度 zip 留证）")
 		// FR 年度留证的年度限定（-collection FR -bulk 时生效；留空 = 全部年度）。
 		frYears = flag.String("fr-years", "", "-collection FR -bulk 时限定年度（逗号分隔，如 2024,2025,2026）")
+		// PPP 批量入库（一总统文书一法，读 incoming/us/PPP/ 年度 zip 留证包，默认离线）。
+		ingestPPP = flag.Bool("ingest-ppp", false, "PPP 文书批量入库：年度 zip 逐册 item-head/item-date 解析（law=总统文书，全文即一节，一律待复核）")
+		// PPP 年度留证的年度限定（-collection PPP -bulk 时生效；留空 = 默认 8 卷 2009–2016）。
+		pppYears = flag.String("ppp-years", "", "-collection PPP -bulk 时限定年度（逗号分隔；留空 = 默认 8 卷 2009–2016）")
 		// 纽约州法通道（docs/sources-states.md §1；清单 = ingest.NYLiangMinimalSet）。
 		nyCollect = flag.Bool("ny-collect", false, "纽约州法采证：按最小集清单逐文档留证 incoming/us/NY/（需 -ny-key 或环境变量 "+ingest.UNYEnvAPIKey+"）")
 		nyIngest  = flag.Bool("ny-ingest", false, "纽约州法入库：读 incoming/us/NY/ 留证按法典分组解析入库（州法律，一律待复核，默认离线）")
@@ -251,6 +255,54 @@ func main() {
 		}
 		if !rep.DryRun && rep.Rebuilt > 0 {
 			fmt.Println("说明：重建后回落待复核——例外条款机器确认复跑用 openlaw-us -auto-confirm（幂等）。")
+		}
+		return
+	}
+
+	if *ingestPPP {
+		rep, err := ingest.RunPPPIngest(*dataDir, db, ingest.PPPIngestOptions{DryRun: *dryRun})
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			if err := enc.Encode(rep); err != nil {
+				fatal(err)
+			}
+			return
+		}
+		fmt.Printf("留证包    %d 个年度 zip，册 %d，文书 %d 份\n", rep.Packages, rep.Books, rep.Docs)
+		if rep.DryRun {
+			fmt.Printf("dry-run   应入库 %d 法，未入库（去掉 -dry-run 执行导入）\n", rep.Counts["dry_run"])
+		} else {
+			fmt.Printf("入库      %d 法（总统文书，年度 %s）\n", rep.Imported, strings.Join(rep.Years, "/"))
+		}
+		fmt.Printf("跳过      库内已存在 %d / 无发布日期 %d / 无标题空壳 %d\n",
+			rep.Counts["skip_dup_db"], rep.Counts["skip_no_date"], rep.Counts["skip_noname"])
+		for _, group := range []struct {
+			name  string
+			items []ingest.PPPDocResult
+		}{
+			{"无发布日期（附录/书前冠类）", rep.NoDate}, {"无标题空壳", rep.NoName}, {"失败", rep.Failed},
+		} {
+			if len(group.items) == 0 {
+				continue
+			}
+			fmt.Printf("%s %d（逐条，全量见 -json）：\n", group.name, len(group.items))
+			shown := group.items
+			if len(shown) > 20 {
+				shown = shown[:20]
+			}
+			for _, s := range shown {
+				fmt.Printf("  %s [%s]: %s\n", s.LawID, s.Book, s.Reason)
+			}
+			if len(shown) < len(group.items) {
+				fmt.Printf("  …其余 %d 条见 -json\n", len(group.items)-len(shown))
+			}
+		}
+		if !rep.DryRun {
+			fmt.Println("说明：新条目一律待复核——请在界面或 openlaw confirm 复核落判。")
 		}
 		return
 	}
@@ -651,6 +703,17 @@ func main() {
 				}
 			}
 			rep, err = ingest.RunFRAnnualEvidenceYears(ctx, u, years)
+		} else if strings.EqualFold(*collection, "PPP") {
+			// PPP 集合清单 0 字节（实核 2026-12-31），走年度卷直取专用 runner。
+			var years []string
+			if *pppYears != "" {
+				for _, y := range strings.Split(*pppYears, ",") {
+					if y = strings.TrimSpace(y); y != "" {
+						years = append(years, y)
+					}
+				}
+			}
+			rep, err = ingest.RunPPPEvidenceYears(ctx, u, years)
 		} else {
 			rep, err = ingest.RunUSBulkEvidence(ctx, u, *collection)
 		}

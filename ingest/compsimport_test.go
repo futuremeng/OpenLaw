@@ -167,3 +167,58 @@ func TestRunCOMPSIngestDupSections(t *testing.T) {
 		t.Errorf("溯源 notes 应披露同号重复: %s", string(provBytes))
 	}
 }
+
+// TestRunCOMPSIngestPassthroughAndAltDate 无编号节构透传入库（条号=来源
+// 标题照录 + 导文壳挂账披露）与替代制定日（包内脚注照录，生效日取用）。
+func TestRunCOMPSIngestPassthroughAndAltDate(t *testing.T) {
+	pkg := `<?xml version="1.0" encoding="UTF-8"?>
+<statuteCompilation xmlns="http://schemas.gpo.gov/xml/uslm" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <meta><dc:title>Test Appropriations Act</dc:title><congress>114</congress><docNumber>17683</docNumber>
+    <approvedDate>--</approvedDate><property role="fileId">11570</property></meta>
+  <main>
+    <enactingFormula>Be it enacted.</enactingFormula>
+    <foreign role="passthroughContent">
+      <compsdtd:account xmlns:compsdtd="http://schemas.gpo.gov/xml/comps-dtd">
+        <compsdtd:header>OFFICE OF TEST</compsdtd:header>
+        <compsdtd:text>For necessary expenses, $100.</compsdtd:text>
+      </compsdtd:account>
+    </foreign>
+  </main>
+</statuteCompilation>`
+	altDatePkg := strings.Replace(pkg,
+		"<approvedDate>--</approvedDate>", "<approvedDate>--</approvedDate>", 1)
+	altDatePkg = strings.Replace(altDatePkg, "</main>",
+		`<editorialNote><p>means the Test Appropriations Act, which was enacted March 4, 2015.</p></editorialNote></main>`, 1)
+	altDatePkg = strings.Replace(altDatePkg, "<docNumber>17683</docNumber>", "<docNumber>4</docNumber>", 1)
+	dir, db := setupCOMPSTest(t, map[string]string{
+		"COMPS-11570.xml": pkg, // 导文壳挂账 + 无替代日 → skip_no_date
+		"COMPS-20003.xml": strings.Replace(altDatePkg, `<property role="fileId">11570</property>`, `<property role="fileId">20003</property>`, 1),
+	})
+	rep, err := RunCOMPSIngest(dir, db, COMPSIngestOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Imported != 1 || rep.Counts["skip_no_date"] != 1 {
+		t.Fatalf("计数失真: %+v", rep)
+	}
+	// 入库那法：生效日=脚注照录日；溯源 notes 含透传披露与替代日披露。
+	provBytes, err := os.ReadFile(filepath.Join(dir, "provenance", "us_comps_pl114_4.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	notes := string(provBytes)
+	if !strings.Contains(notes, "无编号节构透传入库 1 块") || !strings.Contains(notes, "which was enacted March 4, 2015") {
+		t.Fatalf("notes 披露失真: %s", notes)
+	}
+	var eff string
+	if err := db.QueryRow(`SELECT effective_date FROM law_version WHERE law_id='us_comps_pl114_4'`).Scan(&eff); err != nil {
+		t.Fatal(err)
+	}
+	if eff != "2015-03-04" {
+		t.Fatalf("生效日失真: %s", eff)
+	}
+	// 导文壳那包：skip_no_date 且无日期可替（唯一透传块无题仅导文）。
+	if len(rep.SkippedNoDate) != 1 || rep.SkippedNoDate[0].LawID != "us_comps_pl114_17683" {
+		t.Fatalf("skip_no_date 清单失真: %+v", rep.SkippedNoDate)
+	}
+}

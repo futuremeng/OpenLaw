@@ -198,16 +198,16 @@ func TestAutoConfirmFRSectionsVersion(t *testing.T) {
 	seedStructuredDoc(t, dir, db, Request{
 		DocID: "us_fr_eo14151", LawID: "us_fr_eo14151", LawName: "EO 14151",
 		EffectLevel: "行政命令", VersionNo: "2026-12-01签署", EffectiveDate: "2026-12-01",
-		SourceURL:   "https://www.govinfo.gov/bulkdata/FR/2026/FR-2026.zip",
-		SourceType:  "us-govinfo-fr", ConfirmStatus: "pending", Lang: "eng",
+		SourceURL:  "https://www.govinfo.gov/bulkdata/FR/2026/FR-2026.zip",
+		SourceType: "us-govinfo-fr", ConfirmStatus: "pending", Lang: "eng",
 		Notes:         "govinfo Federal Register 行政命令入库；节级拆分重建",
 		ParserVersion: parse.ParserVersionFRSections,
 	}, "incoming/us/FR", "FR-2026.zip")
 	seedStructuredDoc(t, dir, db, Request{
 		DocID: "us_fr_eo14152", LawID: "us_fr_eo14152", LawName: "EO 14152",
 		EffectLevel: "行政命令", VersionNo: "2026-12-01签署", EffectiveDate: "2026-12-01",
-		SourceURL:   "https://www.govinfo.gov/bulkdata/FR/2026/FR-2026.zip",
-		SourceType:  "us-govinfo-fr", ConfirmStatus: "pending", Lang: "eng",
+		SourceURL:  "https://www.govinfo.gov/bulkdata/FR/2026/FR-2026.zip",
+		SourceType: "us-govinfo-fr", ConfirmStatus: "pending", Lang: "eng",
 		Notes:         "govinfo Federal Register 行政命令入库",
 		ParserVersion: "openlaw-parse/0.1.0+fr-us-textcut",
 	}, "incoming/us/FR", "FR-2026.zip")

@@ -96,13 +96,21 @@ func RunCOMPSIngest(dataDir string, db *store.DB, o COMPSIngestOptions) (*COMPSI
 			rep.record(&rep.SkippedNoName, COMPSActResult{LawID: lawID, Status: "skip_noname", Articles: len(act.Sections), Reason: "meta dc:title 缺失（不造名）"})
 			continue
 		}
+		altDate := ""
 		if !parse.COMPSDateRe.MatchString(act.ApprovedDate) {
-			reason := "meta approvedDate 缺失"
-			if act.ApprovedDate != "" {
-				reason = fmt.Sprintf("meta approvedDate 不合法：%s", act.ApprovedDate)
+			// 替代制定日通道（实核 2026-12-31，仅 COMPS-77777777 命中）：包内
+			// 脚注点名本法且 enacted 日期各 occurrence 一致时取用（照录披露）；
+			// 解不出照旧 skip_no_date（不猜）。
+			if act.AltApprovedDate != "" {
+				altDate = act.AltApprovedDate
+			} else {
+				reason := "meta approvedDate 缺失"
+				if act.ApprovedDate != "" {
+					reason = fmt.Sprintf("meta approvedDate 不合法：%s", act.ApprovedDate)
+				}
+				rep.record(&rep.SkippedNoDate, COMPSActResult{LawID: lawID, Status: "skip_no_date", Articles: len(act.Sections), Reason: reason})
+				continue
 			}
-			rep.record(&rep.SkippedNoDate, COMPSActResult{LawID: lawID, Status: "skip_no_date", Articles: len(act.Sections), Reason: reason})
-			continue
 		}
 		if seenLawID[lawID] {
 			rep.record(&rep.Conflicts, COMPSActResult{LawID: lawID, Status: "failed", Reason: "law_id 跨包撞号（两包同公法？），转人工", Articles: len(act.Sections)})
@@ -146,11 +154,27 @@ func RunCOMPSIngest(dataDir string, db *store.DB, o COMPSIngestOptions) (*COMPSI
 		if len(dups) > 0 {
 			notes += "；原文同号 section 重复：" + strings.Join(dups, "、") + "（源码事实，按原文顺序全文并入同一条号行）"
 		}
+		if act.Passthrough {
+			// 无编号节构透传形态（实核 2026-12-31 挂账 9 包）：条号=来源标题
+			// 照录，无题/重号显式打标；唯一块且无题（导文壳）= 正文源缺挂账
+			// 转人工（COMPS-17683 实核：govinfo 空壳，仅制定语导文）。
+			notes += fmt.Sprintf("；无编号节构透传入库 %d 块（拨款案/早期公法形态，条号=来源标题照录，显式打标，不造名）", len(act.Sections))
+			if len(act.Sections) == 1 && strings.HasPrefix(act.Sections[0].No, "透传块") {
+				notes += "；正文源缺挂账：唯一透传块无题仅导文（govinfo 空壳，待 govinfo 补件后复跑）"
+			}
+		}
+		if altDate != "" {
+			notes += fmt.Sprintf("；生效日取包内脚注照录（meta approvedDate 原文不合法，脚注点名本法 enacted 日期各 occurrence 一致）：%s", act.AltDateSource)
+		}
+		effectiveDate := act.ApprovedDate
+		if altDate != "" {
+			effectiveDate = altDate
+		}
 		im := &Importer{DataDir: dataDir, DB: db}
 		_, err = im.Import(Request{
 			DocID: lawID, LawID: lawID, LawName: act.Title,
-			EffectLevel: "联邦法律", VersionNo: act.ApprovedDate + "制定",
-			EffectiveDate: act.ApprovedDate, SourceURL: url, SourceType: "us-govinfo-comps",
+			EffectLevel: "联邦法律", VersionNo: effectiveDate + "制定",
+			EffectiveDate: effectiveDate, SourceURL: url, SourceType: "us-govinfo-comps",
 			ConfirmStatus: "pending", Lang: "eng", Notes: notes,
 			PDFPath:  pkg,
 			Articles: arts, MDContent: parse.COMPSMD(act),
