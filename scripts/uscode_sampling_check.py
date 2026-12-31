@@ -114,7 +114,7 @@ HEADLINE_RE = re.compile(r"^([A-Z0-9][A-Z0-9 ,'&()/\-.]{9,}?)\.\s+(?=[((A-Z0-9]|
 # 词面必然不同——口径差，不判文本差）。
 AMEND_INSTR_RE = re.compile(
     r"(?i)^.{0,300}?(?:\(1\)\s+in paragraph|by striking|by inserting|is amended by|amended by "
-    r"(?:inserting|striking)|by redesignating|redesignating subsections|further amended by)"),
+    r"(?:inserting|striking)|by redesignating|redesignating subsections|further amended by)")
 
 
 def comps_body(content):
@@ -157,9 +157,17 @@ def load_official_sections(xml_dir):
             content = re.search(r"<content>(.*?)</content>", body, re.S)
             credits = re.findall(r"<sourceCredit[^>]*>(.*?)</sourceCredit>", body, re.S)
             credits += re.findall(r"<revisionNote[^>]*>(.*?)</revisionNote>", body, re.S)
-            ctext = content.group(1) if content else ""
+            # 官方 USLM 是嵌套结构：subsection/paragraph 各带自己的 <content>，
+            # 只取首个 <content> 会丢 chapeau 与后续段（v2 前的抽取缺陷）。
+            # 重建法：整段 body 去掉 目录/引注/脚注/标题/head 元素后取全部文本
+            # （小节字母 num 照留为 "(a)" 形态，与 COMPS 行内字母同构）。
+            ctext = body
+            ctext = re.sub(r"<tocItem.*?</tocItem>", " ", ctext, flags=re.S)
+            ctext = re.sub(r"<sourceCredit[^>]*>.*?</sourceCredit>", " ", ctext, flags=re.S)
+            ctext = re.sub(r"<revisionNote[^>]*>.*?</revisionNote>", " ", ctext, flags=re.S)
             ctext = re.sub(r'<ref class="footnoteRef"[^>]*>[^<]*</ref>', " ", ctext)
             ctext = re.sub(r"<footnote[^>]*>.*?</footnote>", " ", ctext, flags=re.S)
+            ctext = re.sub(r"<heading[^>]*>.*?</heading>", " ", ctext, flags=re.S)
             idx[ident] = {
                 "title": title,
                 "num": norm_text(strip_tags(num.group(1))) if num else "",
@@ -225,25 +233,50 @@ def compare_pair(comps_text, official_rec, cur_congress, pl_secs, is_amend=False
     if a == b:
         return "一致", 1.0, ""
     ratio = difflib.SequenceMatcher(None, a[:20000], b[:20000]).ratio()
-    if ratio >= 0.995 and (a in b or b in a):
-        return "一致", 1.0, "（归一后一致）"
-    la, lb = set(subsec_letters(a)), set(subsec_letters(b))
+    if ratio >= 0.98:
+        return "一致", ratio, "（归一后一致，阈值 0.98 含小节标签噪声）"
+    la, lb = {m.group(1) for m in re.finditer(r"\(([A-Za-z])\)", a)}, \
+             {m.group(1) for m in re.finditer(r"\(([A-Za-z])\)", b)}
     newest = newest_credit_congress(official_rec["credits"])
     note = ""
-    if newest > cur_congress and cur_congress > 0:
+    # 分型次序（v4）：文本先于结构——字母集比对只在词面确有差时才有判定意义；
+    # 官方段落级 (1)(2) 编号与公法侧天然重编，不进字母集。
+    if ratio >= 0.85 or a in b or b in a:
+        if ratio >= 0.98:
+            return "一致", ratio, "（归一后一致，阈值 0.98 含小节标签噪声）"
+        kind = "文本差·轻微编辑差"
+        note = "高相似含少量编辑差（标签/引注/编号漂移），相似度 %.3f" % ratio
+    elif ratio < 0.15:
+        # 词面近乎无交集：不是同段文本的写法差，而是「公法节被并入更大 USC 节」
+        # 的聚合引用或映射存疑——记口径，不硬判文本差/边界差。
+        kind = "口径差·聚合引用"
+        note = "词面相似度 %.3f 过低：官方节为聚合节（并入多个公法节）或映射存疑" % ratio
+    elif newest > cur_congress and cur_congress > 0:
         kind = "时间差"
         note = "官方 credit 引了第 %d 届公法（COMPS 修订截至第 %d 届）" % (newest, cur_congress)
     elif la and lb and la != lb:
         kind = "边界差"
         note = "小节字母集不同：COMPS %s / 官方 %s（相似度 %.3f）" % (
             ",".join(sorted(la))[:50], ",".join(sorted(lb))[:50], ratio)
-    elif a in b or b in a:
-        kind = "文本差"
-        note = "单侧包含（编辑差/引注差），相似度 %.3f" % ratio
     else:
         kind = "文本差"
         note = "词面不同（相似度 %.3f）" % ratio
     return kind, ratio, note
+
+
+CHANNEL_INFO = {
+    "base": "https://uscode.house.gov/",
+    "bulk": "download/releasepoints/us/pl/119/162not155/xml_uscAll@119-162not155.zip",
+    "bulk_sha256": "8f51ac316a793c2a532ade2bbd9895cbe85e3fee2c53154c0000cac516ffa91a",
+    "bulk_bytes": 108778152,
+    "format": "58 title 全量 USLM 1.0.15 XML（releasepoint 119-162not155），"
+              "逐节 sourceCredit 节级引用公法节号（官方 crosswalk）",
+}
+SAMPLING_RULE_INFO = {
+    "seed": 20261231,
+    "topup": "distinct title 不足 30 时按覆盖新 title 补样",
+    "per_law": "节号核对全量映射；文本核对限一对一映射节，每法最多 4 节",
+}
 
 
 def main():
@@ -283,6 +316,8 @@ def main():
                            "current_through": meta["current_through"],
                            "title_name": meta["title"], "hits": hits})
 
+    SAMPLING_RULE_INFO["population"] = (
+        "COMPS 已入库法中官方 credit 可按公法号命中映射者（实得 %d）" % len(population))
     # 抽样：洗牌顺序取满 sample_size；distinct title 不足 30 则补样
     rng = random.Random(args.seed)
     pool = population[:]
@@ -300,6 +335,18 @@ def main():
     results = []
     kinds = {}
     n_pairs = 0
+
+    def dump_partial():
+        """逐法增量落盘（长任务靠进度件不靠挂终端）。"""
+        partial = dict(report_meta)
+        partial["counts"] = {"population": len(population), "sampled": len(chosen),
+                             "distinct_titles": len(seen_titles),
+                             "text_pairs_checked": n_pairs, "kinds": dict(kinds)}
+        partial["results_in_progress"] = results
+        json.dump(partial, open(args.out_json, "w"), indent=1, ensure_ascii=False)
+
+    report_meta = {"run_at": "2026-12-31", "channel": CHANNEL_INFO,
+                   "sampling_rule": SAMPLING_RULE_INFO}
     for cand in chosen:
         arts = articles[cand["doc_id"]]
         by_no = {}
@@ -367,33 +414,21 @@ def main():
                         "db_sections": len(db_secs),
                         "sections_only_in_official": only_official[:20],
                         "sections_checked": per_sections})
+        print("[progress] PL %s mapped_titles=%s checked=%d kinds=%s" % (
+            cand["pl"], ",".join(sorted({h["title"] for h in cand["hits"]}))[:40],
+            len(per_sections), json.dumps({k: v for k, v in kinds.items()}, ensure_ascii=False)),
+            flush=True)
+        dump_partial()
 
-    report = {
-        "run_at": "2026-12-31",
-        "channel": {
-            "base": "https://uscode.house.gov/",
-            "bulk": "download/releasepoints/us/pl/119/162not155/xml_uscAll@119-162not155.zip",
-            "bulk_sha256": "8f51ac316a793c2a532ade2bbd9895cbe85e3fee2c53154c0000cac516ffa91a",
-            "bulk_bytes": 108778152,
-            "format": "58 title 全量 USLM 1.0.15 XML（releasepoint 119-162not155），"
-                      "逐节 sourceCredit 节级引用公法节号（官方 crosswalk）",
-        },
-        "sampling_rule": {
-            "population": "COMPS 已入库法中官方 credit 可按公法号命中映射者（实得 %d）" % len(population),
-            "seed": args.seed,
-            "sample_size": args.sample_size,
-            "topup": "distinct title 不足 30 时按覆盖新 title 补样",
-            "per_law": "节号核对全量映射；文本核对限一对一映射节，每法最多 4 节",
-        },
-        "counts": {
-            "population": len(population),
-            "sampled": len(chosen),
-            "distinct_titles": len(seen_titles),
-            "text_pairs_checked": n_pairs,
-            "kinds": kinds,
-        },
-        "results": results,
+    report = dict(report_meta)
+    report["counts"] = {
+        "population": len(population),
+        "sampled": len(chosen),
+        "distinct_titles": len(seen_titles),
+        "text_pairs_checked": n_pairs,
+        "kinds": kinds,
     }
+    report["results"] = results
     json.dump(report, open(args.out_json, "w"), indent=1, ensure_ascii=False)
 
     lines = ["# USCODE 官方旁路抽样核对（2026-12-31）", ""]

@@ -23,6 +23,8 @@ package ingest
 
 import (
 	"archive/zip"
+	"database/sql"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -144,13 +146,19 @@ func frSplitOne(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocS
 		return
 	}
 	// 复跑幂等：已是节级形态零写入；不可拆形态（全文+fr-us）保持不动。
+	// 条文已清而 document 尚存（前次失败残留的半态：drop 提交后 import 未成）：
+	// 按可拆重建路径修——dropSameDayDoc 补清 document 残行后重导，复跑可收敛。
 	var pv, no string
+	artsCleared := false
 	err := db.QueryRow(`SELECT COALESCE(parser_version,''), COALESCE(article_no,'') FROM article
 		WHERE doc_id=? ORDER BY article_id LIMIT 1`, lawID).Scan(&pv, &no)
 	if err != nil {
-		rep.Failed++
-		rep.FailedDetail = append(rep.FailedDetail, FROEOResult{LawID: lawID, Status: "failed", EO: eo.Number, Reason: err.Error()})
-		return
+		if !errors.Is(err, sql.ErrNoRows) {
+			rep.Failed++
+			rep.FailedDetail = append(rep.FailedDetail, FROEOResult{LawID: lawID, Status: "failed", EO: eo.Number, Reason: err.Error()})
+			return
+		}
+		artsCleared = true // 无条文：半态修复路径（可拆性仍按原文判，不编造形态）
 	}
 	if pv == parse.ParserVersionFRSections {
 		rep.SkipAlreadySplit++
@@ -159,7 +167,7 @@ func frSplitOne(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocS
 		rep.ArticlesAfter += nArts
 		return
 	}
-	if pv != parse.ParserVersionFR || no != parse.WholeArticleNo {
+	if !artsCleared && (pv != parse.ParserVersionFR || no != parse.WholeArticleNo) {
 		rep.Failed++
 		rep.FailedDetail = append(rep.FailedDetail, FROEOResult{LawID: lawID, Status: "failed", EO: eo.Number,
 			Reason: fmt.Sprintf("库内形态非预期（解析器 %q 条号 %q），不轻动", pv, no)})

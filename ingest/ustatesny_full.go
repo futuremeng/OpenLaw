@@ -472,6 +472,19 @@ func dropSameDayDoc(db *store.DB, docID string) error {
 	if _, err := db.Exec(`UPDATE import_log SET doc_id=NULL WHERE doc_id=?`, docID); err != nil {
 		return err
 	}
+	// relation.based_on_doc_id 可空：同 import_log 断引用留痕。
+	if _, err := db.Exec(`UPDATE relation SET based_on_doc_id=NULL WHERE based_on_doc_id=?`, docID); err != nil {
+		return err
+	}
+	// review_log/agent_review.doc_id 是 NOT NULL 外键，无法断引用置空：旧复核记录
+	// 随旧形态清除（重建后 auto-confirm 会按新形态重新入册；历史事实另在
+	// import_log（doc_id=NULL 留痕）与溯源切片里如实保留）。
+	if _, err := db.Exec(`DELETE FROM review_log WHERE doc_id=?`, docID); err != nil {
+		return err
+	}
+	if _, err := db.Exec(`DELETE FROM agent_review WHERE doc_id=?`, docID); err != nil {
+		return err
+	}
 	_, err := db.Exec(`DELETE FROM document WHERE doc_id=?`, docID)
 	return err
 }

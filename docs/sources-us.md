@@ -54,9 +54,13 @@
 
 ## 3. uscode.house.gov（OLRC）
 
-- **已核实**：批量下载页对自动抓取返回 403/404（UA/会话限制）——与 flk 同类
-  待遇。批量 XML 下载在官方页面对人工浏览开放；自动化通道未证实前**不开采集**，
-  联邦法律现行文本以 govinfo Statute Compilations 为主。
+- ~~批量下载页对自动抓取返回 403/404~~ **已订正（2026-12-31 实核）**：新版站
+  批量下载走 `download.html` 的 releasepoint 目录（唯一 releasepoint
+  119/162not155），curl 默认可达；旧 403 是对旧 `browse/`、`view.xhtml`
+  路径的探测（新站全部 404）。逐包 zip（58 title + 全量 All，108MB，
+  USLM 1.0.15 XML，逐节带 sourceCredit 公法节号引用）已采入库，
+  实核详见 §7。联邦法律现行文本仍以 COMPS/govinfo 为主力，USCODE
+  作旁路核对通道（已登记可用）。
 
 ## 4. Federal Register（federalregister.gov）
 
@@ -257,11 +261,83 @@ Statute Compilations）与行政命令（FR 日报内的 EXECORD）。分支
   定档：服务器缺件（清单在册、服务器无包，多日未修复）。
 - PPP 附录/索引类 111 件无日期条目挂账（附录清单类非文书，留证在案）。
 - FR 2000–2023 年度 zip 未采（行政命令 2000–2023 随挂；runner 就绪）；
-  EO 14388 修订重刊（同号第二本）挂账待人工裁决版本链。
-- 「Decision」类总统文书（非 EO/ proclamation）不成令，挂账待拍板粒度。
-- 行政命令节级拆分（FP 节标记跨年格式待实核）。
+  EO 14388 修订重刊（同号第二本）挂账待人工裁决版本链（方案已提，§7）。
+- 「Decision」类总统文书（非 EO/proclamation）不成令，挂账待拍板粒度
+  （27 份非 EO 总统文书实核与两方案已提，§7，待拍板）。
+- ~~行政命令节级拆分~~ **已做（2026-12-31，§7）**：1,232 令重建为节级
+  形态，恒等自检逐件通过，复跑幂等。
 - 总统文书法源性分层（PPP 文书中消息/公告类与演说/声明类的法源属性
   区分）待人工拍板（机器确认仅证忠实于官方源，不裁决法源属性）。
 - FR 日报全文：年度 zip 采到的年度即有全文留证，逐日级解析未做。
-- USCODE bulk 旁路（未出现）；eCFR API 条款人工确认（§2）；SCD 归
-  LocalCases（§1）。
+- ~~USCODE bulk 旁路（未出现）~~ **已实核可用（§7）**；eCFR API 条款
+  人工确认（§2）；SCD 归 LocalCases（§1）。
+
+## 7. 2026-12-31 P3 轮（USCODE 官方旁路实核 + 行政命令节级拆分）
+
+### 7.1 USCODE 官方旁路（只读核对通道，不采入库）
+
+- 通道实核：`uscode.house.gov` 新版站可达，批量下载 = releasepoint
+  目录逐包 zip；`xml_uscAll@119-162not155.zip`（108,778,152 B，
+  sha256 8f51ac31…，留证 `incoming/us/USCODE/`）为 58 title 全量
+  USLM 1.0.15 XML，逐节 `<sourceCredit>` 节级引用公法节号——官方
+  crosswalk 底账。逐条探测记录：
+  `OpenLawData/reports/uscode-channel-probe-20261231.json`。
+- 抽样核对（`scripts/uscode_sampling_check.py`，seed=20261231）：
+  总体 756 法可映射（COMPS 已入库 1,094 法中官方 credit 能按公法号
+  命中者）；抽 33 法覆盖 41 个不同 USC title；92 对文本核对。
+- 分型演化与 10 例人工判定：
+  `OpenLawData/reports/uscode-sampling-classification-evolution-20261231.md`。
+  结论：初版 45 文本差里主导的是脚本三类缺陷（官方嵌套结构只取首
+  `<content>` 丢 chapeau；修正指令口径差未分型；行内标记/标题行/边注
+  残留），修脚本后终态 文本差 6（均为官方编纂编辑差）；真实文本差
+  抽样内 0 例。**不修语料**；注记 23 条全部落实比对分型。
+
+### 7.2 行政命令节级拆分（已完成，重建路径）
+
+- 拆分层在 `parse/frpres.go`（同源解析器派生粒度，版本
+  `openlaw-parse/0.1.0+fr-us-sec` 进 autoconfirm 通道谱系登记，不弱化
+  判据③）；重建 runner `ingest/frsplit.go`（CLI `openlaw-us -eo-split`，
+  同源离线 zip，同 law_id/版本链/留证切片，恒等自检 `VerifyIdentity`
+  逐件门控，复跑幂等）。
+- 实跑恒等式：**1,300 = 1,232 重建 + 65 不可拆保持全文 + 3 同号异文
+  已拆跳过**（拆前干跑：1,300 解析成令，27 未成令不入库；重建后
+  行政命令条文 1,297 全文 → 约 8,9xx 节级条）。拆分不造新号：序言
+  条号「序言」、各节「SEC. <节号>.」，拼接逐字节还原 Body()。
+- 报告：`OpenLawData/reports/eo-split-dryrun-20261231.json`（干跑）与
+  实跑 `-json` 输出（见任务回报）。
+- 事故账（诚实保留）：首跑在 775 法处批量失败——`dropSameDayDoc` 早期
+  未断 `review_log`/`agent_review` 的 document 外键（已确认文档均有
+  复核记录行），条文已清而重导未成；修复后复跑收敛，回归例
+  `TestRunFROSectionSplitConfirmedDoc` 钉住。
+
+### 7.3 挂账 27 份实核与两方案（待拍板，不代决）
+
+实核报告 `OpenLawData/reports/eo-unparsed-27-audit-20261231.json`：
+27 份 EXECORDR 不成令 = **23 份非 EO 总统文书** + **4 份真 EO 标识行
+变体**（13494 无日期、13739 缺 of、13516/13523 为同号更正件）。
+
+**方案（一）4 份真 EO 变体**：标识行正则放宽（日期可选、of 可选）→
+13739 回 EO 通道入库；13494 无日期如实挂 `skip_no_date`；13516/13523
+归入方案（三）版本链。依据：EXECORD 节点自署 Executive Order，类型
+字段不需发明；只放宽解析不造日期。
+
+**方案（二）14 份有编号非 EO**（1 军令 + 6 通告 + 7 总统决定）：
+- 甲：并入 EO 通道 + 文书类型字段——但通告/总统决定与 EO 是**两套独立
+  编号空间**（Proc 8485 与 EO 8485 非同一文书），今日未撞不保证永不撞。
+- 乙（建议）：独立通道 `us_fr_` 前缀 + 档级「总统文书」——P4 已把 PPP
+  5,664 总统文书归入该档级（schema v25），FR 非 EO 文书同语义归同档，
+  引证以「文书类型 + 编号」区分，与 P4 先例一致。
+
+**方案（三）同号重刊版本链**（EO 13526 更正件 / 13719 重刊 / 14388 重刊）：
+- 甲（建议）：同 law_id 双版本走 law_version 链——第二本以重刊日为新
+  版本（版本链机制现成，NY 已用），引证可指向具体版本；三例均为真实
+  文本修订（已字节级核实），不属重复。
+- 乙：两 document 槽 + relation 关联——需新 relation 类型且引证分散，
+  不取。
+
+**方案（四）9 份无编号文书**（2 封缜 + 3 CFIUS + 2 指定 + 1 通知 + 1 决定）：
+- 甲（建议）：以「公布日 + 序位」定位入库，显式标注「无编号文书」，
+  不造文号；引证可达。
+- 乙：维持挂账不入库——零风险但引证不可达。
+
+以上四案待拍板后执行；本次只落方案与实核依据，不动库。

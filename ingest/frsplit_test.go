@@ -110,6 +110,61 @@ func TestRunFROSectionSplit(t *testing.T) {
 	}
 }
 
+// TestRunFROSectionSplitConfirmedDoc 回归例（2026-12-31 实跑事故）：真实库内
+// 行政命令全部已经机器确认（review_log 有行），而 dropSameDayDoc 早期版本
+// 未清 review_log/agent_review/relation 的 document 外键引用，导致
+// DELETE FROM document 外键失败——条文已清而重导未成。本例在入库后补
+// 复核记录再拆，另造半态（条文已清、document 残留）验修复路径可收敛。
+func TestRunFROSectionSplitConfirmedDoc(t *testing.T) {
+	zbody := frZipWithIssue(t, "2025", frTestIssueSplittable, nil)
+	dir, db := setupFRTest(t, map[string]string{"FR-2025.zip": zbody})
+	if _, err := RunFROPSEIngest(dir, db, FROPSEOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	// 机器确认形态：confirmed + review_log 行（真实库内 1,297 令的现状）。
+	if _, err := db.Exec(`UPDATE document SET confirm_status='confirmed', confirm_source='agent'
+		WHERE doc_id='us_fr_eo14150'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO review_log(doc_id, action, from_status, to_status, reviewer, reason, created_at)
+		VALUES ('us_fr_eo14150','confirm','pending','confirmed','agent','机器确认（回归例）','2026-12-31T00:00:00Z')`); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := RunFROSectionSplit(dir, db, FROSectionSplitOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Rebuilt != 1 || rep.Failed != 0 {
+		t.Fatalf("已确认文档应可重建（清旧形态须断外键），实际: %+v", rep)
+	}
+	var nArts int
+	_ = db.QueryRow(`SELECT COUNT(*) FROM article WHERE doc_id='us_fr_eo14150'`).Scan(&nArts)
+	if nArts < 2 {
+		t.Fatalf("重建后条文应≥ 2 条，实际 %d", nArts)
+	}
+	// 半态修复：清条文与版本但留 document 残行（前次失败现场），复跑应可修。
+	if _, err := db.Exec(`DELETE FROM article WHERE doc_id='us_fr_eo14150'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`DELETE FROM law_version WHERE doc_id='us_fr_eo14150'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`DELETE FROM review_log WHERE doc_id='us_fr_eo14150'`); err != nil {
+		t.Fatal(err)
+	}
+	rep2, err := RunFROSectionSplit(dir, db, FROSectionSplitOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep2.Rebuilt != 1 || rep2.Failed != 0 {
+		t.Fatalf("半态应可修（条文已清按可拆重建），实际: %+v", rep2)
+	}
+	_ = db.QueryRow(`SELECT COUNT(*) FROM article WHERE doc_id='us_fr_eo14150'`).Scan(&nArts)
+	if nArts < 2 {
+		t.Fatalf("修复后条文应≥ 2 条，实际 %d", nArts)
+	}
+}
+
 // TestRunFROSectionSplitIdentity 恒等自检的库内证明：重建后 序言+各节
 // 拼接可逐字节还原重建前的全文条（拆分零丢失零重复）。
 func TestRunFROSectionSplitIdentity(t *testing.T) {
