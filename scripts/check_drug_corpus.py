@@ -499,11 +499,17 @@ def main():
         # result 台账 续记_item292 段 声明 失配 390 行 已 对账（裁决 在案
         # 对象 已 换）。失配 行 id 容许 不在 findings（已 声明 对账），
         # 并集 恒等 改为 sr_in（在 findings 内 二读 行）+ pend == findings。
+        # item 495 小尾巴清零批 随动：293 波 待二读 另册 7 件 异上下文
+        # 复读裁决 销项 落盘 logic-second-read6.jsonl（沿 291 波 第六份
+        # 先例），待二读 另册 收缩至 0 行；并集恒等 改为 sr_in 321 +
+        # pend 0 = 321 过。
         sr_files = [('checks/logic-second-read.jsonl', 82),
                     ('checks/logic-second-read2.jsonl', 4),
                     ('checks/logic-second-read3.jsonl', 17),
                     ('checks/logic-second-read4.jsonl', 440),
-                    ('checks/logic-second-read5.jsonl', 161)]
+                    ('checks/logic-second-read5.jsonl', 161),
+                    ('checks/logic-second-read6.jsonl', 7),
+                    ('checks/logic-second-read7.jsonl', 3)]
         fids = {r['id']: r for r in lfind}
         res10_pre = json.load(open(os.path.join(C, 'checks',
                                                 'logic-second-read-result.json'),
@@ -605,7 +611,9 @@ def main():
                     and fids[r['id']].get('finding') != r.get('finding'))
         res292 = res10.get('续记_item292', {})
         res293 = res10.get('续记_item293', {})
-        n_huan = res292.get('环缩换簇行数', 0) + res293.get('失配对账行数', 0)
+        res495 = res10.get('续记_item495', {})
+        n_huan = (res292.get('环缩换簇行数', 0) + res293.get('失配对账行数', 0)
+                  + res495.get('失配对账行数', 0))
         if not res246:
             err('result 缺续记_item246 段（80 行 CONF 失配销项应已声明）')
         elif res246.get('失配行数') != 80 or n_mis != n_huan:

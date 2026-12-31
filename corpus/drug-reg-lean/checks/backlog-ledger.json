@@ -1,0 +1,68 @@
+{
+ "version": 1,
+ "task": "item 495 小尾巴清零批 ⑤——9 件 原文语料外挂账 攒批登记（主人拍板：本棒 只登记 不实采）",
+ "as_of": "2026-12-30",
+ "basis": "C-013（item 94 第三块，commit 6f4d540）记档：ydcdei 短正文 转载件 对账 中 原文语料外 9 件 挂账待补（ICH 指导原则适用公告 4 件 + 公开征求类 5 件）；nmpa.gov.cn 412 反爬 待 neo 通道。同批 另有 国家药品不良反应监测年度报告（2022年）1 件 挂账待采（年度报告 原文 语料外），不属 9 件 外挂账 口径，如实 并记 不入册。",
+ "columns": [
+  "来源",
+  "渠道",
+  "状态"
+ ],
+ "entries": [
+  {
+   "id": "ich-m12",
+   "来源": "ICH 指导原则适用公告 M12（人用药药理学）",
+   "渠道": "nmpa.gov.cn 原文页（412 反爬，待 BrowserOS neo 通道）",
+   "状态": "挂账待补（攒批，待 BrowserOS neo 通道 实采）"
+  },
+  {
+   "id": "ich-q5a-r2",
+   "来源": "ICH 指导原则适用公告 Q5A(R2)",
+   "渠道": "nmpa.gov.cn 原文页（412 反爬，待 BrowserOS neo 通道）",
+   "状态": "挂账待补（攒批，待 BrowserOS neo 通道 实采）"
+  },
+  {
+   "id": "ich-m7-r2",
+   "来源": "ICH 指导原则适用公告 M7(R2)",
+   "渠道": "nmpa.gov.cn 原文页（412 反爬，待 BrowserOS neo 通道）",
+   "状态": "挂账待补（攒批，待 BrowserOS neo 通道 实采）"
+  },
+  {
+   "id": "ich-e19",
+   "来源": "ICH 指导原则适用公告 E19",
+   "渠道": "nmpa.gov.cn 原文页（412 反爬，待 BrowserOS neo 通道）",
+   "状态": "挂账待补（攒批，待 BrowserOS neo 通道 实采）"
+  },
+  {
+   "id": "gz-myxc",
+   "来源": "民间习用药材管理办法（修订稿）公开征求意见",
+   "渠道": "nmpa.gov.cn 公众征求意见栏（412 反爬，待 BrowserOS neo 通道）",
+   "状态": "挂账待补（攒批，待 BrowserOS neo 通道 实采）"
+  },
+  {
+   "id": "gz-ftjtj",
+   "来源": "药品附条件批准程序（征求意见稿）公开征求意见",
+   "渠道": "nmpa.gov.cn 公众征求意见栏（412 反爬，待 BrowserOS neo 通道）",
+   "状态": "挂账待补（攒批，待 BrowserOS neo 通道 实采）"
+  },
+  {
+   "id": "gz-clsjgds",
+   "来源": "临床试验机构监督检查办法（修订）公开征求意见",
+   "渠道": "nmpa.gov.cn 公众征求意见栏（412 反爬，待 BrowserOS neo 通道）",
+   "状态": "挂账待补（攒批，待 BrowserOS neo 通道 实采）"
+  },
+  {
+   "id": "gz-ypjc",
+   "来源": "药品检查管理办法（修订）公开征求意见",
+   "渠道": "nmpa.gov.cn 公众征求意见栏（412 反爬，待 BrowserOS neo 通道）",
+   "状态": "挂账待补（攒批，待 BrowserOS neo 通道 实采）"
+  },
+  {
+   "id": "gz-ypbz",
+   "来源": "药品标准管理办法（征求意见稿）公开征求意见",
+   "渠道": "nmpa.gov.cn 公众征求意见栏（412 反爬，待 BrowserOS neo 通道）",
+   "状态": "挂账待补（攒批，待 BrowserOS neo 通道 实采）"
+  }
+ ],
+ "count": 9
+}

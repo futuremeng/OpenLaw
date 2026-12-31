@@ -1,81 +1,82 @@
 {
- "name": "guide-lint",
- "out_prefix": "guide",
- "corpus": "corpus/drug-reg-lean",
- "scope_note": "指南引法验实 lint（item 147，主人 12-15 拍板顺序第 2 条）：对象＝sj-* 码系「办事指南/流程文件」70 件（matters 1:1），指南档＝13 件结构化指南（信息公开指南 10 件＋受理/申报类 3 件）。议案 lint 模板（lint_regulation_draft.py）G1-G10 缺口模式推广到指南类＋两档指南特有缺口（G11 依据法条锚点验实 / G12 材料-依据对应）＋僵尸援引分级（Z 族，发现分级不裁决）。",
- "scope": {
-  "procedural_level": "办事指南/流程文件",
-  "procedural_expected": 70,
-  "guide_docs": [
-   "sj-bj-13",
-   "sj-cq-12",
-   "sj-fj-11",
-   "sj-gd-14",
-   "sj-ha-16",
-   "sj-hl-12",
-   "sj-hn-12",
-   "sj-sd-15",
-   "sj-sn-15",
-   "sj-sx-12",
-   "sj-fj-12",
-   "sj-gz-17",
-   "sj-sh-15"
+  "name": "guide-lint",
+  "out_prefix": "guide",
+  "corpus": "corpus/drug-reg-lean",
+  "scope_note": "指南引法验实 lint（item 147，主人 12-15 拍板顺序第 2 条）：对象＝sj-* 码系「办事指南/流程文件」70 件（matters 1:1），指南档＝13 件结构化指南（信息公开指南 10 件＋受理/申报类 3 件）。议案 lint 模板（lint_regulation_draft.py）G1-G10 缺口模式推广到指南类＋两档指南特有缺口（G11 依据法条锚点验实 / G12 材料-依据对应）＋僵尸援引分级（Z 族，发现分级不裁决）。",
+  "scope": {
+    "procedural_level": "办事指南/流程文件",
+    "procedural_expected": 70,
+    "guide_docs": [
+      "sj-bj-13",
+      "sj-cq-12",
+      "sj-fj-11",
+      "sj-gd-14",
+      "sj-ha-16",
+      "sj-hl-12",
+      "sj-hn-12",
+      "sj-sd-15",
+      "sj-sn-15",
+      "sj-sx-12",
+      "sj-fj-12",
+      "sj-gz-17",
+      "sj-sh-15"
+    ],
+    "guide_scope_note": "指南 13 件＝matter structure=structured 的 13 件：信息公开指南 10 件＋申报指南（sj-fj-12）＋申报公告（sj-gz-17）＋工作指南（sj-sh-15）；依据锚点验实覆盖 matters 全量 33 件 115 处（指南 13 件含 39 处）"
+  },
+  "file_anchors": {
+    "note": "spec 即版本锚（议案模板同款纪律）：五文件字节恒等，任一不符＝强错误整体重跑，不做增量修补。本 lint 对五文件只读。 item 168 合并态重钉：rules.jsonl 由 155 臂合法续写（19,527→20,731 条分账口径），其余四文件字节锚不变；lint 只读纪律不变。 item 170 挂账销项批随动：documents/articles/matters 三文件字节锚重钉（17 件 补采 替换/新增 + matters 升档 销项），lint 五文件只读纪律不变 item 170 挂账销项批随动：xrefs.jsonl 字节锚重钉（7 新条 引法 入 15 处），lint 五文件只读纪律不变 item 193 药典残留 2 处 补采批 随动：documents/articles/xrefs 三文件字节锚重钉（2015 年版 4 部 5,673 条 + 实施公告 1 条 新采 与 四位码 引法 入册），rules/matters 字节锚不变（20,731 条 / 70 件 零扰动），lint 五文件只读纪律不变 补钉：item 293 合并随动 af0705e 合法重写 rules.jsonl 20 行（锚内 5 处重钉随动，38,304 条恒等）而本 spec rules 字节锚漏随动——发版前置轮按既有重钉纪律补钉，lint 只读纪律不变",
+    "documents.jsonl": {
+      "bytes": 117476283,
+      "sha256": "fda8a57bef2fc01f75f04fb9e04bbfc354e902370e2e963c5084e53bae8194d6"
+    },
+    "articles.jsonl": {
+      "bytes": 266270861,
+      "sha256": "50dca07a8a94b75361622c2520d7b2367cb30bdad9708a1233e54d872d172225"
+    },
+    "xrefs.jsonl": {
+      "bytes": 24773433,
+      "sha256": "5397fe8537072d38d66a8af75e03312506ec299b050ebe51ffc0d6811a0e9c0e"
+    },
+    "rules.jsonl": {
+      "bytes": 24431346,
+      "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c"
+    },
+    "matters.jsonl": {
+      "bytes": 113401,
+      "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede"
+    }
+  },
+  "cited_laws": {
+    "中华人民共和国政府信息公开条例": "bcfl-11"
+  },
+  "law_aliases": {
+    "条例": "中华人民共和国政府信息公开条例",
+    "药品管理法实施条例": "中华人民共和国药品管理法实施条例",
+    "药品管理法": "中华人民共和国药品管理法"
+  },
+  "target": {
+    "doc_id": "bcfl-11",
+    "validity_ok_prefix": [
+      "现行有效"
+    ]
+  },
+  "bridge": {
+    "doc_id": "ypstl-2026",
+    "disposition": "药品管理法实施条例 2002（国务院令第360号）已修改（2025-01-20 第三次修改决定施行）；2026-01-16 国务院令第 828 号第四次修订（89 条保号式）现行版见 ypstl-2026。sj 引法 38 处与事项级依据 1 处（sj-nx-11）指向旧版＝新旧并存记档，分级不裁决"
+  },
+  "ledger": {
+    "code": "G10",
+    "family": "法名归属族：70 件 sj 引法中带条号已解析引法（resolved/resolved-alias）",
+    "expected_count": 6072,
+    "disposition": "归属族 6,072 处：悬空 78 处（与 G3 同源；item 293 待采分族批 闭合 引法 617 处 入 归属族 分母，目标 条文 部分 悬空 如实 计）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
+  },
+  "regression_specs": [
+    "lint-spec-regulation-draft-2022-05-09.json",
+    "lint-spec-yqxwl-draft-2026-07-27.json",
+    "lint-spec-zypfy-draft-2026-09-01.json"
   ],
-  "guide_scope_note": "指南 13 件＝matter structure=structured 的 13 件：信息公开指南 10 件＋申报指南（sj-fj-12）＋申报公告（sj-gz-17）＋工作指南（sj-sh-15）；依据锚点验实覆盖 matters 全量 33 件 115 处（指南 13 件含 39 处）"
- },
- "file_anchors": {
-  "note": "spec 即版本锚（议案模板同款纪律）：五文件字节恒等，任一不符＝强错误整体重跑，不做增量修补。本 lint 对五文件只读。 item 168 合并态重钉：rules.jsonl 由 155 臂合法续写（19,527→20,731 条分账口径），其余四文件字节锚不变；lint 只读纪律不变。 item 170 挂账销项批随动：documents/articles/matters 三文件字节锚重钉（17 件 补采 替换/新增 + matters 升档 销项），lint 五文件只读纪律不变 item 170 挂账销项批随动：xrefs.jsonl 字节锚重钉（7 新条 引法 入 15 处），lint 五文件只读纪律不变 item 193 药典残留 2 处 补采批 随动：documents/articles/xrefs 三文件字节锚重钉（2015 年版 4 部 5,673 条 + 实施公告 1 条 新采 与 四位码 引法 入册），rules/matters 字节锚不变（20,731 条 / 70 件 零扰动），lint 五文件只读纪律不变 补钉：item 293 合并随动 af0705e 合法重写 rules.jsonl 20 行（锚内 5 处重钉随动，38,304 条恒等）而本 spec rules 字节锚漏随动——发版前置轮按既有重钉纪律补钉，lint 只读纪律不变",
-  "documents.jsonl": {
-   "bytes": 117394146,
-   "sha256": "f2c464b93c097e8c5d2d52903ccb67bba24b0c92fd6bdbf1a5a3ed2f9e4844e5"
+  "negative_controls": {
+    "note": "门禁负控制三项（埋错必须检出，检出＝门禁敏感，漏检＝门禁失明）：N1 依据引用改指不存在文档→G11 悬空+1 必检；N2 台账法名归属族计数减一→对账必红；N3 目标现行法条表挖空一条→G7 断档必检"
   },
-  "articles.jsonl": {
-   "bytes": 265903659,
-   "sha256": "e109b30d780104b57de0bc7976fddc3b99692fa998574c3ce938bdfcb0bfe280"
-  },
-  "xrefs.jsonl": {
-   "bytes": 24773433,
-   "sha256": "5397fe8537072d38d66a8af75e03312506ec299b050ebe51ffc0d6811a0e9c0e"
-  },
-  "rules.jsonl": {
-   "bytes": 24431346,
-   "sha256": "6c5e3b6981ed2e2855989a3f56b0dcb52df036c75a3676a21498fd982fb9686c"
-  },
-  "matters.jsonl": {
-   "bytes": 113401,
-   "sha256": "f64872a9c61d689188223b618473e871ff8510d977d6f11397699b394437cede"
-  }
- },
- "cited_laws": {
-  "中华人民共和国政府信息公开条例": "bcfl-11"
- },
- "law_aliases": {
-  "条例": "中华人民共和国政府信息公开条例",
-  "药品管理法实施条例": "中华人民共和国药品管理法实施条例",
-  "药品管理法": "中华人民共和国药品管理法"
- },
- "target": {
-  "doc_id": "bcfl-11",
-  "validity_ok_prefix": [
-   "现行有效"
-  ]
- },
- "bridge": {
-  "doc_id": "ypstl-2026",
-  "disposition": "药品管理法实施条例 2002（国务院令第360号）已修改（2025-01-20 第三次修改决定施行）；2026-01-16 国务院令第 828 号第四次修订（89 条保号式）现行版见 ypstl-2026。sj 引法 38 处与事项级依据 1 处（sj-nx-11）指向旧版＝新旧并存记档，分级不裁决"
- },
- "ledger": {
-  "code": "G10",
-  "family": "法名归属族：70 件 sj 引法中带条号已解析引法（resolved/resolved-alias）",
-  "expected_count": 6072,
-  "disposition": "归属族 6,072 处：悬空 78 处（与 G3 同源；item 293 待采分族批 闭合 引法 617 处 入 归属族 分母，目标 条文 部分 悬空 如实 计）；归属判定含换行/空格容错与《中华人民共和国》前缀剥离"
- },
- "regression_specs": [
-  "lint-spec-regulation-draft-2022-05-09.json",
-  "lint-spec-yqxwl-draft-2026-07-27.json",
-  "lint-spec-zypfy-draft-2026-09-01.json"
- ],
- "negative_controls": {
-  "note": "门禁负控制三项（埋错必须检出，检出＝门禁敏感，漏检＝门禁失明）：N1 依据引用改指不存在文档→G11 悬空+1 必检；N2 台账法名归属族计数减一→对账必红；N3 目标现行法条表挖空一条→G7 断档必检"
- }
+  "repin_note": " item 495 小尾巴清零批 随动：documents/articles 二文件 字节锚 重钉（+2 目录附件 +1 修法史 件 入册 + 4 品名 补录 文本 变 长），xrefs/rules/matters 三文件 字节锚 不变（0 新 引法/规则/matters）"
 }
