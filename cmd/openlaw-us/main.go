@@ -61,6 +61,7 @@ func main() {
 		ingestCOMPS = flag.Bool("ingest-comps", false, "COMPS 批量入库：Statute Compilations 逐包解析（law=公法，效力等级「联邦法律」，一律待复核）")
 		// FR 行政命令批量入库（读 incoming/us/FR/ 年度 zip 留证包，默认离线）。
 		ingestFREO = flag.Bool("ingest-fr-eo", false, "FR 行政命令批量入库：年度 zip 逐份 EXECORD 解析（law=行政命令，全文即一节，一律待复核）")
+		eoSplit    = flag.Bool("eo-split", false, "行政命令节级拆分重建：库内已入库的 EO 逐份按原文节标记拆到节级（可拆才拆，恒等自检不过拒重建；复跑幂等，默认离线读年度 zip 留证）")
 		// FR 年度留证的年度限定（-collection FR -bulk 时生效；留空 = 全部年度）。
 		frYears = flag.String("fr-years", "", "-collection FR -bulk 时限定年度（逗号分隔，如 2024,2025,2026）")
 		// 纽约州法通道（docs/sources-states.md §1；清单 = ingest.NYLiangMinimalSet）。
@@ -217,6 +218,39 @@ func main() {
 		}
 		if !rep.DryRun {
 			fmt.Println("说明：新条目一律待复核——请在界面或 openlaw confirm 复核落判。")
+		}
+		return
+	}
+
+	if *eoSplit {
+		rep, err := ingest.RunFROSectionSplit(*dataDir, db, ingest.FROSectionSplitOptions{DryRun: *dryRun})
+		if err != nil {
+			fatal(err)
+		}
+		if *asJSON {
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			if err := enc.Encode(rep); err != nil {
+				fatal(err)
+			}
+			return
+		}
+		fmt.Printf("节级拆分  留证包 %d 个，日报 %d 期，EXECORD %d 份\n", rep.Packages, rep.Issues, rep.Execords)
+		if rep.DryRun {
+			fmt.Printf("dry-run  可拆重建 %d 令（拆后条文 %d 条），未重建（去掉 -dry-run 执行）\n", rep.Rebuilt, rep.ArticlesAfter)
+		} else {
+			fmt.Printf("重建      %d 令（拆后条文 %d 条）\n", rep.Rebuilt, rep.ArticlesAfter)
+		}
+		fmt.Printf("保持      全文即一节 %d / 库内无此令 %d / 已拆分复跑 %d / 失败 %d\n",
+			rep.KeptWhole, rep.SkipNotInDB, rep.SkipAlreadySplit, rep.Failed)
+		for _, s := range rep.KeptDetail {
+			fmt.Printf("  不可拆 %s: %s\n", s.LawID, s.Reason)
+		}
+		for _, s := range rep.FailedDetail {
+			fmt.Printf("  异常 %s: %s\n", s.LawID, s.Reason)
+		}
+		if !rep.DryRun && rep.Rebuilt > 0 {
+			fmt.Println("说明：重建后回落待复核——例外条款机器确认复跑用 openlaw-us -auto-confirm（幂等）。")
 		}
 		return
 	}

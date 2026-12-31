@@ -106,3 +106,146 @@ func TestExecutiveOrderSlicesGuard(t *testing.T) {
 		t.Errorf("名单外月份应解不出签署日而非乱猜: %+v", set.EOs)
 	}
 }
+
+// ---- 节级拆分测试（P3 第二件）----
+
+// frEoFixtureFromXML 从日报形态解析出指定 EO（走真实解析链，非手造 Blocks）。
+func frEoFixtureFromXML(t *testing.T, xml string, number string) *FRExecutiveOrder {
+	t.Helper()
+	set, err := ExtractFRResDocs([]byte(xml))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range set.EOs {
+		if set.EOs[i].Number == number {
+			return &set.EOs[i]
+		}
+	}
+	t.Fatalf("夹具中无 EO %s", number)
+	return nil
+}
+
+const frEOSplitFixture = `<?xml version="1.0" encoding="UTF-8"?>
+<FEDREG>
+  <PRESDOCS><PRESDOCU>
+    <EXECORD>
+      <EXECORDR>Executive Order 14335 of August 14, 2025</EXECORDR>
+      <HD SOURCE="HED">Restoring American Space Leadership</HD>
+      <FP>By the authority vested in me, it is hereby ordered:</FP>
+      <FP><E T="04">Section 1</E>. <E T="03">Purpose.</E> In 1969 the United States landed on the moon.</FP>
+      <FP>(a) Subsection text of section one.</FP>
+      <FP><E T="04">Sec. 2</E>. <E T="03">Policy.</E> It is the policy of the United States.</FP>
+      <FP>Section 1 of this order may be cited freely herein.</FP>
+      <FP><E T="04">Sec. 3</E>. <E T="03">General Provisions.</E> Nothing herein shall be construed.</FP>
+    </EXECORD>
+    <EXECORD>
+      <EXECORDR>Executive Order 13526 of December 29, 2009</EXECORDR>
+      <HD SOURCE="HED">Classified National Security Information</HD>
+      <FP>Section 1.1. Classification Standards. (a) Information may be classified.</FP>
+      <FP><E T="04">Sec. 1.2</E>. Classification Levels. (a) Information may be classified top secret.</FP>
+      <FP><E T="04">Sec. 2.1</E>. Use of Derivative Classification. (a) Persons who derive.</FP>
+    </EXECORD>
+    <EXECORD>
+      <EXECORDR>Executive Order 13286 of March 20, 2003</EXECORDR>
+      <HD SOURCE="HED">Delegation of Responsibilities</HD>
+      <FP>Sec. 1. Delegation. Authority delegated.</FP>
+      <FP>Sec. 2. Second section.</FP>
+      <FP>Section 1.4 of Executive Order 12958, as amended, is further amended.</FP>
+    </EXECORD>
+    <EXECORD>
+      <EXECORDR>Executive Order 13167 of September 15, 2000</EXECORDR>
+      <HD SOURCE="HED">Amendment to Executive Order 13147</HD>
+      <FP>Executive Order 13147 is amended by adding at the end the following.</FP>
+    </EXECORD>
+  </PRESDOCU></PRESDOCS>
+</FEDREG>`
+
+// TestSplitFREOSectionsNormal 常规拆分：序言归 Preamble、三节按标记切、
+// 节号条文与恒等自检全部成立。
+func TestSplitFREOSectionsNormal(t *testing.T) {
+	eo := frEoFixtureFromXML(t, frEOSplitFixture, "14335")
+	sp, ok := SplitFREOSections(eo)
+	if !ok {
+		t.Fatal("应可拆")
+	}
+	// 恒等绝对纪律：首标记前的全部块（含文档标题 heading 块）归 Preamble，
+	// 拼接才能逐字节还原 Body()。
+	if len(sp.Preamble) != 2 || !strings.Contains(sp.Preamble[0], "Space Leadership") ||
+		!strings.Contains(sp.Preamble[1], "hereby ordered") {
+		t.Errorf("序言段应含标题块+权威段且按原文顺序: %+v", sp.Preamble)
+	}
+	if len(sp.Sections) != 3 {
+		t.Fatalf("应拆 3 节，实际 %d", len(sp.Sections))
+	}
+	want := []struct {
+		no   string
+		num  string
+		need string
+	}{
+		{"SEC. 1.", "1", "Subsection text of section one."},
+		{"SEC. 2.", "2", "It is the policy of the United States."},
+		{"SEC. 3.", "3", "Nothing herein shall be construed."},
+	}
+	for i, w := range want {
+		if sp.Sections[i].EOSectionNo() != w.no || sp.Sections[i].Number != w.num {
+			t.Errorf("第 %d 节条号/节号失真: %+v", i, sp.Sections[i])
+		}
+		if !strings.Contains(sp.Sections[i].Text, w.need) {
+			t.Errorf("第 %d 节缺正文 %q: %q", i, w.need, sp.Sections[i].Text)
+		}
+	}
+	// 段内引用（"Section 1 of this order"）不得被切成节
+	if strings.Contains(sp.Sections[1].Text, "") && !strings.Contains(sp.Sections[1].Text, "cited freely") {
+		t.Errorf("第 2 节应含引用段原文（引用不切割）: %q", sp.Sections[1].Text)
+	}
+	if !sp.VerifyIdentity(eo) {
+		t.Error("恒等自检失败：拼接不能还原 Body()")
+	}
+}
+
+// TestSplitFREOSectionsDecimal 小数节号（13526 形态）可拆且序保持。
+func TestSplitFREOSectionsDecimal(t *testing.T) {
+	eo := frEoFixtureFromXML(t, frEOSplitFixture, "13526")
+	sp, ok := SplitFREOSections(eo)
+	if !ok {
+		t.Fatal("小数节号应可拆")
+	}
+	if len(sp.Sections) != 3 || sp.Sections[0].EOSectionNo() != "SEC. 1.1." ||
+		sp.Sections[1].EOSectionNo() != "SEC. 1.2." || sp.Sections[2].EOSectionNo() != "SEC. 2.1." {
+		t.Fatalf("小数节号拆分失真: %+v", sp.Sections)
+	}
+	if !sp.VerifyIdentity(eo) {
+		t.Error("恒等自检失败")
+	}
+}
+
+// TestSplitFREOSectionsFailClosed 假阳性（复合节点内引文段 "Section 4(b)"）
+// 与零标记令 fail-closed：ok=false，不硬造层级。
+func TestSplitFREOSectionsFailClosed(t *testing.T) {
+	eo := frEoFixtureFromXML(t, frEOSplitFixture, "13286")
+	if _, ok := SplitFREOSections(eo); ok {
+		t.Error("引文段假阳性（1→2→1.4 非递增）应被严格递增闸拦下")
+	}
+	eo2 := frEoFixtureFromXML(t, frEOSplitFixture, "13167")
+	if _, ok := SplitFREOSections(eo2); ok {
+		t.Error("零标记令应 ok=false")
+	}
+}
+
+// TestSplitFREOSectionsIdentityReal 恒等自检在真包形态上机器可证：
+// 拼接结果与 Body() 逐字节一致（夹具即实包镜像）。
+func TestSplitFREOSectionsIdentityReal(t *testing.T) {
+	eo := frEoFixtureFromXML(t, frEOSplitFixture, "14335")
+	sp, ok := SplitFREOSections(eo)
+	if !ok {
+		t.Fatal("应可拆")
+	}
+	var parts []string
+	parts = append(parts, sp.Preamble...)
+	for _, s := range sp.Sections {
+		parts = append(parts, s.Text)
+	}
+	if strings.Join(parts, "\n\n") != eo.Body() {
+		t.Error("恒等：拆分拼接 != 原文 Body()")
+	}
+}

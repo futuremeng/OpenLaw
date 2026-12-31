@@ -43,7 +43,11 @@ type StructuredChannel struct {
 	SourceType    string // document.source_type 精确值
 	Clause        string // 通道登记名（进 review_log 依据，人话）
 	ParserVersion string // 该通道的结构化解析器版本标记
-	EvidenceRel   string // 通道级采证留证目录（相对数据目录）
+	// ParserVersions 额外认可的派生形态（如 EO 节级拆分 fr-us-sec：
+	// 边界仍来自来源段落结构，仅粒度更细）。空 = 只认 ParserVersion 本身；
+	// 判据③审计展示用命中版本原样入 review_log，不笼统报主版本。
+	ParserVersions []string
+	EvidenceRel    string // 通道级采证留证目录（相对数据目录）
 }
 
 // OfficialStructuredChannels 官方结构化通道登记册（例外条款①的机器可读形态）。
@@ -68,7 +72,11 @@ var OfficialStructuredChannels = []StructuredChannel{
 		ParserVersion: parse.ParserVersionECFR, EvidenceRel: "incoming/us/ECFR"},
 	{SourceType: "us-govinfo-fr",
 		Clause:        "govinfo Federal Register（行政命令 EXECORD 节点，XML 直供）",
-		ParserVersion: parse.ParserVersionFR, EvidenceRel: "incoming/us/FR"},
+		ParserVersion: parse.ParserVersionFR,
+		// 节级拆分派生形态（2026-12-31，P3）：同一解析器的节级粒度，
+		// 边界来自段落结构 + 原文节标记，非文本切分。
+		ParserVersions: []string{parse.ParserVersionFRSections},
+		EvidenceRel:    "incoming/us/FR"},
 }
 
 func channelFor(sourceType string) (StructuredChannel, bool) {
@@ -78,6 +86,27 @@ func channelFor(sourceType string) (StructuredChannel, bool) {
 		}
 	}
 	return StructuredChannel{}, false
+}
+
+// channelParserVersionOK 判据③的解析器版本比对：主版本或登记的派生形态命中即可。
+func channelParserVersionOK(ch StructuredChannel, pv string) bool {
+	if pv == ch.ParserVersion {
+		return true
+	}
+	for _, ok := range ch.ParserVersions {
+		if pv == ok {
+			return true
+		}
+	}
+	return false
+}
+
+// channelParserVersionsLabel 审计展示用：主版本 + 派生形态名单。
+func channelParserVersionsLabel(ch StructuredChannel) string {
+	if len(ch.ParserVersions) == 0 {
+		return ch.ParserVersion
+	}
+	return ch.ParserVersion + " / " + strings.Join(ch.ParserVersions, " / ")
 }
 
 // AutoConfirmVerdict 单文档判据实核结果（可审计：Reason 逐判据回放事实）。
@@ -157,13 +186,13 @@ func AutoConfirmVerdictFor(db *store.DB, dataDir, docID string) (*AutoConfirmVer
 		docID, docID).Scan(&nArts, &nEmpty, &pv); err != nil {
 		return nil, err
 	}
-	if nArts == 0 || nEmpty > 0 || pv != ch.ParserVersion {
+	if nArts == 0 || nEmpty > 0 || !channelParserVersionOK(ch, pv) {
 		v.Exception = "结构化校验未过"
-		v.Reason = fmt.Sprintf("判据③不满足：条文 %d 条（空 %d），解析器 %q，应为 %q",
-			nArts, nEmpty, pv, ch.ParserVersion)
+		v.Reason = fmt.Sprintf("判据③不满足：条文 %d 条（空 %d），解析器 %q，应为 %q（含派生形态）",
+			nArts, nEmpty, pv, channelParserVersionsLabel(ch))
 		return v, nil
 	}
-	evidences = append(evidences, fmt.Sprintf("schema 校验全过（%s，条文 %d 条全部非空）", ch.ParserVersion, nArts))
+	evidences = append(evidences, fmt.Sprintf("schema 校验全过（%s，条文 %d 条全部非空）", pv, nArts))
 
 	// ④ 零冲突·无未决注记（import_log 理由与溯源 notes 无未决标记）
 	var reason string

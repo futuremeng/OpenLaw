@@ -153,19 +153,7 @@ func RunFROPSEIngest(dataDir string, db *store.DB, o FROPSEOptions) (*FROPSEInge
 // EXECORD 原文字节切片（归档 xml/ 层用；缺失时 fail-closed 拒入）。
 func frIngestEO(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocSet, eo parse.FRExecutiveOrder, raw []byte, o FROPSEOptions, rep *FROPSEIngestReport) string {
 	lawID := "us_fr_eo" + eo.Number
-	sum := sha256.Sum256([]byte(eo.Body()))
-	rel := filepath.Join("incoming", "us", "FR", "FR-"+year+".zip")
-	notes := fmt.Sprintf("govinfo Federal Register 行政命令入库：%s（EXECORDR 照录）；刊期 %s（%s 期）；留证 %s 内 %s（命令正文 sha256 %s）；解析器 %s",
-		eo.IdentText, set.IssueDateText, entry, rel, entry, hex.EncodeToString(sum[:]), parse.ParserVersionFR)
-	if set.IssueDate != "" {
-		notes += fmt.Sprintf("；刊期日 %s", set.IssueDate)
-	}
-	if eo.Title != "" {
-		notes += "；标题照录：" + eo.Title
-	}
-	if eo.SignDateText != "" {
-		notes += "；签署日原文照录：" + eo.SignDateText
-	}
+	notes := frEOBaseNotes(eo, set, year, entry, parse.ParserVersionFR)
 	switch {
 	case eo.SignDate == "":
 		rep.record(&rep.NoDate, FROEOResult{LawID: lawID, Status: "skip_no_date", EO: eo.Number,
@@ -234,6 +222,25 @@ func frIngestEO(db *store.DB, dataDir, year, entry string, set *parse.FRPresDocS
 	rep.Imported++
 	rep.count("ok")
 	return "ok"
+}
+
+// frEOBaseNotes 入库与节级拆分重建共用的 notes 底账（字段同源，不各写一份
+// 防漂移）；解析器版本参数化（全文形态=fr-us，节级形态=fr-us-sec）。
+func frEOBaseNotes(eo parse.FRExecutiveOrder, set *parse.FRPresDocSet, year, entry, parserVersion string) string {
+	sum := sha256.Sum256([]byte(eo.Body()))
+	rel := filepath.Join("incoming", "us", "FR", "FR-"+year+".zip")
+	notes := fmt.Sprintf("govinfo Federal Register 行政命令入库：%s（EXECORDR 照录）；刊期 %s（%s 期）；留证 %s 内 %s（命令正文 sha256 %s）；解析器 %s",
+		eo.IdentText, set.IssueDateText, entry, rel, entry, hex.EncodeToString(sum[:]), parserVersion)
+	if set.IssueDate != "" {
+		notes += fmt.Sprintf("；刊期日 %s", set.IssueDate)
+	}
+	if eo.Title != "" {
+		notes += "；标题照录：" + eo.Title
+	}
+	if eo.SignDateText != "" {
+		notes += "；签署日原文照录：" + eo.SignDateText
+	}
+	return notes
 }
 
 func (r *FROPSEIngestReport) record(list *[]FROEOResult, res FROEOResult) {

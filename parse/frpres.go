@@ -230,3 +230,131 @@ func frMonthDayISO(mon, day, year string) string {
 	}
 	return fmt.Sprintf("%04d-%02d-%02d", y, mo, d)
 }
+
+// ---- 节级拆分（2026-12-31，P3 第二件：EO 节级拆分）----
+//
+// 实核（2026-12-31，FR 2000–2026 全部 27 个年度 zip 逐份普查）：正文段落里的
+// 节标记有两种书写（"Section N" / "Sec. N"，含 13526 类小数节号 1.1/2.2），
+// 标记段即该节起点，其后段落到下一标记段为止。1,327 份 EXECORD 实核：
+// 1,242 份可拆（≥2 个标记且节号严格递增），85 份不可拆——
+//  ① 零标记 67 份（修正/撤销/指定/无编号令等，原文即无节结构）；
+//  ② 单标记 4 份；③ 多标记但节号非严格递增 14 份（修正令引用段等假阳性，
+//  如 EO 13286 节点内含被修正令的引文段）。fail-closed：不满足可拆判据
+//  即返回 ok=false，调用方保持「全文即一节」显式打标，绝不硬造层级。
+// 恒等纪律：Preamble + 各节 Text 以 Body() 同款分隔符拼接可逐字节还原原文。
+
+// ParserVersionFRSections 节级拆分解析器版本（FR 结构化解析器的节级派生形态，
+// 例外条款③按前缀血缘认可 fr-us 通道）。
+const ParserVersionFRSections = ParserVersionFR + "-sec"
+
+// eoSectionMarkerRe 段落开头的节标记：Section/Sec. + 节号（可小数/字母尾）+ 句点。
+// 段内引用（"section 604 of the Trade Act" 等无句点形态）不命中；
+// 命中后还要过严格递增闸才成拆分依据（假阳性在 EO 13286 类修正令实核出现）。
+var eoSectionMarkerRe = regexp.MustCompile(`(?i)^(?:Section|Sec\.)\s+(\d+(?:\.\d+)*[A-Za-z]?)\s*\.\s*`)
+
+// EOSection 拆分出的一节（Number 照录原文节号；Text 从标记段到下一标记段前）。
+type EOSection struct {
+	Number string // 原文节号照录（如 1、1.1、4A）
+	Text   string // 该节全文（标记段起，含节标题行）
+}
+
+// EOSectionSplit 一份行政命令的节级拆分结果。
+type EOSectionSplit struct {
+	// Preamble 首个节标记之前的段落（原文无编号的序言段；可空）。
+	// 入库约定：article_no=序言（结构标签，与「全文」同一精神——原文无此名，
+	// 不伪装成节，也不丢正文可检索层）。
+	Preamble []string
+	Sections []EOSection
+}
+
+// eoSectionNumKey 节号可比键："1.1" → [1,1]；"4A" → [4]+字母尾按字典序。
+func eoSectionNumKey(num string) []string {
+	return strings.Split(strings.ToUpper(num), ".")
+}
+
+// eoSectionNumLess a 严格早于 b：逐段比较，两段皆纯数字者按数值比
+// （"10" 晚于 "9"，纯字典序会错），否则按字典序；前缀短者为早。
+func eoSectionNumLess(a, b []string) bool {
+	for i := range a {
+		if i >= len(b) {
+			return false // a 前缀更长 = 更晚（1.1 晚于 1）
+		}
+		if a[i] == b[i] {
+			continue
+		}
+		an, aerr := strconv.Atoi(a[i])
+		bn, berr := strconv.Atoi(b[i])
+		if aerr == nil && berr == nil {
+			return an < bn
+		}
+		return a[i] < b[i]
+	}
+	return len(a) < len(b)
+}
+
+// SplitFREOSections 按原文段落结构拆一节级。ok=false 表示不可拆（零标记 /
+// 单标记 / 节号非严格递增），调用方保持全文即一节，绝不硬造层级。
+func SplitFREOSections(eo *FRExecutiveOrder) (*EOSectionSplit, bool) {
+	type mark struct {
+		blockIdx int
+		number   string
+	}
+	var marks []mark
+	for i, b := range eo.Blocks {
+		if b.Kind != "text" {
+			continue
+		}
+		if m := eoSectionMarkerRe.FindStringSubmatch(b.Text); m != nil {
+			marks = append(marks, mark{blockIdx: i, number: m[1]})
+		}
+	}
+	if len(marks) < 2 {
+		return nil, false
+	}
+	for j := 1; j < len(marks); j++ {
+		if !eoSectionNumLess(eoSectionNumKey(marks[j-1].number), eoSectionNumKey(marks[j].number)) {
+			return nil, false // 严格递增闸：假阳性/复合节点在此 fail-closed
+		}
+	}
+	split := &EOSectionSplit{}
+	for i := 0; i < marks[0].blockIdx; i++ {
+		split.Preamble = append(split.Preamble, eo.Blocks[i].Text)
+	}
+	for j, mk := range marks {
+		end := len(eo.Blocks)
+		if j+1 < len(marks) {
+			end = marks[j+1].blockIdx
+		}
+		var parts []string
+		for i := mk.blockIdx; i < end; i++ {
+			parts = append(parts, eo.Blocks[i].Text)
+		}
+		split.Sections = append(split.Sections, EOSection{
+			Number: mk.number,
+			Text:   strings.Join(parts, "\n\n"),
+		})
+	}
+	return split, true
+}
+
+// EOSectionNo 节的入库条号：节号照录 + 前缀归一 SEC.（与 COMPS 口径同款），
+// 例 1.1 → "SEC. 1.1."。
+func (s EOSection) EOSectionNo() string {
+	return "SEC. " + strings.ToUpper(s.Number) + "."
+}
+
+// EOSectionPreambleNo 序言段的入库条号（结构标签，非原文名，见 EOSectionSplit）。
+const EOSectionPreambleNo = "序言"
+
+// VerifyIdentity 恒等自检：Preamble + 各节以 Body() 同款分隔符拼接，
+// 必须逐字节还原 eo.Body()（拆分零丢失零重复的机器证明，调用方 fail-closed 用）。
+func (sp *EOSectionSplit) VerifyIdentity(eo *FRExecutiveOrder) bool {
+	var parts []string
+	if len(sp.Preamble) > 0 {
+		parts = append(parts, sp.Preamble...)
+	}
+	for _, s := range sp.Sections {
+		parts = append(parts, s.Text)
+	}
+	return strings.Join(parts, "\n\n") == eo.Body()
+}

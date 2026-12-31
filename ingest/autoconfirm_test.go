@@ -190,3 +190,45 @@ func TestAutoConfirmVerdictNonEmptyArticles(t *testing.T) {
 		t.Fatalf("含空条文应例外「结构化校验未过」，实际 %+v", v)
 	}
 }
+
+// TestAutoConfirmFRSectionsVersion 例外条款③对 EO 节级拆分派生形态的血缘认可：
+// parser_version=fr-us-sec 的 EO 照常机器确认；未登记版本仍 fail-closed 转人工。
+func TestAutoConfirmFRSectionsVersion(t *testing.T) {
+	dir, db := setupFRTest(t, nil)
+	seedStructuredDoc(t, dir, db, Request{
+		DocID: "us_fr_eo14151", LawID: "us_fr_eo14151", LawName: "EO 14151",
+		EffectLevel: "行政命令", VersionNo: "2026-12-01签署", EffectiveDate: "2026-12-01",
+		SourceURL:   "https://www.govinfo.gov/bulkdata/FR/2026/FR-2026.zip",
+		SourceType:  "us-govinfo-fr", ConfirmStatus: "pending", Lang: "eng",
+		Notes:         "govinfo Federal Register 行政命令入库；节级拆分重建",
+		ParserVersion: parse.ParserVersionFRSections,
+	}, "incoming/us/FR", "FR-2026.zip")
+	seedStructuredDoc(t, dir, db, Request{
+		DocID: "us_fr_eo14152", LawID: "us_fr_eo14152", LawName: "EO 14152",
+		EffectLevel: "行政命令", VersionNo: "2026-12-01签署", EffectiveDate: "2026-12-01",
+		SourceURL:   "https://www.govinfo.gov/bulkdata/FR/2026/FR-2026.zip",
+		SourceType:  "us-govinfo-fr", ConfirmStatus: "pending", Lang: "eng",
+		Notes:         "govinfo Federal Register 行政命令入库",
+		ParserVersion: "openlaw-parse/0.1.0+fr-us-textcut",
+	}, "incoming/us/FR", "FR-2026.zip")
+	rep, err := RunAutoConfirm(dir, db, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.ConfirmedNew != 1 {
+		t.Fatalf("派生形态应确认 1 件，实际 %d（%+v）", rep.ConfirmedNew, rep)
+	}
+	var st1 string
+	_ = db.QueryRow(`SELECT confirm_status FROM document WHERE doc_id='us_fr_eo14151'`).Scan(&st1)
+	var st2 string
+	_ = db.QueryRow(`SELECT confirm_status FROM document WHERE doc_id='us_fr_eo14152'`).Scan(&st2)
+	if st1 != "confirmed" || st2 != "pending" {
+		t.Fatalf("fr-us-sec 应 confirmed、未登记版本应 pending，实际 %s/%s", st1, st2)
+	}
+	// 审计回放：review_log 依据里如实展示命中的派生版本。
+	var reason string
+	_ = db.QueryRow(`SELECT reason FROM review_log WHERE doc_id='us_fr_eo14151' ORDER BY rowid DESC LIMIT 1`).Scan(&reason)
+	if !strings.Contains(reason, parse.ParserVersionFRSections) {
+		t.Errorf("确认依据应含命中版本 %q: %q", parse.ParserVersionFRSections, reason)
+	}
+}

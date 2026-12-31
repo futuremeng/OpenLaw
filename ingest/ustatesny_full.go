@@ -446,9 +446,11 @@ func (r *UNYFullIngestReport) recordFull(list *[]NYLawResult, res NYLawResult) {
 	}
 }
 
-// dropSameDayDoc 同日重建清除：doc 及其条文/版本/修订点四表行（调用方须处于
+// dropSameDayDoc 同 doc 重建清除：doc 及其条文/版本/修订点四表行（调用方须处于
 // 导入事务外的单法顺序流程——清除与导入之间的窗口由「复跑幂等」兜底：
 // 清除后导入失败 → 该法 doc 缺失，重跑补上，不产生半态双版本）。
+// 两个使用方：纽约州法同日重建（PEN/CPL/FCT）与行政命令节级拆分重建
+// （frsplit.go：同 doc_id 同版本链，只换条文派生形态）。
 func dropSameDayDoc(db *store.DB, docID string) error {
 	if _, err := db.Exec(`DELETE FROM article WHERE doc_id=?`, docID); err != nil {
 		return err
