@@ -38,7 +38,8 @@
 ## 架构纪律
 
 - **数据目录**：`OpenLaw/data/` 是指向姊妹仓库 `OpenLawData` 的软链接（台账库、
-  语料正文、留证、溯源均在那边；历史整库备份与运行日志不入其 git）。代码仍以
+  语料正文、留证、溯源均在那边；**台账库本体也不入其 git**——db 不入 git、盘上
+  实库为准，2027-01-01 拍板；历史整库备份与运行日志同样不入）。代码仍以
   `-data data` / `OPENLAW_DATA` 寻址，不得硬编码新路径；接线见
   OpenLawData/README.md。
 - **同一代码路径**：CLI 与桌面端必须调用同一库层 runner（`ingest.RunGovcnBatch`、
